@@ -1,0 +1,715 @@
+/* 中国足球改革模拟器 · 扩展数据层（可插拔）
+ * 本文件在 data.js 之后、engine.js 之前加载，只向 CFR_DATA 追加/修正数据，
+ * 方便未来继续增加城市、足球城类型、梯队教练、网红与媒体施压文案。
+ */
+(function (global) {
+  'use strict';
+
+  const D = global.CFR_DATA || (typeof require !== 'undefined' ? require('./data.js') : null);
+  if (!D) throw new Error('CFR_DATA 未加载（data-ext.js 需在 data.js 之后加载）');
+
+  /* ============================================================
+   * 一、足球城候选城市扩展（在原有 4 座基础上追加 4 座）
+   * ============================================================ */
+  const EXTRA_CITIES = [
+    {
+      id: 'jinghai', name: '靖海市', archetype: '国际枢纽港口城市', glyph: '靖', color: '#255C8A',
+      desc: '国际航线与会展资源密集，涉外接待能力强，适合承办国际大赛与足球会展；但用地与人工成本高，赛后运营压力大。',
+      tourismMod: 1.15, jobsMod: 1.05, taxMod: 1.15, costMod: 1.2,
+      brandBase: 48, traits: ['国际航线多', '会展资源强', '运营成本高'], onSelect: { local: 2, capital: 3 }
+    },
+    {
+      id: 'qingyuan', name: '青原市', archetype: '教育名城', glyph: '青', color: '#2F7D5B',
+      desc: '高校与中小学密集，校园足球基础扎实，家长对“踢球不耽误读书”的接受度高；商业开发与旅游流量相对一般。',
+      tourismMod: 0.95, jobsMod: 1.05, taxMod: 1.05, costMod: 0.9,
+      brandBase: 36, traits: ['高校密集', '校园足球基础好', '商业流量一般'], onSelect: { edu: 4, local: 2, balance: 1 }
+    },
+    {
+      id: 'beiling', name: '北岭市', archetype: '北方足球重镇', glyph: '岭', color: '#9A3B2F',
+      desc: '老牌足球城，球迷文化深厚、青训苗子扎实，曾走出过多名国脚；但经济转型压力大、冬季漫长，全年运营成本偏高。',
+      tourismMod: 0.9, jobsMod: 1.1, taxMod: 1.0, costMod: 0.9,
+      brandBase: 42, traits: ['球迷文化浓', '青训底子厚', '冬季运营难'], onSelect: { grassroots: 4, local: 2, players: 1 }
+    },
+    {
+      id: 'haitang', name: '海棠市', archetype: '会展消费城市', glyph: '棠', color: '#A8792B',
+      desc: '会展、演艺与消费产业发达，年轻人口多，适合把足球赛事与城市消费季绑定；土地紧张，项目落地成本不低。',
+      tourismMod: 1.1, jobsMod: 1.15, taxMod: 1.15, costMod: 1.05,
+      brandBase: 40, traits: ['会展经济强', '消费力旺', '土地紧张'], onSelect: { local: 3, capital: 2, commercial: 0.5 }
+    }
+  ];
+  EXTRA_CITIES.forEach(function (c) {
+    if (!D.CITIES.some(function (x) { return x.id === c.id; })) D.CITIES.push(c);
+  });
+
+  /* ============================================================
+   * 二、足球城项目类型扩展：6 种定位
+   *   ongoing 为开园运营后每半年（阶段）持续效果，perk 用于界面展示
+   * ============================================================ */
+  const MODEL_PATCH = {
+    academy: {
+      perk: '运营期每半年：青训质量、教练水平、青训人口小幅提升',
+      ongoing: { youthQuality: 0.12, coachQuality: 0.12, youthPop: 0.04 }
+    },
+    tourism: {
+      perk: '运营期每半年：商业价值、球迷信任提升；运营品质不足时更易被质疑“形象工程”',
+      ongoing: { commercial: 0.18, fanTrust: 0.1 }
+    },
+    community: {
+      perk: '运营期每半年：球迷信任、校园覆盖、青训人口提升',
+      ongoing: { fanTrust: 0.16, campusCoverage: 0.15, youthPop: 0.03 }
+    }
+  };
+  Object.keys(MODEL_PATCH).forEach(function (id) {
+    const m = D.CITY_MODELS.filter(function (x) { return x.id === id; })[0];
+    if (m) Object.assign(m, MODEL_PATCH[id]);
+  });
+
+  const EXTRA_MODELS = [
+    {
+      id: 'events', name: '大赛之都型', glyph: '赛', tag: '国际赛事驱动',
+      desc: '以承办世界杯预选赛、亚洲杯、世青赛与国际邀请赛为核心，配套转播中心、球队训练基地与球迷广场。城市品牌与国际曝光来得快，但场馆对大赛高度依赖，赛后闲置风险也最大。',
+      baseTourism: 135, baseJobs: 1.25, baseTax: 3.6, brandBonus: 16, baseCost: 30,
+      qualityMod: -1, authenticityMod: -3, riskNote: '大赛过后场馆闲置风险高；必须持续申办赛事、向市民开放，否则容易沦为“白象工程”',
+      perk: '运营期每半年：官媒评价、政治资本、球迷信任与商业价值提升',
+      ongoing: { mediaOfficial: 0.15, political: 0.12, fanTrust: 0.12, commercial: 0.12 }
+    },
+    {
+      id: 'campus', name: '校园足球型', glyph: '学', tag: '体教融合',
+      desc: '把足球城做成“没有围墙的校园”：U9—U19 梯队与周边学校共用场地、课程与赛事，周末面向全市校园联赛开放。投资最轻、口碑最稳，但旅游与税收天花板偏低。',
+      baseTourism: 80, baseJobs: 1.0, baseTax: 2.3, brandBonus: 8, baseCost: 18,
+      qualityMod: 3, authenticityMod: 6, riskNote: '商业变现慢，需长期绑定校园赛历与升学通道；只挂“校园足球”牌子会被家长拆穿',
+      perk: '运营期每半年：体教融合、校园覆盖、青训人口与青训质量提升',
+      ongoing: { balance: 0.25, campusCoverage: 0.35, youthPop: 0.06, youthQuality: 0.08 }
+    },
+    {
+      id: 'industry', name: '足球产业型', glyph: '产', tag: '产业与就业',
+      desc: '体育用品制造、赛事运营、转播制作、运动康复与足球科技企业集聚，配建青训学院与产业孵化器。就业与税收显著，但若变成纯商业地产，本地人会很快疏远它。',
+      baseTourism: 90, baseJobs: 1.55, baseTax: 4.0, brandBonus: 9, baseCost: 26,
+      qualityMod: 1, authenticityMod: 0, riskNote: '警惕“足球产业园”变相地产；对联赛健康度与商业环境高度敏感',
+      perk: '运营期每半年：商业价值、联赛健康度提升',
+      ongoing: { commercial: 0.22, leagueHealth: 0.12 }
+    }
+  ];
+  EXTRA_MODELS.forEach(function (m) {
+    if (!D.CITY_MODELS.some(function (x) { return x.id === m.id; })) D.CITY_MODELS.push(m);
+  });
+
+  /* ============================================================
+   * 三、年龄段梯队主教练候选池（虚构人物）
+   *   style 为主帅足球理念（他上任后梯队主打打法由其主导）
+   *   fee 为签字补偿金（亿），wage 为每半年薪资（亿，计入青训支出）
+   * ============================================================ */
+  const COACH_CANDIDATES = [
+    { id: 'c_liu', name: '刘志远', age: 46, origin: '学院派', style: 'possession', secondaryStyle: 'vertical', attrs: { tactical: 62, youthDev: 58, communication: 55, fitness: 48, gk: 42 }, fee: 1.8, wage: 0.55, note: '体育学院青训教研室出身，强调位置轮转、出球线路与耐心控球，擅长把技术型苗子打磨成中场核心。' },
+    { id: 'c_chen', name: '陈国华', age: 51, origin: '退役国脚', style: 'direct', secondaryStyle: 'press', attrs: { tactical: 58, youthDev: 55, communication: 60, fitness: 52, gk: 44 }, fee: 2.0, wage: 0.6, note: '前国脚中锋，执教风格直接务实：支点、二点球、定位球与高强度对抗，适合身体条件出众的梯队。' },
+    { id: 'c_marco', name: '马尔科·佩雷拉', age: 48, origin: '外教', style: 'possession', secondaryStyle: 'press', attrs: { tactical: 66, youthDev: 60, communication: 52, fitness: 50, gk: 46 }, fee: 3.2, wage: 0.95, note: '葡萄牙青训学院出身，带来成体系的传控与反抢课程；沟通需要翻译，融入校园体系需要时间。' },
+    { id: 'c_han', name: '韩青', age: 39, origin: '留洋少帅', style: 'vertical', secondaryStyle: 'press', attrs: { tactical: 56, youthDev: 60, communication: 52, fitness: 55, gk: 40 }, fee: 1.2, wage: 0.4, note: '留德归来的少壮派，推崇夺回球权后数秒内纵向直插；训练强度大，需要球员有良好体能底子。' },
+    { id: 'c_zhao', name: '赵立新', age: 44, origin: '基层名帅', style: 'counter', secondaryStyle: 'direct', attrs: { tactical: 54, youthDev: 58, communication: 56, fitness: 50, gk: 40 }, fee: 0.9, wage: 0.3, note: '从县城体校一路带上来的基层教练，最懂普通家庭的孩子；战术务实，强调防守纪律与快速转换。' },
+    { id: 'c_su', name: '苏婉清', age: 42, origin: '女足名帅', style: 'possession', secondaryStyle: 'wings', attrs: { tactical: 57, youthDev: 62, communication: 62, fitness: 46, gk: 42 }, fee: 1.1, wage: 0.38, note: '女足青年队功勋教练，训练细致、沟通极佳，重视基本功与团队氛围，也能推动女足梯队建设。' },
+    { id: 'c_deng', name: '邓启航', age: 37, origin: '留洋少帅', style: 'total', secondaryStyle: 'press', attrs: { tactical: 55, youthDev: 57, communication: 50, fitness: 53, gk: 38 }, fee: 1.0, wage: 0.35, note: '荷式全攻全守的信徒，要求每名球员能踢多个位置；理念超前，但成材周期长、短期成绩波动大。' },
+    { id: 'c_wang', name: '王铁军', age: 53, origin: '退役国脚', style: 'catenaccio', secondaryStyle: 'counter', attrs: { tactical: 60, youthDev: 48, communication: 58, fitness: 50, gk: 46 }, fee: 1.6, wage: 0.5, note: '老派防守大师，链式防守与区域联防讲得极透；训练偏保守，年轻球员进攻创造力可能被压制。' },
+    { id: 'c_lin', name: '林叙白', age: 41, origin: '学院派', style: 'wings', secondaryStyle: 'vertical', attrs: { tactical: 55, youthDev: 59, communication: 54, fitness: 48, gk: 38 }, fee: 1.0, wage: 0.35, note: '边路进攻研究者，擅长培养边锋与边后卫的往返能力；对中路防守组织要求相对宽松。' },
+    { id: 'c_aoki', name: '青木健', age: 50, origin: '外教', style: 'possession', secondaryStyle: 'total', attrs: { tactical: 63, youthDev: 66, communication: 54, fitness: 49, gk: 44 }, fee: 2.8, wage: 0.85, note: '日本高中足球与职业梯队双线出身，极其重视技术细节、纪律与团队协作，擅长把普通苗子带成体系球员。' },
+    { id: 'c_luo', name: '罗劲松', age: 47, origin: '退役国脚', style: 'direct', secondaryStyle: 'counter', attrs: { tactical: 57, youthDev: 52, communication: 61, fitness: 53, gk: 40 }, fee: 1.5, wage: 0.48, note: '性格豪爽的更衣室领袖，长传冲吊与防守反击执行到位；对技术流改造耐心有限。' },
+    { id: 'c_gu', name: '顾小川', age: 34, origin: '留洋少帅', style: 'press', secondaryStyle: 'vertical', attrs: { tactical: 52, youthDev: 64, communication: 48, fitness: 56, gk: 36 }, fee: 0.8, wage: 0.28, note: '数据分析师转型的年轻教练，高位压迫与反抢训练新颖；临场经验不足，需要老助教辅佐。' },
+    { id: 'c_ma', name: '马昌明', age: 49, origin: '基层名帅', style: 'counter', secondaryStyle: 'catenaccio', attrs: { tactical: 53, youthDev: 55, communication: 59, fitness: 49, gk: 45 }, fee: 0.8, wage: 0.28, note: '在中乙与青训一线摸爬滚打二十年，擅长以弱胜强；进攻套路偏少，但防守组织扎实。' },
+    { id: 'c_ye', name: '叶知秋', age: 40, origin: '学院派', style: 'possession', secondaryStyle: 'vertical', attrs: { tactical: 60, youthDev: 62, communication: 50, fitness: 46, gk: 40 }, fee: 1.4, wage: 0.45, note: '留洋博士，把运动科学与传控训练结合得很好；性格内向，管理大牌与小球员都需要磨合。' },
+    { id: 'c_bian', name: '卞宇', age: 45, origin: '女足名帅', style: 'total', secondaryStyle: 'wings', attrs: { tactical: 54, youthDev: 60, communication: 58, fitness: 47, gk: 40 }, fee: 1.0, wage: 0.35, note: '女足与青训双栖教练，强调位置互换与集体流动；对球员全能性要求高。' },
+    { id: 'c_schmidt', name: '施密特', age: 52, origin: '外教', style: 'press', secondaryStyle: 'direct', attrs: { tactical: 64, youthDev: 55, communication: 56, fitness: 55, gk: 44 }, fee: 3.0, wage: 0.9, note: '德国青训中心教练，高位压迫与反抢训练体系成熟、要求严格；需要俱乐部与学校配合负荷管理。' },
+    { id: 'c_tang', name: '唐骁', age: 36, origin: '退役国脚', style: 'wings', secondaryStyle: 'press', attrs: { tactical: 50, youthDev: 56, communication: 52, fitness: 54, gk: 36 }, fee: 0.7, wage: 0.24, note: '退役不久的前国脚边锋，人气高、能带动小球员；执教资历尚浅，战术体系还在搭建。' },
+    { id: 'c_qiu', name: '邱成', age: 55, origin: '基层名帅', style: 'catenaccio', secondaryStyle: 'counter', attrs: { tactical: 56, youthDev: 58, communication: 62, fitness: 44, gk: 48 }, fee: 0.9, wage: 0.3, note: '带过无数基层梯队的老教练，最会哄孩子、最懂家长心理；打法传统保守，适合打基础。' },
+    { id: 'c_ren', name: '任知非', age: 43, origin: '学院派', style: 'total', secondaryStyle: 'possession', attrs: { tactical: 61, youthDev: 61, communication: 53, fitness: 47, gk: 40 }, fee: 1.5, wage: 0.48, note: '全攻全守与位置打法的研究者，训练课设计精细；需要一批球商高、能多位置轮转的苗子。' },
+    { id: 'c_he', name: '何远山', age: 48, origin: '退役国脚', style: 'vertical', secondaryStyle: 'counter', attrs: { tactical: 55, youthDev: 50, communication: 60, fitness: 52, gk: 42 }, fee: 1.3, wage: 0.42, note: '以“快”著称的昔日快马，垂直快攻与快速转换训练很有感染力；阵地战办法有限。' },
+    { id: 'c_sato', name: '佐藤健太', age: 46, origin: '外教', style: 'wings', secondaryStyle: 'vertical', attrs: { tactical: 62, youthDev: 62, communication: 50, fitness: 52, gk: 42 }, fee: 2.6, wage: 0.8, note: 'J 联赛梯队出身，边路宽度与边后卫叠瓦套上训练细致；语言与生活适应是潜在风险。' },
+    { id: 'c_zhu', name: '朱鹏', age: 38, origin: '留洋少帅', style: 'direct', secondaryStyle: 'press', attrs: { tactical: 53, youthDev: 58, communication: 49, fitness: 56, gk: 38 }, fee: 0.9, wage: 0.3, note: '英式青训体系培养出的少帅，长传冲吊与二点球压迫结合；踢法观赏性一般，但简单高效。' },
+    { id: 'c_lu', name: '陆晓峰', age: 44, origin: '基层名帅', style: 'press', secondaryStyle: 'counter', attrs: { tactical: 55, youthDev: 57, communication: 57, fitness: 51, gk: 40 }, fee: 0.8, wage: 0.27, note: '校园足球与职业梯队都带过的实干派，高位压迫训练有章法；需要球员有足够跑动能力。' },
+    { id: 'c_yu', name: '于清', age: 41, origin: '学院派', style: 'vertical', secondaryStyle: 'direct', attrs: { tactical: 58, youthDev: 60, communication: 52, fitness: 48, gk: 40 }, fee: 1.2, wage: 0.38, note: '擅长把防守反击做成系统化的“垂直快攻”，直塞与前插训练细致；对控球节奏要求不高。' }
+  ];
+  if (!D.COACH_CANDIDATES) D.COACH_CANDIDATES = COACH_CANDIDATES;
+
+  /* 初始六位主帅的档案（供市场回收与合同计算使用） */
+  if (!D.COACH_BASE_PROFILES) D.COACH_BASE_PROFILES = {
+    u9: { id: 'c_zhou', fee: 0.6, wage: 0.25, origin: '学院派' },
+    u11: { id: 'c_li', fee: 0.7, wage: 0.28, origin: '基层名帅' },
+    u13: { id: 'c_wu', fee: 0.8, wage: 0.3, origin: '学院派' },
+    u15: { id: 'c_zheng', fee: 0.9, wage: 0.32, origin: '退役国脚' },
+    u17: { id: 'c_sun', fee: 1.2, wage: 0.4, origin: '退役国脚' },
+    u19: { id: 'c_gao', fee: 1.5, wage: 0.48, origin: '留洋少帅' }
+  };
+
+  /* ============================================================
+   * 四、足球网红与意见领袖（虚构账号）
+   *   他们不一定“错误引导”：多数人真心爱国足、希望中国足球进步，
+   *   只是表达方式不同——有的理性拆解，有的吐槽，有的靠流量带更多人看球。
+   * ============================================================ */
+  const INFLUENCERS = [
+    { id: 'inf_zhang', name: '老张说球', short: '老张', platform: '抖音', followers: 420, type: '退役球员', glyph: '张', color: '#9A3B2F', soft: '#F6E8E4', stance: 'critical', desc: '前职业球员转型解说，嘴狠心热：输了会拍桌子骂，赢了第一个落泪。真爱国足，也敢说真话。' },
+    { id: 'inf_ken', name: '战术板阿Ken', short: '阿Ken', platform: 'B站', followers: 185, type: '战术分析', glyph: 'K', color: '#1F6B52', soft: '#E7F1EB', stance: 'constructive', desc: '每期用画板拆解阵型与流派，擅长把主教练的战术思路讲给普通球迷听，是“技术流引流”的代表。' },
+    { id: 'inf_qingxun', name: '青训老炮儿', short: '老炮儿', platform: '视频号', followers: 96, type: '青训探营', glyph: '炮', color: '#A8792B', soft: '#F5EEDF', stance: 'constructive', desc: '常年蹲守各地梯队与校园联赛，替基层教练和小球员发声，最爱追问“孩子踢完球去哪儿”。' },
+    { id: 'inf_twelfth', name: '看台第十二人', short: '十二人', platform: '微博', followers: 310, type: '球迷情怀', glyph: '12', color: '#255C8A', soft: '#E7EFF6', stance: 'constructive', desc: '球迷会骨干，组织远征、公益看球与乡村球场捐建；批评时也对事不对人，号召力极强。' },
+    { id: 'inf_mei', name: '足球小师妹', short: '小师妹', platform: '小红书', followers: 268, type: '娱乐跨界', glyph: '妹', color: '#8A3D70', soft: '#F5E7EF', stance: 'fun', desc: '泛体育娱乐博主，把看球变成年轻人的社交方式；战术不一定讲得深，但确实把很多路人带进了球场。' },
+    { id: 'inf_data', name: '数据帝小周', short: '数据周', platform: 'B站', followers: 142, type: '数据科普', glyph: '数', color: '#0E7490', soft: '#E2F0F4', stance: 'constructive', desc: '用跑动、压迫次数与青年队数据说话，喜欢纠正情绪化争论，偶尔也承认“数据解释不了足球”。' },
+    { id: 'inf_daliu', name: '大刘聊国足', short: '大刘', platform: '快手', followers: 380, type: '情怀吐槽', glyph: '刘', color: '#B4412B', soft: '#FBEAE6', stance: 'mixed', desc: '接地气的“老球迷”主播，爱之深责之切；骂完还是会准时守在电视机前，也希望球员被善待。' },
+    { id: 'inf_dajia', name: '打假人老陈', short: '老陈', platform: '抖音', followers: 215, type: '监督打假', glyph: '陈', color: '#4B3D36', soft: '#EEE9E4', stance: 'watch', desc: '专盯假球、黑中介与“足球特色校摆拍”，有时言辞激烈，但客观上逼着体系更透明。' },
+    { id: 'inf_feng', name: '退役国脚阿峰', short: '阿峰', platform: '抖音', followers: 520, type: '前国脚公益', glyph: '峰', color: '#5D478B', soft: '#EEEAF5', stance: 'constructive', desc: '前国脚，退役后做青训公益与乡村足球；说话有分量，愿意主动为年轻球员和教练挡枪。' },
+    { id: 'inf_campus', name: '校园足球日记', short: '校园日记', platform: '视频号', followers: 63, type: '校园足球', glyph: '校', color: '#2F7D5B', soft: '#E7F1EB', stance: 'constructive', desc: '记录一所普通中学的足球队：早读、训练、月考与周末联赛，粉丝不多但口碑极好。' }
+  ];
+  if (!D.INFLUENCERS) D.INFLUENCERS = INFLUENCERS;
+
+  /* ============================================================
+   * 五、派系媒体施压文案模板（{policy} 替换为政策名）
+   * ============================================================ */
+  const MEDIA_PRESSURE_TEMPLATES = {
+    bureau: {
+      name: '体育行政系统',
+      outlet: '系统内参与官方媒体评论',
+      official: [
+        { title: '官方媒体评论：{policy}推进应尊重程序与系统稳定', summary: '评论指出，改革不能只凭一股热情“绕过程序”。多位体育系统人士通过官方媒体表示，{policy}在论证与协同上准备不足，基层执行出现观望情绪。' },
+        { title: '官媒发声：{policy}需兼顾稳定与长远，不宜“一刀切”', summary: '官方媒体报道强调，体育行政系统承担着赛事、队伍与地方协办的重任。{policy}引发的流程与人员调整，正在让部分业务部门感到不安。' }
+      ],
+      self: [
+        { title: '体育圈自媒体集体转发：“{policy}动了行政系统的奶酪？”', summary: '多个体育自媒体梳理了{policy}触碰的审批与资源分配环节，称系统内部已出现消极执行：“会上点头，会后按老办法办。”' }
+      ]
+    },
+    edu: {
+      name: '教育系统',
+      outlet: '教育类官方媒体与校园自媒体',
+      official: [
+        { title: '教育系统媒体发声：{policy}不能以牺牲课时与升学为代价', summary: '教育类官方媒体刊文强调，学校首先是教书育人的地方。围绕{policy}的争议，多位校长与教师通过媒体表达担忧：赛历、师资与升学通道尚未理顺，压力却先落到了学校。' },
+        { title: '校园体育观察：{policy}落地需先解决“学训矛盾”', summary: '官方媒体呼吁，{policy}必须尊重教育规律，否则容易把校园足球重新推向“重比赛、轻育人”的老路。' }
+      ],
+      self: [
+        { title: '家长群与教师自媒体接力吐槽：{policy}让学校左右为难', summary: '一篇《我们不是不支持足球，但课总得上完》的文章刷屏教师朋友圈，直指{policy}带来的赛历冲突与额外负担。' }
+      ]
+    },
+    local: {
+      name: '地方政府',
+      outlet: '地方官媒与城市自媒体',
+      official: [
+        { title: '地方官媒委婉表态：{policy}应考虑地方财政与城市承载能力', summary: '多地官方媒体在报道中提醒，{policy}涉及场馆、土地与配套投入，地方财政各有难处，“希望政策在落地时给出更清晰的资金与运营安排”。' }
+      ],
+      self: [
+        { title: '本地城市自媒体质问：{policy}的账，最后是不是又要地方买单？', summary: '多个本地资讯号算了一笔账：{policy}带来的配套与运营成本，最终可能压在市县财政身上，引发市民对“重复建设”的担忧。' }
+      ]
+    },
+    capital: {
+      name: '资本与俱乐部',
+      outlet: '财经与体育商业媒体、俱乐部系自媒体',
+      official: [
+        { title: '财经媒体提醒：{policy}正在削弱投资人的确定性预期', summary: '财经媒体分析称，{policy}提高了俱乐部的合规与投入压力，部分投资人开始重新评估足球资产，“规则可以严，但需要稳定、可预期”。' }
+      ],
+      self: [
+        { title: '俱乐部系自媒体与体育商业大V密集放风：{policy}让资本想撤了', summary: '多个体育商业账号援引“俱乐部投资人”称，{policy}若继续推进，将缩减青训与引援预算，甚至考虑退出联赛。' }
+      ]
+    },
+    grassroots: {
+      name: '基层青训与足校',
+      outlet: '足校与基层教练自媒体、地方体育报',
+      official: [
+        { title: '地方体育报：{policy}让基层足校“看不懂风向”', summary: '报道反映，基层体校与传统足校长期承担着普及与选材任务，{policy}调整了原有路径与补贴方式，让不少基层教练担心“多年的积累被推倒”。' }
+      ],
+      self: [
+        { title: '基层教练群转发的帖子：{policy}不能只护着“新体系”', summary: '一篇署名“县城足校教练”的文章写道：“我们没有大场地和大数据，但很多孩子是从这里开始踢球的。”帖子被大量基层教练转发。' }
+      ]
+    },
+    media: {
+      name: '媒体与公众',
+      outlet: '官方媒体评论与自媒体大V',
+      official: [
+        { title: '官方媒体评论：{policy}需要更充分的公共沟通', summary: '评论指出，{policy}涉及公众高度关注的足球资源分配，出台前解释不够充分，容易造成误解与情绪对立。' }
+      ],
+      self: [
+        { title: '自媒体大V与球迷博主集体开麦：{policy}到底动了谁的蛋糕？', summary: '多个账号追问{policy}的决策过程，相关话题登上热搜。也有博主提醒：“批评可以，别把真正想做事的人骂跑。”' }
+      ]
+    },
+    players: {
+      name: '球员与教练',
+      outlet: '球员经纪团队与教练员协会自媒体',
+      official: [
+        { title: '体育媒体：{policy}引发球员与教练群体对保障的担忧', summary: '多家体育媒体报道，{policy}推进过程中，一线队、梯队教练与球员的合同、赛程与保障安排缺乏充分沟通，已有教练通过协会渠道表达关切。' }
+      ],
+      self: [
+        { title: '球员经纪人与退役球员博主发声：{policy}别让踢球的人寒心', summary: '多位退役球员与经纪人账号表示，{policy}若忽视球员权益与教练成长，最终受影响的还是球场上的表现。' }
+      ]
+    }
+  };
+  if (!D.MEDIA_PRESSURE_TEMPLATES) D.MEDIA_PRESSURE_TEMPLATES = MEDIA_PRESSURE_TEMPLATES;
+
+  /* ============================================================
+   * 六、规则手册补充与更新（展示给玩家看的新机制说明）
+   * ============================================================ */
+  const rb = D.RULEBOOK && D.RULEBOOK.filter(function (sec) { return sec.id === 'mechanics'; })[0];
+  if (rb) {
+    const patchItem = function (title, text) {
+      const it = rb.items.filter(function (x) { return x.title === title; })[0];
+      if (it) it.text = text;
+    };
+    patchItem('回合与行动点', '每个季度是一个行动窗口：游戏按“推进季度”推进，基础行动点 3 点/季度，在季度结束时重置。重大政策改革每级消耗 1 点行动点；除政策外，特别行动按板块（企业与投资、留洋与海外、足球城、青训与教练、媒体、治理、经纪、联赛）执行“板块连动”：同一季度内首次执行某板块的细类行动消耗 1 点行动点，后续在同一板块内继续推进（如连续与多家企业洽谈、连续处理多项城市运营）不再额外扣行动点，但每个板块每季度最多执行 3—5 次（政策越完善、条件越好，上限越高）。财政、联赛与国家队赛历仍按半年（两个季度）结算一次，但每季度都会结算半个阶段的财政、政策趋势、舆论压力与网红热度。');
+    patchItem('任期考核、部门蛰伏、竞选与接班人', '每届任期 4 年（8 个半年阶段、16 个季度），没有固定两届上限。每届结束进行任期考核：综合评分≥50、政治资本≥35、派系最低≥20，并在 6 项任期成绩（国字号突破、青训成果、联赛与清廉、体教与教练、商业与城市、改革里程碑）中至少达成 2 项，即可继续担任足协主席，开启下一届任期。未达标即“下课”：可以转任与你任内政策、行动或项目“息息相关”的足协部门蛰伏，也可以直接交棒给继任者。继任者有自己的施政倾向（延续、务实调整、选择性延续或推倒重来），上任后会逐项审查你留下的政策：有的继续推进，有的降级或直接推翻；代理主席在你蛰伏期间也会调整你留下的部分政策。每项被推翻的政策都会引发相应派系的反应与媒体讨论。转任部门期间，代理主席主政四年，你只能推动该部门相关政策与行动并积累部门答卷；对手任期结束后，可从 6 项承诺中选择 2 项参加足协主席选举，当选后重返主席岗位。任何任期节点或蛰伏期换届时，也可以培养接班人。每届任期结束或提前出局时，系统按 S（≥86）、A（≥74）、B（≥62）、C（≥50）、D（≥38）、E 六级给出历史评价与称号，并记录完整任期履历。');
+    patchItem('六级年龄段梯队与选材数据库', '青训梯队按 U9（8—9 岁）、U11（10—11 岁）、U13（12—14 岁）、U15（15—16 岁）、U17（17—18 岁）、U19（19—21 岁）六个年龄段持续培养；开局共 48 名梯队球员（每年龄段 8 人），每人都带年龄、位置、俱乐部青训学院、战术流派标签、能力、潜力与技术特点。梯队每半年成长一次、每半年升龄；U19 中达标者晋升一线队并进入国家队考察名单，其余球员可被选送留洋；年龄满 23 岁仍未晋升者退出梯队。16 家中超俱乐部青训学院各有战术传统，U9／U11 新苗按青训学院等级加权补充，保证各流派持续有新鲜血液。');
+    patchItem('足球城项目', '足球城不再只能建一座：足球城是多个可并行的城市项目，每座城市最多落地一个项目，基础可同时推进 2 座，实施“全国足球重点城市”等政策后可扩展到最多 5 座。每座足球城可从 8 座虚构城市与 6 种定位中选择：青训基地型、赛事文旅型、全民足球型、大赛之都型、校园足球型、足球产业型。项目分规划（1 个半年阶段）、建设（2 个半年阶段）、运营与成熟四个阶段，不同定位有不同投资、收益结构、运营期每半年持续加成与风险；运营质量、城市真实性与品牌共同决定游客、就业、税收与“形象工程”风险。只建不运营，同样会遭到媒体与市民反噬。');
+    patchItem('青训教练培养体系与执照阶梯', '六个年龄段各设主教练，拥有综合水准与战术、育才、沟通、体能、门将五项能力，以及主修／副修流派和对八种流派的熟练度。梯队战术由主教练主导：主帅上任后，该年龄段主打打法会自动切换为他的足球理念；足协（玩家）的角色是选定青训理念、任免各年龄段主教练，并通过“青训教练研修营”“外派教练赴欧研修”提升其能力。你可以到教练市场按流派、水准、薪酬与“与该批球员的适配度”挑选主帅——理念一致最好；即使不一致，只要主帅的战术更适合这批球员，国少／国青的战力加成也会更高。解雇主帅后由代理教练组暂时按足协理念带队，直到你任命新帅。青训教练体系参考 UEFA／亚足联与中国足协的教练员等级（D—C—B—A—职业级）以及德国、日本的分级培养思路，模拟“在册青训教练—持证结构—青训讲师—外籍／留洋教练—本阶段晋级人数”。');
+    patchItem('八大战术流派与循环相克', '在 Tiki-Taka／位置打法、Gegenpressing／反抢、Low Block & Counter、Wing Play、Direct／Route One、Total Football、Catenaccio 与现代 Vertical／快速转换等真实战术传统基础上，游戏抽象出八种流派：高位压迫、传控、全攻全守、长传冲吊、防守反击、两翼齐飞、链式防守、垂直快攻。八种流派构成循环相克：高位压迫克传控与全攻全守；传控克全攻全守与长传冲吊；全攻全守克长传冲吊与防守反击；长传冲吊克防守反击与两翼齐飞；防守反击克两翼齐飞与链式防守；两翼齐飞克链式防守与垂直快攻；链式防守克垂直快攻与高位压迫；垂直快攻克高位压迫与传控。成年国家队由你选择主打风格；六个年龄段梯队由各自主教练主导流派，你再通过选帅与青训理念去引导。适配度由“该流派在人才库中的加权比重 + 主教练对该流派的熟练度”决定，直接加成国字号战力。中超及各级联赛中，流派相克同样会给比赛带来额外优势。');
+    rb.items.push(
+      {
+        title: '球员老化、下滑、退役与新老交替',
+        text: '成年队与留洋球员会随年龄增长而成长、巅峰、下滑：24 岁前成长最快，24—29 岁进入平台期，30 岁后缓慢下滑，33—35 岁下滑加快，36 岁以后能力明显衰退。每年年底会评估退役：大多数球员在 35—38 岁之间选择挂靴，能力下滑严重、失去位置的会更早退役；同时存在低概率的“重伤退役”。只有极少数高度自律（自律值高）、保持高水准且自律管理的常青树，才可能像 C 罗那样踢到 41—42 岁。球员退役时会发布退役公告并记入“退役名宿”档案；同时每年会有年轻球员从俱乐部青训与校园体系补充进人才池，保持国家队选材的新陈代谢。',
+        links: ['青训教练培养体系与执照阶梯', '留洋与海外青训']
+      },
+      {
+        title: '派系媒体施压与足球网红生态',
+        text: '当你推动的政策或行动触动某个派系的利益（派系关系明显下降）时，该派系会动用自己掌控的渠道施压：行政、教育、地方等系统通过官方媒体与系统内参放话，资本、基层、球员与媒体则通过专业媒体、俱乐部系账号与自媒体大V制造舆论。施压会形成持续 2—3 个季度的“舆论压力”，每季度小幅拉低官媒评价、自媒体口碑、球迷信任与政治资本；你可以通过主席新闻发布会、球迷开放日、体教联席会议、俱乐部恳谈会、公开审计等行动去化解。同时，足球网红与意见领袖并不是“敌人”：他们大多真心爱国足、希望中国足球进步——有人做战术科普，有人探营青训，有人靠娱乐化内容把路人带进球场，也有人专门监督打假。他们会评论你的政策、主教练任免与战术选择、国家队战绩与球员退役，为足球带来流量（全网热度）与商业价值；当然，当球队输球或决策失当时，他们的批评也会放大压力。',
+        links: ['八大战术流派与循环相克', '球迷文化与社区足球']
+      }
+    );
+  }
+
+  /* ============================================================
+   * 七、企业政治属性（行业利益优先）与国企/央企特殊设定
+   *   - 行业企业：以本行业利益为主，会扶持派系、安插自己人；不能“为爱投资”
+   *   - 国企央企：投资体量更小、不争控制权/不搞政治渗透；但没有成绩时同样会转向其他派系
+   * ============================================================ */
+  const SECTOR_POLITICS = {
+    realestate: {
+      backFaction: 'local', label: '地方政府', capture: 0.95, agenda: '土地、规划与城市配套',
+      motive: '以项目配套、土地与政策空间为第一诉求；会通过地方关系与城市项目维护自身利益。'
+    },
+    ecommerce: {
+      backFaction: 'media', label: '媒体与公众', capture: 0.9, agenda: '流量、曝光与粉丝转化',
+      motive: '看重流量与话题，善于用媒体与平台舆论换取商业条件，也会扶持亲近自己的媒体派系。'
+    },
+    tech: {
+      backFaction: 'capital', label: '资本与俱乐部', capture: 0.8, agenda: '技术项目、数据与长期订单',
+      motive: '偏好智慧场馆、数据与青训科技项目；会通过专家与顾问网络影响项目标准与采购。'
+    },
+    energy: {
+      backFaction: 'local', label: '地方政府', capture: 0.85, agenda: '地方项目、长期冠名与政策协同',
+      motive: '现金流雄厚但强调政策方向与地方关系，重大合作必绑定地方利益与长期资源。'
+    },
+    soe: {
+      backFaction: 'bureau', label: '体育行政系统', capture: 0.08, agenda: '政策任务、社会责任与稳定',
+      motive: '承担社会责任与政策任务，投资体量有限、不追求控制足协权力，也不安插自己人牟利；但成绩长期不佳时同样会转向其他派系。',
+      nonInterfere: true
+    },
+    foreign: {
+      backFaction: 'capital', label: '资本与俱乐部', capture: 0.7, agenda: '合规、品牌、股权与国际通道',
+      motive: '带来国际资源但尽调严苛，对政策稳定与清廉高度敏感；会资助亲市场、亲国际化的派系与声音。'
+    },
+    private: {
+      backFaction: 'players', label: '球员与教练', capture: 0.6, agenda: '现金流、俱乐部生存与地方资源',
+      motive: '机制灵活但资金有限，重实际回报与家乡关系；会通过人情网络游说，但抗风险能力弱。'
+    }
+  };
+  if (!D.SECTOR_POLITICS) D.SECTOR_POLITICS = SECTOR_POLITICS;
+  // 国企/央企：投资力度明显小于其他行业企业，且不以逐利方式插手足协权力
+  D.ENTERPRISES.forEach(function (e) {
+    if (e.sector !== 'soe') return;
+    e.scale = Math.min(e.scale, 0.85);
+    e.willingBase = Math.min(e.willingBase, 46);
+    e.nonInterfere = true;
+    e.tag = '政策协同型 · 稳健有限';
+    e.desc = e.desc + ' 国企/央企的投资通常更审慎、体量也更有限，不追求控制足协权力，但同样看重成绩与政策方向。';
+  });
+
+  /* ============================================================
+   * 八、让“合作/赞助”事件选项也只说好的一面（真实账本留到后面再翻）
+   * ============================================================ */
+  if (Array.isArray(D.EVENTS)) {
+    const lunch = D.EVENTS.filter(function (e) { return e.id === 'lunch_hint'; })[0];
+    if (lunch) {
+      lunch.intro = '一次看似普通的商务晚宴。某俱乐部投资人聊起球队准入和用地配套的难处，希望在关键节点得到足协更多理解与支持，愿意以“青训赞助”的名义追加一笔资金，还热情地安排了“私人答谢”。\n\n席间气氛很好，对方把话说得很诚恳。你怎么回应？';
+      if (lunch.choices && lunch.choices[1]) {
+        lunch.choices[1].label = '接受青训赞助，婉拒私人安排';
+        lunch.choices[1].detail = '钱直接进青训专户，合作公开透明，先解燃眉之急。';
+      }
+      if (lunch.choices && lunch.choices[2]) {
+        lunch.choices[2].label = '接受赞助，也给对方一个面子';
+        lunch.choices[2].detail = '资金与私人答谢一并收下，维护好这段重要的合作关系。';
+      }
+    }
+  }
+
+  /* ============================================================
+   * 八点五、政策与行动描述“只讲好处/正向目标”，不预告未来坏处
+   * ============================================================ */
+  const SANITIZED_ACTION_DESCS = {
+    character_class: '把各梯队新星与成年队球星集中起来，邀请心理老师、退役球员与法律顾问讲授职业素养、媒体应对、情感边界与职业规划，帮助年轻球员健康成长。',
+    enterprise_service: '对关系偏冷或正在观望的企业一对一走访，协调注册、税务、场地、青训补偿与舆情应对等堵点，推动合作继续深化、投资持续加码。',
+    agent_transparency: '抽查转会佣金、阴阳合同与青训补偿流向，要求关键条款备案，让经纪行业更规范、更透明，保护球员与俱乐部。',
+    agent_crackdown: '联合公安、税务与足协纪律部门专项整治无证黑经纪、阴阳合同、诱骗未成年球员与赌球链条，为青训与联赛营造更干净的环境。',
+    audit_release: '把足协与联赛公司的账本摊在阳光下，主动接受媒体与球迷监督，让每一笔钱都花得明明白白，赢得社会信任。'
+  };
+  Object.keys(SANITIZED_ACTION_DESCS).forEach(function (k) { if (D.ACTIONS && D.ACTIONS[k]) D.ACTIONS[k].desc = SANITIZED_ACTION_DESCS[k]; });
+  const SANITIZED_POLICY_DESCS = {
+    foreign_stars: '引进高水平外援与巨星，带来上座率、版权与城市流量，让联赛更有观赏性和商业价值，也让本土球员在高水平对抗中成长。',
+    agent_governance: '为经纪行业立规矩、搭桥梁，建立规范透明的行业秩序，让球员与市场之间的通道更专业、更顺畅。',
+    industry_sponsor: '企业愿意为足球掏钱是好事：建立白名单与利益冲突披露，把流量与资金引向城市消费、青训和联赛发展。'
+  };
+  Object.keys(SANITIZED_POLICY_DESCS).forEach(function (k) {
+    const pol = (D.POLICIES || []).filter(function (x) { return x.id === k; })[0];
+    if (pol) pol.desc = SANITIZED_POLICY_DESCS[k];
+  });
+
+  /* ============================================================
+   * 九、联赛大案：行业资本做假账（曼城式）、俱乐部操控比赛（电话门式）
+   *     与球员涉赌操控比赛（由其他行业资金链影响）——均为虚构事件链
+   * ============================================================ */
+  function evBigClub(s, rank) {
+    const arr = (s.clubs || []).slice().sort(function (a, b) { return (b.strength || 0) - (a.strength || 0); });
+    return arr[Math.min(rank || 0, Math.max(0, arr.length - 1))] || { id: '', name: '某争冠俱乐部', strength: 70, health: 70, points: 0, city: '' };
+  }
+  function evAdjustClub(s, clubId, pts, strength, health) {
+    const club = (s.clubs || []).filter(function (c) { return c.id === clubId; })[0];
+    if (!club) return null;
+    if (pts) club.points = Math.max(0, (club.points || 0) + pts);
+    if (strength) club.strength = Math.max(45, Math.min(86, Math.round(((club.strength || 70) + strength) * 10) / 10));
+    if (health) club.health = Math.max(0, Math.min(100, Math.round(((club.health || 65) + health) * 10) / 10));
+    return club;
+  }
+  function evShiftEnterprises(s, sectors, wDelta, rDelta) {
+    if (!s.enterprises || !s.enterprises.items) return;
+    Object.keys(s.enterprises.items).forEach(function (k) {
+      const it = s.enterprises.items[k]; if (!it) return;
+      const def = (D.ENTERPRISES || []).filter(function (e) { return e.id === k; })[0];
+      if (!def || sectors.indexOf(def.sector) < 0) return;
+      it.willing = Math.max(8, Math.min(96, Math.round(((it.willing || 50) + wDelta) * 10) / 10));
+      it.relation = Math.max(0, Math.min(100, Math.round(((it.relation || 50) + rDelta) * 10) / 10));
+      it.loyalty = Math.max(0, Math.min(100, Math.round(((it.loyalty || 55) + rDelta * 0.8) * 10) / 10));
+    });
+  }
+  if (Array.isArray(D.EVENTS)) {
+    const EXTRA_EVENTS = [
+      /* ---------- 1. 财务公平：多年做假账（曼城式） ---------- */
+      {
+        id: 'ffp_fake_ledger', title: '财务公平调查：六年“赞助收入”对不上账', source: '足球财务公平监管委员会（虚构）', category: '联赛', glyph: '账', cooldown: 99, once: true, weight: 1.7,
+        when: function (s) { return s.turn >= 3 && !s.flags.ffpMode; },
+        intro: function (s) {
+          const club = evBigClub(s, 0);
+          return '足球财务公平监管委员会发布长达 180 页的审查报告：过去 6 个赛季，' + club.name + '通过关联赞助商、影子公司和“品牌咨询服务费”累计虚增收入约 10 亿英镑（折合约 90 亿元人民币），借此绕过财务公平与工资帽审查、维持远超营收的巨额投入。\n\n账面上，俱乐部年年盈利、赞助商源源不断；但调查发现，这些“赞助款”大多来自俱乐部投资方自己控制的关联企业。俱乐部发声明称所有合同“真实、合法、经得起检验”，其背后的行业投资方也公开力挺：“这是竞争对手在操纵舆论。”\n\n报告曝光后，其他俱乐部联名要求扣分、剥夺冠军并限制转会；媒体则分成“规则面前人人平等”和“别把金主逼走”两派。';
+        },
+        choices: [
+          {
+            label: '按规则重罚：扣分、剥夺冠军、限制转会', detail: '规则不是给没钱的人定的。',
+            flags: { ffpMode: 'hard' }, schedule: { id: 'ffp_appeal', delay: 2 },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, -8, -3, -14);
+              evShiftEnterprises(s, ['realestate', 'ecommerce', 'tech', 'private'], -3, -2);
+              return { integrity: 3, leagueHealth: 1.2, fanTrust: 2.5, mediaOfficial: 2, mediaSelf: 1, capital: -4, local: -3, commercial: -1.5, funds: -2 };
+            },
+            news: function (s) {
+              const club = evBigClub(s, 0);
+              return { source: 'official', title: '财务公平监管开出重磅罚单：' + club.name + '被扣分、剥夺冠军并限制转会', summary: '监管机构认定' + club.name + '连续 6 个赛季通过关联交易虚增收入约 10 亿英镑，处以联赛扣分、剥夺近季冠军并限制转会窗口的重罚。多家行业赞助商警告将“重新评估投入”，投资方则表示将上诉。', tone: 'neg', tag: '联赛' };
+            },
+            outcome: function (s) {
+              const club = evBigClub(s, 0);
+              return '罚单落地的当天，' + club.name + '的球迷在基地外拉起横幅，另一派球迷则在场外放起烟花。俱乐部被扣分、冠军被剥夺、转会窗被冻结，背后的行业投资方公开表示“将通过一切渠道维权”。联赛公信力暂时被守住，但资本圈的寒意在蔓延。';
+            }
+          },
+          {
+            label: '以罚款与和解收场，不扣分', detail: '重罚会吓跑金主，联赛经不起第二次金元退潮。',
+            flags: { ffpMode: 'settle' }, schedule: { id: 'ffp_leak', delay: 2 },
+            watch: { key: 'ffp_settle', text: '财务和解：俱乐部缴纳和解金后免于扣分，但关联赞助与做账细节仍掌握在监管机构与媒体手中。', severity: 'mid' },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, 0, 0, -2);
+              return { funds: 6, capital: 2, local: 2, commercial: 1, integrity: -2, mediaSelf: -2, fanTrust: -2, leagueHealth: -0.8 };
+            },
+            news: function (s) {
+              const club = evBigClub(s, 0);
+              return { source: 'pro', title: '和解收场：' + club.name + '缴纳 6 亿元和解金，免于扣分', summary: '俱乐部与监管机构达成和解，向联赛青训基金缴纳 6 亿元，不扣分、不剥夺冠军。投资方称“这是对联赛最负责任的选择”，但多家俱乐部质疑“有钱就能买平安”。', tone: 'neu', tag: '联赛' };
+            },
+            outcome: '俱乐部如释重负，投资人公开感谢足协“务实、懂大局”；联赛其他球队的管理层则在私下群里冷笑。监管机构一名匿名人士把审查邮件抄送给了相熟的记者——他说：“总得有人记得这 10 亿英镑是怎么没的。”'
+          },
+          {
+            label: '公开力挺：这是针对投资方的舆论战', detail: '金主不能寒心，联赛的盘子还要靠他们撑着。',
+            flags: { ffpMode: 'deny' }, schedule: { id: 'ffp_leak', delay: 1 },
+            watch: { key: 'ffp_deny', text: '公开力挺涉案俱乐部：将财务公平调查定性为舆论战，完整审查报告仍未公开。', severity: 'high' },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, 0, 0, 2);
+              return { capital: 3, local: 2, commercial: 1, integrity: -3, mediaSelf: -4, fanTrust: -3, mediaOfficial: -1 };
+            },
+            news: { source: 'self', title: '足协公开力挺涉案俱乐部：“财务公平调查不应成为舆论战工具”', summary: '足协表态称审查报告“存在断章取义”，呼吁外界给投资方一个“公平的营商环境”。多家俱乐部与球迷组织公开表达不满，认为足协在替金主站台。', tone: 'neg', tag: '联赛' },
+            outcome: '你的表态被财经媒体做成大字标题：“足协主席：别把金主逼走。”投资方松了口气，转头就加大了在联赛的投入；但球迷和中小俱乐部没有忘：6 年、10 亿英镑的账，还没人算。'
+          }
+        ]
+      },
+      {
+        id: 'ffp_leak', title: '内部邮件曝光：六年假账被逐笔核对', source: '独立媒体与匿名监管人士', category: '联赛', glyph: '曝', cooldown: 99, once: true, weight: 1,
+        when: function (s) { return s.flags.ffpMode === 'settle' || s.flags.ffpMode === 'deny'; },
+        intro: function (s) {
+          const club = evBigClub(s, 0);
+          return '一封被泄露的内部邮件彻底点燃舆论：' + club.name + '的财务主管曾把关联赞助商打来的资金拆成 47 笔“品牌咨询费”分批入账；更致命的是，同一批行业企业还通过赞助、球员交易与青训合作向俱乐部输送资金，并借此换取足协审批与联赛资源。自媒体连夜做出长图，标题是《六年、10 亿英镑、47 家空壳公司》。\n\n反对方球迷在足协门口举牌：“今天能买通账本，明天就能买通冠军。”投资方则放出风声：若足协“翻旧账”，将立刻撤出俱乐部与青训投资。';
+        },
+        choices: [
+          {
+            label: '重新立案，追加处罚并追缴', detail: '纸包不住火，这次必须按规则来。',
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, -10, -2.5, -16);
+              evShiftEnterprises(s, ['realestate', 'ecommerce', 'tech', 'private'], -4, -3);
+              return { integrity: 4, leagueHealth: 1.5, fanTrust: 3, mediaOfficial: 2.5, mediaSelf: 2, capital: -5, local: -4, commercial: -1, funds: -1 };
+            },
+            news: { source: 'official', title: '足协重新立案：涉案俱乐部被追加扣分，多名行业赞助商被约谈', summary: '在内部邮件曝光后，足协宣布重新立案，对涉案俱乐部追加扣分与转会限制，并约谈多家存在关联交易嫌疑的行业赞助商。投资方称将“用法律手段回应”。', tone: 'neu', tag: '联赛' },
+            outcome: function (s) {
+              const club = evBigClub(s, 0);
+              return '审查组重新进驻' + club.name + '，47 笔“咨询费”被逐笔核对。俱乐部被追加扣分，转会窗继续冻结，部分关联企业被要求限期说明资金用途。舆论称赞足协“终于硬了一回”，但资本圈开始用脚投票：几家行业赞助商悄悄暂停了在谈的合作。';
+            }
+          },
+          {
+            label: '罚酒三杯：再罚一笔款，维持原判', detail: '已经定了调子，再翻案只会让足协更难堪。',
+            flags: { ffpCover: true },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, 0, 0, -3);
+              return { funds: 5, capital: 1, local: 1, integrity: -2, mediaSelf: -4, fanTrust: -3, leagueHealth: -1, risk: 4 };
+            },
+            news: { source: 'self', title: '追加罚款了事？球迷嘲讽“假账罚出真金白银进足协口袋”', summary: '足协宣布对俱乐部追加一笔罚款后维持原判，不追加扣分。球迷与媒体质疑“避重就轻”，多家俱乐部联名要求公开完整审查报告。', tone: 'neg', tag: '联赛' },
+            outcome: '俱乐部又交了一笔罚款，足协账上多了一串数字；但“47 家空壳公司”的梗图已经传遍全网。投资方看懂了信号：账可以做，只要别做得太难看——下一次，他们只会做得更隐蔽。'
+          },
+          {
+            label: '把责任推给俱乐部财务团队，暂停其职务', detail: '找几个替罪羊，给公众一个交代。',
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, -2, 0, -4);
+              return { capital: 2, local: 1, integrity: -1.5, mediaSelf: -2.5, fanTrust: -1.5, leagueHealth: -0.5, risk: 2 };
+            },
+            news: { source: 'pro', title: '俱乐部财务总监被停职“背锅”，足协称“未发现其他人参与”', summary: '足协通报称问题系俱乐部财务团队“操作失误”，已暂停财务总监职务。媒体追问：47 家空壳公司、连续 6 年，真的是一个人能操作的吗？', tone: 'neu', tag: '联赛' },
+            outcome: '财务总监成了唯一被处理的人，俱乐部照常参赛，投资方照常注资。几天后，一名前俱乐部会计向媒体爆料：自己手上有更完整的流水，“如果足协想看，随时可以给”。'
+          }
+        ]
+      },
+      {
+        id: 'ffp_appeal', title: '俱乐部上诉：国际仲裁与联赛禁令的拉锯', source: '国际体育仲裁与财经媒体', category: '联赛', glyph: '裁', cooldown: 99, once: true, weight: 1,
+        when: function (s) { return s.flags.ffpMode === 'hard'; },
+        intro: function (s) {
+          const club = evBigClub(s, 0);
+          return club.name + '向国际体育仲裁机构提起上诉，称足协处罚“程序瑕疵、选择性执法、缺乏听证”。其投资方放话：若处罚不撤销，将撤出全部青训与足球城投资，并联合多家行业企业暂停对联赛的赞助。\n\n另一边，联赛其他俱乐部联名递交请愿书，要求足协“顶住压力、公开证据链”，否则以后财务公平规则将形同虚设。仲裁庭要求足协在两周内提交完整审查材料。';
+        },
+        choices: [
+          {
+            label: '坚持处罚，公开证据链', detail: '规则一旦低头，就再也立不起来。',
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, 0, -1, -4);
+              evShiftEnterprises(s, ['realestate', 'ecommerce', 'tech', 'private'], -2, -1);
+              return { integrity: 3, mediaOfficial: 2, fanTrust: 2, leagueHealth: 0.8, capital: -3, local: -2, commercial: -1.5, funds: -1 };
+            },
+            news: { source: 'official', title: '足协公开 180 页证据链，仲裁庭驳回俱乐部暂缓处罚申请', summary: '足协向仲裁庭提交完整审查材料，并首次向公众公开关键证据。仲裁庭驳回俱乐部暂缓处罚申请，但要求足协在后续执行中保障俱乐部申辩权。', tone: 'pos', tag: '联赛' },
+            outcome: '证据链被逐页公开，仲裁庭驳回了俱乐部的暂缓申请。投资方没有撤资，但明显冷了下来；其他俱乐部则罕见地站在足协一边——他们知道，下一次轮到谁，全靠规则还管不管用。'
+          },
+          {
+            label: '减免部分扣分，换取投资方长期承诺', detail: '规则要守，但联赛也得有人投钱。',
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, 4, 0, 3);
+              return { funds: 4, capital: 2, local: 2, commercial: 1, integrity: -2, mediaSelf: -1.5, fanTrust: -1.5, leagueHealth: -0.6 };
+            },
+            news: { source: 'pro', title: '足协与投资方达成妥协：部分扣分被减免，换取十年青训与足球城承诺', summary: '足协宣布减免部分扣分，作为交换，投资方承诺未来十年继续投入青训与足球城项目。多家俱乐部批评这是“用规则换投资”。', tone: 'neu', tag: '联赛' },
+            outcome: '投资方在协议上签了字，联赛账面上的“长期投资”保住了；但其他俱乐部的老板私下说得很直白：“今天扣分可以谈，明天是不是冠军也可以谈？”'
+          },
+          {
+            label: '把案件写入联赛财务规则改革，建立独立监管', detail: '借这次风波，把规则补得更严。',
+            effects: { integrity: 2, leagueHealth: 2, mediaOfficial: 1.5, fanTrust: 1, capital: -1, funds: -2 },
+            news: { source: 'official', title: '足协宣布成立独立财务监管机构，财务公平规则全面修订', summary: '足协宣布设立独立财务监管委员会，要求俱乐部披露关联交易与真实资金来源，并引入第三方审计。投资方普遍欢迎规则清晰，但对“透明度”仍心存戒备。', tone: 'pos', tag: '联赛' },
+            outcome: '你把这场官司变成了改革的入口：独立监管、关联交易披露、第三方审计一并写进新规。官司本身退居次席，但从此以后，做假账会更难——至少不会那么明目张胆。'
+          }
+        ]
+      },
+
+      /* ---------- 2. 电话门：俱乐部操控比赛（尤文式，与博彩勾连） ---------- */
+      {
+        id: 'calciopoli_tapes', title: '“电话门”录音曝光：俱乐部与裁判官员的 200 通电话', source: '警方监听与媒体联合调查', category: '联赛', glyph: '电', cooldown: 99, once: true, weight: 1.75,
+        when: function (s) { return s.turn >= 4 && !s.flags.calciopoliMode; },
+        intro: function (s) {
+          const club = evBigClub(s, 0);
+          return '警方在调查一起跨境网络赌博案时，意外查获一段持续 14 个月的监听录音：' + club.name + '俱乐部总经理与联赛裁判委员会一名核心官员通话超过 200 次，内容涉及“关键场次别让比赛失去悬念”“那几场按我们的节奏来”“让年轻裁判上”等安排；部分通话结束后，境外多家博彩公司盘口出现异常大额下注，同一位裁判执法的多场比赛，比分与盘口高度吻合。\n\n媒体把这件事称作“电话门 2.0”。录音还显示，俱乐部背后的行业投资人与中间人用“赞助费”“咨询费”向裁判和球员输送利益，再通过关联企业把资金洗白。联赛官方连夜开会，球迷在足协楼下高喊“退钱”“还我干净联赛”。';
+        },
+        choices: [
+          {
+            label: '移交公安与司法机关，彻查到底', detail: '哪怕把联赛翻个底朝天，也要把假球和赌球链条挖出来。',
+            flags: { calciopoliMode: 'hard' }, schedule: { id: 'calciopoli_aftermath', delay: 2 },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, -12, -5, -22);
+              evShiftEnterprises(s, ['realestate', 'ecommerce', 'tech', 'private', 'energy'], -5, -4);
+              return { integrity: 4.5, leagueHealth: 2.5, fanTrust: 3, mediaOfficial: 3, mediaSelf: 2.5, capital: -6, local: -5, players: -1, funds: -3 };
+            },
+            news: function (s) {
+              const club = evBigClub(s, 0);
+              return { source: 'official', title: '“电话门”升级：' + club.name + '被扣分并接受刑事调查，涉案裁判停职', summary: '足协宣布将“电话门”线索移交公安与司法机关，' + club.name + '被扣除联赛积分、涉案裁判与官员停职接受调查。多家关联企业被要求说明资金往来，投资方称“这是对联赛的毁灭性打击”。', tone: 'neu', tag: '联赛' };
+            },
+            outcome: function (s) {
+              const club = evBigClub(s, 0);
+              return '警车停在' + club.name + '总部楼下，带走了一箱箱财务与通讯资料。俱乐部被大幅扣分，涉案裁判被停职，多名中间人落网。境外博彩集团紧急关闭相关盘口，部分行业赞助商连夜撤下广告牌。联赛短期内会很难看，但至少比分终于开始像比分了。';
+            }
+          },
+          {
+            label: '足球内部处理：罚款 + 扣分，不牵涉刑事', detail: '家丑不可外扬，联赛还要继续踢下去。',
+            flags: { calciopoliMode: 'soft' }, schedule: { id: 'calciopoli_leak', delay: 2 },
+            watch: { key: 'calciopoli_soft', text: '“电话门”内部处理：俱乐部仅被罚款与小幅扣分，裁判未移交司法，录音完整内容仍未公开。', severity: 'high' },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, -5, 0, -8);
+              return { funds: 6, capital: 2, local: 2, integrity: -2, fanTrust: -2, mediaSelf: -3, leagueHealth: -1.5 };
+            },
+            news: { source: 'pro', title: '“电话门”内部处理：涉案俱乐部罚款扣分，不涉刑事追责', summary: '足协宣布对涉案俱乐部罚款并扣除少量积分，涉事裁判停赛数轮。足协强调“要以大局为重，保障联赛完整进行”，但被问及录音完整内容时拒绝公开。', tone: 'neu', tag: '联赛' },
+            outcome: '俱乐部交了罚款、扣了几分，裁判停赛几轮后换了个身份继续吹比赛。联赛照常进行，球迷的骂声渐渐被新的话题盖过——但那些录音还在某个记者的硬盘里，等着一个更合适的时机。'
+          },
+          {
+            label: '公开定性为“境外博彩集团与不良媒体造谣”', detail: '没有确凿证据，先稳住联赛和金主再说。',
+            flags: { calciopoliMode: 'deny' }, schedule: { id: 'calciopoli_leak', delay: 1 },
+            watch: { key: 'calciopoli_deny', text: '公开否认“电话门”：将录音定性为境外博彩集团与媒体合谋造谣，相关调查被叫停。', severity: 'high' },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, 0, 0, 2);
+              return { mediaSelf: -6, fanTrust: -4, integrity: -3, political: -3, capital: 3, local: 2, mediaOfficial: -1 };
+            },
+            news: { source: 'self', title: '足协否认“电话门”：称录音系境外博彩集团与不良媒体合谋伪造', summary: '足协召开发布会，称相关录音“存在剪辑与伪造痕迹”，是境外博彩集团与不良媒体的合谋造谣，宣布暂停内部调查。多家中立媒体与球迷组织强烈质疑。', tone: 'neg', tag: '联赛' },
+            outcome: '你在发布会上把矛头指向“境外博彩集团与不良媒体”，俱乐部投资方公开鼓掌。但第二天，更多完整录音开始在网上逐段放出：这一次，连通话时间与裁判名单都打了字幕。'
+          }
+        ]
+      },
+      {
+        id: 'calciopoli_leak', title: '检方收网：电话录音与投注流水坐实“操控比赛”', source: '公安通报与深度调查报道', category: '联赛', glyph: '捕', cooldown: 99, once: true, weight: 1,
+        when: function (s) { return s.flags.calciopoliMode === 'soft' || s.flags.calciopoliMode === 'deny'; },
+        intro: function (s) {
+          const club = evBigClub(s, 0);
+          return '被移交媒体的完整录音与资金流水坐实了外界猜测：' + club.name + '通过中间人向 3 名裁判、2 名球员支付“咨询费”，安排至少 6 场关键比赛的执法尺度；境外博彩集团则依据赛前信息在盘口下注，单场流水最高达数亿元。\n\n更令足协难堪的是，部分资金经由行业赞助商、经纪人公司与 MCN 的“直播合作款”洗白——这条利益链上，没有谁只是“被蒙在鼓里”。检方已对俱乐部高管、涉事裁判与中间人立案，并要求足协移交全部内部调查材料。';
+        },
+        choices: [
+          {
+            label: '全面追责：剥夺冠军、强制降级、终身禁足，移送司法', detail: '错已经犯了，只能刮骨疗毒。',
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, -15, -6, -25);
+              evShiftEnterprises(s, ['realestate', 'ecommerce', 'tech', 'private', 'energy'], -6, -5);
+              return { integrity: 5, leagueHealth: 2.8, fanTrust: 3.5, mediaOfficial: 3, mediaSelf: 3, capital: -7, local: -5, commercial: -1.5, funds: -3 };
+            },
+            news: function (s) {
+              const club = evBigClub(s, 0);
+              return { source: 'official', title: '足协全面追责“电话门”：' + club.name + '降级、剥夺冠军，涉案裁判终身禁足', summary: '在检方通报后，足协宣布对' + club.name + '处以强制降级、剥夺冠军、顶格扣分，涉案裁判与中间人终身禁足，多家协助洗钱的行业赞助商被列入黑名单。舆论称这是“中国足球版电话门”的开端。', tone: 'neg', tag: '联赛' };
+            },
+            outcome: function (s) {
+              const club = evBigClub(s, 0);
+              return club.name + '被强制降级，冠军奖杯被收回，涉案裁判被终身禁足。多家协助洗钱的行业赞助商被列入黑名单，资本圈一片哀嚎，但球迷在足协门口自发拉起横幅：“迟到总比不到好。”联赛要重新赢回信任，还需要很久，但至少开始了。';
+            }
+          },
+          {
+            label: '有限问责：处罚裁判与中间人，俱乐部罚款了事', detail: '抓几个裁判和中间人交差，把俱乐部和赞助商保住。',
+            flags: { calciopoliCover: true },
+            effects: function (s) {
+              const club = evBigClub(s, 0);
+              evAdjustClub(s, club.id, -3, 0, -5);
+              return { funds: 8, capital: 2, local: 2, integrity: -3, mediaSelf: -5, fanTrust: -3.5, leagueHealth: -2, risk: 5 };
+            },
+            news: { source: 'self', title: '“电话门”问责被指避重就轻：裁判顶罪，俱乐部仅被罚款', summary: '足协宣布涉案裁判与中间人被处罚，涉案俱乐部缴纳罚款后保留联赛资格。舆论质疑“真正操控比赛的人在包厢里看球”，反赌反操纵的声音愈演愈烈。', tone: 'neg', tag: '联赛' },
+            outcome: '三名裁判和几个中间人成了“电话门”的全部答案。俱乐部交了罚款，赞助商继续挂广告牌，联赛照常开球。球迷把这天的足协公告截图存了下来，配文：“原来操控比赛，罚点钱就行了。”'
+          },
+          {
+            label: '等舆论降温：暂缓处理，继续观察', detail: '风口浪尖上别乱动，等司法结果出来再说。',
+            effects: { mediaSelf: -4, fanTrust: -3, integrity: -2, leagueHealth: -1.5, risk: 3 },
+            news: { source: 'pro', title: '足协称“等待司法结论”，反赌反操纵工作暂缓推进', summary: '足协表示尊重司法机关调查，暂不追加行业处罚。多场涉案比赛至今没有官方定性，博彩盘口仍在正常开出，球迷不满情绪持续发酵。', tone: 'neg', tag: '联赛' },
+            outcome: '你把决定往后拖，等着司法机关给答案。联赛在质疑声中继续运转，涉案俱乐部照常争冠，盘口照常开盘。时间也许能冲淡一切，但“电话门”这三个字，已经成了球迷口中联赛的新外号。'
+          }
+        ]
+      },
+      {
+        id: 'calciopoli_aftermath', title: '风暴之后：裁判体系重建与资本寒潮', source: '财经媒体与联赛会议纪要', category: '联赛', glyph: '后', cooldown: 99, once: true, weight: 1,
+        when: function (s) { return s.flags.calciopoliMode === 'hard'; },
+        intro: '“电话门”把联赛的公信力撕开一道口子。外资与主流赞助商暂停续约，要求足协证明“比赛结果是干净的”；中小俱乐部则拍手称快，要求彻底清理与行业资本勾连的俱乐部高层。\n\n多家行业企业开始重新评估足球投资：他们担心被卷入丑闻，也担心新规会削弱自己的话语权。资本圈私下传话：如果足协借机搞“运动式清算”，明年的赞助和投资都会“重新考虑”。联赛到了必须选择方向的时候。',
+        choices: [
+          {
+            label: '建立独立裁判监督与反操纵机制，公开裁判选派与资金审查', detail: '把权力关进透明的笼子里。',
+            effects: { integrity: 3, leagueHealth: 2.5, mediaOfficial: 2, fanTrust: 2, capital: -2, local: -1, funds: -2 },
+            news: { source: 'official', title: '足协成立独立裁判监督委员会：选派公开、资金审查、与博彩数据公司联动监测', summary: '足协宣布成立独立于联赛公司的裁判监督委员会，所有关键场次裁判选派提前公开，并与国际博彩监测机构建立异常投注预警。投资方称“规则清晰是好事”，但抱怨“成本会上升”。', tone: 'pos', tag: '联赛' },
+            outcome: '独立裁判监督委员会挂牌成立，关键场次选派提前公示，异常投注数据被实时接入；行业资本虽然嘟囔“管得太细”，但规范的联赛反而更容易拿到长期赞助。风暴过后，地基比原来更结实了一些。'
+          },
+          {
+            label: '安抚行业资本，设过渡期宽限', detail: '先把金主稳住，改革以后慢慢来。',
+            effects: { capital: 3, local: 2, commercial: 1.5, integrity: -2, fanTrust: -1.5, mediaSelf: -1.5, leagueHealth: -0.8 },
+            news: { source: 'pro', title: '足协与行业投资方闭门会谈：新规设三年过渡期，暂不追溯旧账', summary: '足协与多家行业投资方达成默契：新监管规则设置三年过渡期，暂不追溯历史赞助与关联交易。资本信心暂时恢复，但球迷批评“电话门还没翻篇就开始讲和”。', tone: 'neu', tag: '联赛' },
+            outcome: '投资方重新坐回了谈判桌，联赛的商业盘子稳住了。新规留了三年过渡期，旧账暂时没人再提——只是球迷看台新添了一条横幅：“电话门过去了吗？我们没忘。”'
+          },
+          {
+            label: '公开听证，把处理权交给联赛与球迷监督', detail: '让所有利益相关方都坐在同一张桌子前。',
+            effects: { mediaSelf: 2, fanTrust: 2, mediaOfficial: 1, integrity: 1.5, capital: -2.5, local: -2, leagueHealth: 0.8 },
+            news: { source: 'official', title: '足协召开“电话门”公开听证会：俱乐部、球员、球迷与投资方同场对质', summary: '听证会全程直播，涉案俱乐部、裁判代表、球迷组织与投资方轮番发言。虽然争论激烈，但足协承诺将根据听证意见制定新赛季监管规则，被媒体评价为“难得的一次公开透明”。', tone: 'pos', tag: '联赛' },
+            outcome: '听证会开了整整六个小时，投资方、俱乐部、球迷与裁判代表第一次坐在同一间屋子里对质。没有谁完全满意，但过程被全程直播，规则终于不再是几个人关起门来定。'
+          }
+        ]
+      },
+
+      /* ---------- 3. 跨境博彩链条影响球员（后面由其他行业牵线） ---------- */
+      {
+        id: 'industry_betting_ring', title: '跨境博彩网伸向球员：先“合作”，再让你下注', source: '公安通报与财经调查', category: '联赛', glyph: '赌', cooldown: 99, once: true, weight: 1.7,
+        when: function (s) { return s.turn >= 3 && !s.flags.bettingMode; },
+        intro: '公安通报一起跨境网络博彩案：某境外博彩集团通过境内代理，以“体育数据顾问”“赛事竞猜推广”“直播带货合作”等名义接触中超与中甲球员，先给小额“信息费”和打赏建立信任，再诱导球员下注自己或队友参与的比赛，并要求在关键场次“控制比分”“吃牌”“送点”。\n\n顺着资金链追查，发现背后还有 MCN 机构、经纪公司、夜店老板与部分行业赞助商牵线搭桥：他们用“商业合作”“直播推广”包装资金，用球员的流量与把柄换取回报。目前已有 2 名中超球员、1 名青训球员被带走协助调查，涉赌流水仍在统计。\n\n球迷在问：为什么每次出事，最后被推出来的总是球员？',
+        choices: [
+          {
+            label: '联合公安专项彻查，涉赌球员终身禁足、涉事企业列入黑名单', detail: '不管牵扯到球员、经纪人还是赞助商，一查到底。',
+            flags: { bettingMode: 'hard' },
+            effects: function (s) {
+              evShiftEnterprises(s, ['ecommerce', 'private', 'realestate', 'energy'], -4, -3);
+              return { integrity: 4, fanTrust: 2.5, mediaOfficial: 2.5, mediaSelf: 2, leagueHealth: 1.5, players: -2, capital: -3, local: -1.5, funds: -2 };
+            },
+            news: { source: 'official', title: '足协联合公安彻查“博彩链条”：涉赌球员终身禁足，多家赞助商与MCN被查', summary: '足协与公安成立联合专案组，对涉赌球员处以终身禁足，多名经纪人、MCN负责人与行业赞助商被采取强制措施。足协强调“球员不是唯一该负责的人”。', tone: 'pos', tag: '联赛' },
+            outcome: '联合专案组顺线查封了多家以“文化传媒”“体育营销”为壳的公司，涉案球员被终身禁足，牵线的经纪人、夜店老板与行业赞助商一个没跑。球迷拍手称快，也有俱乐部抱怨“阵容被打残”，但更衣室里的赌球群聊明显安静了下来。'
+          },
+          {
+            label: '抓大放小：只处罚被带走的球员，对外称“个别现象”', detail: '联赛经不起第二次大地震，先保住大多数人和赞助商。',
+            flags: { bettingMode: 'soft' }, schedule: { id: 'betting_cover_leak', delay: 2 },
+            watch: { key: 'betting_soft', text: '涉赌“个别现象”说法：仅处罚被带走球员，未深查MCN、经纪人与赞助商的资金链。', severity: 'mid' },
+            effects: function (s) {
+              return { mediaSelf: -3, fanTrust: -2, integrity: -1.5, risk: 4, players: -0.5, leagueHealth: -0.8, capital: 1 };
+            },
+            news: { source: 'pro', title: '足协通报涉赌案：3 名球员被处罚，强调“属个别现象”', summary: '足协通报称已对涉赌球员作出禁赛处罚，并强调“只是个别球员法制意识淡薄，与联赛和赞助商无关”。多家媒体追问资金链条中的MCN与赞助商为何未被提及。', tone: 'neg', tag: '联赛' },
+            outcome: '通报发出后，涉事球员成了全部答案，联赛与赞助商暂时稳住了。可专项组内部有人私下嘀咕：资金明明是从“直播推广费”里出来的，只抓下游的鱼，不查上游的水，能查干净吗？'
+          },
+          {
+            label: '先建立球员反赌注册与报备制度，低调调查行业资金', detail: '把制度补齐，行业那边慢慢查，别一下把联赛打散。',
+            flags: { bettingMode: 'institutional' },
+            effects: { integrity: 1, mediaOfficial: 1, mediaSelf: -1, leagueHealth: 0.5, capital: 1, local: 1, players: 0.5, risk: 1 },
+            news: { source: 'official', title: '足协推出球员反赌注册与资金报备制度，行业资金调查“另行推进”', summary: '足协宣布所有职业球员须签署反赌承诺并报备第三方资金往来，同时表示“涉及企业与中介机构的线索将在核实后依法处理”。舆论对“另行推进”的表述褒贬不一。', tone: 'neu', tag: '联赛' },
+            outcome: '球员反赌承诺书与资金报备制度很快落地，俱乐部也开始自查手机与账户。行业资金那条线被放进“另行调查”，既没断，也没立刻引爆；只是谁都知道，只要盘口还在，赌球链条就还会找下一个缺口。'
+          }
+        ]
+      },
+      {
+        id: 'betting_cover_leak', title: '“个别现象”说法翻车：涉赌流水牵出企业与经纪人', source: '自媒体与财经调查', category: '联赛', glyph: '链', cooldown: 99, once: true, weight: 1,
+        when: function (s) { return s.flags.bettingMode === 'soft'; },
+        intro: '足协刚说“个别现象”，自媒体就放出第二份转账记录：涉事球员的“数据顾问费”来自一家与本地 MCN、夜店品牌有往来的体育营销公司，而这家公司又正是某联赛赞助商的执行方。\n\n资金以“直播推广”“活动执行”等名义层层转账，部分还被用于球员下注及“封口费”。更讽刺的是，这条资金链上的一家企业，还曾高调参加足协招商大会，与足协签过青训共建协议。舆论追问：足协到底是在查球员，还是在护着球员背后的人？',
+        choices: [
+          {
+            label: '立即追加调查，公开所有资金往来并配合司法', detail: '既然捂不住，就把脓包彻底挤干净。',
+            effects: function (s) {
+              evShiftEnterprises(s, ['ecommerce', 'private', 'realestate'], -5, -4);
+              return { integrity: 3, mediaSelf: 1.5, fanTrust: 1.5, mediaOfficial: 2, leagueHealth: 1, capital: -3, local: -1.5, funds: -1 };
+            },
+            news: { source: 'official', title: '足协追加调查涉赌资金链：MCN、经纪公司与赞助商被要求说明资金用途', summary: '在转账记录曝光后，足协宣布追加调查，要求相关MCN、经纪公司与联赛赞助商限期说明“直播推广费”“活动执行费”的资金去向，并已将材料移送公安。', tone: 'pos', tag: '联赛' },
+            outcome: '追加调查令一出，几家MCN与体育营销公司连夜注销账号、转移办公地点，但银行流水不会说谎。涉案赞助商被暂停联赛权益，相关经纪人被吊销执照。舆论评价：这一回终于没把球员当唯一的替罪羊。'
+          },
+          {
+            label: '把责任限定在球员与经纪人，暂停涉案赞助商合作但不再深挖', detail: '处理到这一层，给外界一个交代就够了。',
+            effects: { mediaSelf: -2, fanTrust: -1.5, integrity: -1, capital: 1, commercial: -1, risk: 2, leagueHealth: -0.4 },
+            news: { source: 'pro', title: '足协暂停一家赞助商合作，称“球员与经纪人负主要责任”', summary: '足协宣布暂停与涉案赞助商的合作，但强调问题“主要出在球员与经纪人环节”。赞助商发声明称“被个别员工蒙蔽”，舆论并不买账。', tone: 'neg', tag: '联赛' },
+            outcome: '赞助商被暂停合作，球员与经纪人继续被追责，事情勉强压了下去。但那份转账记录里还有几家企业的名字没有出现在通报中——它们换了个马甲，继续出现在下赛季的场边广告牌上。'
+          },
+          {
+            label: '启动球员反赌教育与举报奖励，给主动交代者从轻机会', detail: '与其运动式抓人，不如让链条从内部断掉。',
+            effects: { mediaOfficial: 1, fanTrust: 1, integrity: 1, players: 1, leagueHealth: 0.4, risk: -1 },
+            news: { source: 'official', title: '足协设立反赌举报奖励：主动交代球员可从轻处理，重点追查组织者', summary: '足协宣布设立反赌举报专线与奖励基金，对主动交代并指认组织者的球员从轻处理，对俱乐部、经纪人与赞助商中的组织者依法追责。', tone: 'pos', tag: '联赛' },
+            outcome: '举报专线开通第一周，就收到了十几条线索：有球员交出中间人的聊天记录，也有俱乐部员工匿名提供“活动执行费”的明细。链条从内部开始松动——这比抓几个球员更让幕后的人害怕。'
+          }
+        ]
+      }
+    ];
+    EXTRA_EVENTS.forEach(function (ev) {
+      if (!D.EVENTS.some(function (x) { return x.id === ev.id; })) D.EVENTS.push(ev);
+    });
+  }
+
+  global.CFR_DATA = D;
+  if (typeof module !== 'undefined' && module.exports) module.exports = D;
+})(typeof window !== 'undefined' ? window : globalThis);
