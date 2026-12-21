@@ -2540,3 +2540,11 @@ em { font-style: normal; }
 .youth-res-row .cal-main strong { font-size: 11.5px; color: var(--ink); }
 .youth-res-row .cal-main em { font-style: normal; font-size: 10px; color: var(--muted); }
 @media (max-width: 760px) { .start-promise-section .promise-grid { grid-template-columns: 1fr 1fr; } }
+/* 青训页顶部快捷导航 */
+.youth-quick-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: -4px 0 14px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; }
+.yqn-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--ink-2); background: #fff; border: 1px solid #E4DDCF; border-radius: 99px; padding: 4px 11px; text-decoration: none; transition: .15s ease; }
+.yqn-item:hover { border-color: #BDB39E; color: var(--ink); }
+.yqn-item.primary { background: #14231D; border-color: #14231D; color: #F7F3E8; }
+.yqn-item.primary:hover { background: #22382F; color: #fff; }
+.yqn-hint { font-size: 10.5px; color: var(--muted); margin-left: auto; }
+@media (max-width: 760px) { .yqn-hint { margin-left: 0; width: 100%; } }

@@ -11,7 +11,7 @@ http.createServer(function (req, res) {
   if (p === '/') p = '/index.html';
   const file = path.join(root, p);
   if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+  res.writeHead(200, { 'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store, must-revalidate' });
   fs.createReadStream(file).pipe(res);
 }).listen(port, host, function () {
   console.log('serving ' + root + ' at http://' + (host === '0.0.0.0' ? '127.0.0.1' : host) + ':' + port + '/');

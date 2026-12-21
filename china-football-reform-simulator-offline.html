@@ -2551,8 +2551,16 @@ em { font-style: normal; }
 .youth-res-row .cal-main strong { font-size: 11.5px; color: var(--ink); }
 .youth-res-row .cal-main em { font-style: normal; font-size: 10px; color: var(--muted); }
 @media (max-width: 760px) { .start-promise-section .promise-grid { grid-template-columns: 1fr 1fr; } }
+/* 青训页顶部快捷导航 */
+.youth-quick-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: -4px 0 14px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; }
+.yqn-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--ink-2); background: #fff; border: 1px solid #E4DDCF; border-radius: 99px; padding: 4px 11px; text-decoration: none; transition: .15s ease; }
+.yqn-item:hover { border-color: #BDB39E; color: var(--ink); }
+.yqn-item.primary { background: #14231D; border-color: #14231D; color: #F7F3E8; }
+.yqn-item.primary:hover { background: #22382F; color: #fff; }
+.yqn-hint { font-size: 10.5px; color: var(--muted); margin-left: auto; }
+@media (max-width: 760px) { .yqn-hint { margin-left: 0; width: 100%; } }
 </style>
-  <!-- offline build: 2026-12-21T10:05:04.707Z -->
+  <!-- offline build: 2026-12-21T10:45:27.068Z -->
 </head>
 <body>
   <div id="landing" class="landing"></div>
@@ -12485,7 +12493,7 @@ em { font-style: normal; }
     const maxShare = Math.max.apply(null, mixes.map(function (x) { return x.share; }).concat([0.01]));
     const coachKeys = Object.keys(y.coaches);
     const avgCoach = coachKeys.length ? Math.round(coachKeys.reduce(function (a, k) { return a + y.coaches[k].quality; }, 0) / coachKeys.length) : 0;
-    let html = '<section class="panel coach-sys-panel"><div class="panel-head"><div><h3>青训教练培养体系</h3><p>参考 UEFA／亚足联与中国足协的 D—C—B—A—职业级执照阶梯，以及德国（C / B / A / Pro 及青训方向）、日本（少儿级与 C／D—S 级）的教练培养路径：在册规模、持证结构、讲师、外籍／留洋教练与战术流派储备，共同决定六个年龄段梯队的训练质量。</p></div><div class="coach-sys-badge"><span>六段主帅平均水准</span><b>' + avgCoach + '</b></div></div>';
+    let html = '<section class="panel coach-sys-panel" id="coach-sys-section"><div class="panel-head"><div><h3>青训教练培养体系</h3><p>参考 UEFA／亚足联与中国足协的 D—C—B—A—职业级执照阶梯，以及德国（C / B / A / Pro 及青训方向）、日本（少儿级与 C／D—S 级）的教练培养路径：在册规模、持证结构、讲师、外籍／留洋教练与战术流派储备，共同决定六个年龄段梯队的训练质量。</p></div><div class="coach-sys-badge"><span>六段主帅平均水准</span><b>' + avgCoach + '</b></div></div>';
     html += '<div class="coach-sys-stats">' +
       '<div><span>在册青训教练</span><strong>' + num(total, 0) + '<small> 人</small></strong><em>教练员培养体系 Lv.' + E.policyLevel(s, 'coach_pipeline') + '</em></div>' +
       '<div><span>B级及以上持证</span><strong>' + num(high, 0) + '<small> 人</small></strong><em>占 ' + highPct + '% · 含 A／职业级 ' + num(lic.a + lic.pro, 0) + ' 人</em></div>' +
@@ -12814,6 +12822,22 @@ em { font-style: normal; }
     let html = '<div class="view view-youth">';
     html += pageHead('YOUTH & EDUCATION', '青训与体教', '青训人口决定十年后的国家队，体教融合决定青训人口能否持续。<br>校园足球、俱乐部梯队、教练培养、留洋与青少年联赛，是同一套系统的五个齿轮。', '<div class="head-stat"><span>留洋球员</span><strong>' + overseas + ' <small>人</small></strong></div><div class="head-stat"><span>青年队实力</span><strong>' + Math.round(m.youthStrength) + ' <small>/ 100</small></strong></div>');
 
+    // 顶部快捷导航：梯队主帅任免与战术在页面最上方，不再埋在教练培养体系下面
+    html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 青训政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
+
+    // 年龄段梯队、教练与战术风格（放在页面最前，进入青训页即可看到）
+    const philKey = s.youth.philosophy || 'possession';
+    const alignedCoachCount = E.AGE_GROUPS.filter(function (g) { const c = s.youth.coaches[g.key]; return c && !c.interim && c.style === philKey; }).length;
+    html += '<section class="panel age-section" id="age-section"><div class="panel-head"><div><h3>年龄段梯队 · 主教练 · 战术风格</h3><p>U9—U19 六个年龄段各有独立主帅。主教练主导战术：主帅上任后，该年龄段主打打法自动切换为他的足球理念；足协负责设定青训理念、到教练市场选聘或解雇主帅。理念一致最好；即使不一致，只要主帅的战术更适合这批球员，国少／国青的战力加成也会更高。</p></div><div class="age-head-btns"><button class="btn btn-sm btn-primary" data-action="open-coach-market">' + icon('users', 14) + ' 梯队教练市场 · 选帅/解雇（' + (s.youth.coachMarket || []).length + ' 人）</button><button class="link-btn" data-action="switch-tab" data-tab="overseas">留洋出口 ' + icon('arrowRight', 13) + '</button></div></div>' +
+      '<div class="age-summary"><div><span>梯队在训</span><strong>' + yAll.length + '<small> 人</small></strong></div><div><span>各年龄段教练平均水准</span><strong>' + avgCoach + '<small> / 100</small></strong></div><div><span>潜力 75+ 新星</span><strong>' + eliteYouth + '<small> 人</small></strong></div><div><span>已有 70+ 新星的流派</span><strong>' + stylesCovered + '<small> / ' + D.TACTIC_ORDER.length + '</small></strong></div><div><span>理念一致主帅</span><strong>' + alignedCoachCount + '<small> / 6</small></strong></div></div>' +
+      '<div class="philosophy-bar"><div class="phil-head"><strong>足协青训理念</strong><span>主帅主导战术，足协定方向：理念一致的教练带来沟通与成长加成；不一致时，只要主帅战术更适合该批球员，成绩同样会更好。当前 ' + alignedCoachCount + ' / 6 位主帅与理念一致。</span></div><div class="phil-pills">' + D.TACTIC_ORDER.map(function (k) {
+        const t = D.TACTICS[k];
+        return '<button type="button" class="style-pill ' + (philKey === k ? 'active' : '') + '" data-action="set-youth-philosophy" data-style="' + k + '" style="--st:' + t.color + ';--st-soft:' + t.soft + '" title="' + esc(t.desc) + '">' + esc(t.name) + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="age-grid">' + E.AGE_GROUPS.map(function (g) { return ageGroupPanel(s, g); }).join('') + '</div>' +
+      '<div class="pipeline-note" style="margin-top:12px">' + icon('info', 14) + ' 每个年龄段面板右上角都有“更换主帅”，也可点上方“梯队教练市场”为任意年龄段选帅；正式主帅在职时足协不能硬改他的战术，解雇后由代理教练组按足协理念临时带队。教练五项能力（战术／育才／沟通／体能／门将）与流派熟练度会随“教练员培养体系”“校园足球扩面”“技术路线与青训大纲”提升；U9—U13 更受益于校园与启蒙投入，U15—U19 更受益于技术路线与精英教练。每个年龄段优先补足 6 人，青训人口越高补充名额越多；U19 中能力达标者会在半年结算时升入一线队并进入国家队考察名单。 </div>' +
+      '</section>';
+
     html += '<div class="split-row">' +
       '<section class="panel pipeline-panel"><div class="panel-head"><div><h3>从操场到国家队</h3><p>当前青训漏斗的示意（按模型指标估算）</p></div></div>' +
       '<div class="pipeline">' +
@@ -12848,23 +12872,10 @@ em { font-style: normal; }
     // 青训教练培养体系
     html += coachSystemPanel(s);
 
-    // 年龄段梯队、教练与战术风格
-    const philKey = s.youth.philosophy || 'possession';
-    const alignedCoachCount = E.AGE_GROUPS.filter(function (g) { const c = s.youth.coaches[g.key]; return c && !c.interim && c.style === philKey; }).length;
-    html += '<section class="panel age-section"><div class="panel-head"><div><h3>年龄段梯队 · 主教练 · 战术风格</h3><p>U9—U19 六个年龄段各有独立主帅。主教练主导战术：主帅上任后，该年龄段主打打法自动切换为他的足球理念；足协负责设定青训理念、到教练市场选聘或解雇主帅。理念一致最好；即使不一致，只要主帅的战术更适合这批球员，国少／国青的战力加成也会更高。</p></div><div class="age-head-btns"><button class="btn btn-sm btn-outline" data-action="open-coach-market">' + icon('users', 14) + ' 梯队教练市场（' + (s.youth.coachMarket || []).length + ' 人）</button><button class="link-btn" data-action="switch-tab" data-tab="overseas">留洋出口 ' + icon('arrowRight', 13) + '</button></div></div>' +
-      '<div class="age-summary"><div><span>梯队在训</span><strong>' + yAll.length + '<small> 人</small></strong></div><div><span>各年龄段教练平均水准</span><strong>' + avgCoach + '<small> / 100</small></strong></div><div><span>潜力 75+ 新星</span><strong>' + eliteYouth + '<small> 人</small></strong></div><div><span>已有 70+ 新星的流派</span><strong>' + stylesCovered + '<small> / ' + D.TACTIC_ORDER.length + '</small></strong></div><div><span>理念一致主帅</span><strong>' + alignedCoachCount + '<small> / 6</small></strong></div></div>' +
-      '<div class="philosophy-bar"><div class="phil-head"><strong>足协青训理念</strong><span>主帅主导战术，足协定方向：理念一致的教练带来沟通与成长加成；不一致时，只要主帅战术更适合该批球员，成绩同样会更好。当前 ' + alignedCoachCount + ' / 6 位主帅与理念一致。</span></div><div class="phil-pills">' + D.TACTIC_ORDER.map(function (k) {
-        const t = D.TACTICS[k];
-        return '<button type="button" class="style-pill ' + (philKey === k ? 'active' : '') + '" data-action="set-youth-philosophy" data-style="' + k + '" style="--st:' + t.color + ';--st-soft:' + t.soft + '" title="' + esc(t.desc) + '">' + esc(t.name) + '</button>';
-      }).join('') + '</div></div>' +
-      '<div class="age-grid">' + E.AGE_GROUPS.map(function (g) { return ageGroupPanel(s, g); }).join('') + '</div>' +
-      '<div class="pipeline-note" style="margin-top:12px">' + icon('info', 14) + ' 教练五项能力（战术／育才／沟通／体能／门将）与流派熟练度会随“教练员培养体系”“校园足球扩面”“技术路线与青训大纲”提升；U9—U13 更受益于校园与启蒙投入，U15—U19 更受益于技术路线与精英教练。每个年龄段优先补足 6 人，青训人口越高补充名额越多；U19 中能力达标者会在半年结算时升入一线队并进入国家队考察名单。 </div>' +
-      '</section>';
-
     html += '<section class="panel matrix-section"><div class="panel-head"><div><h3>选材数据库：各年龄段战术人才分布</h3><p>国家队与俱乐部选材的“风格库存”。高亮列为该年龄段当前主打风格；风格越分散，变阵空间越大。</p></div><button class="link-btn" data-action="switch-tab" data-tab="league">俱乐部青训体系 ' + icon('arrowRight', 13) + '</button></div>' + tacticMatrix(s) + '</section>';
 
     html += '<div class="two-col">' +
-      '<section class="panel"><div class="panel-head"><div><h3>青训政策</h3><p>当前实施进度</p></div><button class="link-btn" data-action="goto-domain" data-domain="youth">前往政策中心 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'youth') + '</section>' +
+      '<section class="panel" id="youth-policy-section"><div class="panel-head"><div><h3>青训政策</h3><p>当前实施进度</p></div><button class="link-btn" data-action="goto-domain" data-domain="youth">前往政策中心 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'youth') + '</section>' +
       '<section class="panel"><div class="panel-head"><div><h3>青年才俊</h3><p>24 岁以下、潜力最高的球员</p></div><button class="link-btn" data-action="switch-tab" data-tab="national">完整名单 ' + icon('arrowRight', 13) + '</button></div>' +
       '<div class="prospect-grid">' + youngPlayers.map(function (p) {
         return '<div class="prospect-card"><div class="prospect-top"><span class="pos-badge">' + esc(p.pos) + '</span><span class="status-tag s-' + (p.status === '留洋' ? 'abroad' : p.status === '新星' ? 'star' : p.status === '归化' || p.status === '归化候选' ? 'natural' : 'local') + '">' + esc(p.status) + '</span></div><div class="prospect-name">' + esc(p.name) + ' <span>' + p.age + ' 岁</span></div><div class="prospect-club">' + esc(p.club) + '</div><div class="prospect-nums"><span>能力 <b>' + Math.round(p.ovr) + '</b></span><span>潜力 <b>' + Math.round(p.potential) + '</b></span></div><div class="bar"><i style="width:' + clampPct(p.ovr / 99 * 100) + '%"></i></div><p>' + esc(p.note) + '</p></div>';
@@ -13098,7 +13109,7 @@ em { font-style: normal; }
         const active = s.tactics.senior === k;
         return '<button type="button" class="style-card ' + (active ? 'active' : '') + '" data-action="set-senior-style" data-style="' + k + '" style="--st:' + t.color + ';--st-soft:' + t.soft + '"><div class="style-card-top"><span class="style-glyph">' + esc(t.glyph) + '</span><div><strong>' + esc(t.name) + '</strong><span>人才 ' + c.count + ' 人 · 均能 ' + (c.count ? c.avg : '—') + '</span></div>' + (active ? '<span class="style-on">' + icon('check', 12) + ' 主打</span>' : '') + '</div><p>' + esc(t.desc) + '</p><div class="style-card-foot"><span>克制 ' + esc((t.beats || []).map(styleNameOf).join(' / ')) + '</span><span>流派适配 ' + c.count + ' 人</span></div></button>';
       }).join('') + '</div>' +
-      '<div class="style-lab-note">' + icon('info', 14) + ' 当前主打 <b>' + esc(seniorTi.styleName) + '</b>：适配 <b>' + seniorTi.fit + '%</b>（' + seniorTi.poolSize + ' 名候选，含国内与留洋军团），战力加成 <b class="' + (seniorTi.bonus >= 0 ? 'pos' : 'neg') + '">' + (seniorTi.bonus >= 0 ? '+' : '') + seniorTi.bonus.toFixed(1) + '</b>。U23 国奥、U22、U20 国青、U19、U17 国少、U15 国少沿用各年龄段主教练主导的打法（U17 / U19 等），可在“青训与体教”页任免主帅、设定青训理念。 </div>' +
+      '<div class="style-lab-note">' + icon('info', 14) + ' 当前主打 <b>' + esc(seniorTi.styleName) + '</b>：适配 <b>' + seniorTi.fit + '%</b>（' + seniorTi.poolSize + ' 名候选，含国内与留洋军团），战力加成 <b class="' + (seniorTi.bonus >= 0 ? 'pos' : 'neg') + '">' + (seniorTi.bonus >= 0 ? '+' : '') + seniorTi.bonus.toFixed(1) + '</b>。U23 国奥、U22、U20 国青、U19、U17 国少、U15 国少沿用各年龄段主教练主导的打法（U17 / U19 等），可在“青训与体教”页任免主帅、设定青训理念。 <button type="button" class="link-btn" data-action="switch-tab" data-tab="youth">' + icon('users', 13) + ' 前往青训与体教 · 梯队主帅任免 ' + icon('arrowRight', 13) + '</button></div>' +
       '</section>';
 
     // 各年龄段国字号与青训赛事
@@ -13954,7 +13965,7 @@ em { font-style: normal; }
     overview: { title: '总览', sub: '主席办公室 · 全局态势' }, finance: { title: '财务与预算', sub: '转播 · 赞助 · 企业投资 · 财政拨款 · 专款预算 · 社会合作资源' },
     enterprises: { title: '企业与投资', sub: '房地产 · 电商 · 科技 · 能源 · 国企 · 外资 · 民营私企 · 产业招商' },
     policies: { title: '政策改革', sub: D.POLICIES.length + ' 项改革 · ' + TOTAL_POLICY_LEVELS + ' 个台阶' },
-    youth: { title: '青训与体教', sub: '六级梯队 · 主教练任免 · 青训理念 · 八大战术流派' }, league: { title: '职业联赛', sub: '中超 · 中甲 · 中乙 · 中冠 · 业余金字塔' },
+    youth: { title: '青训与体教', sub: '梯队主帅任免 · 主教练主导战术 · 青训理念 · 教练培养' }, league: { title: '职业联赛', sub: '中超 · 中甲 · 中乙 · 中冠 · 业余金字塔' },
     agents: { title: '经纪与市场', sub: '经纪人公司 · 球员代理 · 行业监管与商业边界' },
     national: { title: '国家队', sub: '国字号 · 世预赛 · 战术与人才池 · 退役与新老交替' }, overseas: { title: '留洋与海外', sub: '28 个海外联赛（顶级 + 二级） · 留洋军团' }, city: { title: '足球城', sub: '多座足球城项目 · 6 种定位 · 长期运营' },
     media: { title: '舆情监督', sub: '官方媒体 · 专业媒体 · 自媒体 · 派系施压 · 足球网红' }, fans: { title: '球迷与场外', sub: '粉丝效应 · 娱乐绯闻 · 夜店酒吧与球员自律' }, governance: { title: '治理与派系', sub: '派系温度 · 治理沟通 · 事件档案' },

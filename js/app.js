@@ -24,7 +24,7 @@
     overview: { title: '总览', sub: '主席办公室 · 全局态势' }, finance: { title: '财务与预算', sub: '转播 · 赞助 · 企业投资 · 财政拨款 · 专款预算 · 社会合作资源' },
     enterprises: { title: '企业与投资', sub: '房地产 · 电商 · 科技 · 能源 · 国企 · 外资 · 民营私企 · 产业招商' },
     policies: { title: '政策改革', sub: D.POLICIES.length + ' 项改革 · ' + TOTAL_POLICY_LEVELS + ' 个台阶' },
-    youth: { title: '青训与体教', sub: '六级梯队 · 主教练任免 · 青训理念 · 八大战术流派' }, league: { title: '职业联赛', sub: '中超 · 中甲 · 中乙 · 中冠 · 业余金字塔' },
+    youth: { title: '青训与体教', sub: '梯队主帅任免 · 主教练主导战术 · 青训理念 · 教练培养' }, league: { title: '职业联赛', sub: '中超 · 中甲 · 中乙 · 中冠 · 业余金字塔' },
     agents: { title: '经纪与市场', sub: '经纪人公司 · 球员代理 · 行业监管与商业边界' },
     national: { title: '国家队', sub: '国字号 · 世预赛 · 战术与人才池 · 退役与新老交替' }, overseas: { title: '留洋与海外', sub: '28 个海外联赛（顶级 + 二级） · 留洋军团' }, city: { title: '足球城', sub: '多座足球城项目 · 6 种定位 · 长期运营' },
     media: { title: '舆情监督', sub: '官方媒体 · 专业媒体 · 自媒体 · 派系施压 · 足球网红' }, fans: { title: '球迷与场外', sub: '粉丝效应 · 娱乐绯闻 · 夜店酒吧与球员自律' }, governance: { title: '治理与派系', sub: '派系温度 · 治理沟通 · 事件档案' },
