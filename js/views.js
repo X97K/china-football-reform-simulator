@@ -56,9 +56,10 @@
     const staff = coach.staff || { assistants: coach.assistants || 2, gk: 1, fitness: 1, analyst: 0 };
     const interim = !!coach.interim;
     const aligned = !interim && coach.style === philosophy;
+    const coachAg = E.getCoachAgencyInfo ? E.getCoachAgencyInfo(coach) : null;
     let html = '<article class="age-panel">';
     html += '<div class="age-head"><div class="age-title"><span class="age-badge">' + g.key.toUpperCase() + '</span><div><h4>' + esc(g.name) + ' <em>' + esc(g.range) + '</em></h4><p>' + esc(g.focus) + '</p></div></div><span class="fit-chip ' + (ti.bonus >= 4 ? 'great' : ti.bonus >= 2 ? 'good' : ti.bonus >= 0 ? 'mid' : 'low') + '" title="适配度由该风格球员比重与主教练对风格的熟练度共同决定">适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus.toFixed(1) + '</span></div>';
-    html += '<div class="coach-line"><span class="coach-ico">' + icon('user', 15) + '</span><div class="coach-info"><strong>' + esc(coach.name) + (interim ? '<em class="interim-tag">代理</em>' : '') + '<em>' + coach.age + ' 岁 · ' + esc(coach.license) + ' · ' + esc(coach.origin || '本土教练') + '</em></strong><span>专长 ' + esc(styleNameOf(coach.style)) + '（' + Math.round(mastery[coach.style] || 0) + '）· 副修 ' + esc(styleNameOf(coach.secondaryStyle)) + '（' + Math.round(mastery[coach.secondaryStyle] || 0) + '）· 薪资 ' + (coach.wage || 0).toFixed(2) + ' 亿/半年</span><span class="coach-staff">助教 ' + staff.assistants + ' · 门将 ' + staff.gk + ' · 体能 ' + staff.fitness + ' · 分析 ' + staff.analyst + '</span></div><div class="coach-q"><span>综合</span><div class="bar mini ' + U.barTone(coach.quality) + '"><i style="width:' + clampPct(coach.quality) + '%"></i></div><b>' + Math.round(coach.quality) + '</b></div></div>';
+    html += '<div class="coach-line"><span class="coach-ico">' + icon('user', 15) + '</span><div class="coach-info"><strong>' + esc(coach.name) + (interim ? '<em class="interim-tag">代理</em>' : '') + '<em>' + coach.age + ' 岁 · ' + esc(coach.license) + ' · ' + esc(coach.origin || '本土教练') + '</em></strong><span>专长 ' + esc(styleNameOf(coach.style)) + '（' + Math.round(mastery[coach.style] || 0) + '）· 副修 ' + esc(styleNameOf(coach.secondaryStyle)) + '（' + Math.round(mastery[coach.secondaryStyle] || 0) + '）· 薪资 ' + (coach.wage || 0).toFixed(2) + ' 亿/半年</span><span class="coach-staff">助教 ' + staff.assistants + ' · 门将 ' + staff.gk + ' · 体能 ' + staff.fitness + ' · 分析 ' + staff.analyst + ' · 经纪公司 ' + (coachAg ? esc(coachAg.name) : '无（足协代理组）') + '</span></div><div class="coach-q"><span>综合</span><div class="bar mini ' + U.barTone(coach.quality) + '"><i style="width:' + clampPct(coach.quality) + '%"></i></div><b>' + Math.round(coach.quality) + '</b></div></div>';
     html += '<div class="coach-attrs"><span>战术 <b>' + Math.round(attrs.tactical) + '</b></span><span>育才 <b>' + Math.round(attrs.youthDev) + '</b></span><span>沟通 <b>' + Math.round(attrs.communication) + '</b></span><span>体能 <b>' + Math.round(attrs.fitness) + '</b></span><span>门将 <b>' + Math.round(attrs.gk) + '</b></span><em>对「' + esc(ti.styleName) + '」熟练 ' + curMastery + '</em></div>';
     html += '<div class="coach-actions-row"><span class="align-tag ' + (aligned ? 'is-on' : interim ? 'is-mid' : 'is-off') + '">' + (aligned ? '与足协理念一致' : interim ? '按足协理念临时带队' : '与足协理念不同') + '</span><span class="coach-led-note">主教练主导战术</span><button type="button" class="btn btn-xs btn-outline" data-action="open-coach-market" data-group="' + g.key + '">' + icon('users', 12) + ' 更换主帅</button>' + (!interim ? '<button type="button" class="btn btn-xs btn-ghost" data-action="dismiss-coach" data-group="' + g.key + '">解雇主帅</button>' : '') + '</div>';
     if (interim) {
@@ -712,6 +713,24 @@
   /* ============================================================
    * 国家队
    * ============================================================ */
+  function ntCoachPanel(s) {
+    const ov = E.getNationalCoachOverview(s);
+    let html = '<section class="panel nt-coach-panel"><div class="panel-head"><div><h3>国字号主教练任免</h3><p>男足国家队、女足、U23 国奥、U22 与 U20 国青各有独立主帅，均由主教练主导战术：正式主帅上任后，球队打法自动切换为他的足球理念，足协不能直接硬改；解雇后由代理教练组临时带队。教练市场覆盖自由名帅、国内联赛主帅与海外联赛主帅，全部由经纪公司代理对接。</p></div><div class="age-head-btns"><button class="btn btn-sm btn-primary" data-action="open-national-coach-market" data-team="senior">' + icon('users', 14) + ' 国字号教练市场（' + ov.market.length + ' 人）</button></div></div>';
+    html += '<div class="nt-coach-grid">' + ov.teams.map(function (t) {
+      const c = t.coach, ti = t.tactic, ag = t.agency;
+      const cStyle = c ? c.style : ti.style;
+      const tk = D.TACTICS[cStyle] || D.TACTICS.possession;
+      return '<article class="nt-coach-card ' + (t.interim ? 'is-interim' : '') + '" style="--tc:' + tk.color + ';--tcs:' + tk.soft + '">' +
+        '<div class="ntc-top"><span class="ntc-glyph">' + esc(t.def.glyph) + '</span><div class="ntc-title"><h4>' + esc(t.def.name) + '</h4><span>' + esc(t.def.desc) + '</span></div>' + (t.interim ? '<em class="ntc-tag interim">代理教练组</em>' : '<em class="ntc-tag">主教练主导</em>') + '</div>' +
+        '<div class="ntc-coach"><div class="ntc-name"><strong>' + esc(c ? c.name : '—') + '</strong>' + (c ? '<em>' + c.age + ' 岁 · ' + esc(c.origin || '教练') + ' · ' + esc(c.license || '') + '</em>' : '') + '</div><div class="ntc-quality"><span>综合</span><b>' + Math.round(c ? c.quality : 0) + '</b></div></div>' +
+        (c && c.interim ? '<div class="ntc-interim-note">' + icon('alert', 12) + ' 主帅空缺：代理教练组临时带队，沿用原打法，临场与训练质量有限，请尽快选聘正式主教练。</div>' : '') +
+        '<div class="ntc-tags"><span class="style-tag" style="--st:' + tk.color + ';--st-soft:' + tk.soft + '">主打 ' + esc(ti.styleName) + (c ? ' · 熟练 ' + Math.round(ti.coachMastery || 0) : '') + '</span><span class="ntc-fit">适配 <b>' + ti.fit + '%</b> · 战力 <b>' + (ti.bonus >= 0 ? '+' : '') + ti.bonus.toFixed(1) + '</b></span></div>' +
+        '<div class="ntc-agency">' + (ag ? icon('briefcase', 12) + ' 经纪公司：<b>' + esc(ag.name) + '</b> <em>' + esc(ag.type) + '</em>' : icon('briefcase', 12) + ' <span>足协代理教练组（无经纪合约）</span>') + '</div>' +
+        '<div class="ntc-foot"><span>合同：签字费 ' + (c ? (c.fee || 0).toFixed(1) : '—') + ' 亿 · 薪资 ' + (c ? (c.wage || 0).toFixed(2) : '—') + ' 亿/半年</span><div class="ntc-btns"><button type="button" class="btn btn-xs btn-outline" data-action="open-national-coach-market" data-team="' + t.key + '">' + (t.interim ? '选聘主帅' : '更换主帅') + '</button>' + (!t.interim ? '<button type="button" class="btn btn-xs btn-ghost" data-action="dismiss-national-coach" data-team="' + t.key + '">解雇主帅</button>' : '') + '</div></div>' +
+        '</article>';
+    }).join('') + '</div></section>';
+    return html;
+  }
   function viewNational(s) {
     const m = s.metrics, wcq = E.getWcqView(s), fifa = E.getFifaRank(s), asia = E.getAsiaRank(s);
     const teams = ['senior', 'women', 'u23', 'u22', 'u20', 'u19', 'u17', 'u15'];
@@ -724,11 +743,16 @@
     const squad = E.getNationalPool(s).sort(function (a, b) { return b.ovr - a.ovr; });
     const seniorTi = E.getTacticInfo(s, 'senior');
     const seniorCounts = E.getStyleCounts(s, 'senior');
+    const seniorCoach = (s.national && s.national.coaches && s.national.coaches.senior) || null;
+    const seniorLocked = !!(seniorCoach && !seniorCoach.interim);
     const youthNt = E.getYouthNtOverview ? E.getYouthNtOverview(s) : null;
     const youthResults = history.filter(function (r) { return E.isYouthResult ? E.isYouthResult(r) : false; });
 
     let html = '<div class="view view-national">';
     html += pageHead('NATIONAL TEAMS', '国家队与国字号', '成年队、女足、U23 国奥、U22、U20 国青、U19、U17 国少、U15 国少共用一条人才与风格链条。<br>各年龄段国字号与青训赛事的成绩，会直接计入任期考核与连任 / 参选结果。', '<div class="head-stat"><span>FIFA 排名</span><strong>第 ' + fifa + ' <small>位</small></strong></div><div class="head-stat"><span>亚洲排名</span><strong>第 ' + asia + ' <small>位</small></strong></div>');
+
+    // 国字号主教练任免（男足 / 女足 / U23 国奥 / U22 / U20 国青）
+    html += ntCoachPanel(s);
 
     // WCQ 路径卡
     html += '<section class="panel wcq-panel"><div class="panel-head"><div><h3>' + wcq.cycle + ' 世界杯预选赛征程</h3><p>' + esc(wcq.label) + ' · 赛历为游戏内简化版本</p></div><span class="wcq-flag ' + (wcq.qualified ? 'ok' : wcq.stage === 'eliminated' ? 'out' : 'live') + '">' + (wcq.qualified ? (wcq.played ? '已参赛' : '已晋级') : wcq.stage === 'eliminated' ? '已出局' : '进行中') + '</span></div>' +
@@ -738,14 +762,15 @@
       }).join('') + '</div>' +
       '<div class="wcq-note">' + (wcq.qualified ? '国足已拿到 ' + wcq.cycle + ' 世界杯入场券。' + (wcq.played ? '正赛已经打完，下一步是决定能否留下。' : '正赛将在后续阶段进行。') : wcq.stage === 'eliminated' ? '本轮周期已经结束。下一周期将从 36 强赛重新出发。' : '晋级路径：36 强赛 → 18 强赛 → 第四阶段 → 洲际附加赛 → 世界杯。') + '</div></section>';
 
-    // 国家队战术风格与选材
-    html += '<section class="panel style-lab-panel"><div class="panel-head"><div><h3>国家队战术风格与选材适配</h3><p>从八种流派中选择成年队主打打法。适配度 = 人才库中该流派球员的加权比重，直接加成国字号战力；你的人才库越多元，能打的牌就越多。</p></div><button class="link-btn" data-action="switch-tab" data-tab="overseas">留洋军团 ' + E.getOverseasSummary(s).count + ' 人 ' + icon('arrowRight', 13) + '</button></div>' +
+    // 国家队战术风格与选材（主教练主导；代理教练组期间可由足协临时选择）
+    html += '<section class="panel style-lab-panel"><div class="panel-head"><div><h3>国家队战术风格与选材适配</h3><p>' + (seniorLocked ? ('男足国家队由主教练<b>' + esc(seniorCoach.name) + '</b>主导战术，主打「' + esc(seniorTi.styleName) + '」。足协不能硬改主帅的足球理念；想换打法，请在国字号教练市场任命理念相符的主教练，或先解雇主帅。') : '当前由代理教练组带队，足协可以临时指定成年队主打打法（任命正式主教练后，打法将自动切换为主教练的足球理念）。') + ' 适配度 = 人才库中该流派球员的加权比重，直接加成国字号战力。</p></div><button class="link-btn" data-action="switch-tab" data-tab="overseas">留洋军团 ' + E.getOverseasSummary(s).count + ' 人 ' + icon('arrowRight', 13) + '</button></div>' +
       '<div class="style-lab-grid">' + D.TACTIC_ORDER.map(function (k) {
         const t = D.TACTICS[k]; const c = seniorCounts.counts[k];
-        const active = s.tactics.senior === k;
-        return '<button type="button" class="style-card ' + (active ? 'active' : '') + '" data-action="set-senior-style" data-style="' + k + '" style="--st:' + t.color + ';--st-soft:' + t.soft + '"><div class="style-card-top"><span class="style-glyph">' + esc(t.glyph) + '</span><div><strong>' + esc(t.name) + '</strong><span>人才 ' + c.count + ' 人 · 均能 ' + (c.count ? c.avg : '—') + '</span></div>' + (active ? '<span class="style-on">' + icon('check', 12) + ' 主打</span>' : '') + '</div><p>' + esc(t.desc) + '</p><div class="style-card-foot"><span>克制 ' + esc((t.beats || []).map(styleNameOf).join(' / ')) + '</span><span>流派适配 ' + c.count + ' 人</span></div></button>';
+        const active = seniorTi.style === k;
+        const lockedAttr = seniorLocked ? ' disabled' : ' data-action="set-senior-style" data-style="' + k + '"';
+        return '<button type="button" class="style-card ' + (active ? 'active' : '') + (seniorLocked && !active ? ' is-disabled' : '') + '"' + lockedAttr + ' style="--st:' + t.color + ';--st-soft:' + t.soft + '"><div class="style-card-top"><span class="style-glyph">' + esc(t.glyph) + '</span><div><strong>' + esc(t.name) + '</strong><span>人才 ' + c.count + ' 人 · 均能 ' + (c.count ? c.avg : '—') + '</span></div>' + (active ? '<span class="style-on">' + icon('check', 12) + ' 主打</span>' : '') + '</div><p>' + esc(t.desc) + '</p><div class="style-card-foot"><span>克制 ' + esc((t.beats || []).map(styleNameOf).join(' / ')) + '</span><span>流派适配 ' + c.count + ' 人</span></div></button>';
       }).join('') + '</div>' +
-      '<div class="style-lab-note">' + icon('info', 14) + ' 当前主打 <b>' + esc(seniorTi.styleName) + '</b>：适配 <b>' + seniorTi.fit + '%</b>（' + seniorTi.poolSize + ' 名候选，含国内与留洋军团），战力加成 <b class="' + (seniorTi.bonus >= 0 ? 'pos' : 'neg') + '">' + (seniorTi.bonus >= 0 ? '+' : '') + seniorTi.bonus.toFixed(1) + '</b>。U23 国奥、U22、U20 国青、U19、U17 国少、U15 国少沿用各年龄段主教练主导的打法（U17 / U19 等），可在“青训与体教”页任免主帅、设定青训理念。 <button type="button" class="link-btn" data-action="switch-tab" data-tab="youth">' + icon('users', 13) + ' 前往青训与体教 · 梯队主帅任免 ' + icon('arrowRight', 13) + '</button></div>' +
+      '<div class="style-lab-note">' + icon('info', 14) + (seniorLocked ? ' 主教练 <b>' + esc(seniorCoach.name) + '</b> 主导「' + esc(seniorTi.styleName) + '」' : ' 当前由代理教练组临时执教，主打 <b>' + esc(seniorTi.styleName) + '</b>') + '：适配 <b>' + seniorTi.fit + '%</b>（' + seniorTi.poolSize + ' 名候选，含国内与留洋军团），战力加成 <b class="' + (seniorTi.bonus >= 0 ? 'pos' : 'neg') + '">' + (seniorTi.bonus >= 0 ? '+' : '') + seniorTi.bonus.toFixed(1) + '</b>。U23 国奥、U22、U20 国青与女足同样由各自的主教练主导战术（在页面顶部“国字号主教练任免”中换帅）；U19、U17、U15 等青少年梯队由青训主帅主导，可在“青训与体教”页任免。<button type="button" class="link-btn" data-action="open-national-coach-market" data-team="senior">' + icon('users', 13) + ' 国字号教练市场 ' + icon('arrowRight', 13) + '</button></div>' +
       '</section>';
 
     // 各年龄段国字号与青训赛事
@@ -763,8 +788,8 @@
     // 梯队实力
     html += '<div class="team-grid">' + teams.map(function (t) {
       const tm = U.teamInfo(t), v = strength(t);
-      const ti = ['u15', 'u17', 'u19', 'u20', 'u22', 'u23'].indexOf(t) >= 0 ? E.getTacticInfo(s, t) : null;
-      const note = t === 'senior' ? ('世界第 ' + fifa + ' · 亚洲第 ' + asia + ' · ' + seniorTi.styleName + ' +' + seniorTi.bonus.toFixed(1)) : ti ? (ti.styleName + ' · 适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus.toFixed(1)) : '来自女足政策、青训质量与联赛环境';
+      const ti = ['women', 'u15', 'u17', 'u19', 'u20', 'u22', 'u23'].indexOf(t) >= 0 ? E.getTacticInfo(s, t) : null;
+      const note = t === 'senior' ? ('世界第 ' + fifa + ' · 亚洲第 ' + asia + ' · ' + seniorTi.styleName + ' ' + (seniorTi.bonus >= 0 ? '+' : '') + seniorTi.bonus.toFixed(1)) : ti ? ((ti.coachName ? ti.coachName + ' · ' : '') + ti.styleName + ' · 适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus.toFixed(1)) : '来自女足政策、青训质量与联赛环境';
       return '<div class="team-card ' + (t === 'senior' ? 'is-main' : '') + '"><div class="team-top"><span class="team-glyph">' + esc(tm.glyph) + '</span><div><strong>' + esc(tm.name) + '</strong><span>' + esc(note) + '</span></div></div><div class="team-value">' + v.toFixed(1) + '<small>/100</small></div><div class="bar ' + U.barTone(v) + '"><i style="width:' + clampPct(v) + '%"></i></div></div>';
     }).join('') + '</div>';
 

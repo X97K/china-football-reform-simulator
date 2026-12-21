@@ -80,7 +80,7 @@
       '<div class="landing-kicker">2026 起 · 每届四年（16 个季度）· 成绩续任 / 下课交棒或蛰伏 / 竞选回归 / 接班人</div>' +
       '<h1 class="landing-title">中国足球<br><em>改革模拟器</em></h1>' +
       '<p class="landing-lead">你被任命为中国足协主席。桌上摆着下滑的青训人口、欠薪的俱乐部、愤怒的球迷、虎视眈眈的资本与一份纪检信访线索。青训与体教、职业联赛、反腐治理、足球城、媒体监督、国家队——每一个决定，都会被这套系统记住。</p>' +
-      '<div class="landing-chips"><span>财务公平假账案（曼城式）</span><span>电话门操控比赛（尤文式）</span><span>球员涉赌链条 · 行业资本牵线</span><span>季度行动点 · 板块连动（细类行动 3—5 次）</span><span>成绩达标可连续执政 · 就任与参选必选成绩承诺</span><span>U15—U23 各年龄段国字号与中青赛 · 潍坊杯 · 熊猫杯 · U17/U20 世界杯影响连任</span><span>未达标下课：继任者可延续或推翻你的政策</span><span>转任相关部门蛰伏 / 竞选回归 / 培养接班人</span><span>U9—U19 六级梯队 · 主教练任免与青训理念</span><span>主教练主导战术 · 八大战术流派与循环相克</span><span>球员老化下滑 · 35—38 岁退役 · 罕见常青树与伤病退役</span><span>多座足球城 · 8 座城市 × 6 种定位</span><span>派系发动官媒与自媒体施压</span><span>足球网红与意见领袖生态（引流）</span><span>青训教练执照与研修体系</span><span>经纪人行业与球员代理</span><span>七大行业企业投资与产业招商</span><span>足协财务、贪腐博彩与权色钱权警示</span><span>粉丝效应与夜店绯闻风波</span><span>中超—中甲—中乙—中冠—业余升降级</span><span>' + D.OVERSEAS_LEAGUES.length + ' 个海外顶级与二级联赛</span></div>' +
+      '<div class="landing-chips"><span>财务公平假账案（曼城式）</span><span>电话门操控比赛（尤文式）</span><span>球员涉赌链条 · 行业资本牵线</span><span>季度行动点 · 板块连动（细类行动 3—5 次）</span><span>成绩达标可连续执政 · 就任与参选必选成绩承诺</span><span>U15—U23 各年龄段国字号与中青赛 · 潍坊杯 · 熊猫杯 · U17/U20 世界杯影响连任</span><span>未达标下课：继任者可延续或推翻你的政策</span><span>转任相关部门蛰伏 / 竞选回归 / 培养接班人</span><span>U9—U19 六级梯队 · 主教练任免与青训理念</span><span>国字号主帅任免（男足 / 女足 / 国奥 / U22 / U20）· 教练市场覆盖国内与海外联赛 · 经纪公司对接</span><span>主教练主导战术 · 八大战术流派与循环相克</span><span>球员老化下滑 · 35—38 岁退役 · 罕见常青树与伤病退役</span><span>多座足球城 · 8 座城市 × 6 种定位</span><span>派系发动官媒与自媒体施压</span><span>足球网红与意见领袖生态（引流）</span><span>青训教练执照与研修体系</span><span>经纪人行业与球员代理</span><span>七大行业企业投资与产业招商</span><span>足协财务、贪腐博彩与权色钱权警示</span><span>粉丝效应与夜店绯闻风波</span><span>中超—中甲—中乙—中冠—业余升降级</span><span>' + D.OVERSEAS_LEAGUES.length + ' 个海外顶级与二级联赛</span></div>' +
       '<div class="landing-refs"><span>制度参考</span><p>中国足协 · 英足总与 EPPP · 西甲 LCPD · 德国 50+1 · 法国青训 · 意甲青训 · 日本 J 联赛 · 韩国学缘足球 · 沙特 PIF · MLS 指定球员 · 巴西与阿根廷青训出口</p></div>' +
       '<div class="landing-stats"><div><strong>' + D.POLICIES.length + '</strong><span>项改革政策</span></div><div><strong>' + levels + '</strong><span>级改革台阶</span></div><div><strong>' + D.EVENTS.length + '</strong><span>个现实事件</span></div><div><strong>' + D.OVERSEAS_LEAGUES.length + '</strong><span>个海外联赛</span></div><div><strong>' + D.CITIES.length + '</strong><span>座候选城市</span></div></div>' +
       '<div class="landing-fine">现实题材策略模拟 · 含腐败、假球、兴奋剂等抽象叙事 · 无真实博彩功能 · 建议 18 岁以上</div>' +
@@ -638,7 +638,8 @@
     }).join('') + '</div>';
     if (gDef && curCoach) {
       const ti = E.getTacticInfo(state, 'age:' + group);
-      html += '<div class="cm-current"><span class="cm-cur-tag">现任</span><div><strong>' + esc(curCoach.name) + (curCoach.interim ? ' <em>代理教练组</em>' : '') + '</strong><span>' + (curCoach.interim ? '按足协理念临时带队，综合 ' + Math.round(curCoach.quality) : ('专长「' + esc(E.styleName(curCoach.style)) + '」 · 综合 ' + Math.round(curCoach.quality) + ' · 与当前球员适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus)) + '</span></div>' + (curCoach.interim ? '' : '<button type="button" class="btn btn-sm btn-outline" data-action="dismiss-coach" data-group="' + group + '">解雇主帅（解约金 ' + E.getCoachSeverance(curCoach).toFixed(1) + ' 亿）</button>') + '</div>';
+      const curAg = E.getCoachAgencyInfo ? E.getCoachAgencyInfo(curCoach) : null;
+      html += '<div class="cm-current"><span class="cm-cur-tag">现任</span><div><strong>' + esc(curCoach.name) + (curCoach.interim ? ' <em>代理教练组</em>' : '') + '</strong><span>' + (curCoach.interim ? '按足协理念临时带队，综合 ' + Math.round(curCoach.quality) : ('专长「' + esc(E.styleName(curCoach.style)) + '」 · 综合 ' + Math.round(curCoach.quality) + ' · 与当前球员适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus + (curAg ? ' · 经纪公司：' + esc(curAg.name) : ''))) + '</span></div>' + (curCoach.interim ? '' : '<button type="button" class="btn btn-sm btn-outline" data-action="dismiss-coach" data-group="' + group + '">解雇主帅（解约金 ' + E.getCoachSeverance(curCoach).toFixed(1) + ' 亿）</button>') + '</div>';
     }
     html += '<div class="filter-bar cm-filters">' + [{ id: 'all', name: '全部教练' }, { id: 'aligned', name: '与足协理念一致' }].concat(D.TACTIC_ORDER.map(function (k) { return { id: k, name: D.TACTICS[k].name }; })).map(function (f) {
       return '<button type="button" class="filter-pill ' + (filter === f.id ? 'active' : '') + '" data-action="coach-filter" data-filter="' + f.id + '">' + esc(f.name) + '</button>';
@@ -653,11 +654,55 @@
         '<p class="cm-note">' + esc(c.note) + '</p>' +
         '<div class="cm-tags"><span class="style-tag" style="--st:' + D.TACTICS[c.style].color + ';--st-soft:' + D.TACTICS[c.style].soft + '">主打 ' + esc(E.styleName(c.style)) + ' ' + Math.round(c.mastery[c.style] || 0) + '</span><span class="style-tag" style="--st:' + D.TACTICS[c.secondaryStyle].color + ';--st-soft:' + D.TACTICS[c.secondaryStyle].soft + '">副修 ' + esc(E.styleName(c.secondaryStyle)) + ' ' + Math.round(c.mastery[c.secondaryStyle] || 0) + '</span></div>' +
         '<div class="cm-attrs"><span>战术 <b>' + Math.round(c.attrs.tactical) + '</b></span><span>育才 <b>' + Math.round(c.attrs.youthDev) + '</b></span><span>沟通 <b>' + Math.round(c.attrs.communication) + '</b></span><span>体能 <b>' + Math.round(c.attrs.fitness) + '</b></span><span>门将 <b>' + Math.round(c.attrs.gk) + '</b></span></div>' +
+        (x.agency ? '<div class="cm-agency">' + icon('briefcase', 12) + ' 经纪公司：<b>' + esc(x.agency.name) + '</b> <em>' + esc(x.agency.type) + '</em>（签约与解约均由经纪公司对接）</div>' : '') +
         (fit ? '<div class="cm-fit ' + (fit.bonus >= 4 ? 'great' : fit.bonus >= 2 ? 'good' : fit.bonus >= 0 ? 'mid' : 'low') + '">对 ' + esc(gDef ? gDef.name : '') + ' 当前球员：适配 <b>' + fit.fit + '%</b> · 预计战力 <b>' + (fit.bonus >= 0 ? '+' : '') + fit.bonus + '</b>' + (fit.fit >= 55 ? ' <em>他的战术很适合这批孩子</em>' : '') + '</div>' : '') +
         '<div class="cm-foot"><span>签字补偿金 <b>' + x.fee.toFixed(1) + ' 亿</b>' + (sever > 0 ? ' + 原主帅解约金 ' + sever.toFixed(1) + ' 亿' : '') + ' · 合计 <b>' + totalCost.toFixed(1) + ' 亿</b></span>' + (st ? (st.ok ? '<button type="button" class="btn btn-sm btn-dark" data-action="appoint-coach" data-group="' + group + '" data-id="' + x.id + '">任命为主帅' + (st.apCost === 0 ? '（顺势）' : ' · 1 AP') + '</button>' : '<button type="button" class="btn btn-sm btn-disabled" disabled>暂不可任命</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>') : '<button type="button" class="btn btn-sm btn-outline" data-action="open-coach-market" data-group="u15">选择年龄队</button>') + '</div></article>';
     }).join('') : '<div class="empty-block"><p>没有符合筛选条件的教练。可到青训页执行“教练研修营／外派赴欧研修”，或等待每个半年节点刷新教练市场。</p></div>') + '</div>';
     html += '<div class="modal-actions"><span class="foot-note">教练市场每半年刷新；被解雇或离任的主帅会回到市场。青训板块每季度首次行动消耗 1 行动点，同板块（含任免主帅）可顺势推进 3—5 次。</span><button type="button" class="btn btn-outline" data-action="close-modal">关闭</button></div>';
     return modalShell('coachMarket', html, { cls: 'modal-wide', closable: true });
+  }
+
+  /* 国字号主教练市场：自由名帅 / 国内联赛主帅 / 海外联赛主帅，全部由经纪公司代理 */
+  function renderNationalCoachMarketModal() {
+    const m = ui.modal || {};
+    const ov = E.getNationalCoachOverview(state);
+    const team = m.team || 'senior';
+    const tf = ov.teams.filter(function (x) { return x.key === team; })[0] || ov.teams[0];
+    const filter = m.filter || 'all';
+    let list = ov.market.slice();
+    if (filter === 'domestic') list = list.filter(function (x) { return x.marketSource === 'domestic'; });
+    else if (filter === 'overseas') list = list.filter(function (x) { return x.marketSource === 'overseas'; });
+    else if (filter === 'free') list = list.filter(function (x) { return x.marketSource === 'free'; });
+    list.sort(function (a, b) { return (b.fits[team].bonus - a.fits[team].bonus) || (b.quality - a.quality); });
+    const cur = tf.coach;
+    const sev = cur && !cur.interim ? Math.round(Math.max(0.3, (cur.fee || 1.5) * 0.5) * 10) / 10 : 0;
+    let html = '<div class="eval-head"><div class="eyebrow">NATIONAL COACH MARKET · 国字号主教练市场</div><h2 class="modal-title">为 ' + esc(tf.def.name) + ' 选择主教练</h2><p class="modal-sub">主教练主导战术：新帅上任后，' + esc(tf.def.name) + '的打法自动切换为他的足球理念，足协不能硬改。国字号教练市场汇集<b>自由名帅、国内联赛主帅与海外联赛主帅</b>，所有正式主教练都由经纪公司代理对接；挖角需支付签字补偿金（含海外俱乐部违约金 / 国内俱乐部放行补偿）与原主帅解约金。卡片上直接显示每位候选人对' + esc(tf.def.name) + '当前球员的<b>适配度 % 与预计战力</b>。</p></div>';
+    html += '<div class="filter-bar cm-group-pills"><span class="flabel">目标球队</span>' + ov.teams.map(function (t) {
+      return '<button type="button" class="filter-pill ' + (team === t.key ? 'active' : '') + '" data-action="national-coach-team" data-team="' + t.key + '">' + esc(t.def.name) + '</button>';
+    }).join('') + '</div>';
+    if (cur) {
+      const curAg = tf.agency;
+      html += '<div class="cm-current"><span class="cm-cur-tag">现任</span><div><strong>' + esc(cur.name) + (cur.interim ? ' <em>代理教练组</em>' : ' <em>' + esc(cur.origin || '') + '</em>') + '</strong><span>' + (cur.interim ? '代理教练组临时带队，沿用原打法，综合 ' + Math.round(cur.quality) : ('主打「' + esc(tf.tactic.styleName) + '」 · 综合 ' + Math.round(cur.quality) + ' · 适配 ' + tf.tactic.fit + '% · 战力 ' + (tf.tactic.bonus >= 0 ? '+' : '') + tf.tactic.bonus + ' · ' + (curAg ? '经纪公司：' + esc(curAg.name) : ''))) + '</span></div>' + (cur.interim ? '' : '<button type="button" class="btn btn-sm btn-outline" data-action="dismiss-national-coach" data-team="' + team + '">解雇主帅（解约金 ' + sev.toFixed(1) + ' 亿）</button>') + '</div>';
+    }
+    html += '<div class="filter-bar cm-filters"><span class="flabel">教练来源</span>' + [['all', '全部教练'], ['free', '自由名帅'], ['domestic', '国内联赛主帅'], ['overseas', '海外联赛主帅']].map(function (f) {
+      return '<button type="button" class="filter-pill ' + (filter === f[0] ? 'active' : '') + '" data-action="national-coach-filter" data-filter="' + f[0] + '">' + esc(f[1]) + '</button>';
+    }).join('') + '</div>';
+    html += '<div class="cm-grid">' + (list.length ? list.map(function (x) {
+      const c = x.coach; const fit = x.fits[team];
+      const st = E.getNationalCoachActionState(state, 'appoint', team, x.id);
+      const totalCost = Math.round(((x.fee || 0) + sev) * 10) / 10;
+      const srcCls = x.marketSource === 'overseas' ? 'overseas' : x.marketSource === 'domestic' ? 'domestic' : 'free';
+      return '<article class="cm-card is-nt ' + (fit.bonus >= 4 ? 'is-aligned' : '') + '"><div class="cm-top"><span class="cm-glyph" style="background:' + (fit.bonus >= 4 ? '#E7F1EB' : '#EFEBE0') + ';color:' + (fit.bonus >= 4 ? '#1F6B52' : '#14231D') + '">' + esc(c.name.slice(0, 1)) + '</span><div class="cm-title"><h4>' + esc(c.name) + ' <em>' + c.age + ' 岁 · ' + esc(c.origin) + '</em></h4><span>' + esc(c.license) + ' · 综合 <b>' + Math.round(x.quality) + '</b> · 薪资 ' + x.wage.toFixed(2) + ' 亿/半年</span></div><span class="coach-src-tag ' + srcCls + '">' + esc(x.marketSourceLabel || '自由教练') + '</span></div>' +
+        '<p class="cm-note">' + esc(c.note) + '</p>' +
+        '<div class="cm-from">' + icon('briefcase', 12) + ' ' + esc(x.fromClub || '自由教练') + '</div>' +
+        '<div class="cm-tags"><span class="style-tag" style="--st:' + D.TACTICS[c.style].color + ';--st-soft:' + D.TACTICS[c.style].soft + '">主打 ' + esc(E.styleName(c.style)) + ' ' + Math.round(c.mastery[c.style] || 0) + '</span><span class="style-tag" style="--st:' + D.TACTICS[c.secondaryStyle].color + ';--st-soft:' + D.TACTICS[c.secondaryStyle].soft + '">副修 ' + esc(E.styleName(c.secondaryStyle)) + ' ' + Math.round(c.mastery[c.secondaryStyle] || 0) + '</span></div>' +
+        '<div class="cm-attrs"><span>战术 <b>' + Math.round(c.attrs.tactical) + '</b></span><span>育才 <b>' + Math.round(c.attrs.youthDev) + '</b></span><span>沟通 <b>' + Math.round(c.attrs.communication) + '</b></span><span>体能 <b>' + Math.round(c.attrs.fitness) + '</b></span><span>门将 <b>' + Math.round(c.attrs.gk) + '</b></span></div>' +
+        (x.agency ? '<div class="cm-agency">' + icon('briefcase', 12) + ' 经纪公司：<b>' + esc(x.agency.name) + '</b> <em>' + esc(x.agency.type) + '</em>（签约由经纪公司对接）</div>' : '') +
+        '<div class="cm-fit ' + (fit.bonus >= 4 ? 'great' : fit.bonus >= 2 ? 'good' : fit.bonus >= 0 ? 'mid' : 'low') + '">对 ' + esc(tf.def.name) + ' 当前球员：适配 <b>' + fit.fit + '%</b> · 预计战力 <b>' + (fit.bonus >= 0 ? '+' : '') + fit.bonus + '</b>' + (fit.fit >= 55 ? ' <em>他的战术很适合这批球员</em>' : '') + '</div>' +
+        '<div class="cm-foot"><span>签字补偿金 <b>' + x.fee.toFixed(1) + ' 亿</b>' + (sev > 0 ? ' + 原主帅解约金 ' + sev.toFixed(1) + ' 亿' : '') + ' · 合计 <b>' + totalCost.toFixed(1) + ' 亿</b></span>' + (st.ok ? '<button type="button" class="btn btn-sm btn-dark" data-action="appoint-national-coach" data-team="' + team + '" data-id="' + x.id + '">任命为主帅' + (st.apCost === 0 ? '（顺势）' : ' · 1 AP') + '</button>' : '<button type="button" class="btn btn-sm btn-disabled" disabled>暂不可任命</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>') + '</div></article>';
+    }).join('') : '<div class="empty-block"><p>没有符合筛选条件的教练。可切换来源或目标球队查看其他候选人。</p></div>') + '</div>';
+    html += '<div class="modal-actions"><span class="foot-note">国字号主教练属“国家队与国字号”板块：每季度首次行动消耗 1 行动点，同板块顺势推进不额外扣点（每季度同一球队最多 2 次任免）。主教练薪资计入国家队预算。</span><button type="button" class="btn btn-outline" data-action="close-modal">关闭</button></div>';
+    return modalShell('nationalCoachMarket', html, { cls: 'modal-wide', closable: true });
   }
 
   function renderProcessing() {
@@ -683,6 +728,7 @@
     else if (m.type === 'confirmEnd') content = renderConfirmEnd();
     else if (m.type === 'confirmCity') content = renderConfirmCity();
     else if (m.type === 'coachMarket') content = renderCoachMarketModal();
+    else if (m.type === 'nationalCoachMarket') content = renderNationalCoachMarketModal();
     else if (m.type === 'confirmNew') content = modalShell('confirm', '<div class="modal-topline"><span class="src-tag">重新开始</span></div><h2 class="modal-title">放弃当前任期？</h2><p class="modal-sub">当前自动存档与全部任期进度将被清除，此操作无法撤销。</p><div class="modal-actions"><button type="button" class="btn btn-outline" data-action="close-modal">保留进度</button><button type="button" class="btn btn-danger btn-lg" data-action="confirm-new-game">确认重新开始</button></div>', { closable: true });
     else if (m.type === 'processing') content = renderProcessing();
     root.innerHTML = content;
@@ -794,6 +840,33 @@
         const res = E.setYouthPhilosophy(state, el.dataset.style);
         if (!res.ok) { showToast(res.reason || '无法调整青训理念', 'error'); return; }
         showToast(res.message, res.changed ? 'success' : 'info', 4600);
+        afterStateChange({ keepScroll: true }); break;
+      }
+      case 'open-national-coach-market': {
+        ui.modal = { type: 'nationalCoachMarket', team: el.dataset.team || 'senior', filter: 'all' }; renderModal(); break;
+      }
+      case 'national-coach-team': {
+        if (ui.modal && ui.modal.type === 'nationalCoachMarket') { ui.modal.team = el.dataset.team || 'senior'; renderModal(); }
+        break;
+      }
+      case 'national-coach-filter': {
+        if (ui.modal && ui.modal.type === 'nationalCoachMarket') { ui.modal.filter = el.dataset.filter || 'all'; renderModal(); }
+        break;
+      }
+      case 'appoint-national-coach': {
+        const team = el.dataset.team || (ui.modal && ui.modal.team);
+        const res = E.appointNationalCoach(state, team, el.dataset.id);
+        if (!res.ok) { showToast(res.reason || '无法任命主教练', 'error', 4600); return; }
+        showToast(res.message, 'success', 5600); toastAchievements(res.newAchievements);
+        ui.modal = { type: 'nationalCoachMarket', team: team, filter: (ui.modal && ui.modal.filter) || 'all' };
+        afterStateChange({ keepScroll: true }); renderModal(); break;
+      }
+      case 'dismiss-national-coach': {
+        const team = el.dataset.team || (ui.modal && ui.modal.team);
+        const res = E.dismissNationalCoach(state, team);
+        if (!res.ok) { showToast(res.reason || '无法解雇主教练', 'error', 4600); return; }
+        showToast(res.message, 'info', 5200); toastAchievements(res.newAchievements);
+        if (ui.modal && ui.modal.type === 'nationalCoachMarket') { ui.modal.team = team || ui.modal.team; renderModal(); }
         afterStateChange({ keepScroll: true }); break;
       }
       case 'open-coach-market': {

@@ -138,6 +138,40 @@
   };
 
   /* ============================================================
+   * 国字号主教练（男足 / 女足 / U23 国奥 / U22 / U20 国青）
+   * 与青训梯队主帅一样由主教练主导战术；所有主教练均由经纪公司代理对接
+   * ============================================================ */
+  const NATIONAL_COACH_TEAMS = [
+    { key: 'senior', name: '男足国家队', short: '男足', glyph: '国', desc: '成年男足国家队主帅，主导国家队战术打法，直接影响世预赛与亚洲杯成绩。' },
+    { key: 'women', name: '女足国家队', short: '女足', glyph: '女', desc: '女足国家队主帅，主导女足打法与亚洲杯、世界杯、奥运预选赛备战。' },
+    { key: 'u23', name: 'U23 国奥', short: '国奥', glyph: '奥', desc: 'U23 国奥主帅，带队参加 U23 亚洲杯暨奥运预选赛与亚运会。' },
+    { key: 'u22', name: 'U22 国家队', short: 'U22', glyph: '22', desc: 'U22 国家队主帅，带队参加熊猫杯等国际青年邀请赛。' },
+    { key: 'u20', name: 'U20 国青', short: 'U20', glyph: '20', desc: 'U20 国青主帅，带队冲击 U20 亚洲杯与 FIFA U20 世界杯。' }
+  ];
+  const NT_INITIAL_COACHES = {
+    senior: { coachId: 'c_nt_shen', name: '沈铁生', age: 54, origin: '本土名帅', style: 'counter', secondaryStyle: 'direct', attrs: { tactical: 62, youthDev: 42, communication: 58, fitness: 54, gk: 40 }, fee: 3.0, wage: 1.05, agencyId: 'zhongyuan', note: '本土老牌名帅，执教风格务实稳健，擅长低位防守与快速反击；在大赛压力下敢于承担。' },
+    women: { coachId: 'c_nt_song', name: '宋慧敏', age: 47, origin: '女足名帅', style: 'possession', secondaryStyle: 'wings', attrs: { tactical: 60, youthDev: 52, communication: 62, fitness: 46, gk: 40 }, fee: 2.4, wage: 0.85, agencyId: 'future', note: '女足功勋教练，重视技术细节与团队氛围，善于在大赛中稳定军心。' },
+    u23: { coachId: 'c_nt_shao', name: '邵国栋', age: 49, origin: '退役国脚', style: 'press', secondaryStyle: 'vertical', attrs: { tactical: 58, youthDev: 55, communication: 56, fitness: 54, gk: 40 }, fee: 2.0, wage: 0.7, agencyId: 'star', note: '前国脚后腰，推崇高位压迫与快速反抢，熟悉国奥年龄段球员特点。' },
+    u22: { coachId: 'c_nt_gu', name: '顾振华', age: 44, origin: '学院派', style: 'possession', secondaryStyle: 'press', attrs: { tactical: 57, youthDev: 58, communication: 52, fitness: 50, gk: 40 }, fee: 1.8, wage: 0.6, agencyId: 'campus', note: '学院派少帅，强调控球与位置轮转，善于把年轻球员嵌入体系。' },
+    u20: { coachId: 'c_nt_feng', name: '冯志远', age: 46, origin: '留洋少帅', style: 'vertical', secondaryStyle: 'possession', attrs: { tactical: 56, youthDev: 60, communication: 52, fitness: 54, gk: 38 }, fee: 1.8, wage: 0.6, agencyId: 'returnee', note: '留欧归来的少壮派，主打夺回球权后的纵向直插，重视 U20 国青的国际化比赛经验。' }
+  };
+  const NATIONAL_COACH_CANDIDATES = [
+    { id: 'c_nt_he', name: '何长风', age: 52, origin: '本土名帅', style: 'counter', secondaryStyle: 'direct', attrs: { tactical: 63, youthDev: 44, communication: 56, fitness: 54, gk: 40 }, fee: 4.2, wage: 1.4, agencyId: 'zhongyuan', marketSource: 'free', fromClub: '自由教练', note: '两次率队夺得国内杯赛冠军的实用派名帅，防守反击体系成熟，临场调整果断。' },
+    { id: 'c_nt_wu', name: '吴铁军', age: 50, origin: '中超冠军主帅', style: 'press', secondaryStyle: 'vertical', attrs: { tactical: 64, youthDev: 46, communication: 55, fitness: 56, gk: 40 }, fee: 4.8, wage: 1.5, agencyId: 'speed', marketSource: 'domestic', fromClub: '中超 · 上海潮汐', note: '国内联赛当红主帅，高位压迫与转换进攻独树一帜；若要挖人需支付俱乐部放行补偿。' },
+    { id: 'c_nt_chen', name: '陈国安', age: 53, origin: '中超名帅', style: 'possession', secondaryStyle: 'total', attrs: { tactical: 61, youthDev: 50, communication: 54, fitness: 49, gk: 38 }, fee: 4.0, wage: 1.3, agencyId: 'star', marketSource: 'domestic', fromClub: '中超 · 北京御林', note: '传控体系的坚定执行者，擅长在强强对话中控制节奏，但需要时间灌输理念。' },
+    { id: 'c_nt_zheng', name: '郑海涛', age: 46, origin: '中超少帅', style: 'vertical', secondaryStyle: 'wings', attrs: { tactical: 59, youthDev: 56, communication: 52, fitness: 55, gk: 38 }, fee: 3.4, wage: 1.1, agencyId: 'jinyuan', marketSource: 'domestic', fromClub: '中超 · 成都锦城', note: '中超新生代教练代表，强调速度与纵深，善于激活年轻攻击手。' },
+    { id: 'c_nt_carlos', name: '卡洛斯·门德斯', age: 51, origin: '海外联赛主帅', style: 'possession', secondaryStyle: 'press', attrs: { tactical: 68, youthDev: 52, communication: 54, fitness: 50, gk: 42 }, fee: 6.2, wage: 1.9, agencyId: 'star', marketSource: 'overseas', fromClub: '西班牙联赛俱乐部', note: '伊比利亚半岛体系教练，传控与反抢训练细致，自带完整助教团队；适应亚洲足球需要周期。' },
+    { id: 'c_nt_andre', name: '安德烈·科瓦奇', age: 48, origin: '海外联赛主帅', style: 'press', secondaryStyle: 'direct', attrs: { tactical: 66, youthDev: 54, communication: 52, fitness: 58, gk: 42 }, fee: 5.6, wage: 1.7, agencyId: 'returnee', marketSource: 'overseas', fromClub: '德国联赛俱乐部', note: '德式高位压迫与体能训练专家，要求严格、执行力强，能迅速提升球队跑动强度。' },
+    { id: 'c_nt_kenji', name: '小林健太', age: 49, origin: '海外联赛主帅', style: 'wings', secondaryStyle: 'possession', attrs: { tactical: 63, youthDev: 58, communication: 50, fitness: 54, gk: 40 }, fee: 4.6, wage: 1.4, agencyId: 'speed', marketSource: 'overseas', fromClub: '日本 J1 联赛俱乐部', note: 'J 联赛技术流主帅，擅长边路宽度与细腻传切，熟悉东亚足球环境。' },
+    { id: 'c_nt_paulo', name: '保罗·费雷拉', age: 54, origin: '海外联赛主帅', style: 'counter', secondaryStyle: 'vertical', attrs: { tactical: 65, youthDev: 48, communication: 55, fitness: 52, gk: 40 }, fee: 5.2, wage: 1.6, agencyId: 'star', marketSource: 'overseas', fromClub: '葡萄牙联赛俱乐部', note: '葡式防反大师，以弱胜强经验丰富，擅长针对淘汰赛制定务实战术。' },
+    { id: 'c_nt_lan', name: '林岚', age: 45, origin: '女足名帅', style: 'wings', secondaryStyle: 'press', attrs: { tactical: 60, youthDev: 56, communication: 64, fitness: 46, gk: 40 }, fee: 3.2, wage: 1.0, agencyId: 'future', marketSource: 'free', fromClub: '自由教练', note: '女足青训与成年队双栖教练，重视边路速度与团队沟通，长期跟踪女足国脚状态。' },
+    { id: 'c_nt_lee', name: '李承勋', age: 47, origin: '海外联赛主帅', style: 'total', secondaryStyle: 'press', attrs: { tactical: 62, youthDev: 55, communication: 53, fitness: 56, gk: 40 }, fee: 4.4, wage: 1.35, agencyId: 'returnee', marketSource: 'overseas', fromClub: '韩国 K1 联赛俱乐部', note: '韩式全攻全守教练，训练强度高、纪律严明，重视体能与位置轮转。' }
+  ];
+  if (!D.NATIONAL_COACH_TEAMS) D.NATIONAL_COACH_TEAMS = NATIONAL_COACH_TEAMS;
+  if (!D.NT_INITIAL_COACHES) D.NT_INITIAL_COACHES = NT_INITIAL_COACHES;
+  if (!D.NATIONAL_COACH_CANDIDATES) D.NATIONAL_COACH_CANDIDATES = NATIONAL_COACH_CANDIDATES;
+
+  /* ============================================================
    * 四、足球网红与意见领袖（虚构账号）
    *   他们不一定“错误引导”：多数人真心爱国足、希望中国足球进步，
    *   只是表达方式不同——有的理性拆解，有的吐槽，有的靠流量带更多人看球。
