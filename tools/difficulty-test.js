@@ -12,28 +12,28 @@ const V = global.CFR_VIEWS;
 function assert(c, m) { if (!c) throw new Error('ASSERT FAIL: ' + m); }
 function res(s) { let g = 0; while (s.events.pending.length && g++ < 30) { const r = E.resolveEventChoice(s, 0); if (!r.ok) s.events.pending.shift(); } }
 
-// 1) 合作包装：正面描述、无风险提示、无危险词
-const badWords = ['风险', '证据', '后果', '落马', '警示', '贿赂', '回扣', '权色', '赌球', '博彩', '调查', '纪委', '纪检', '追查', '违法', '寻租', '围猎', '隐秘'];
+// 1) 廉政警示：权力寻租不再被包装成只展示好处的“合作机会”，而是明确标注性质、风险、证据与后果
 E.CORRUPTION_ACTS.forEach(function (a) {
   const cov = E.getCorruptionCover(a);
+  assert(a.name && a.desc, 'real act name/desc exists ' + a.id);
   assert(cov.name && cov.desc, 'cover exists ' + a.id);
-  badWords.forEach(function (w) { assert(cov.name.indexOf(w) < 0 && cov.desc.indexOf(w) < 0, a.id + ' cover contains bad word ' + w); });
-  assert((a.eligibleSectors || []).indexOf('soe') < 0, a.id + ' should exclude soe');
+  if (a.scope === 'enterprise') assert((a.eligibleSectors || []).indexOf('soe') < 0, a.id + ' should exclude soe');
 });
 const s = E.createInitialState('standard'); res(s);
 const finHtml = V.finance(s, {});
-assert(finHtml.indexOf('社会资源与合作机会') >= 0, 'finance positive panel');
-assert(finHtml.indexOf('被调查概率') < 0 && finHtml.indexOf('隐秘收益') < 0 && finHtml.indexOf('伸手') < 0 && finHtml.indexOf('廉政风险') < 0, 'finance page hides risk/corruption warnings');
-assert(finHtml.indexOf('了解合作') >= 0, 'card positive CTA');
+assert(finHtml.indexOf('廉政警示') >= 0 && finHtml.indexOf('权力寻租：贪腐、赌球博彩与权色钱权交易') >= 0, 'finance integrity warning panel');
+assert(finHtml.indexOf('被调查概率') >= 0 && finHtml.indexOf('隐秘收益') >= 0 && finHtml.indexOf('可能留下的证据') >= 0 && finHtml.indexOf('了解后果 · 伸手') >= 0, 'finance page shows risk/evidence/warning');
+assert(finHtml.indexOf('了解合作') < 0, 'old cover CTA removed');
 const govHtml = V.governance(s, {});
-// 界面不再展示派系阻抗数值或任何风险档案提示，阻抗仍在引擎内计算
+// 派系界面仍不展示派系阻抗数值或风险档案提示，阻抗仍在引擎内计算
 assert(govHtml.indexOf('派系阻抗') < 0 && govHtml.indexOf('风险档案') < 0 && govHtml.indexOf('被调查概率') < 0, 'governance hides resistance/risk hints');
 
-// 2) 达成合作：正面反馈，负面效果延后兑现
-s.ap = 3; const funds0 = s.funds;
+// 2) 伸手后的反馈：明确提示廉政风险、调查概率与证据，负面效果仍延后兑现
+s.ap = 5; const funds0 = s.funds;
 const r1 = E.commitCorruption(s, 'kickback');
 assert(r1.ok, 'commit ok');
-assert(r1.message.indexOf('廉政风险') < 0 && r1.message.indexOf('调查') < 0 && r1.message.indexOf('证据') < 0, 'positive toast: ' + r1.message);
+assert(r1.message.indexOf('廉政风险') >= 0 && r1.message.indexOf('调查') >= 0 && r1.message.indexOf('证据') >= 0, 'warning toast: ' + r1.message);
+assert(r1.tone === 'neg', 'commit corruption returns warning tone');
 assert(s.funds > funds0, 'funds increased immediately');
 const act0 = s.corruption.acts[0];
 assert(act0.deferred && act0.deferred.integrity < 0, 'negative effects deferred');

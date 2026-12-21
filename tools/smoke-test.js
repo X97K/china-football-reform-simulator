@@ -21,12 +21,12 @@ assert(E.getCityList(s).length === 0, 'city list empty');
 resolveAllEvents(s);
 
 // 1) 季度推进 & 板块连动
-assert(s.ap === 3, 'initial ap 3');
+assert(s.ap === 5, 'initial ap 5');
 // 买一项政策
 const pol = D.POLICIES.filter(p => p.id === 'campus_football')[0];
 const buy = E.buyPolicy(s, 'campus_football');
 assert(buy.ok, 'buy policy: ' + buy.reason);
-assert(s.ap === 2, 'ap after policy 2');
+assert(s.ap === 4, 'ap after policy 4');
 // 同一板块（youth）连续执行多个细类行动：首次 1AP，后续 0AP，受板块上限约束
 const a1 = E.performAction(s, 'edu_meeting');
 assert(a1.ok && a1.apCost === 1, 'first youth action costs 1AP: ' + JSON.stringify(a1));
@@ -42,7 +42,7 @@ console.log('youth cat cap state:', stLimit.ok, stLimit.reason, 'catUsed', stLim
 // 2) 教练任免与主教练主导（先推进一个季度重置本季度板块次数与行动点）
 resolveAllEvents(s);
 const repQ1 = E.advanceTurn(s);
-assert(repQ1 && s.quarter === 1 && s.ap === 3 && !s.flags.categoryUsage.youth, 'advance to Q2 resets ap/cats');
+assert(repQ1 && s.quarter === 1 && s.ap >= 5 && !s.flags.categoryUsage.youth, 'advance to Q2 resets ap/cats');
 const ov = E.getYouthCoachOverview(s);
 assert(ov.market.length >= 8, 'market has candidates');
 const cand = ov.market[0];

@@ -278,7 +278,7 @@
       const it = rb.items.filter(function (x) { return x.title === title; })[0];
       if (it) it.text = text;
     };
-    patchItem('回合与行动点', '每个季度是一个行动窗口：游戏按“推进季度”推进，基础行动点 3 点/季度，在季度结束时重置。重大政策改革每级消耗 1 点行动点；除政策外，特别行动按板块（企业与投资、留洋与海外、足球城、青训与教练、媒体、治理、经纪、联赛）执行“板块连动”：同一季度内首次执行某板块的细类行动消耗 1 点行动点，后续在同一板块内继续推进（如连续与多家企业洽谈、连续处理多项城市运营）不再额外扣行动点，但每个板块每季度最多执行 3—5 次（政策越完善、条件越好，上限越高）。财政、联赛与国家队赛历仍按半年（两个季度）结算一次，但每季度都会结算半个阶段的财政、政策趋势、舆论压力与网红热度。');
+    patchItem('回合与行动点', '每个季度是一个行动窗口：游戏按“推进季度”推进，基础行动点 5 点/季度（足协治理能力达到 65 后额外 +1 点），在季度结束时重置。重大政策改革每级消耗 1 点行动点；除政策外，特别行动按板块（企业与投资、留洋与海外、足球城、青训与教练、媒体、治理、经纪、联赛、俱乐部与转会、女足发展、法治与监督）执行“板块连动”：同一季度内首次执行某板块的细类行动消耗 1 点行动点，后续在同一板块内继续推进（如连续与多家企业洽谈、连续处理多项城市运营）不再额外扣行动点，但每个板块每季度最多执行 3—5 次（政策越完善、条件越好，上限越高）。财政、联赛与国家队赛历仍按半年（两个季度）结算一次，但每季度都会结算半个阶段的财政、政策趋势、舆论压力与网红热度。');
     patchItem('任期考核、部门蛰伏、竞选与接班人', '每届任期 4 年（8 个半年阶段、16 个季度），没有固定两届上限。每届结束进行任期考核：综合评分≥50、政治资本≥35、派系最低≥20，并在 6 项任期成绩（国字号突破、青训成果、联赛与清廉、体教与教练、商业与城市、改革里程碑）中至少达成 2 项，即可继续担任足协主席，开启下一届任期。未达标即“下课”：可以转任与你任内政策、行动或项目“息息相关”的足协部门蛰伏，也可以直接交棒给继任者。继任者有自己的施政倾向（延续、务实调整、选择性延续或推倒重来），上任后会逐项审查你留下的政策：有的继续推进，有的降级或直接推翻；代理主席在你蛰伏期间也会调整你留下的部分政策。每项被推翻的政策都会引发相应派系的反应与媒体讨论。转任部门期间，代理主席主政四年，你只能推动该部门相关政策与行动并积累部门答卷；对手任期结束后，可从 6 项承诺中选择 2 项参加足协主席选举，当选后重返主席岗位。任何任期节点或蛰伏期换届时，也可以培养接班人。每届任期结束或提前出局时，系统按 S（≥86）、A（≥74）、B（≥62）、C（≥50）、D（≥38）、E 六级给出历史评价与称号，并记录完整任期履历。');
     patchItem('六级年龄段梯队与选材数据库', '青训梯队按 U9（8—9 岁）、U11（10—11 岁）、U13（12—14 岁）、U15（15—16 岁）、U17（17—18 岁）、U19（19—21 岁）六个年龄段持续培养；开局共 48 名梯队球员（每年龄段 8 人），每人都带年龄、位置、俱乐部青训学院、战术流派标签、能力、潜力与技术特点。梯队每半年成长一次、每半年升龄；U19 中达标者晋升一线队并进入国家队考察名单，其余球员可被选送留洋；年龄满 23 岁仍未晋升者退出梯队。16 家中超俱乐部青训学院各有战术传统，U9／U11 新苗按青训学院等级加权补充，保证各流派持续有新鲜血液。');
     patchItem('足球城项目', '足球城不再只能建一座：足球城是多个可并行的城市项目，每座城市最多落地一个项目，基础可同时推进 2 座，实施“全国足球重点城市”等政策后可扩展到最多 5 座。每座足球城可从 8 座虚构城市与 6 种定位中选择：青训基地型、赛事文旅型、全民足球型、大赛之都型、校园足球型、足球产业型。项目分规划（1 个半年阶段）、建设（2 个半年阶段）、运营与成熟四个阶段，不同定位有不同投资、收益结构、运营期每半年持续加成与风险；运营质量、城市真实性与品牌共同决定游客、就业、税收与“形象工程”风险。只建不运营，同样会遭到媒体与市民反噬。');
@@ -742,6 +742,178 @@
     EXTRA_EVENTS.forEach(function (ev) {
       if (!D.EVENTS.some(function (x) { return x.id === ev.id; })) D.EVENTS.push(ev);
     });
+  }
+
+  /* ============================================================
+   * 十、P0 扩展：俱乐部经营与转会、女足、裁判、治理法治、预防廉政、退役职业
+   * ============================================================ */
+  if (!D.POLICIES.some(function (p) { return p.id === 'governance_reform'; })) {
+    D.POLICIES.push({
+      id: 'governance_reform', domain: 'governance', glyph: '治', name: '足协治理现代化与管办分离',
+      refs: ['《中国足球协会章程》', '社团法人治理', '职业联盟', '体育仲裁'],
+      desc: '把足协从“一个人说了算”变成“制度说了算”：会员代表大会与执委会规范运行，管办分离、职业联盟独立运营，纪律与仲裁独立，社会监督有渠道。',
+      levels: [
+        { name: '会员代表大会与执委会规范', cost: 6, ap: 1, upkeep: 1, effects: { integrity: 0.9, mediaOfficial: 0.5, political: 0.3 }, factions: { grassroots: 1, edu: 1, local: -1, bureau: -1 } },
+        { name: '管办分离与职业联盟', cost: 11, ap: 1, upkeep: 2, effects: { leagueHealth: 1.2, commercial: 1.0, fanTrust: 0.6, integrity: 0.3 }, factions: { capital: 1, media: 1, bureau: -2, local: -1 } },
+        { name: '独立纪律仲裁与社会监督', cost: 15, ap: 1, upkeep: 2, effects: { integrity: 1.6, fanTrust: 0.8, mediaSelf: 0.8, risk: -2 }, factions: { media: 2, grassroots: 1, players: 1, bureau: -2 } }
+      ]
+    });
+  }
+
+  const P0_ACTIONS = {
+    /* ---------- 俱乐部与转会 ---------- */
+    club_license_audit: {
+      id: 'club_license_audit', name: '俱乐部准入与欠薪清欠核查', ap: 1, cost: 1.2, section: 'clubs', glyph: '审',
+      desc: '按准入标准逐家核查俱乐部欠薪、社保与债务，对欠薪俱乐部限期清欠、扣分或取消准入，保护球员与联赛信用。',
+      effects: { leagueHealth: 0.8, integrity: 0.4, fanTrust: 0.5, players: 0.6 }, special: 'p0', maxPerQuarter: 1
+    },
+    club_finance_audit: {
+      id: 'club_finance_audit', name: '财务公平、工资帽与奢侈税审查', ap: 1, cost: 1.0, section: 'clubs', glyph: '财',
+      desc: '审查俱乐部收支与关联交易，执行工资帽与奢侈税，超出限额的投入按比例征收调节费进入青训与联赛基金。',
+      effects: { leagueHealth: 0.9, integrity: 0.6, commercial: 0.4, mediaSelf: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    transfer_window_reform: {
+      id: 'transfer_window_reform', name: '转会窗规范与合同备案', ap: 1, cost: 0.8, section: 'clubs', glyph: '窗',
+      desc: '统一转会窗时间，要求合同、佣金与青训补偿通过注册系统备案，打击阴阳合同与未成年球员违规留洋。',
+      effects: { leagueHealth: 0.5, integrity: 0.5, youthQuality: 0.2, mediaOfficial: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    training_compensation: {
+      id: 'training_compensation', name: '青训补偿与联合机制落实', ap: 1, cost: 0.8, section: 'clubs', glyph: '补',
+      desc: '把转会费中的青训补偿与联合机制补偿真正拨付给培养俱乐部与青训中心，让愿意培养孩子的机构得到回报。',
+      effects: { youthQuality: 0.4, youthPop: 0.25, integrity: 0.3, grassroots: 0.5, edu: 0.4 }, special: 'p0', maxPerQuarter: 1
+    },
+    /* ---------- 女足发展 ---------- */
+    women_league_support: {
+      id: 'women_league_support', name: '女足联赛扶持与转播分成', ap: 1, cost: 1.0, section: 'women', glyph: '女',
+      desc: '为女超、女甲提供转播分成、赛程保障与主场运营补贴，让女足俱乐部活下来、联赛踢完整。',
+      effects: { womenStrength: 0.5, fanTrust: 0.4, mediaSelf: 0.4, commercial: 0.2, players: 0.4 }, special: 'p0', maxPerQuarter: 1
+    },
+    women_youth_centers: {
+      id: 'women_youth_centers', name: '女足青训中心与校园女足', ap: 1, cost: 1.2, section: 'women', glyph: '苗',
+      desc: '在重点城市与校园布点女足青训中心，建立 U13—U18 女足梯队与校园女足联赛，扩大女足选材面。',
+      effects: { womenStrength: 0.5, campusCoverage: 0.5, youthPop: 0.25, balance: 0.4, edu: 0.4 }, special: 'p0', maxPerQuarter: 1
+    },
+    women_overseas: {
+      id: 'women_overseas', name: '女足球员留洋计划', ap: 1, cost: 0.9, section: 'women', glyph: '洋',
+      desc: '选送有潜力的女足球员前往欧洲、北美与亚洲高水平联赛，提供语言、经纪与生活保障。',
+      reqPolicy: { women_football: 1 },
+      effects: { womenStrength: 0.5, commercial: 0.25, mediaSelf: 0.4, mediaOfficial: 0.2 }, special: 'p0', maxPerQuarter: 1
+    },
+    women_club_standard: {
+      id: 'women_club_standard', name: '女足俱乐部薪酬保障与准入', ap: 1, cost: 0.6, section: 'women', glyph: '标',
+      desc: '要求女足俱乐部签订最低薪酬保障与劳动合同，清理欠薪，并将其纳入职业联赛准入体系。',
+      reqPolicy: { women_football: 1 },
+      effects: { womenStrength: 0.3, integrity: 0.3, fanTrust: 0.3, players: 0.5 }, special: 'p0', maxPerQuarter: 1
+    },
+    /* ---------- 法治与监督：治理结构 ---------- */
+    member_congress: {
+      id: 'member_congress', name: '召开会员代表大会', ap: 1, cost: 0.8, section: 'law', glyph: '会',
+      desc: '按章程召开会员代表大会，让地方足协、俱乐部与会员单位对改革议程投票、提意见，提升足协合法性与社会信任。',
+      effects: { political: 1.5, mediaOfficial: 0.4, mediaSelf: 0.3, local: 0.6, grassroots: 0.4 }, special: 'p0', maxPerQuarter: 1
+    },
+    league_company: {
+      id: 'league_company', name: '推进职业联盟与中超公司治理', ap: 1, cost: 1.5, section: 'law', glyph: '盟',
+      desc: '把联赛运营权交给俱乐部共同持股的职业联盟与中超公司，足协专注监管与国家队，减少行政干预。',
+      reqPolicy: { governance_reform: 1 },
+      effects: { commercial: 0.6, leagueHealth: 0.5, mediaOfficial: 0.3, capital: 0.6 }, special: 'p0', maxPerQuarter: 1
+    },
+    union_talks: {
+      id: 'union_talks', name: '与球员工会开展集体协商', ap: 1, cost: 0.6, section: 'law', glyph: '工',
+      desc: '支持球员成立球员工会，就欠薪保障、赛程、转会与退役安置进行集体协商，签订集体协议。',
+      effects: { players: 1.2, fanTrust: 0.4, mediaSelf: 0.3, leagueHealth: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    independent_discipline: {
+      id: 'independent_discipline', name: '建立独立纪律与仲裁委员会', ap: 1, cost: 1.0, section: 'law', glyph: '纪',
+      desc: '设立由外部法律与体育专家组成的独立纪律委员会与仲裁委员会，实行听证、回避与申诉制度。',
+      reqPolicy: { governance_reform: 1 },
+      effects: { integrity: 0.8, fanTrust: 0.5, mediaSelf: 0.4, mediaOfficial: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    local_fa_reform: {
+      id: 'local_fa_reform', name: '地方足协会员协会改革', ap: 1, cost: 1.2, section: 'law', glyph: '地',
+      desc: '推动省市级足协与体育局脱钩、健全会员协会，把基层联赛、教练培训与场地运营真正落到地方。',
+      effects: { grassroots: 0.8, local: 0.5, campusCoverage: 0.35, mediaOfficial: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    /* ---------- 法治与监督：裁判体系 ---------- */
+    referee_pro: {
+      id: 'referee_pro', name: '裁判职业合同与培训', ap: 1, cost: 1.2, section: 'law', glyph: '哨',
+      desc: '与骨干裁判签订全职职业合同，开展体能与规则培训、国际交流，提高判罚稳定性与职业荣誉感。',
+      effects: { integrity: 0.5, fanTrust: 0.5, leagueHealth: 0.4, mediaSelf: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    referee_var: {
+      id: 'referee_var', name: 'VAR 全覆盖与公开评议', ap: 1, cost: 2.0, section: 'law', glyph: '视',
+      desc: '在所有职业联赛场次部署 VAR，公开关键判罚录音与裁判评议报告，减少重大错漏判。',
+      effects: { integrity: 0.4, fanTrust: 0.5, leagueHealth: 0.4, mediaOfficial: 0.2 }, special: 'p0', maxPerQuarter: 1
+    },
+    referee_review: {
+      id: 'referee_review', name: '裁判评议与错漏判追责', ap: 1, cost: 0.6, section: 'law', glyph: '评',
+      desc: '建立赛后裁判评议与错漏判问责机制，对重大失误暂停执法、公开说明，对涉嫌违纪违法的裁判移交调查。',
+      effects: { integrity: 0.5, fanTrust: 0.4, mediaSelf: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    /* ---------- 法治与监督：预防型廉政 ---------- */
+    integrity_declare: {
+      id: 'integrity_declare', name: '利益冲突申报与亲属回避', ap: 1, cost: 0.3, section: 'law', glyph: '报',
+      desc: '建立足协官员利益冲突申报、亲属经商办企业报告与回避制度，重大事项及时报告，把权力关进制度笼子。',
+      effects: { integrity: 0.6, mediaOfficial: 0.3, fanTrust: 0.2 }, special: 'p0', maxPerQuarter: 1
+    },
+    integrity_gift: {
+      id: 'integrity_gift', name: '礼品礼金登记与上交', ap: 1, cost: 0.2, section: 'law', glyph: '礼',
+      desc: '建立礼品礼金登记、上交与保管制度，杜绝以“咨询费”“推广费”“过节费”名义的利益输送。',
+      effects: { integrity: 0.4, mediaSelf: 0.2 }, special: 'p0', maxPerQuarter: 1
+    },
+    integrity_audit: {
+      id: 'integrity_audit', name: '重大事项报告与审计公开', ap: 1, cost: 0.8, section: 'law', glyph: '审',
+      desc: '定期公开足协与联赛公司账本、赞助合同与审计报告，接受媒体、球迷与社会监督。',
+      effects: { integrity: 0.6, fanTrust: 0.4, mediaOfficial: 0.4 }, special: 'p0', maxPerQuarter: 1
+    },
+    integrity_whistle: {
+      id: 'integrity_whistle', name: '举报核查与举报人保护', ap: 1, cost: 0.5, section: 'law', glyph: '举',
+      desc: '设立独立举报渠道与举报人保护制度，对纪检、审计与媒体移送的线索限期核查、反馈。',
+      effects: { integrity: 0.6, fanTrust: 0.3 }, special: 'p0', maxPerQuarter: 1
+    },
+    /* ---------- 退役球员转型 ---------- */
+    alumni_support: {
+      id: 'alumni_support', name: '退役球员转型帮扶计划', ap: 1, cost: 0.8, section: 'youth', glyph: '帮',
+      desc: '为退役球员提供教练执照培训、足协与俱乐部实习、媒体与职业规划课程，引导他们走上教练、管理、青训与公益岗位，远离赌球与灰色行业。',
+      effects: { players: 0.8, fanTrust: 0.5, mediaSelf: 0.4, youthQuality: 0.3 }, special: 'p0', maxPerQuarter: 1
+    }
+  };
+  Object.keys(P0_ACTIONS).forEach(function (k) { if (!D.ACTIONS[k]) D.ACTIONS[k] = P0_ACTIONS[k]; });
+
+  D.WOMEN_CLUBS = [
+    { id: 'w_sh', name: '上海潮汐女足', city: '上海', strength: 74, health: 82, style: 'possession', budget: 0.62 },
+    { id: 'w_bj', name: '北京御林女足', city: '北京', strength: 71, health: 80, style: 'press', budget: 0.56 },
+    { id: 'w_cd', name: '成都锦城女足', city: '成都', strength: 68, health: 74, style: 'wings', budget: 0.46 },
+    { id: 'w_wh', name: '武汉江城女足', city: '武汉', strength: 67, health: 70, style: 'vertical', budget: 0.42 },
+    { id: 'w_gz', name: '广州南粤女足', city: '广州', strength: 65, health: 72, style: 'counter', budget: 0.46 },
+    { id: 'w_jn', name: '济南泉城女足', city: '济南', strength: 64, health: 68, style: 'direct', budget: 0.36 },
+    { id: 'w_cc', name: '长春北国女足', city: '长春', strength: 63, health: 64, style: 'catenaccio', budget: 0.32 },
+    { id: 'w_dl', name: '大连海风女足', city: '大连', strength: 62, health: 62, style: 'wings', budget: 0.3 },
+    { id: 'w_nj', name: '江苏金陵女足', city: '南京', strength: 61, health: 66, style: 'possession', budget: 0.34 },
+    { id: 'w_hz', name: '浙江钱塘女足', city: '杭州', strength: 59, health: 64, style: 'total', budget: 0.3 },
+    { id: 'w_sz', name: '深圳鹏城女足', city: '深圳', strength: 58, health: 60, style: 'press', budget: 0.3 },
+    { id: 'w_xa', name: '西安长安女足', city: '西安', strength: 56, health: 60, style: 'counter', budget: 0.26 }
+  ];
+
+  D.RETIRE_CAREERS = {
+    fa_official: { id: 'fa_official', name: '足协成员', glyph: '协', color: '#1F6B52', soft: '#E7F1EB', tone: 'pos', desc: '进入足协技术部、青训部、国家队管理部或纪律委员会，从球员视角参与治理。', impact: '提升足协治理能力与青训/国家队管理专业性；高自律名宿还能降低廉政风险' },
+    head_coach: { id: 'head_coach', name: '主教练', glyph: '帅', color: '#255C8A', soft: '#E7EFF6', tone: 'pos', desc: '进入青训梯队或国字号教练市场，转型为职业主教练。', impact: '成为可任命的教练候选，主打其球员时代流派，适配度与成长潜力较高' },
+    youth_coach: { id: 'youth_coach', name: '青训教练', glyph: '育', color: '#2F7D5B', soft: '#E7F1EB', tone: 'pos', desc: '扎根梯队、青训学院或校园足球，从基层教练做起。', impact: '进入青训教练市场，持续提升青训质量与教练水平' },
+    influencer: { id: 'influencer', name: '足球网红 / 解说', glyph: '播', color: '#B4412B', soft: '#FBEAE6', tone: 'neu', desc: '转型自媒体解说、战术分析、青训探营或公益足球博主。', impact: '加入足球网红阵容，为联赛带来流量与商业价值，也可能提出尖锐批评' },
+    mcn_ambassador: { id: 'mcn_ambassador', name: '网红 / 直播带货代言人', glyph: '带', color: '#B4512B', soft: '#FBEAE6', tone: 'warn', desc: '签约 MCN 与直播机构，参与带货、综艺与商业代言。', impact: '带来短期商业曝光，但过度娱乐化会消耗球迷信任与自律形象' },
+    gambling_ambassador: { id: 'gambling_ambassador', name: '博彩平台代言人', glyph: '赌', color: '#9A3B2F', soft: '#F6E8E4', tone: 'neg', desc: '为境外博彩平台或地下盘口站台代言——看似来钱快，实则误入歧途、后患无穷。', impact: '持续损害清廉指数、官媒与球迷信任；合规收紧时可能被调查、叫停代言并追责' },
+    enterprise_rep: { id: 'enterprise_rep', name: '企业代表', glyph: '企', color: '#9C5A1E', soft: '#F6EDE2', tone: 'neu', desc: '进入体育、地产、电商、科技或能源企业，担任体育投资/品牌顾问或企业代表。', impact: '加深企业与足协的联系与合作意愿，但也需防范利益冲突' },
+    agency_rep: { id: 'agency_rep', name: '经纪人公司代表', glyph: '纪', color: '#5D478B', soft: '#EEEAF5', tone: 'neu', desc: '进入经纪公司，成为球员/教练代理人或高管；选择什么样的公司，决定带好还是带坏下一代球员。', impact: '影响经纪行业生态：正规公司带来规范，灰色中介可能把球员带偏' }
+  };
+
+  if (rb) {
+    const addP0Rule = function (item) { if (!rb.items.some(function (x) { return x.title === item.title; })) rb.items.push(item); };
+    addP0Rule({ title: '俱乐部经营、财务公平与准入清欠', text: '每家中超、中甲、中乙与中冠俱乐部都有独立账本：年度营收（联赛分成、转播分成、赞助、门票与地方支持）、工资总额、债务、股权结构与联赛准入状态。营收随联赛健康、商业价值、上座率、转播政策与城市品牌变化；工资随成绩竞争与引援压力变化。俱乐部收支缺口先由股东注资覆盖（国企/地产/外资覆盖比例较高，民企/会员制较低），剩余部分转为债务；债务过高或工资超过营收警戒线会出现欠薪、准入警告、扣分、取消资格甚至解散递补。政策「俱乐部治理与准入」各级分别对应欠薪清零、财务公平与工资帽、股权多元化；行动「俱乐部准入与欠薪清欠核查」「财务公平、工资帽与奢侈税审查」可直接清理欠薪、压降债务、征缴奢侈税与调节费进入青训与联赛基金。财务健康会反过来影响俱乐部健康度、联赛健康、清廉指数与球迷信任。', links: ['俱乐部名称中性化与限薪限投', '职业俱乐部梯队与青训补偿'] });
+    addP0Rule({ title: '转会与合同市场', text: '职业球员与留洋球员拥有合同剩余阶段、年薪、市场价值与违约金。每个半年阶段的转会窗结算：合同到期球员先进入续约谈判，未续约者成为自由身；自由球员可在窗口内与俱乐部签约；俱乐部之间可完成国内转会并支付转会费；符合条件的球员可留洋，留洋球员在合同到期或出场不足时也可能回归国内联赛；年轻球员以租借方式到低级别联赛锻炼。足协可获得的青训补偿、联合机制补偿与转会调节费计入青训与联赛基金，用于反哺青训。「转会窗规范与合同备案」「青训补偿与联合机制落实」两项行动与政策「经纪人行业治理」会影响转会合规、阴阳合同风险与未成年球员留洋保护；未满 18 岁球员留洋若未完成备案与保护审查，会产生舆论与清廉处罚。', links: ['职业俱乐部梯队与青训补偿', '经纪人公司与球员代理行业', '留洋与海外互动（顶级 + 二级）'] });
+    addP0Rule({ title: '女足联赛与女足青训', text: '女足不再只是一个“女足实力”数字：游戏内有 12 支女超俱乐部、女足球员池、女足国脚与海外留洋球员、女足青训中心与 8 名 U13—U17 女足苗子。女超联赛每半年进行单循环积分赛，年末产生冠军、金靴与赛季最佳；女足俱乐部拥有实力、健康度与预算，营收随女足政策、女足国家队成绩、商业价值与球迷信任变化。女足国家队实力由女超平均实力、顶尖女足球员能力、女足青训质量、青训中心数量、政策「女足振兴计划」与女足留洋人数共同驱动；如果长期不投入，女足实力会随世界女足整体进步而相对下滑，直接影响女足亚洲杯、世界杯与奥运预选赛成绩。行动包括联赛扶持、青训中心、女足留洋与女足俱乐部薪酬准入。', links: ['女足振兴计划', '留洋与海外青训'] });
+    addP0Rule({ title: '裁判与技术官员体系', text: '游戏内设有 20 名裁判员，分别具有国际级、国家级、预备国家级等级，以及职业/兼职身份、判罚准确率、廉洁度、公信力、执法场次、错漏判与停赛状态。每半年根据裁判水平、职业化比例、VAR 覆盖率与执法负荷估算重大错漏判数量，并影响球迷信任、联赛健康与媒体口碑；争议判罚会进入评议与追责流程。政策「裁判职业化与赛风赛纪」与行动「裁判职业合同与培训」「VAR 全覆盖与公开评议」「裁判评议与错漏判追责」共同提高职业裁判比例、判罚准确率与公信力；收受俱乐部好处操纵裁判选派属于腐败行为，一旦查实将触发贪腐落马警示结局。', links: ['反赌扫黑与足球反腐', '裁判职业化与赛风赛纪'] });
+    addP0Rule({ title: '治理法治、会员协会与集体协商', text: '足协不再只是主席一人决策：会员代表大会（合法性、席位、支持度）、执委会（独立性与监督）、职业联盟/中超公司（管办分离、独立运营与收入分配）、球员工会（成立、集体协议与谈判）、独立纪律委员会与仲裁委员会（独立性、效率、案件与申诉）、地方足协会员协会（活跃度、关系与改革进度）共同构成治理结构。政策「足协治理现代化与管办分离」与行动「召开会员代表大会」「推进职业联盟与中超公司治理」「与球员工会开展集体协商」「建立独立纪律与仲裁委员会」「地方足协会员协会改革」可提升治理能力、法治指数与制度制衡。治理能力达到 65 后，每季度基础行动点额外 +1，帮助足协在俱乐部、女足、裁判、青训、财务之间兼顾。', links: ['《中国足球协会章程》', '反赌扫黑与足球反腐'] });
+    addP0Rule({ title: '预防型廉政与合规监督', text: '为防止“只展示好处的合作机会”弱化警示，游戏把廉政机制分成两层：一层是事前的预防型合规——利益冲突申报与亲属回避、礼品礼金登记与上交、重大事项报告与审计公开、举报核查与举报人保护；另一层是事后的调查与追责——廉政风险、纪检核查、离任审计与贪腐落马结局。凡涉及权钱交易、权色交易、赌球博彩与权色围猎的选项都会明确标注真实性质、风险、可能留下的证据与后果，不再以“合作机会”掩盖风险。合规制度越健全，腐败被发现的概率越高、旧账越早被审计翻出；合规指数还影响清廉指数、外资与正规企业投资意愿。', links: ['反赌扫黑与足球反腐', '足协贪腐、赌球博彩与权色钱权交易'] });
+    addP0Rule({ title: '退役球员第二职业与转型', text: '球员退役不再只是进入“退役名宿”名单：系统会根据球员的能力、自律、粉丝热度、是否留洋、是否有经纪公司以及足协治理与转型帮扶情况，为其分配第二职业——足协成员（技术部、青训部、国家队管理、纪律委员会）、主教练（进入青训或国字号教练市场）、青训教练、足球网红/解说（加入足球网红阵容）、网红/直播带货代言人、博彩平台代言人（误入歧途，持续损害清廉与球迷信任，可能被调查叫停）、企业代表（加深与企业的关系）、经纪人公司代表（影响经纪行业生态）。行动「退役球员转型帮扶计划」可提高正向转型比例，并帮助已经误入博彩/灰色代言的退役球员转回青训、解说或企业岗位。', links: ['球员老化、下滑、退役与新老交替', '经纪人公司与球员代理行业'] });
   }
 
   global.CFR_DATA = D;

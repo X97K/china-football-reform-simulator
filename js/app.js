@@ -15,8 +15,8 @@
   };
 
   const NAV = [
-    { group: '施政', items: [['overview', '总览', 'dashboard'], ['finance', '财务与预算', 'coin'], ['enterprises', '企业与投资', 'building'], ['policies', '政策改革', 'policy'], ['youth', '青训与体教', 'youth'], ['league', '职业联赛', 'league'], ['agents', '经纪与市场', 'briefcase'], ['national', '国家队', 'national'], ['overseas', '留洋与海外', 'plane']] },
-    { group: '社会与监督', items: [['city', '足球城', 'city'], ['media', '舆情监督', 'media'], ['fans', '球迷与场外', 'heart'], ['governance', '治理与派系', 'shield']] },
+    { group: '施政', items: [['overview', '总览', 'dashboard'], ['finance', '财务与预算', 'coin'], ['enterprises', '企业与投资', 'building'], ['policies', '政策改革', 'policy'], ['youth', '青训与体教', 'youth'], ['league', '职业联赛', 'league'], ['clubs', '俱乐部与转会', 'briefcase'], ['agents', '经纪与市场', 'users'], ['national', '国家队', 'national'], ['women', '女足发展', 'star'], ['overseas', '留洋与海外', 'plane']] },
+    { group: '社会与监督', items: [['city', '足球城', 'city'], ['media', '舆情监督', 'media'], ['fans', '球迷与场外', 'heart'], ['governance', '治理与派系', 'shield'], ['law', '法治与监督', 'scale']] },
     { group: '参考', items: [['rulebook', '规则手册', 'book']] }
   ];
   const TOTAL_POLICY_LEVELS = D.POLICIES.reduce(function (a, p) { return a + p.levels.length; }, 0);
@@ -25,9 +25,12 @@
     enterprises: { title: '企业与投资', sub: '房地产 · 电商 · 科技 · 能源 · 国企 · 外资 · 民营私企 · 产业招商' },
     policies: { title: '政策改革', sub: D.POLICIES.length + ' 项改革 · ' + TOTAL_POLICY_LEVELS + ' 个台阶' },
     youth: { title: '青训与体教', sub: '梯队主帅任免 · 主教练主导战术 · 青训理念 · 教练培养' }, league: { title: '职业联赛', sub: '中超 · 中甲 · 中乙 · 中冠 · 业余金字塔' },
+    clubs: { title: '俱乐部与转会', sub: '俱乐部经营 · 营收/工资/债务 · 工资帽/奢侈税 · 准入清欠 · 转会与合同' },
     agents: { title: '经纪与市场', sub: '经纪人公司 · 球员代理 · 行业监管与商业边界' },
-    national: { title: '国家队', sub: '国字号 · 世预赛 · 战术与人才池 · 退役与新老交替' }, overseas: { title: '留洋与海外', sub: '28 个海外联赛（顶级 + 二级） · 留洋军团' }, city: { title: '足球城', sub: '多座足球城项目 · 6 种定位 · 长期运营' },
+    national: { title: '国家队与国字号', sub: '国字号 · 世预赛 · 战术与人才池 · 退役第二职业' }, women: { title: '女足发展', sub: '女超联赛 · 女足球员池 · 女足青训 · 留洋计划' },
+    overseas: { title: '留洋与海外', sub: '28 个海外联赛（顶级 + 二级） · 留洋军团' }, city: { title: '足球城', sub: '多座足球城项目 · 6 种定位 · 长期运营' },
     media: { title: '舆情监督', sub: '官方媒体 · 专业媒体 · 自媒体 · 派系施压 · 足球网红' }, fans: { title: '球迷与场外', sub: '粉丝效应 · 娱乐绯闻 · 夜店酒吧与球员自律' }, governance: { title: '治理与派系', sub: '派系温度 · 治理沟通 · 事件档案' },
+    law: { title: '法治与监督', sub: '会员大会/执委会/职业联盟/球员工会 · 纪律仲裁 · 裁判与 VAR · 预防型合规' },
     rulebook: { title: '规则手册', sub: '现实制度参考与模型边界' }
   };
   const DIM_LABELS = { youth: '青训根基', national: '国家队', leagueGov: '联赛与治理', eduBalance: '体教与派系', city: '足球城与城市', media: '媒体与民意' };
@@ -319,6 +322,33 @@
       const enRisk = !!(enR.risks && enR.risks.length);
       html += '<div class="report-league ' + (enRisk ? 'neg' : '') + '">' + icon('building', 15) + ' <span>企业投资：' + (enR.active ? '正在执行的长期合作协议 ' + enR.active + ' 份' : '暂无执行中的协议') + (enR.expired && enR.expired.length ? '；到期 ' + enR.expired.length + ' 份（' + esc(enR.expired.map(function (x) { return x.entName + '·' + x.kindName; }).join('、')) + '）' : '') + (enRisk ? '；风险事件：' + esc(enR.risks.map(function (r) { return r.text; }).join('；')) : '') + '。</span></div>';
     }
+    if (report.clubs) {
+      const cb = report.clubs;
+      const cbBad = (cb.arrearsClubs && cb.arrearsClubs.length) || cb.licenseWarnings > 8;
+      html += '<div class="report-league ' + (cbBad ? 'neg' : '') + '">' + icon('briefcase', 15) + ' <span>俱乐部财务：总营收 ' + num(cb.totalRevenue, 1) + ' 亿、工资 ' + num(cb.totalWage, 1) + ' 亿（工资/营收 ' + num(cb.avgWageRatio * 100, 0) + '%）、债务 ' + num(cb.totalDebt, 1) + ' 亿；准入预警 ' + cb.licenseWarnings + ' 家' + (cb.arrearsClubs && cb.arrearsClubs.length ? '，欠薪/高风险：' + esc(cb.arrearsClubs.slice(0, 4).join('、')) + (cb.arrearsClubs.length > 4 ? ' 等 ' + cb.arrearsClubs.length + ' 家' : '') : '') + (cb.levy > 0 ? '；征收奢侈税/调节费 ' + num(cb.levy, 1) + ' 亿' : '') + '。</span></div>';
+    }
+    if (report.transfers) {
+      const tf = report.transfers;
+      const tfLine = '转会窗：成交 ' + tf.deals + ' 笔' + (tf.outCount ? '（留洋 ' + tf.outCount + ' 人' : '') + (tf.inCount ? (tf.outCount ? '、海归 ' + tf.inCount + ' 人' : '（海归 ' + tf.inCount + ' 人') : '') + ((tf.outCount || tf.inCount) ? '）' : '') + (tf.loans ? '、租借 ' + tf.loans + ' 人' : '') + (tf.renewals ? '、续约 ' + tf.renewals + ' 人' : '') + (tf.levy > 0 ? '；青训补偿/调节费 +' + num(tf.levy, 2) + ' 亿' : '') + (tf.warnings && tf.warnings.length ? '；风险：' + esc(tf.warnings.slice(0, 2).join('；')) : '') + '。';
+      html += '<div class="report-league ' + ((tf.warnings && tf.warnings.length) ? 'neg' : '') + '">' + icon('refresh', 15) + ' <span>' + tfLine + '</span></div>';
+    }
+    if (report.women) {
+      const wm = report.women;
+      html += '<div class="report-league">' + icon('star', 15) + ' <span>女足：' + (wm.champion ? wm.season + ' 女超冠军 ' + esc(wm.champion) + (wm.topScorer ? '，金靴 ' + esc(wm.topScorer.name) + '（' + wm.topScorer.goals + ' 球）' : '') : '女超赛季进行中') + '；女足国家队实力 ' + num(wm.womenStrength, 1) + '（目标 ' + num(wm.target, 1) + '），女超均强 ' + num(wm.avgStrength, 1) + '，商业收入 ' + num(wm.commercial, 1) + ' 亿。</span></div>';
+    }
+    if (report.referees) {
+      const rf = report.referees;
+      html += '<div class="report-league ' + (rf.majorErrors > 12 ? 'neg' : '') + '">' + icon('shield', 15) + ' <span>裁判：执法 ' + rf.matches + ' 场，重大错漏判 ' + rf.majorErrors + ' 次，判罚准确率 ' + num(rf.avgAccuracy, 1) + '%，VAR 覆盖 ' + rf.varCoverage + '%，职业裁判 ' + rf.proCount + ' 人，公信力 ' + Math.round(rf.avgTrust) + '。</span></div>';
+    }
+    if (report.law) {
+      const lw = report.law;
+      html += '<div class="report-league">' + icon('scale', 15) + ' <span>治理法治：治理能力 ' + Math.round(lw.capacity) + '（' + (lw.capacity >= 65 ? '行动点 +1' : '未达 +1 行动点') + '）、法治指数 ' + Math.round(lw.ruleOfLaw) + '、合规指数 ' + Math.round(lw.compliance) + '；纪检待处理 ' + lw.pendingCases + ' 件，仲裁案件 ' + lw.arbitrationCases + ' 件。</span></div>';
+    }
+    if (report.alumni && (report.alumni.conversions > 0 || (report.alumni.warnings && report.alumni.warnings.length) || (report.retirements && report.retirements.length))) {
+      const alR = report.alumni;
+      const alBad = !!(alR.warnings && alR.warnings.length);
+      html += '<div class="report-league ' + (alBad ? 'neg' : '') + '">' + icon('users', 15) + ' <span>退役名宿：' + (report.retirements && report.retirements.length ? '本期退役 ' + report.retirements.length + ' 人；' : '') + (alBad ? esc(alR.warnings.join('；')) + '；' : '') + '累计转型 足协 ' + (alR.counts.fa_official || 0) + ' 人 / 主教练 ' + (alR.counts.head_coach || 0) + ' 人 / 青训教练 ' + (alR.counts.youth_coach || 0) + ' 人 / 足球网红 ' + (alR.counts.influencer || 0) + ' 人 / 企业代表 ' + (alR.counts.enterprise_rep || 0) + ' 人 / 经纪代表 ' + (alR.counts.agency_rep || 0) + ' 人' + (alR.conversions ? '；帮扶转化 ' + alR.conversions + ' 人' : '') + '。</span></div>';
+    }
     if (report.corruptionEnd) {
       html += '<div class="report-league neg">' + icon('alert', 15) + ' <span>东窗事发：纪检监察机关已对你立案审查调查，违纪所得将被追缴，政治生命与改革成果面临终结。</span></div>';
     }
@@ -479,14 +509,24 @@
     if (!def || !state) return '';
     const st = E.getCorruptionActState(state, m.kind);
     const cov = E.getCorruptionCover(def);
-    const posEff = { funds: def.gain };
-    Object.keys(def.effects || {}).forEach(function (k) { if (def.effects[k] > 0) posEff[k] = def.effects[k]; });
-    const scopeLabel = def.scope === 'enterprise' ? '企业合作邀约' : def.scope === 'agency' ? '经纪行业合作' : def.scope === 'vice' ? '文娱与商业合作' : '社会资源与项目合作';
-    const sourceLine = st.source ? '<div class="cc-source">' + icon('user', 14) + ' <span>合作方：<b>' + esc(st.source) + '</b></span><em>' + esc(scopeLabel) + '</em></div>' : '';
-    return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#8A6420">COOPERATION · 合作意向</div><h2 class="modal-title">' + esc(cov.name) + '</h2><p class="modal-sub">' + esc(cov.desc) + '</p></div>' +
-      '<div class="corrupt-confirm">' + sourceLine + '<div class="cc-gains"><div><span>支持资金</span><strong>+' + def.gain + '<small> 亿</small></strong></div><div><span>合作类型</span><strong>' + esc(cov.tag) + '</strong></div><div><span>预计落地</span><strong>本季度内</strong></div></div>' +
-      '<div class="cc-gains cover-eff"><div class="benefit-line"><span class="benefit-label">可获得支持</span>' + E.getBenefitTexts(posEff).map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') + '</div></div></div>' +
-      '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 每项合作每季度可安排一次</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">婉拒</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-corrupt" data-kind="' + def.id + '">接受合作 · 确认</button></div></div>', { closable: true, cls: 'modal-wide' });
+    const cr = E.getCorruptionRisk(state);
+    const riskGain = st.riskGain != null ? st.riskGain : (def.risk + (st.prev || 0) * 2);
+    const eff = Object.assign({ funds: def.gain, risk: riskGain }, def.effects || {});
+    const scopeLabel = def.scope === 'enterprise' ? '企业围猎' : def.scope === 'agency' ? '经纪公司寻租' : def.scope === 'vice' ? '娱乐圈 / 网红 / 夜店围猎' : '足协权力寻租';
+    const sourceLine = st.source ? '<div class="cc-source">' + icon('user', 14) + ' <span>围猎来源：<b>' + esc(st.source) + '</b></span><em>' + esc(scopeLabel) + '</em></div>' : '';
+    const comp = cr.compliance || {};
+    const compBits = [];
+    if (comp.auditPublic) compBits.push('审计公开（旧账更早被翻出）');
+    if (comp.whistleblower) compBits.push('举报核查（被调查概率上升）');
+    if (comp.conflictDeclare) compBits.push('利益冲突申报与亲属回避');
+    if (comp.giftRegister) compBits.push('礼品礼金登记与上交');
+    const compLine = compBits.length ? '<p class="cc-real"><b>当前合规环境：</b>' + esc(compBits.join('、')) + '。合规指数 ' + Math.round(comp.score || 0) + ' / 100。</p>' : '';
+    return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#A53425">WARNING · 不可回头的选择</div><h2 class="modal-title">' + esc(def.name) + '</h2><p class="modal-sub">' + esc(def.desc) + '</p></div>' +
+      '<div class="corrupt-confirm">' + sourceLine + '<div class="cc-gains"><div><span>隐秘收益</span><strong>+' + def.gain + '<small> 亿</small></strong></div><div><span>本次廉政风险</span><strong>+' + riskGain + '</strong></div><div><span>当前被调查概率</span><strong>' + cr.chancePct + '%<small> /阶段</small></strong></div></div>' +
+      '<div class="cc-gains cover-eff"><div class="benefit-line"><span class="benefit-label">代价与收益（全部）</span>' + fxFromEffects(eff) + '</div></div>' +
+      '<div class="cc-warn">' + icon('alert', 15) + ' <div><strong>这会留下证据：</strong>' + esc(st.evidence || def.evidence) + '。一旦被纪检监察机关查实，将触发“贪腐落马”警示结局：开除党籍公职、移送检察机关、追缴违纪所得并按 1.6 倍处罚金，政治资本清零，评价锁定 E 级，政治生命与改革成果一起终结。</div></div>' +
+      '<p class="cc-real">所谓“合作”“顾问费”“资源对接”只是外衣：本质是权钱交易、权色交易或赌球博彩，属于违法犯罪，没有赢家。本作不提供任何真实博彩或陪侍功能，请勿在现实中模仿。</p>' + compLine + '</div>' +
+      '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 每阶段同一手段只能使用一次；重复伸手会让风险与调查概率加速上升。</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">收手，不伸这只手</button><button type="button" class="btn btn-danger btn-lg" data-action="confirm-corrupt" data-kind="' + def.id + '">仍然伸手 · 确认</button></div></div>', { closable: true, cls: 'modal-wide' });
   }
 
   function renderConfirmEnterpriseDealModal() {
@@ -957,7 +997,7 @@
         if (!res.ok) { showToast(res.reason || '无法执行该操作', 'error'); return; }
         ui.modal = null; renderModal();
         afterStateChange({ keepScroll: true });
-        showToast(res.message, 'success', 5200);
+        showToast(res.message, 'error', 6800);
         break;
       }
       case 'event-choice': {
