@@ -2735,8 +2735,94 @@ em { font-style: normal; }
   .p0-window-stats { grid-template-columns: 1fr 1fr; }
   .corrupt-embed .corrupt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ============================================================
+   P1/P2：社会与区域、体教落地、杯赛亚冠、国家队名单、外部冲击与处罚
+   ============================================================ */
+.edu-check-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 11px; }
+.edu-check { background: #FBF7F1; border: 1px solid #ECD9C4; border-radius: 10px; padding: 8px 9px; min-width: 0; }
+.edu-check.is-done { background: #F0F7F3; border-color: #C9E1D3; }
+.edu-check-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.edu-glyph { width: 24px; height: 24px; border-radius: 7px; background: #C58B4E; color: #fff; font-family: var(--serif); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.edu-check.is-done .edu-glyph { background: #1F6B52; }
+.edu-check-head strong { display: block; font-size: 11px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.edu-check-head em { display: block; font-style: normal; font-size: 9px; font-weight: 700; }
+.edu-check-head em.pos { color: #1F6B52; }
+.edu-check-head em.neg { color: #A53425; }
+.edu-check p { font-size: 9.5px; color: var(--muted); line-height: 1.55; }
+.cups-top-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 11px; }
+.cup-card { display: flex; align-items: center; gap: 9px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; min-width: 0; }
+.cup-glyph { width: 34px; height: 34px; border-radius: 10px; background: #A8792B; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 16px; font-weight: 800; flex-shrink: 0; }
+.cup-card > div > span { display: block; font-size: 9.5px; color: var(--muted); }
+.cup-card strong { display: block; font-family: var(--serif); font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+.cup-card strong small { font-family: inherit; font-size: 10px; font-weight: 600; color: var(--muted); }
+.cup-card em { display: block; font-style: normal; font-size: 9.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+.cups-history-note, .shock-history-note, .region-history-note, .sanction-note { display: flex; align-items: flex-start; gap: 6px; background: var(--surface-2); border: 1px dashed #DDD2BA; border-radius: 10px; padding: 8px 10px; font-size: 10px; color: var(--ink-2); line-height: 1.6; }
+.cups-history-note .ico, .shock-history-note .ico, .region-history-note .ico, .sanction-note .ico { flex-shrink: 0; margin-top: 2px; color: #8A6420; }
+.cups-history-note strong, .shock-history-note strong, .region-history-note strong { display: block; font-size: 11px; color: var(--ink); margin-bottom: 1px; }
+.cups-history-note p, .shock-history-note p, .region-history-note p { margin: 0; }
+.squad-callup-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 9px; }
+.squad-callup-stats > div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; }
+.squad-callup-stats span { display: block; font-size: 9.5px; color: var(--muted); }
+.squad-callup-stats strong { font-family: var(--serif); font-size: 18px; font-weight: 800; color: var(--ink); }
+.squad-callup-stats strong.neg { color: #A53425; }
+.squad-callup-stats strong.pos { color: #1F6B52; }
+.awards-box { display: flex; align-items: flex-start; gap: 7px; background: #FBF6EA; border: 1px solid #ECD6AE; border-radius: 10px; padding: 9px 11px; font-size: 10.5px; color: var(--ink-2); line-height: 1.6; }
+.awards-box .ico { flex-shrink: 0; margin-top: 2px; color: #A8792B; }
+.awards-box strong { display: block; font-size: 11.5px; color: var(--ink); margin-bottom: 1px; }
+.awards-box p { margin: 0; }
+.shock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 6px; }
+.shock-card { background: #FBF0EC; border: 1px solid #EBC5BA; border-radius: 11px; padding: 9px 11px; }
+.shock-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.shock-glyph { width: 28px; height: 28px; border-radius: 8px; background: #A53425; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.shock-head strong { display: block; font-family: var(--serif); font-size: 14px; font-weight: 800; color: #6B2A20; line-height: 1.3; }
+.shock-head em { display: block; font-style: normal; font-size: 9.5px; color: #8A4A3E; }
+.shock-card p { font-size: 10px; color: #6E4A42; line-height: 1.6; }
+.society-panel { margin-bottom: 16px; }
+.society-metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 11px; }
+.society-metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.sm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.sm-top span { font-size: 10px; color: var(--ink-2); font-weight: 700; }
+.sm-top strong { font-family: var(--serif); font-size: 16px; font-weight: 800; color: var(--ink); }
+.society-metric em { display: block; font-style: normal; font-size: 9px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+.fan-culture-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 11px; }
+.fan-culture-card, .antidoping-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.fan-culture-card.is-done, .antidoping-card.is-done { background: #F0F7F3; border-color: #C9E1D3; }
+.fcc-top, .ad-top { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; }
+.fcc-top span, .ad-top span { font-size: 10px; font-weight: 800; color: var(--ink); }
+.fcc-top em, .ad-top em { font-style: normal; font-size: 9px; font-weight: 700; }
+.fcc-top em.pos, .ad-top em.pos { color: #1F6B52; }
+.fcc-top em.neg, .ad-top em.neg { color: #A53425; }
+.fan-culture-card strong, .antidoping-card strong { display: block; font-family: var(--serif); font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+.fan-culture-card p, .antidoping-card p { font-size: 9.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.antidoping-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 11px; }
+.region-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
+.region-card { background: var(--surface-2); border: 1px solid var(--line); border-top: 3px solid #1F6B52; border-radius: 11px; padding: 9px 10px; min-width: 0; }
+.region-card.is-lagging { border-top-color: #A53425; background: #FBF6F2; }
+.region-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 5px; }
+.region-name { font-family: var(--serif); font-size: 15px; font-weight: 800; color: var(--ink); }
+.region-index { font-family: var(--serif); font-size: 18px; font-weight: 800; color: #1F6B52; }
+.region-card.is-lagging .region-index { color: #A53425; }
+.region-bars { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.region-bars > div { display: grid; grid-template-columns: 48px 1fr 24px; align-items: center; gap: 5px; font-size: 9.5px; color: var(--muted); }
+.region-bars b { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.region-foot { display: flex; flex-direction: column; gap: 2px; border-top: 1px dashed var(--line); padding-top: 5px; font-size: 9.5px; color: var(--muted); line-height: 1.5; }
+.region-foot b { color: var(--ink); font-weight: 800; }
+.region-foot b.neg { color: #A53425; }
+@media (max-width: 1160px) {
+  .edu-check-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fan-culture-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .region-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .society-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .edu-check-grid, .cups-top-grid, .shock-grid, .squad-callup-stats, .antidoping-grid, .region-grid, .fan-culture-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .edu-check-grid, .cups-top-grid, .shock-grid, .squad-callup-stats, .antidoping-grid, .region-grid, .fan-culture-grid, .society-metric-grid { grid-template-columns: 1fr; }
+}
 </style>
-  <!-- offline build: 2026-12-21T14:47:23.286Z -->
+  <!-- offline build: 2026-12-21T15:11:26.749Z -->
 </head>
 <body>
   <div id="landing" class="landing"></div>
@@ -5274,7 +5360,7 @@ em { font-style: normal; }
       const it = rb.items.filter(function (x) { return x.title === title; })[0];
       if (it) it.text = text;
     };
-    patchItem('回合与行动点', '每个季度是一个行动窗口：游戏按“推进季度”推进，基础行动点 5 点/季度（足协治理能力达到 65 后额外 +1 点），在季度结束时重置。重大政策改革每级消耗 1 点行动点；除政策外，特别行动按板块（企业与投资、留洋与海外、足球城、青训与教练、媒体、治理、经纪、联赛、俱乐部与转会、女足发展、法治与监督）执行“板块连动”：同一季度内首次执行某板块的细类行动消耗 1 点行动点，后续在同一板块内继续推进（如连续与多家企业洽谈、连续处理多项城市运营）不再额外扣行动点，但每个板块每季度最多执行 3—5 次（政策越完善、条件越好，上限越高）。财政、联赛与国家队赛历仍按半年（两个季度）结算一次，但每季度都会结算半个阶段的财政、政策趋势、舆论压力与网红热度。');
+    patchItem('回合与行动点', '每个季度是一个行动窗口：游戏按“推进季度”推进，基础行动点 5 点/季度（足协治理能力达到 65 后额外 +1 点），在季度结束时重置。重大政策改革每级消耗 1 点行动点；除政策外，特别行动按板块（企业与投资、留洋与海外、足球城、青训与教练、媒体、治理、经纪、联赛、俱乐部与转会、女足发展、法治与监督、社会与区域）执行“板块连动”：同一季度内首次执行某板块的细类行动消耗 1 点行动点，后续在同一板块内继续推进（如连续与多家企业洽谈、连续处理多项城市运营）不再额外扣行动点，但每个板块每季度最多执行 3—5 次（政策越完善、条件越好，上限越高）。财政、联赛与国家队赛历仍按半年（两个季度）结算一次，但每季度都会结算半个阶段的财政、政策趋势、舆论压力与网红热度。');
     patchItem('任期考核、部门蛰伏、竞选与接班人', '每届任期 4 年（8 个半年阶段、16 个季度），没有固定两届上限。每届结束进行任期考核：综合评分≥50、政治资本≥35、派系最低≥20，并在 6 项任期成绩（国字号突破、青训成果、联赛与清廉、体教与教练、商业与城市、改革里程碑）中至少达成 2 项，即可继续担任足协主席，开启下一届任期。未达标即“下课”：可以转任与你任内政策、行动或项目“息息相关”的足协部门蛰伏，也可以直接交棒给继任者。继任者有自己的施政倾向（延续、务实调整、选择性延续或推倒重来），上任后会逐项审查你留下的政策：有的继续推进，有的降级或直接推翻；代理主席在你蛰伏期间也会调整你留下的部分政策。每项被推翻的政策都会引发相应派系的反应与媒体讨论。转任部门期间，代理主席主政四年，你只能推动该部门相关政策与行动并积累部门答卷；对手任期结束后，可从 6 项承诺中选择 2 项参加足协主席选举，当选后重返主席岗位。任何任期节点或蛰伏期换届时，也可以培养接班人。每届任期结束或提前出局时，系统按 S（≥86）、A（≥74）、B（≥62）、C（≥50）、D（≥38）、E 六级给出历史评价与称号，并记录完整任期履历。');
     patchItem('六级年龄段梯队与选材数据库', '青训梯队按 U9（8—9 岁）、U11（10—11 岁）、U13（12—14 岁）、U15（15—16 岁）、U17（17—18 岁）、U19（19—21 岁）六个年龄段持续培养；开局共 48 名梯队球员（每年龄段 8 人），每人都带年龄、位置、俱乐部青训学院、战术流派标签、能力、潜力与技术特点。梯队每半年成长一次、每半年升龄；U19 中达标者晋升一线队并进入国家队考察名单，其余球员可被选送留洋；年龄满 23 岁仍未晋升者退出梯队。16 家中超俱乐部青训学院各有战术传统，U9／U11 新苗按青训学院等级加权补充，保证各流派持续有新鲜血液。');
     patchItem('足球城项目', '足球城不再只能建一座：足球城是多个可并行的城市项目，每座城市最多落地一个项目，基础可同时推进 2 座，实施“全国足球重点城市”等政策后可扩展到最多 5 座。每座足球城可从 8 座虚构城市与 6 种定位中选择：青训基地型、赛事文旅型、全民足球型、大赛之都型、校园足球型、足球产业型。项目分规划（1 个半年阶段）、建设（2 个半年阶段）、运营与成熟四个阶段，不同定位有不同投资、收益结构、运营期每半年持续加成与风险；运营质量、城市真实性与品牌共同决定游客、就业、税收与“形象工程”风险。只建不运营，同样会遭到媒体与市民反噬。');
@@ -5910,6 +5996,142 @@ em { font-style: normal; }
     addP0Rule({ title: '治理法治、会员协会与集体协商', text: '足协不再只是主席一人决策：会员代表大会（合法性、席位、支持度）、执委会（独立性与监督）、职业联盟/中超公司（管办分离、独立运营与收入分配）、球员工会（成立、集体协议与谈判）、独立纪律委员会与仲裁委员会（独立性、效率、案件与申诉）、地方足协会员协会（活跃度、关系与改革进度）共同构成治理结构。政策「足协治理现代化与管办分离」与行动「召开会员代表大会」「推进职业联盟与中超公司治理」「与球员工会开展集体协商」「建立独立纪律与仲裁委员会」「地方足协会员协会改革」可提升治理能力、法治指数与制度制衡。治理能力达到 65 后，每季度基础行动点额外 +1，帮助足协在俱乐部、女足、裁判、青训、财务之间兼顾。', links: ['《中国足球协会章程》', '反赌扫黑与足球反腐'] });
     addP0Rule({ title: '预防型廉政与合规监督', text: '为防止“只展示好处的合作机会”弱化警示，游戏把廉政机制分成两层：一层是事前的预防型合规——利益冲突申报与亲属回避、礼品礼金登记与上交、重大事项报告与审计公开、举报核查与举报人保护；另一层是事后的调查与追责——廉政风险、纪检核查、离任审计与贪腐落马结局。凡涉及权钱交易、权色交易、赌球博彩与权色围猎的选项都会明确标注真实性质、风险、可能留下的证据与后果，不再以“合作机会”掩盖风险。合规制度越健全，腐败被发现的概率越高、旧账越早被审计翻出；合规指数还影响清廉指数、外资与正规企业投资意愿。', links: ['反赌扫黑与足球反腐', '足协贪腐、赌球博彩与权色钱权交易'] });
     addP0Rule({ title: '退役球员第二职业与转型', text: '球员退役不再只是进入“退役名宿”名单：系统会根据球员的能力、自律、粉丝热度、是否留洋、是否有经纪公司以及足协治理与转型帮扶情况，为其分配第二职业——足协成员（技术部、青训部、国家队管理、纪律委员会）、主教练（进入青训或国字号教练市场）、青训教练、足球网红/解说（加入足球网红阵容）、网红/直播带货代言人、博彩平台代言人（误入歧途，持续损害清廉与球迷信任，可能被调查叫停）、企业代表（加深与企业的关系）、经纪人公司代表（影响经纪行业生态）。行动「退役球员转型帮扶计划」可提高正向转型比例，并帮助已经误入博彩/灰色代言的退役球员转回青训、解说或企业岗位。', links: ['球员老化、下滑、退役与新老交替', '经纪人公司与球员代理行业'] });
+  }
+
+  /* ============================================================
+   * 十一、P1/P2 扩展：社会足球、区域财政、体教落地、国家队名单、杯赛亚冠、
+   * 球迷文化/球场、反兴奋剂与保障、外部冲击与处罚工具箱
+   * ============================================================ */
+  const P1_ACTIONS = {
+    /* ---------- 社会与球迷文化 ---------- */
+    club_membership: {
+      id: 'club_membership', name: '俱乐部会员制与社区股权', ap: 1, cost: 0.8, section: 'society', glyph: '会',
+      desc: '推动职业俱乐部发展会员制、社区股权与球迷信托，让俱乐部真正扎根城市与社区，而不只是投资人的玩具。',
+      effects: { fanTrust: 0.6, commercial: 0.3, leagueHealth: 0.35, local: 0.25 }, special: 'p1', maxPerQuarter: 1
+    },
+    ticket_integrity: {
+      id: 'ticket_integrity', name: '票务实名制与反黄牛', ap: 1, cost: 0.5, section: 'society', glyph: '票',
+      desc: '推行球票实名制、动态票价与官方转售平台，打击黄牛与假票，让真正的球迷买得起票、进得去场。',
+      effects: { fanTrust: 0.5, commercial: 0.25, mediaSelf: 0.2 }, special: 'p1', maxPerQuarter: 1
+    },
+    stadium_safety: {
+      id: 'stadium_safety', name: '看台安保与反歧视行动计划', ap: 1, cost: 0.8, section: 'society', glyph: '安',
+      desc: '完善球场安保、客队看台隔离与反歧视机制，对暴力、种族歧视与辱骂行为实行黑名单与空场处罚。',
+      effects: { fanTrust: 0.6, mediaSelf: 0.4, integrity: 0.2 }, special: 'p1', maxPerQuarter: 1
+    },
+    stadium_asset: {
+      id: 'stadium_asset', name: '球场资产运营与社区共享', ap: 1, cost: 1.5, section: 'society', glyph: '场',
+      desc: '推动专业球场多功能运营、校园与社区分时开放，把球场从“比赛日资产”变成城市公共空间。',
+      effects: { commercial: 0.5, fanTrust: 0.4, local: 0.3 }, special: 'p1', maxPerQuarter: 1
+    },
+    /* ---------- 社会足球 ---------- */
+    county_football: {
+      id: 'county_football', name: '县域足球与乡村球场', ap: 1, cost: 1.0, section: 'society', glyph: '县',
+      desc: '在县域和乡镇建设小型球场、组建草根球队与县区联赛，让足球走出大城市与专业体校。',
+      effects: { youthPop: 0.4, grassroots: 0.8, campusCoverage: 0.3, local: 0.4 }, special: 'p1', maxPerQuarter: 1
+    },
+    community_league: {
+      id: 'community_league', name: '城市社区与职工联赛', ap: 1, cost: 0.8, section: 'society', glyph: '社',
+      desc: '支持社区、企业职工与行业系统自办联赛，降低参赛门槛，扩大经常参加足球运动的人口。',
+      effects: { grassroots: 0.8, fanTrust: 0.4, youthPop: 0.2, players: 0.3 }, special: 'p1', maxPerQuarter: 1
+    },
+    five_a_side: {
+      id: 'five_a_side', name: '五人制与沙滩足球推广', ap: 1, cost: 0.8, section: 'society', glyph: '五',
+      desc: '建设五人制与沙滩足球场地、举办城市联赛，提升青少年脚下技术与全民参与度。',
+      effects: { grassroots: 0.6, youthQuality: 0.3, commercial: 0.2, fanTrust: 0.25 }, special: 'p1', maxPerQuarter: 1
+    },
+    disabled_football: {
+      id: 'disabled_football', name: '残障足球与公益足球', ap: 1, cost: 0.8, section: 'society', glyph: '爱',
+      desc: '支持盲人足球、聋人足球、轮椅足球与乡村公益足球项目，让足球的公共价值被更多人看见。',
+      effects: { fanTrust: 0.6, mediaSelf: 0.5, grassroots: 0.5, integrity: 0.2 }, special: 'p1', maxPerQuarter: 1
+    },
+    national_games: {
+      id: 'national_games', name: '全运会与省运会足球改革', ap: 1, cost: 1.0, section: 'society', glyph: '运',
+      desc: '调整全运会、省运会足球年龄组与地方体育局考核，鼓励人才输送与联合培养，遏制“为全运囤人、改年龄”。',
+      effects: { youthQuality: 0.4, grassroots: 0.5, local: 0.4, edu: 0.3 }, special: 'p1', maxPerQuarter: 1
+    },
+    /* ---------- 反兴奋剂与球员保障 ---------- */
+    antidoping_program: {
+      id: 'antidoping_program', name: '反兴奋剂检测与行踪申报', ap: 1, cost: 0.8, section: 'society', glyph: '检',
+      desc: '建立赛内赛外兴奋剂检查与球员行踪申报制度，委托中国反兴奋剂中心与第三方机构独立检测。',
+      effects: { integrity: 0.5, fanTrust: 0.3, mediaOfficial: 0.2 }, special: 'p1', maxPerQuarter: 1
+    },
+    antidoping_edu: {
+      id: 'antidoping_edu', name: '反兴奋剂教育与生物护照', ap: 1, cost: 0.6, section: 'society', glyph: '护',
+      desc: '对球员、教练与队医开展反兴奋剂教育，建立运动员生物护照与用药豁免审核，减少误服与故意用药。',
+      effects: { integrity: 0.4, youthQuality: 0.25, mediaSelf: 0.25 }, special: 'p1', maxPerQuarter: 1
+    },
+    player_welfare: {
+      id: 'player_welfare', name: '球员心理健康、保险与退役保障', ap: 1, cost: 1.0, section: 'society', glyph: '暖',
+      desc: '为职业球员提供心理健康支持、伤病保险、欠薪法律援助与退役转型保障，让球员敢于说“不”。',
+      effects: { players: 0.8, fanTrust: 0.4, mediaSelf: 0.3, integrity: 0.2 }, special: 'p1', maxPerQuarter: 1
+    },
+    /* ---------- 区域均衡 ---------- */
+    regional_fund: {
+      id: 'regional_fund', name: '区域足球均衡发展基金', ap: 1, cost: 2.0, section: 'society', glyph: '衡',
+      desc: '向中西部、东北等足球基础薄弱地区转移支付，改善场地、教练与青训条件，缩小区域差距。',
+      effects: { grassroots: 0.8, youthPop: 0.35, balance: 0.4, local: 0.4 }, special: 'p1', maxPerQuarter: 1
+    },
+    /* ---------- 联赛与国家队（并入原有板块） ---------- */
+    cup_az_support: {
+      id: 'cup_az_support', name: '足协杯扩军与亚冠保障', ap: 1, cost: 1.2, section: 'league', glyph: '杯',
+      desc: '足协杯向中冠、业余与校园球队开放，为亚冠参赛队提供赛程协调、奖金与后勤保障，提升洲际竞争力。',
+      effects: { leagueHealth: 0.5, fanTrust: 0.35, commercial: 0.35, mediaSelf: 0.25, grassroots: 0.25 }, special: 'p1', maxPerQuarter: 1
+    },
+    national_calendar: {
+      id: 'national_calendar', name: '国家队征召与俱乐部赛历协调', ap: 1, cost: 0.6, section: 'national', glyph: '召',
+      desc: '与国际足联比赛窗口、俱乐部和海外联赛协调征召、放人补偿、伤病保险与归队时间，减少拒放与疲劳。',
+      effects: { fanTrust: 0.3, mediaOfficial: 0.25, players: 0.4, commercial: 0.15 }, special: 'p1', maxPerQuarter: 1
+    },
+    /* ---------- 外部冲击与处罚 ---------- */
+    crisis_response: {
+      id: 'crisis_response', name: '联赛纾困与外部冲击应急方案', ap: 1, cost: 1.5, section: 'clubs', glyph: '纾',
+      desc: '面对地产下行、公共卫生事件、经济放缓或国际摩擦，设立纾困基金、协调赛程与转播保底，并提前储备应急方案。',
+      effects: { leagueHealth: 0.5, fanTrust: 0.35, commercial: 0.25, players: 0.35 }, special: 'p1', maxPerQuarter: 1
+    },
+    sanction_enforce: {
+      id: 'sanction_enforce', name: '纪律处罚与赛风赛纪整治', ap: 1, cost: 0.8, section: 'law', glyph: '罚',
+      desc: '对欠薪、财务违规、球迷暴力、歧视与腐败关联俱乐部实施扣分、空场、转会禁令、取消主场与取消准入等处罚。',
+      effects: { integrity: 0.7, fanTrust: 0.5, mediaOfficial: 0.4, leagueHealth: 0.3 }, special: 'p1', maxPerQuarter: 1
+    },
+    /* ---------- 体教融合落地 ---------- */
+    edu_channel: {
+      id: 'edu_channel', name: '升学通道：中考/高考体育单招与高水平运动队', ap: 1, cost: 0.8, section: 'youth', glyph: '学',
+      desc: '打通小学—初中—高中—大学足球特长生升学通道，完善中考体育足球项目、高考体育单招与高校高水平运动队招生。',
+      effects: { balance: 0.5, youthPop: 0.35, campusCoverage: 0.4, edu: 0.4 }, special: 'p1', maxPerQuarter: 1
+    },
+    dual_registration: {
+      id: 'dual_registration', name: '学籍与双重注册改革', ap: 1, cost: 0.6, section: 'youth', glyph: '籍',
+      desc: '允许学生在校队与俱乐部青训梯队之间双重注册、学分互认，解决“踢球还是读书”的二选一难题。',
+      effects: { youthQuality: 0.3, balance: 0.4, grassroots: 0.3, campusCoverage: 0.25 }, special: 'p1', maxPerQuarter: 1
+    },
+    pe_coach: {
+      id: 'pe_coach', name: '基层教练编制与体育教师待遇', ap: 1, cost: 1.2, section: 'youth', glyph: '编',
+      desc: '为基层足球教练与体育教师落实编制、职称与待遇，吸引退役球员与专业教练进入校园和县区青训。',
+      effects: { coachQuality: 0.5, youthQuality: 0.35, campusCoverage: 0.3, edu: 0.35 }, special: 'p1', maxPerQuarter: 1
+    },
+    campus_insurance: {
+      id: 'campus_insurance', name: '校园足球保险与运动康复', ap: 1, cost: 0.6, section: 'youth', glyph: '保',
+      desc: '完善校园足球意外伤害保险、校医与运动康复体系，让家长和学校不再因怕受伤而阻止孩子踢球。',
+      effects: { campusCoverage: 0.4, youthPop: 0.3, balance: 0.3, fanTrust: 0.3 }, special: 'p1', maxPerQuarter: 1
+    },
+    youth_protection: {
+      id: 'youth_protection', name: '青少年保护与年龄审核', ap: 1, cost: 0.5, section: 'youth', glyph: '护',
+      desc: '建立青少年球员注册年龄审核、骨龄抽检、监护人同意与受教育权保障，打击改年龄、黑经纪与未成年违规留洋。',
+      effects: { integrity: 0.4, youthQuality: 0.25, mediaSelf: 0.3, edu: 0.2 }, special: 'p1', maxPerQuarter: 1
+    }
+  };
+  Object.keys(P1_ACTIONS).forEach(function (k) { if (!D.ACTIONS[k]) D.ACTIONS[k] = P1_ACTIONS[k]; });
+
+  if (rb) {
+    const addP1Rule = function (item) { if (!rb.items.some(function (x) { return x.title === item.title; })) rb.items.push(item); };
+    addP1Rule({ title: '国家队大名单、征召与球员数据', text: '国家队不再只是一个综合战力值：每个半年节点会根据能力、状态、体能、年龄、位置与是否受伤，从国内与留洋球员中选出 23 人大名单；球员拥有出场次数（caps）、国家队进球、赛季进球/助攻、红黄牌、体能与伤病阶段。国家队比赛窗口会累积国脚出场与进球；海外俱乐部或中超俱乐部可能因赛程冲突拒绝放人或提前召回，实施「国家队征召与俱乐部赛历协调」可显著降低冲突。球员在俱乐部赛季中会根据位置、能力、球队实力获得出场与进球数据，年末产生金靴、助攻王与赛季 MVP。', links: ['国字号与青年队战术风格', '球员老化、下滑、退役与新老交替'] });
+    addP1Rule({ title: '足协杯、超级杯与亚冠精英/二级联赛', text: '赛季末自动模拟足协杯（64 队单场淘汰，中超、中甲、中乙、中冠同场竞技，低级别球队可爆冷）与超级杯（联赛冠军 vs 足协杯冠军）；足协杯冠军与联赛前列球队获得亚冠精英联赛、亚冠二级联赛参赛资格。亚冠按系数与东亚区排名决定名额，逐季模拟小组/联赛阶段与淘汰赛，成绩带来俱乐部奖金、商业价值、球迷信任与亚足联技术积分。行动「足协杯扩军与亚冠保障」可提升杯赛与洲际赛事竞争力。', links: ['国内职业联赛金字塔', '留洋与海外互动（顶级 + 二级）'] });
+    addP1Rule({ title: '体教融合落地与青少年保护', text: '体教融合从指标落到具体制度：中考/高考体育单招与高校高水平运动队升学通道、学籍与俱乐部双重注册、基层教练编制与体育教师待遇、校园足球意外伤害保险与运动康复、青少年年龄审核/骨龄抽检/监护人同意/受教育权保障。对应行动会持续小幅提升青训人口、校园覆盖、教练水平、体教融合与清廉指数，并降低改年龄、黑经纪与未成年违规留洋风险。', links: ['校园足球与体教融合', '青训与教练培养体系'] });
+    addP1Rule({ title: '球迷文化、会员制、票务安保与球场资产', text: '职业俱乐部与球迷的关系不再只靠成绩：俱乐部会员制与社区股权、票务实名制与反黄牛、看台安保与反歧视行动计划、球场资产运营与社区共享共同构成球迷文化与球场运营体系。每项制度建立后会在每个半年节点持续提升球迷信任、商业价值、联赛健康与媒体口碑；配合球场资产与会员制，俱乐部收入与城市公共空间价值也会提高。', links: ['球迷文化、球场与城市生活', '足球城：城市政绩工程'] });
+    addP1Rule({ title: '反兴奋剂常态化与球员保障', text: '反兴奋剂不再只是一条事件文本：建立赛内赛外检查与行踪申报制度后，每半年会对职业球员进行抽检；反兴奋剂教育与运动员生物护照可降低误服与故意用药概率；若查出阳性，球员将被禁赛并引发舆论与清廉冲击。球员心理健康、伤病保险、欠薪法律援助与退役保障则会提升球员关系、状态与自律，降低伤病与场外风波。', links: ['球员自律、夜店酒吧与兴奋剂', '球员工会与集体协商'] });
+    addP1Rule({ title: '社会足球、区域差异与地方财政', text: '社会足球板块包含县域足球与乡村球场、城市社区与职工联赛、五人制与沙滩足球、残障与公益足球、全运会/省运会改革，持续扩大足球人口与基层参与。全国分为华北、东北、华东、华中、华南、西南、西北七大区域，各有经济、足球传统、青训产出、球迷基础与地方债务差异：区域经济影响俱乐部营收与股东支持，地方债务约束城投与足球城投入，区域均衡基金可向欠发达地区转移支付。', links: ['社会足球与全民健身', '足球城：城市政绩工程'] });
+    addP1Rule({ title: '外部冲击与纪律处罚工具箱', text: '房地产深度调整、公共卫生事件（空场）、经济放缓、国际环境摩擦、自然灾害等外部冲击会随机出现并持续 1—2 个阶段，影响俱乐部营收、企业投资意愿、留洋与城市项目；「联赛纾困与外部冲击应急方案」可提前储备并减弱冲击。纪律处罚工具箱可对欠薪、财务违规、看台暴力与腐败关联俱乐部实施扣分、转会禁令、空场/取消主场、取消准入等处罚；球迷与媒体会关注处罚是否公正，独立纪律与仲裁制度越完善，处罚公信力越高。', links: ['俱乐部经营、财务公平与准入清欠', '反赌扫黑与足球反腐'] });
   }
 
   global.CFR_DATA = D;
@@ -9528,7 +9750,8 @@ em { font-style: normal; }
     finance: { name: '财政与预算', base: 1, bonus: function () { return 0; } },
     clubs: { name: '俱乐部与转会', base: 3, bonus: function (s) { return (policyLevel(s, 'club_governance') >= 2 ? 1 : 0) + ((s.law && s.law.leagueCompany && s.law.leagueCompany.established) ? 1 : 0); } },
     women: { name: '女足发展', base: 3, bonus: function (s) { return (policyLevel(s, 'women_football') >= 2 ? 1 : 0) + (s.metrics.womenStrength >= 65 ? 1 : 0); } },
-    law: { name: '法治与监督', base: 3, bonus: function (s) { return (policyLevel(s, 'governance_reform') >= 2 ? 1 : 0) + ((s.law && s.law.ruleOfLaw >= 65) ? 1 : 0); } }
+    law: { name: '法治与监督', base: 3, bonus: function (s) { return (policyLevel(s, 'governance_reform') >= 2 ? 1 : 0) + ((s.law && s.law.ruleOfLaw >= 65) ? 1 : 0); } },
+    society: { name: '社会与区域', base: 4, bonus: function (s) { return ((s.society && s.society.participationIndex >= 60) ? 1 : 0) + ((s.metrics && s.metrics.fanTrust >= 62) ? 1 : 0); } }
   };
   function getActionCategory(act) {
     if (!act) return 'media';
@@ -9605,8 +9828,8 @@ em { font-style: normal; }
       });
     }
     if (s.funds < act.cost) reasons.push('资金不足');
-    if (act.special === 'p0') {
-      const p0st = getP0ActionState(s, id);
+    if (act.special === 'p0' || act.special === 'p1') {
+      const p0st = act.special === 'p1' ? getP1ActionState(s, id) : getP0ActionState(s, id);
       if (p0st && !p0st.ok) reasons.push(p0st.reason);
     }
     return {
@@ -10235,6 +10458,7 @@ em { font-style: normal; }
     if (actionId === 'agent_registry' || actionId === 'agent_transparency' || actionId === 'agent_crackdown' || actionId === 'agent_awards') extra = runAgentAction(s, actionId);
     if (actionId === 'investor_roadshow' || actionId === 'enterprise_service') extra = runEnterpriseAction(s, actionId);
     if (act.special === 'p0') extra = runP0Action(s, actionId);
+    else if (act.special === 'p1') extra = runP1Action(s, actionId);
     if (act.special === 'city_promo') {
       const pCity = getPrimaryCity(s);
       if (!pCity || pCity.quality < 45 || getEffBrand(s) < 42) {
@@ -12661,6 +12885,21 @@ em { font-style: normal; }
         report.enterprises.risks.forEach(function (r) { report.warnings.push(r.text); });
       }
 
+      // 8.75 P1/P2 扩展：外部冲击、区域财政、球员状态、国家队名单、杯赛/亚冠、体教、社会足球、反兴奋剂、处罚
+      ensureP1States(s);
+      report.external = updateExternalAtEndTurn(s, true);
+      report.regions = updateRegionsAtEndTurn(s, true);
+      report.playerStatus = updatePlayerStatusAtEndTurn(s, true);
+      report.nationalSquad = updateNationalSquadAtEndTurn(s, true);
+      report.cups = updateCupsAtEndTurn(s, true);
+      report.eduReform = updateEduReformAtEndTurn(s, true);
+      report.society = updateSocietyAtEndTurn(s, true);
+      report.antidoping = updateAntidopingAtEndTurn(s, true);
+      report.sanctions = updateSanctionsAtEndTurn(s, true);
+      if (report.external && report.external.newShock) report.warnings.push('外部冲击：' + report.external.newShock + '发生，联赛与俱乐部经营承压');
+      if (report.antidoping && report.antidoping.positives) report.warnings.push('反兴奋剂：' + (report.antidoping.note || '检出兴奋剂阳性'));
+      if (report.nationalSquad && report.nationalSquad.conflicts && report.nationalSquad.conflicts.length) report.warnings.push('国家队征召冲突：' + report.nationalSquad.conflicts.slice(0, 3).map(function (x) { return x.name + '（' + x.club + '）'; }).join('、') + ' 未获放行');
+
       // 8.8 P0 扩展系统：俱乐部财务、转会合同、女足联赛、裁判体系、治理法治、退役名宿
       report.clubs = updateClubFinanceAtEndTurn(s, true);
       report.transfers = updateTransferMarketAtEndTurn(s, true);
@@ -12850,6 +13089,7 @@ em { font-style: normal; }
     ensureLawState(s);
     ensureAlumniState(s);
     ensurePlayerContracts(s);
+    ensureP1States(s);
     refreshLawState(s);
   }
 
@@ -12903,7 +13143,7 @@ em { font-style: normal; }
         rec = Object.assign({ id: club.id, name: club.name, city: club.city || '', tier: pv.tier, ownership: pv.ownership, revenue: pv.revenue, wageBill: pv.wageBill, debt: pv.debt, wageCap: pv.wageCap, health: club.health || 65, strength: club.strength || 65, academyTier: club.academyTier || 2, arrears: false, lastAudit: -9 }, pv);
         cf.clubs[club.id] = rec;
       } else {
-        rec.name = club.name; rec.tier = clubTierOf(s, club); rec.health = club.health != null ? club.health : rec.health;
+        rec.name = club.name; rec.city = club.city || rec.city || ''; rec.tier = clubTierOf(s, club); rec.health = club.health != null ? club.health : rec.health;
         rec.strength = club.strength != null ? club.strength : rec.strength; rec.academyTier = club.academyTier || rec.academyTier || 2;
         if (typeof rec.revenue !== 'number') rec.revenue = 1; if (typeof rec.wageBill !== 'number') rec.wageBill = 0.8;
         if (typeof rec.debt !== 'number') rec.debt = 0; if (typeof rec.wageCap !== 'number') rec.wageCap = P0_WAGE_CAP[rec.tier] || 0.4;
@@ -12935,7 +13175,15 @@ em { font-style: normal; }
       const base = P0_REV_BASE[tier] || 0.4;
       const ownerMod = { '国企': 1.05, '民企': 0.94, '地产': 1.12, '混合': 1.0, '外资': 1.08, '会员制': 0.9 }[rec.ownership] || 1;
       const strength = club.strength || 65, health = club.health || 65;
-      const revTarget = base * Math.max(0.5, 0.7 + (strength - 55) * 0.013) * Math.max(0.55, 0.75 + (health - 60) * 0.006) * ownerMod * (1 + ((club.academyTier || 2) - 2) * 0.02) * (0.9 + m.leagueHealth * 0.0012 + m.commercial * 0.0012 + m.attendance * 0.018 + tv * 0.024 + brand * 0.0008);
+      const regId = getCityRegionId(club.city || rec.city || '');
+      const reg = s.regions && s.regions.list ? s.regions.list.filter(function (x) { return x.id === regId; })[0] : null;
+      const regionFactor = reg ? clamp(reg.economy / 60, 0.78, 1.25) : 1;
+      const extFactor = getExternalFinanceFactor(s);
+      const socS = s.society || null;
+      const stadiumMod = hasActiveSanction(s, club.id, 'stadium_ban') ? 0.9 : 1;
+      const assetMod = socS && socS.actions && socS.actions.stadiumAsset ? 1.04 : 1;
+      const membershipMod = 1 + Math.min(0.06, ((socS && socS.actions && socS.actions.membership) || 0) * 0.004);
+      const revTarget = base * Math.max(0.5, 0.7 + (strength - 55) * 0.013) * Math.max(0.55, 0.75 + (health - 60) * 0.006) * ownerMod * (1 + ((club.academyTier || 2) - 2) * 0.02) * (0.9 + m.leagueHealth * 0.0012 + m.commercial * 0.0012 + m.attendance * 0.018 + tv * 0.024 + brand * 0.0008) * regionFactor * extFactor * stadiumMod * assetMod * membershipMod;
       const wageTarget = base * Math.max(0.42, 0.55 + (strength - 55) * 0.013 + (tier === 1 ? 0.07 : 0.02)) * (0.85 + (club.academyTier || 2) * 0.05) * (1 + Math.max(0, m.commercial - 45) * 0.0012) * (gov >= 2 ? 0.94 : 1);
       rec.revenue = round1((rec.revenue || revTarget) * 0.55 + revTarget * 0.45);
       rec.wageBill = round1((rec.wageBill || wageTarget) * 0.55 + wageTarget * 0.45);
@@ -13150,10 +13398,12 @@ em { font-style: normal; }
     const faKeep = [];
     tr.freeAgents.forEach(function (fa) {
       const signP = 0.55 + (fa.ovr >= 65 ? 0.15 : 0) + (policyLevel(s, 'club_governance') >= 1 ? 0.05 : 0) - (fa.age >= 34 ? 0.25 : 0);
-      if (chance(s, signP) && clubs.length) {
-        const c = clubs[randInt(s, 0, clubs.length - 1)];
+      const allowedClubs = clubs.filter(function (c) { return !isClubTransferBanned(s, c.id); });
+      if (chance(s, signP) && allowedClubs.length) {
+        const c = allowedClubs[randInt(s, 0, allowedClubs.length - 1)];
         const p = { id: fa.id || ('fa_' + (s.playerSeq = (s.playerSeq || 100) + 1)), name: fa.name, age: fa.age, pos: fa.pos, club: c.name, clubId: c.id, ovr: fa.ovr, potential: fa.potential || fa.ovr, status: '自由签约', style: fa.style || c.style || 'possession', note: '以自由身加盟' + c.name + '。', fame: initialFame(fa.ovr, fa.potential || fa.ovr, fa.age, 'senior'), discipline: 58, agentId: null, contractStages: 3 + randInt(s, 0, 2), wage: playerWageOf(fa), value: playerValueOf(fa), releaseClause: 0 };
         p.releaseClause = round1(p.value * 1.8);
+        ensurePlayerStatusFields(p);
         s.players.push(p);
         c.health = clamp(round1((c.health || 65) + 0.3), 0, 100);
         addDeal({ type: '自由身签约', playerName: p.name, age: p.age, pos: p.pos, ovr: round1(p.ovr), from: fa.source === '海外' ? '海外联赛' : '自由身', to: c.name, fee: 0, note: '自由身加盟，签署 ' + p.contractStages + ' 阶段合同' });
@@ -13170,7 +13420,7 @@ em { font-style: normal; }
       if (!chance(s, clamp(prob, 0.05, 0.5))) return;
       const oldClub = clubs.filter(function (c) { return c.id === p.clubId || c.name === p.club; })[0];
       if (!oldClub) return;
-      const dests = clubs.filter(function (c) { return c !== oldClub && (ovr < 68 ? (c.strength || 60) <= 76 : true); });
+      const dests = clubs.filter(function (c) { return c !== oldClub && !isClubTransferBanned(s, c.id) && (ovr < 68 ? (c.strength || 60) <= 76 : true); });
       if (!dests.length) return;
       const dest = dests[randInt(s, 0, dests.length - 1)];
       const fee = round1(Math.max(0.05, (p.value || 0.3) * clamp((p.contractStages || 1) / 5, 0.45, 1.1) * (0.85 + nextRand(s) * 0.4)));
@@ -13231,8 +13481,10 @@ em { font-style: normal; }
       const age = p.age || 24, ovr = p.ovr || 60, lg = LEAGUE_MAP[p.leagueId] || { level: 70 };
       const cond = ((p.contractStages || 9) <= 1 ? 0.25 : 0.04) + (p.status === '梯队' && age >= 22 ? 0.15 : 0) + (age >= 30 ? 0.1 : 0) + (ovr < (lg.level || 70) - 10 ? 0.12 : 0);
       if (!chance(s, clamp(cond, 0.02, 0.5))) return;
-      const sorted = clubs.slice().sort(function (a, b) { return (b.strength || 60) - (a.strength || 60); });
-      const dest = sorted[randInt(s, 0, Math.min(5, sorted.length - 1))] || clubs[0];
+      const allowedIn = clubs.filter(function (c) { return !isClubTransferBanned(s, c.id); });
+      if (!allowedIn.length) return;
+      const sorted = allowedIn.slice().sort(function (a, b) { return (b.strength || 60) - (a.strength || 60); });
+      const dest = sorted[randInt(s, 0, Math.min(5, sorted.length - 1))] || allowedIn[0];
       const fee = round1(Math.max(0.05, (p.value || 0.4) * (0.6 + nextRand(s) * 0.3)));
       s.overseas.legion = s.overseas.legion.filter(function (x) { return x !== p; });
       const np = Object.assign({}, p, { club: dest.name, clubId: dest.id, status: '海归球员', contractStages: 3 + randInt(s, 0, 2), wage: round1((p.wage || 0.25) * 0.85), value: round1(fee * 1.1), releaseClause: round1(fee * 1.9), note: '结束留洋，回归' + dest.name + '。' });
@@ -13267,8 +13519,9 @@ em { font-style: normal; }
   function getTransferOverview(s) {
     const tr = ensureTransferState(s);
     ensurePlayerContracts(s);
-    const players = (s.players || []).map(function (p) { const ag = p.agentId ? AGENCY_MAP[p.agentId] : null; return { name: p.name, age: p.age, pos: p.pos, ovr: round1(p.ovr), potential: round1(p.potential || p.ovr), club: p.club || '国内俱乐部', at: 'domestic', contractStages: p.contractStages, wage: p.wage, value: p.value, releaseClause: p.releaseClause, agentName: ag ? ag.name : '无', status: p.status || '本土' }; });
-    (s.overseas.legion || []).forEach(function (p) { const l = LEAGUE_MAP[p.leagueId]; const ag = p.agentId ? AGENCY_MAP[p.agentId] : null; players.push({ name: p.name, age: p.age, pos: p.pos, ovr: round1(p.ovr), potential: round1(p.potential || p.ovr), club: (l ? l.name + ' · ' : '') + (p.clubName || ''), at: 'overseas', contractStages: p.contractStages, wage: p.wage, value: p.value, releaseClause: p.releaseClause, agentName: ag ? ag.name : '无', status: p.status || '留洋' }); });
+    ensurePlayerStatus(s);
+    const players = (s.players || []).map(function (p) { const ag = p.agentId ? AGENCY_MAP[p.agentId] : null; return { name: p.name, age: p.age, pos: p.pos, ovr: round1(p.ovr), potential: round1(p.potential || p.ovr), club: p.club || '国内俱乐部', at: 'domestic', contractStages: p.contractStages, wage: p.wage, value: p.value, releaseClause: p.releaseClause, agentName: ag ? ag.name : '无', status: p.status || '本土', form: Math.round(p.form || 60), fitness: Math.round(p.fitness || 80), injuryStages: p.injuryStages || 0, dopingBan: p.dopingBan || 0, seasonGoals: p.seasonGoals || 0, seasonAssists: p.seasonAssists || 0, caps: p.caps || 0, goalsIntl: p.goalsIntl || 0 }; });
+    (s.overseas.legion || []).forEach(function (p) { const l = LEAGUE_MAP[p.leagueId]; const ag = p.agentId ? AGENCY_MAP[p.agentId] : null; players.push({ name: p.name, age: p.age, pos: p.pos, ovr: round1(p.ovr), potential: round1(p.potential || p.ovr), club: (l ? l.name + ' · ' : '') + (p.clubName || ''), at: 'overseas', contractStages: p.contractStages, wage: p.wage, value: p.value, releaseClause: p.releaseClause, agentName: ag ? ag.name : '无', status: p.status || '留洋', form: Math.round(p.form || 60), fitness: Math.round(p.fitness || 80), injuryStages: p.injuryStages || 0, dopingBan: p.dopingBan || 0, seasonGoals: p.seasonGoals || 0, seasonAssists: p.seasonAssists || 0, caps: p.caps || 0, goalsIntl: p.goalsIntl || 0 }); });
     players.sort(function (a, b) { return b.ovr - a.ovr; });
     return {
       tms: tr.tms, compensation: tr.compensation, levyTotal: tr.levyTotal, windows: tr.windows, lastWindow: tr.lastWindow, history: tr.history.slice(0, 12), freeAgents: tr.freeAgents.slice(-10), players: players,
@@ -14073,6 +14326,950 @@ em { font-style: normal; }
   }
 
   /* ============================================================
+   * P1/P2 扩展（一）：球员状态与数据、国家队大名单、足协杯/超级杯/亚冠
+   * ============================================================ */
+  function ensurePlayerStatusFields(p) {
+    if (!p) return;
+    if (typeof p.fitness !== 'number') p.fitness = clamp(86 + ((p.age || 25) <= 26 ? 3 : -4) + ((hashStr(String(p.name || p.id || 'p')) % 7) - 3), 55, 99);
+    if (typeof p.form !== 'number') p.form = clamp(58 + (hashStr(String(p.name || p.id || 'p') + 'form') % 18), 40, 90);
+    if (typeof p.injuryStages !== 'number') p.injuryStages = 0;
+    if (typeof p.yellow !== 'number') p.yellow = 0;
+    if (typeof p.red !== 'number') p.red = 0;
+    if (typeof p.seasonGoals !== 'number') p.seasonGoals = 0;
+    if (typeof p.seasonAssists !== 'number') p.seasonAssists = 0;
+    if (typeof p.caps !== 'number') p.caps = 0;
+    if (typeof p.goalsIntl !== 'number') p.goalsIntl = 0;
+    if (typeof p.dopingBan !== 'number') p.dopingBan = 0;
+  }
+  function ensurePlayerStatusFieldsAll(s) {
+    (s.players || []).forEach(ensurePlayerStatusFields);
+    ((s.overseas && s.overseas.legion) || []).forEach(ensurePlayerStatusFields);
+  }
+  function seedExtraPlayers(s) {
+    if (s.flags && s.flags.p1PlayersSeeded) return;
+    const posList = ['门将', '门将', '中卫', '中卫', '中卫', '右后卫', '左后卫', '后腰', '中场', '前腰', '边锋', '边锋', '前锋', '前锋'];
+    const clubs = s.clubs || [];
+    if (!Array.isArray(s.players)) s.players = [];
+    for (let i = 0; i < 14; i++) {
+      const c = clubs[i % Math.max(1, clubs.length)];
+      const pos = posList[i % posList.length];
+      const age = randInt(s, 19, 31);
+      const ovr = clamp(round1(51 + nextRand(s) * 18 + (pos === '门将' ? -2 : 0) + (((c && c.strength) || 65) - 64) * 0.35), 48, 76);
+      const potential = clamp(round1(ovr + (age <= 23 ? randInt(s, 4, 12) : randInt(s, 0, 5))), ovr, 88);
+      const ag = AGENCIES.length ? AGENCIES[(i * 3 + randInt(s, 0, 2)) % AGENCIES.length] : null;
+      let name = genPlayerName(s), guard = 0;
+      while (s.players.some(function (x) { return x.name === name; }) && guard++ < 20) name = genPlayerName(s);
+      if (s.players.some(function (x) { return x.name === name; })) name = name + '·' + (i + 1);
+      const p = {
+        id: 'p1p' + (i + 1), name: name, age: age, pos: pos, club: c ? c.name : '国内俱乐部', clubId: c ? c.id : null,
+        ovr: ovr, potential: potential, status: '本土', style: c ? c.style : TACTIC_ORDER[i % TACTIC_ORDER.length],
+        note: '职业联赛补充球员。', fame: initialFame(ovr, potential, age, 'senior'), discipline: initialDiscipline(ovr, potential, age, 'senior', i + 200),
+        agentId: i % 3 === 0 && ag ? ag.id : null, contractStages: 3 + (i % 4),
+        wage: playerWageOf({ ovr: ovr, potential: potential }), value: playerValueOf({ ovr: ovr, potential: potential, age: age }), releaseClause: 0
+      };
+      p.releaseClause = round1(p.value * 1.8);
+      s.players.push(p);
+    }
+    if (s.flags) s.flags.p1PlayersSeeded = true;
+  }
+  function ensurePlayerStatus(s) {
+    if (!Array.isArray(s.players)) s.players = [];
+    seedExtraPlayers(s);
+    ensurePlayerStatusFieldsAll(s);
+    return s;
+  }
+  function ensureCupsState(s) {
+    if (!s.cups) s.cups = { season: 2026, cfaCup: { winner: null, runnerUp: null, history: [], upsets: 0 }, superCup: { winner: null, history: [] }, asia: { coefficient: 45, rank: 8, slotsElite: 2, slotsTwo: 2, pointsTotal: 0, lastSeason: null, history: [] }, supportCount: 0, lastReport: null };
+    const c = s.cups;
+    if (!c.cfaCup) c.cfaCup = { winner: null, runnerUp: null, history: [], upsets: 0 };
+    if (!Array.isArray(c.cfaCup.history)) c.cfaCup.history = [];
+    if (!c.superCup) c.superCup = { winner: null, history: [] };
+    if (!Array.isArray(c.superCup.history)) c.superCup.history = [];
+    if (!c.asia) c.asia = { coefficient: 45, rank: 8, slotsElite: 2, slotsTwo: 2, pointsTotal: 0, lastSeason: null, history: [] };
+    if (!Array.isArray(c.asia.history)) c.asia.history = [];
+    if (typeof c.asia.coefficient !== 'number') c.asia.coefficient = 45;
+    if (typeof c.asia.rank !== 'number') c.asia.rank = 8;
+    if (typeof c.asia.slotsElite !== 'number') c.asia.slotsElite = 2;
+    if (typeof c.asia.slotsTwo !== 'number') c.asia.slotsTwo = 2;
+    if (typeof c.asia.pointsTotal !== 'number') c.asia.pointsTotal = 0;
+    if (typeof c.supportCount !== 'number') c.supportCount = 0;
+    if (!c.season) c.season = 2026;
+    return c;
+  }
+  function ensureP1States(s) {
+    ensurePlayerStatus(s);
+    ensureCupsState(s);
+    ensureSocietyState(s);
+    ensureRegionsState(s);
+    ensureAntidopingState(s);
+    ensureEduReformState(s);
+    ensureExternalState(s);
+    ensureSanctionsState(s);
+    if (s.national) {
+      if (!Array.isArray(s.national.squad)) s.national.squad = [];
+      if (s.national.squadMeta == null) s.national.squadMeta = null;
+    }
+  }
+
+  function updatePlayerStatusAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    ensurePlayerStatus(s);
+    const yearEnd = s.half === 1;
+    const welfare = !!(s.antidoping && s.antidoping.welfare);
+    const injuries = [], recovered = [];
+    const process = function (list, isLegion) {
+      (list || []).forEach(function (p) {
+        if (p.dopingBan > 0) { p.dopingBan -= 1; p.injuryStages = Math.max(p.injuryStages || 0, p.dopingBan); p.form = clamp(round1((p.form || 60) - 2), 30, 98); return; }
+        if (p.injuryStages > 0) {
+          p.injuryStages -= 1;
+          if (p.injuryStages === 0) recovered.push(p.name);
+          p.fitness = clamp(round1((p.fitness || 80) - 1), 45, 99);
+          p.form = clamp(round1((p.form || 60) - 1.5), 30, 98);
+          return;
+        }
+        const age = p.age || 25;
+        const ageFactor = age >= 32 ? 0.10 : age >= 29 ? 0.06 : 0.025;
+        const injP = clamp(ageFactor + ((p.fitness || 80) < 65 ? 0.05 : 0) - (welfare ? 0.015 : 0), 0.005, 0.2);
+        if (chance(s, injP)) {
+          p.injuryStages = randInt(s, 1, 2);
+          p.form = clamp(round1((p.form || 60) - 5), 30, 98);
+          injuries.push({ name: p.name, stages: p.injuryStages });
+          return;
+        }
+        p.fitness = clamp(round1(82 + (age <= 25 ? 5 : age <= 30 ? 0 : -5) + randInt(s, -3, 3) + (welfare ? 2 : 0)), 45, 99);
+        p.form = clamp(round1((p.form || 60) + ((p.fitness - 80) * 0.08) + randInt(s, -4, 4) + (welfare ? 1.5 : 0)), 30, 98);
+        let clubStrength = 65;
+        if (!isLegion) {
+          const c = (s.clubs || []).filter(function (x) { return x.id === p.clubId || x.name === p.club; })[0];
+          if (c) clubStrength = c.strength || 65;
+        } else {
+          const lg = LEAGUE_MAP[p.leagueId]; if (lg) clubStrength = lg.level || 70;
+        }
+        const pos = p.pos || '中场';
+        const goalBase = pos === '前锋' ? 0.30 : pos === '边锋' ? 0.21 : pos === '前腰' ? 0.18 : pos === '中场' ? 0.11 : pos === '后腰' ? 0.05 : pos === '门将' ? 0 : 0.035;
+        const assistBase = pos === '边锋' ? 0.20 : pos === '前腰' ? 0.18 : pos === '中场' ? 0.13 : pos === '前锋' ? 0.10 : pos === '边后卫' || pos === '右后卫' || pos === '左后卫' ? 0.08 : pos === '后腰' ? 0.05 : 0.02;
+        const matches = isLegion ? randInt(s, 8, 13) : randInt(s, 11, 16);
+        const factor = ((p.ovr || 60) / 70) * (0.7 + clubStrength / 190) * ((p.form || 60) / 70) * (isLegion ? 0.85 : 1);
+        const goals = poisson(s, Math.max(0.01, goalBase * matches * factor));
+        const assists = poisson(s, Math.max(0.01, assistBase * matches * factor));
+        p.seasonGoals = (p.seasonGoals || 0) + goals;
+        p.seasonAssists = (p.seasonAssists || 0) + assists;
+        p.yellow = (p.yellow || 0) + (pos === '后腰' || pos === '中卫' ? randInt(s, 0, 3) : randInt(s, 0, 2));
+        if (chance(s, pos === '中卫' || pos === '后腰' ? 0.03 : 0.015)) p.red = (p.red || 0) + 1;
+      });
+    };
+    process(s.players, false);
+    process(s.overseas && s.overseas.legion, true);
+    let awards = null;
+    if (yearEnd) {
+      const all = (s.players || []).concat((s.overseas && s.overseas.legion) || []);
+      const season = 2026 + Math.floor(s.turn / 2);
+      const boot = all.slice().sort(function (a, b) { return (b.seasonGoals || 0) - (a.seasonGoals || 0) || (b.ovr || 0) - (a.ovr || 0); })[0];
+      const assist = all.slice().sort(function (a, b) { return (b.seasonAssists || 0) - (a.seasonAssists || 0) || (b.ovr || 0) - (a.ovr || 0); })[0];
+      const mvp = all.slice().sort(function (a, b) { return ((b.seasonGoals || 0) * 2 + (b.seasonAssists || 0) + (b.ovr || 0) * 0.08) - ((a.seasonGoals || 0) * 2 + (a.seasonAssists || 0) + (a.ovr || 0) * 0.08); })[0];
+      awards = { season: season, goldenBoot: boot ? { name: boot.name, club: boot.club || '海外联赛', goals: boot.seasonGoals || 0 } : null, assistKing: assist ? { name: assist.name, club: assist.club || '海外联赛', assists: assist.seasonAssists || 0 } : null, mvp: mvp ? { name: mvp.name, club: mvp.club || '海外联赛', score: Math.round(((mvp.seasonGoals || 0) * 2 + (mvp.seasonAssists || 0) + (mvp.ovr || 0) * 0.08) * 10) / 10 } : null };
+      s.playerAwards = awards;
+      all.forEach(function (p) { p.lastSeasonGoals = p.seasonGoals || 0; p.lastSeasonAssists = p.seasonAssists || 0; p.seasonGoals = 0; p.seasonAssists = 0; p.yellow = 0; p.red = 0; });
+      if (awards.goldenBoot) addNews(s, { source: 'official', title: season + ' 赛季颁奖：' + awards.goldenBoot.name + '穿金靴，' + (awards.mvp ? awards.mvp.name + '当选 MVP' : '赛季最佳揭晓'), summary: '本赛季金靴：' + awards.goldenBoot.name + '（' + awards.goldenBoot.club + '，' + awards.goldenBoot.goals + ' 球）；助攻王：' + (awards.assistKing ? awards.assistKing.name + '（' + awards.assistKing.assists + ' 次）' : '—') + '；赛季 MVP：' + (awards.mvp ? awards.mvp.name + '（' + awards.mvp.club + '）' : '—') + '。', tone: 'pos', tag: '联赛' });
+    }
+    const rep = { season: 2026 + Math.floor(s.turn / 2), injuries: injuries.slice(0, 5), recovered: recovered.slice(0, 5), awards: awards };
+    return rep;
+  }
+
+  function getCslRanking(s) {
+    const list = (s.clubs || []).slice();
+    list.sort(function (a, b) {
+      const pa = a.points || 0, pb = b.points || 0;
+      if (pb !== pa) return pb - pa;
+      const gda = (a.gf || 0) - (a.ga || 0), gdb = (b.gf || 0) - (b.ga || 0);
+      if (gdb !== gda) return gdb - gda;
+      if ((b.gf || 0) !== (a.gf || 0)) return (b.gf || 0) - (a.gf || 0);
+      return (b.strength || 60) - (a.strength || 60);
+    });
+    return list;
+  }
+  function findClubByName(s, name) {
+    if (!name) return null;
+    const lists = [(s.clubs || [])];
+    if (s.domestic && s.domestic.divisions) lists.push(s.domestic.divisions.cl1 || [], s.domestic.divisions.cl2 || [], s.domestic.divisions.cmcl || []);
+    for (let i = 0; i < lists.length; i++) { const f = lists[i].filter(function (c) { return c.name === name; })[0]; if (f) return f; }
+    return null;
+  }
+  function getTeamPosGroup(pos) {
+    if (pos === '门将') return 'GK';
+    if (pos === '中卫' || pos === '右后卫' || pos === '左后卫') return 'DF';
+    if (pos === '前锋' || pos === '边锋') return 'FW';
+    return 'MF';
+  }
+  function updateNationalSquadAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    ensurePlayerStatus(s);
+    const nat = s.national || (s.national = {});
+    const all = [];
+    (s.players || []).forEach(function (p) { all.push({ p: p, at: 'domestic' }); });
+    ((s.overseas && s.overseas.legion) || []).forEach(function (p) { all.push({ p: p, at: 'overseas' }); });
+    const available = all.filter(function (x) { return (x.p.injuryStages || 0) <= 0 && (x.p.dopingBan || 0) <= 0 && (x.p.fitness || 80) >= 55; });
+    const injuredOut = all.filter(function (x) { return (x.p.injuryStages || 0) > 0 || (x.p.dopingBan || 0) > 0; }).length;
+    const pool = (available.length >= 15 ? available : all).slice();
+    const scoreOf = function (x) { const p = x.p; return (p.ovr || 55) + (p.form || 60) * 0.06 + (x.at === 'overseas' ? 2 : 0) + Math.min(3, (p.caps || 0) * 0.05) - ((p.age || 25) >= 33 ? 2 : 0); };
+    pool.sort(function (a, b) { return scoreOf(b) - scoreOf(a); });
+    const quotas = { GK: 3, DF: 7, MF: 7, FW: 6 };
+    const picked = [];
+    const pickedIds = {};
+    ['GK', 'DF', 'MF', 'FW'].forEach(function (grp) {
+      pool.forEach(function (x) {
+        if (picked.length >= 23 || pickedIds[x.p.id || x.p.name]) return;
+        if (picked.filter(function (y) { return getTeamPosGroup(y.p.pos) === grp; }).length >= quotas[grp]) return;
+        if (getTeamPosGroup(x.p.pos) !== grp) return;
+        picked.push(x); pickedIds[x.p.id || x.p.name] = 1;
+      });
+    });
+    pool.forEach(function (x) { if (picked.length < 23 && !pickedIds[x.p.id || x.p.name]) { picked.push(x); pickedIds[x.p.id || x.p.name] = 1; } });
+    // 俱乐部拒放 / 提前召回冲突
+    const conflicts = [];
+    const calendar = !!(s.flags && s.flags.nationalCalendar);
+    const chosen = [];
+    let replacements = pool.filter(function (x) { return !pickedIds[x.p.id || x.p.name]; });
+    picked.forEach(function (x) {
+      const p = x.p;
+      const key = (p.ovr || 60) >= 69 || x.at === 'overseas';
+      const cProb = calendar ? (x.at === 'overseas' ? 0.025 : 0.015) : (x.at === 'overseas' ? 0.16 : key ? 0.09 : 0.035);
+      if (chance(s, cProb)) {
+        conflicts.push({ name: p.name, club: p.club || '海外俱乐部', at: x.at === 'overseas' ? '海外俱乐部' : '国内俱乐部' });
+        return;
+      }
+      chosen.push(x);
+    });
+    while (chosen.length < Math.min(23, pool.length) && replacements.length) {
+      const nx = replacements.shift();
+      if (!chosen.some(function (y) { return y === nx; })) chosen.push(nx);
+    }
+    const squad = [];
+    chosen.forEach(function (x) {
+      const p = x.p;
+      const pos = p.pos || '中场';
+      const matches = randInt(s, 1, 4);
+      p.caps = (p.caps || 0) + matches;
+      const grp = getTeamPosGroup(pos);
+      const goalRate = grp === 'FW' ? 0.30 : pos === '边锋' ? 0.24 : pos === '前腰' ? 0.18 : grp === 'MF' ? 0.08 : grp === 'DF' ? 0.03 : 0;
+      const goals = poisson(s, Math.max(0.001, goalRate * matches * ((p.ovr || 60) / 70) * ((p.form || 60) / 70)));
+      p.goalsIntl = (p.goalsIntl || 0) + goals;
+      squad.push({ id: p.id, name: p.name, pos: pos, age: p.age, ovr: round1(p.ovr), club: p.club || '海外俱乐部', at: x.at, caps: p.caps, goalsIntl: p.goalsIntl, form: Math.round(p.form || 60), fitness: Math.round(p.fitness || 80), seasonGoals: p.seasonGoals || 0, injury: p.injuryStages || 0, agentId: p.agentId || null });
+    });
+    squad.sort(function (a, b) { return (b.caps || 0) - (a.caps || 0) || (b.ovr || 0) - (a.ovr || 0); });
+    const meta = { turn: s.turn, season: 2026 + Math.floor(s.turn / 2), size: squad.length, conflicts: conflicts, injuredOut: injuredOut, updatedTurn: s.turn, captain: squad[0] ? squad[0].name : null, avgOvr: squad.length ? round1(squad.reduce(function (a, x) { return a + x.ovr; }, 0) / squad.length) : 0, avgForm: squad.length ? Math.round(squad.reduce(function (a, x) { return a + x.form; }, 0) / squad.length) : 0 };
+    nat.squad = squad;
+    nat.squadMeta = meta;
+    if (conflicts.length) {
+      applyRawEffects(s, { fanTrust: round2(-Math.min(0.35, conflicts.length * 0.06)), mediaOfficial: round2(-Math.min(0.3, conflicts.length * 0.05)) });
+      addNews(s, { source: 'pro', title: '国家队征召遇阻：' + conflicts.slice(0, 3).map(function (x) { return x.name + '（' + x.club + '）'; }).join('、') + ' 未获放行', summary: '最新一期国家队集训名单公布，' + conflicts.slice(0, 3).map(function (x) { return x.name + '所在的' + x.club; }).join('、') + '以赛程密集为由拒绝放人或要求提前归队，主教练排兵布阵受到影响。', tone: 'neg', tag: '国家队' });
+    }
+    return { size: squad.length, conflicts: conflicts, injuredOut: injuredOut, avgOvr: meta.avgOvr, captain: meta.captain };
+  }
+  function getNationalSquadOverview(s) {
+    ensurePlayerStatus(s); ensureCupsState(s);
+    return { squad: (s.national && s.national.squad) || [], meta: (s.national && s.national.squadMeta) || null, awards: s.playerAwards || null, calendar: !!(s.flags && s.flags.nationalCalendar), players: (s.players || []).concat((s.overseas && s.overseas.legion) || []).map(function (p) { return { name: p.name, pos: p.pos, age: p.age, ovr: round1(p.ovr), club: p.club || '海外联赛', form: Math.round(p.form || 60), fitness: Math.round(p.fitness || 80), injury: p.injuryStages || 0, dopingBan: p.dopingBan || 0, seasonGoals: p.seasonGoals || 0, seasonAssists: p.seasonAssists || 0, caps: p.caps || 0, goalsIntl: p.goalsIntl || 0 }; }) };
+  }
+
+  function updateCupsAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    const cups = ensureCupsState(s);
+    if (s.half !== 1) return null;
+    const season = 2026 + Math.floor(s.turn / 2);
+    const ranking = getCslRanking(s);
+    const summary = (s.domestic && s.domestic.lastSeasonSummary) || null;
+    let leagueChampionName = summary && summary.csl ? summary.csl.champion : (ranking[0] ? ranking[0].name : null);
+    let leagueRunnerUpName = summary && summary.csl ? summary.csl.runnerUp : (ranking[1] ? ranking[1].name : null);
+    let leagueChampion = findClubByName(s, leagueChampionName) || ranking[0];
+    let leagueRunnerUp = findClubByName(s, leagueRunnerUpName) || ranking[1] || ranking[0];
+    if (leagueChampion) leagueChampionName = leagueChampion.name;
+    // 足协杯 64 队单场淘汰
+    const div = s.domestic && s.domestic.divisions ? s.domestic.divisions : {};
+    const mk = function (c) { return { id: c.id, name: c.name, strength: c.strength || 60, style: c.style || 'possession', tier: c.tier || 1 }; };
+    const cslAll = (s.clubs || []).map(function (c) { const x = mk(c); x.tier = 1; return x; });
+    const cl1All = (div.cl1 || []).map(function (c) { const x = mk(c); x.tier = 2; return x; }).sort(function (a, b) { return b.strength - a.strength; }).slice(0, 16);
+    const cl2All = (div.cl2 || []).map(function (c) { const x = mk(c); x.tier = 3; return x; }).sort(function (a, b) { return b.strength - a.strength; }).slice(0, 16);
+    const cmclAll = (div.cmcl || []).map(function (c) { const x = mk(c); x.tier = 4; return x; }).sort(function (a, b) { return b.strength - a.strength; }).slice(0, 16);
+    let teams = cslAll.concat(cl1All, cl2All, cmclAll);
+    // shuffle
+    for (let i = teams.length - 1; i > 0; i--) { const j = randInt(s, 0, i); const t = teams[i]; teams[i] = teams[j]; teams[j] = t; }
+    let upsets = 0, finalWinner = null, finalLoser = null;
+    for (let r = 0; r < 6 && teams.length > 1; r++) {
+      const next = [];
+      for (let i = 0; i + 1 < teams.length; i += 2) {
+        const a = teams[i], b = teams[i + 1];
+        const pa = a.strength + styleBeats(a.style, b.style) * 0.5 + (a.tier === 1 ? 1.5 : 0) + randInt(s, -6, 6);
+        const pb = b.strength + styleBeats(b.style, a.style) * 0.5 + (b.tier === 1 ? 1.5 : 0) + randInt(s, -6, 6);
+        const win = pa >= pb ? a : b, lose = pa >= pb ? b : a;
+        if (win.tier > 1 && lose.tier === 1) upsets++;
+        if (r === 5) { finalWinner = win; finalLoser = lose; }
+        next.push(win);
+      }
+      if (teams.length % 2 === 1) next.push(teams[teams.length - 1]);
+      teams = next;
+    }
+    const cupWinnerName = finalWinner ? finalWinner.name : (teams[0] ? teams[0].name : '—');
+    const cupRunnerUpName2 = finalLoser ? finalLoser.name : (ranking[1] ? ranking[1].name : '—');
+    const cupWinnerClub = findClubByName(s, cupWinnerName);
+    const cup = { season: season, winner: cupWinnerName, runnerUp: cupRunnerUpName2, upsets: upsets };
+    cups.cfaCup.winner = cupWinnerName; cups.cfaCup.runnerUp = cupRunnerUpName2; cups.cfaCup.season = season; cups.cfaCup.upsets = upsets;
+    cups.cfaCup.history.unshift(cup); if (cups.cfaCup.history.length > 10) cups.cfaCup.history.length = 10;
+    if (cupWinnerClub) {
+      cupWinnerClub.health = clamp(round1((cupWinnerClub.health || 65) + 2.5), 10, 100);
+      const rec = s.clubFinance && s.clubFinance.clubs ? s.clubFinance.clubs[cupWinnerClub.id] : null;
+      if (rec) { rec.revenue = round1(rec.revenue + 0.4); rec.debt = Math.max(0, round1(rec.debt - 0.35)); rec.health = clamp(round1(rec.health + 2), 10, 100); }
+    }
+    applyRawEffects(s, { fanTrust: round2(0.35 + Math.min(0.25, upsets * 0.03)), leagueHealth: 0.25, commercial: 0.2, grassroots: upsets >= 4 ? 0.15 : 0.05 });
+    addNews(s, { source: 'official', title: season + ' 足协杯落幕：' + cupWinnerName + '夺冠' + (upsets ? '，低级别球队制造 ' + upsets + ' 场爆冷' : ''), summary: cupWinnerName + '在足协杯决赛中胜出，获得下赛季亚冠精英联赛参赛资格。本届足协杯共有 64 支球队参赛，跨中超、中甲、中乙、中冠四个级别，低级别球队合计制造 ' + upsets + ' 场以下克上。', tone: 'pos', tag: '联赛' });
+    // 超级杯：联赛冠军 vs 足协杯冠军
+    let superA = leagueChampion, superB = cupWinnerClub;
+    if (superA && superB && superA.id === superB.id) superB = leagueRunnerUp || cupWinnerClub;
+    let superWinner = null;
+    if (superA && superB) {
+      const sa = (superA.strength || 65) + randInt(s, -5, 5), sb = (superB.strength || 65) + randInt(s, -5, 5);
+      superWinner = sa >= sb ? superA : superB;
+      cups.superCup.winner = superWinner.name;
+      cups.superCup.history.unshift({ season: season, winner: superWinner.name, loser: (superWinner === superA ? superB : superA).name, score: (sa >= sb ? '胜' : '负') });
+      if (cups.superCup.history.length > 10) cups.superCup.history.length = 10;
+      applyRawEffects(s, { fanTrust: 0.15, commercial: 0.1 });
+      addNews(s, { source: 'pro', title: season + ' 中国超级杯：' + superWinner.name + '击败' + (superWinner === superA ? superB.name : superA.name) + '夺冠', summary: '上赛季联赛冠军' + superA.name + '与足协杯冠军' + superB.name + '在超级杯相遇，' + superWinner.name + '捧杯，为新赛季开了个好头。', tone: 'pos', tag: '联赛' });
+    }
+    // 亚冠精英 / 亚冠二级
+    const asia = cups.asia;
+    const eliteN = Math.max(1, asia.slotsElite || 2), twoN = Math.max(1, asia.slotsTwo || 2);
+    const qualifiers = [];
+    const addQual = function (c, comp) { if (!c) return; if (qualifiers.some(function (x) { return x.club.id === c.id; })) return; qualifiers.push({ club: c, comp: comp }); };
+    const r0 = getCslRanking(s);
+    addQual(leagueChampion || r0[0], '亚冠精英');
+    addQual(cupWinnerClub, '亚冠精英');
+    let idx = 0;
+    while (qualifiers.filter(function (x) { return x.comp === '亚冠精英'; }).length < eliteN && idx < r0.length) { addQual(r0[idx], '亚冠精英'); idx++; }
+    while (qualifiers.filter(function (x) { return x.comp === '亚冠二级'; }).length < twoN && idx < r0.length) { addQual(r0[idx], '亚冠二级'); idx++; }
+    if (cups.supportCount > 0) { /* 支持行动减少赛程与后勤阻力：额外商业与系数加成在下方体现 */ }
+    let totalPts = 0, totalW = 0, totalD = 0, totalL = 0;
+    const asiaClubs = [];
+    qualifiers.forEach(function (q) {
+      const c = q.club;
+      const isElite = q.comp === '亚冠精英';
+      const matches = 6;
+      const oppStr = (isElite ? 78 : 70) + asia.coefficient * 0.05;
+      let w = 0, d = 0, l = 0, pts = 0;
+      for (let m = 0; m < matches; m++) {
+        const my = (c.strength || 65) + (isElite ? 0 : 1.5) + randInt(s, -6, 6) + (cups.supportCount > 0 ? 1.5 : 0);
+        const opp = oppStr + randInt(s, -6, 6);
+        if (my > opp + 2) { w++; pts += isElite ? 3 : 2; }
+        else if (my >= opp - 2) { d++; pts += 1; }
+        else l++;
+      }
+      if (w >= 3) pts += isElite ? 3 : 2;
+      if (w >= 4) pts += 2;
+      const prize = round1(w * (isElite ? 0.16 : 0.09) + d * 0.04 + (w >= 3 ? 0.35 : 0.1) + (cups.supportCount > 0 ? 0.1 : 0));
+      const rec = s.clubFinance && s.clubFinance.clubs ? s.clubFinance.clubs[c.id] : null;
+      if (rec) { rec.revenue = round1(rec.revenue + prize * 0.5); rec.debt = Math.max(0, round1(rec.debt - prize * 0.4)); rec.health = clamp(round1(rec.health + (w >= 3 ? 2 : 0.5)), 10, 100); }
+      if (w >= 3) c.health = clamp(round1((c.health || 65) + 1.5), 10, 100);
+      totalPts += pts; totalW += w; totalD += d; totalL += l;
+      asiaClubs.push({ name: c.name, comp: q.comp, wins: w, draws: d, losses: l, points: pts, prize: prize, note: w >= 4 ? '小组出线/晋级淘汰赛' : w >= 2 ? '小组赛拼搏到底' : '小组出局' });
+    });
+    if (!asiaClubs.length) { asiaClubs.push({ name: leagueChampion ? leagueChampion.name : '中超冠军', comp: '亚冠精英', wins: 0, draws: 0, losses: 6, points: 0, prize: 0, note: '阵容不整，小组出局' }); }
+    const perf = clamp(round1((totalPts / Math.max(1, asiaClubs.length * 12)) * 100), 0, 100);
+    const oldCoef = asia.coefficient;
+    let newCoef = clamp(round1(oldCoef * 0.75 + perf * 0.25 + Math.min(4, cups.supportCount * 1.2)), 20, 98);
+    asia.coefficient = newCoef;
+    asia.pointsTotal = round1((asia.pointsTotal || 0) + totalPts);
+    asia.rank = clamp(Math.round(13 - (newCoef - 30) / 7), 1, 16);
+    asia.slotsElite = newCoef >= 62 ? 2 : 1;
+    asia.slotsTwo = newCoef >= 48 ? 2 : 1;
+    const asiaLast = { season: season, coefficient: newCoef, prevCoefficient: oldCoef, rank: asia.rank, slotsElite: asia.slotsElite, slotsTwo: asia.slotsTwo, clubs: asiaClubs, pointsEarned: totalPts, wins: totalW, draws: totalD, losses: totalL, perf: perf };
+    asia.lastSeason = asiaLast;
+    asia.history.unshift({ season: season, coefficient: newCoef, rank: asia.rank, points: totalPts, best: asiaClubs.slice().sort(function (a, b) { return b.points - a.points; })[0] });
+    if (asia.history.length > 10) asia.history.length = 10;
+    if (totalPts >= 10) applyRawEffects(s, { commercial: 0.35, fanTrust: 0.35, mediaSelf: 0.4, mediaOfficial: 0.25 });
+    else if (totalPts >= 5) applyRawEffects(s, { commercial: 0.15, fanTrust: 0.12, mediaSelf: 0.15 });
+    else applyRawEffects(s, { mediaSelf: -0.2, fanTrust: -0.12, commercial: -0.08 });
+    addNews(s, { source: 'pro', title: '亚冠战报：中超 ' + asiaClubs.length + ' 队出战，合计 ' + totalW + ' 胜 ' + totalD + ' 平 ' + totalL + ' 负，亚足联技术积分升至 ' + newCoef + '（东亚第 ' + asia.rank + '）', summary: asiaClubs.map(function (x) { return x.name + '（' + x.comp + '）：' + x.wins + '胜' + x.draws + '平' + x.losses + '负，' + x.note; }).join('；') + '。亚冠奖金与转播分成已拨付俱乐部，用于缓解经营压力。', tone: totalPts >= 5 ? 'pos' : 'neu', tag: '亚冠' });
+    cups.season = season;
+    const rep = { season: season, cupWinner: cupWinnerName, cupRunnerUp: cupRunnerUpName2, upsets: upsets, superCupWinner: superWinner ? superWinner.name : null, asia: asiaLast };
+    cups.lastReport = rep;
+    return rep;
+  }
+  function getCupsOverview(s) {
+    const cups = ensureCupsState(s);
+    return { season: cups.season, cfaCup: cups.cfaCup, superCup: cups.superCup, asia: cups.asia, supportCount: cups.supportCount || 0, lastReport: cups.lastReport };
+  }
+
+  /* ============================================================
+   * P1/P2 扩展（二）：区域财政、社会足球、球迷文化、体教落地、反兴奋剂、
+   * 外部冲击、纪律处罚工具箱
+   * ============================================================ */
+  const P1_REGION_DEFS = [
+    { id: 'north', name: '华北', economy: 64, football: 66, youth: 60, fans: 68, localDebt: 55 },
+    { id: 'northeast', name: '东北', economy: 43, football: 72, youth: 56, fans: 60, localDebt: 66 },
+    { id: 'east', name: '华东', economy: 78, football: 60, youth: 62, fans: 66, localDebt: 50 },
+    { id: 'central', name: '华中', economy: 55, football: 55, youth: 50, fans: 55, localDebt: 60 },
+    { id: 'south', name: '华南', economy: 72, football: 62, youth: 55, fans: 64, localDebt: 52 },
+    { id: 'southwest', name: '西南', economy: 52, football: 58, youth: 54, fans: 58, localDebt: 62 },
+    { id: 'northwest', name: '西北', economy: 40, football: 44, youth: 42, fans: 46, localDebt: 58 }
+  ];
+  const P1_REGION_CITIES = {
+    north: ['北京', '天津', '石家庄', '太原', '济南', '青岛', '唐山', '保定', '秦皇岛', '呼和浩特', '张家口', '沧州'],
+    northeast: ['沈阳', '大连', '长春', '哈尔滨', '延边', '鞍山', '吉林', '大庆', '抚顺'],
+    east: ['上海', '南京', '苏州', '昆山', '杭州', '宁波', '合肥', '无锡', '常州', '南通', '绍兴', '温州', '嘉兴', '湖州', '徐州', '扬州', '泰州', '盐城', '芜湖', '福州?', '厦门?', '南昌?'],
+    central: ['武汉', '郑州', '长沙', '南昌', '洛阳', '宜昌', '襄阳', '株洲', '九江', '开封'],
+    south: ['广州', '深圳', '福州', '厦门', '南宁', '海口', '佛山', '东莞', '珠海', '中山', '泉州', '梅州', '三亚', '桂林', '汕头'],
+    southwest: ['成都', '重庆', '昆明', '贵阳', '拉萨', '绵阳', '德阳', '遵义', '丽江', '宜宾'],
+    northwest: ['西安', '兰州', '乌鲁木齐', '银川', '西宁', '宝鸡', '咸阳', '酒泉', '榆林']
+  };
+  function getCityRegionId(city) {
+    if (!city) return 'east';
+    const c = String(city);
+    const ids = Object.keys(P1_REGION_CITIES);
+    for (let i = 0; i < ids.length; i++) { const arr = P1_REGION_CITIES[ids[i]]; for (let j = 0; j < arr.length; j++) { if (arr[j] && c.indexOf(arr[j]) >= 0) return ids[i]; } }
+    return ['east', 'central', 'south', 'north'][hashStr(c) % 4];
+  }
+  function ensureRegionsState(s) {
+    if (!s.regions) s.regions = { list: [], fundCount: 0, fundUsed: 0, history: [], lastReport: null };
+    const r = s.regions;
+    if (!Array.isArray(r.list) || !r.list.length) {
+      r.list = P1_REGION_DEFS.map(function (d) { return Object.assign({}, d, { support: 45, proClubs: 0, topClubs: 0, clubDebt: 0, index: 55 }); });
+    }
+    P1_REGION_DEFS.forEach(function (d) {
+      const f = r.list.filter(function (x) { return x.id === d.id; })[0];
+      if (!f) r.list.push(Object.assign({}, d, { support: 45, proClubs: 0, topClubs: 0, clubDebt: 0, index: 55 }));
+    });
+    if (typeof r.fundCount !== 'number') r.fundCount = 0;
+    if (typeof r.fundUsed !== 'number') r.fundUsed = 0;
+    if (!Array.isArray(r.history)) r.history = [];
+    refreshRegionStats(s);
+    return r;
+  }
+  function refreshRegionStats(s) {
+    const r = s.regions; if (!r || !Array.isArray(r.list)) return;
+    const cf = s.clubFinance && s.clubFinance.clubs ? s.clubFinance.clubs : {};
+    r.list.forEach(function (x) { x.proClubs = 0; x.topClubs = 0; x.clubDebt = 0; });
+    financeClubsList(s).forEach(function (club) {
+      const rec = cf[club.id];
+      const rid = getCityRegionId(club.city || (rec && rec.city) || '');
+      const reg = r.list.filter(function (x) { return x.id === rid; })[0]; if (!reg) return;
+      reg.proClubs++;
+      if (clubTierOf(s, club) === 1) reg.topClubs++;
+      reg.clubDebt = round1(reg.clubDebt + (rec ? rec.debt : 0));
+    });
+    r.list.forEach(function (x) {
+      x.index = round1(clamp(x.economy * 0.24 + x.football * 0.24 + x.youth * 0.24 + x.fans * 0.14 + x.support * 0.1 - x.localDebt * 0.12, 10, 100));
+    });
+    r.avgIndex = round1(r.list.reduce(function (a, x) { return a + x.index; }, 0) / Math.max(1, r.list.length));
+    r.totalLocalDebt = round1(r.list.reduce(function (a, x) { return a + x.localDebt; }, 0));
+  }
+  function updateRegionsAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    const r = ensureRegionsState(s);
+    const shocks = getActiveShockIds(s);
+    const edu = ensureEduReformState(s);
+    const soc = ensureSocietyState(s);
+    const polCity = policyLevel(s, 'key_cities');
+    const lawReform = s.law && s.law.localAssociations ? s.law.localAssociations.reform : 40;
+    r.list.forEach(function (x) {
+      if (shocks.indexOf('property_downturn') >= 0) x.localDebt = round1(x.localDebt + 0.6);
+      if (shocks.indexOf('natural_disaster') >= 0) x.localDebt = round1(x.localDebt + 0.3);
+      x.localDebt = clamp(round1(x.localDebt + (x.economy >= 65 ? -0.15 : 0.1)), 25, 95);
+      let fb = (polCity * 0.15) + (lawReform >= 50 ? 0.1 : 0) + (soc.facilities - 55) * 0.002;
+      let yd = (edu.channels ? 0.12 : 0) + (edu.dualRegistration ? 0.1 : 0) + (edu.peTeacher ? 0.08 : 0) + (soc.countyCoverage - 35) * 0.002;
+      if (r.fundCount > 0 && x.index < r.avgIndex - 4) { fb += 0.25; yd += 0.25; x.localDebt = round1(Math.max(25, x.localDebt - 0.15)); }
+      x.football = clamp(round1(x.football + fb), 20, 95);
+      x.youth = clamp(round1(x.youth + yd), 20, 95);
+      x.fans = clamp(round1(x.fans + ((s.metrics.fanTrust - 50) * 0.01) + (soc.actions.membership ? 0.06 : 0)), 20, 95);
+      x.support = clamp(round1(x.support + (x.economy >= 60 ? 0.2 : -0.05)), 15, 95);
+    });
+    refreshRegionStats(s);
+    const lagging = r.list.filter(function (x) { return x.index < r.avgIndex - 5; }).map(function (x) { return x.name; });
+    const rep = { avgIndex: r.avgIndex, totalLocalDebt: r.totalLocalDebt, lagging: lagging, fundCount: r.fundCount, laggingBoost: r.fundCount > 0 };
+    r.lastReport = rep;
+    r.history.unshift({ turn: s.turn, text: '区域足球指数均值 ' + r.avgIndex + '，地方足球债务 ' + r.totalLocalDebt + ' 亿' + (lagging.length ? '；相对滞后：' + lagging.join('、') : '') });
+    if (r.history.length > 10) r.history.length = 10;
+    return rep;
+  }
+  function getRegionsOverview(s) {
+    const r = ensureRegionsState(s);
+    return { list: r.list.slice(), avgIndex: r.avgIndex, totalLocalDebt: r.totalLocalDebt, fundCount: r.fundCount, fundUsed: r.fundUsed || 0, history: r.history.slice(0, 8), lastReport: r.lastReport };
+  }
+
+  function ensureSocietyState(s) {
+    if (!s.society) s.society = {};
+    const st = s.society;
+    const def = { facilities: 55, countyCoverage: 35, community: 40, workers: 30, fiveASide: 28, beach: 18, disabled: 15, participation: 35, membershipClubs: 0, ticketIntegrity: 30, stadiumSafety: 45, antiDiscrimination: 30, stadiumAsset: 35, fanGroups: 40, participationIndex: 35, fanCultureScore: 40, history: [], lastReport: null };
+    Object.keys(def).forEach(function (k) { if (st[k] == null) st[k] = Array.isArray(def[k]) ? [] : def[k]; });
+    if (!st.actions || typeof st.actions !== 'object') st.actions = {};
+    if (!Array.isArray(st.history)) st.history = [];
+    return st;
+  }
+  function updateSocietyAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    const st = ensureSocietyState(s);
+    if (!Array.isArray(st.history)) st.history = [];
+    const membership = Math.min(16, st.actions.membership || 0);
+    st.membershipClubs = membership;
+    st.participationIndex = round1(clamp(30 + st.facilities * 0.12 + st.countyCoverage * 0.12 + st.community * 0.12 + st.workers * 0.08 + st.fiveASide * 0.08 + st.beach * 0.05 + st.disabled * 0.05 + (s.metrics.youthPop || 0) * 0.2, 0, 100));
+    st.fanCultureScore = round1(clamp(30 + membership * 2 + st.ticketIntegrity * 0.15 + st.stadiumSafety * 0.15 + st.antiDiscrimination * 0.15 + st.stadiumAsset * 0.1 + st.fanGroups * 0.1, 0, 100));
+    const eff = {};
+    if (membership > 0) { eff.fanTrust = round2((eff.fanTrust || 0) + 0.05 + Math.min(0.06, membership * 0.008)); eff.commercial = round2((eff.commercial || 0) + 0.04); eff.leagueHealth = round2((eff.leagueHealth || 0) + 0.04); }
+    if (st.actions.ticketIntegrity) { eff.fanTrust = round2((eff.fanTrust || 0) + 0.05); eff.commercial = round2((eff.commercial || 0) + 0.03); }
+    if (st.actions.stadiumSafety) { eff.fanTrust = round2((eff.fanTrust || 0) + 0.05); eff.mediaSelf = round2((eff.mediaSelf || 0) + 0.04); }
+    if (st.actions.stadiumAsset) { eff.commercial = round2((eff.commercial || 0) + 0.06); eff.fanTrust = round2((eff.fanTrust || 0) + 0.03); }
+    if (st.actions.nationalGames) { eff.youthQuality = round2((eff.youthQuality || 0) + 0.04); eff.local = round2((eff.local || 0) + 0.06); }
+    if (st.actions.county) eff.grassroots = round2((eff.grassroots || 0) + 0.05);
+    if (st.actions.community) eff.grassroots = round2((eff.grassroots || 0) + 0.05);
+    if (Object.keys(eff).length) applyRawEffects(s, eff);
+    const rep = { participation: st.participationIndex, fanCultureScore: st.fanCultureScore, membershipClubs: st.membershipClubs, facilities: st.facilities, countyCoverage: st.countyCoverage, community: st.community, fiveASide: st.fiveASide, disabled: st.disabled, fanGroups: st.fanGroups };
+    st.lastReport = rep;
+    st.history.unshift({ turn: s.turn, text: '社会足球参与指数 ' + st.participationIndex + '，球迷文化指数 ' + st.fanCultureScore + '；会员制俱乐部 ' + st.membershipClubs + ' 家，县级足球覆盖 ' + st.countyCoverage + '%' });
+    if (st.history.length > 10) st.history.length = 10;
+    return rep;
+  }
+  function getSocietyOverview(s) {
+    const st = ensureSocietyState(s);
+    return { state: st, stats: { participation: st.participationIndex || 35, fanCulture: st.fanCultureScore || 40, membershipClubs: st.membershipClubs || 0, facilities: st.facilities, countyCoverage: st.countyCoverage, community: st.community, workers: st.workers, fiveASide: st.fiveASide, beach: st.beach, disabled: st.disabled, ticketIntegrity: st.ticketIntegrity, stadiumSafety: st.stadiumSafety, antiDiscrimination: st.antiDiscrimination, stadiumAsset: st.stadiumAsset, fanGroups: st.fanGroups }, history: st.history.slice(0, 8), lastReport: st.lastReport };
+  }
+
+  function ensureEduReformState(s) {
+    if (!s.eduReform) s.eduReform = { channels: false, dualRegistration: false, peTeacher: false, insurance: false, ageAudit: false, history: [], lastReport: null };
+    const e = s.eduReform;
+    ['channels', 'dualRegistration', 'peTeacher', 'insurance', 'ageAudit'].forEach(function (k) { if (typeof e[k] !== 'boolean') e[k] = false; });
+    if (!Array.isArray(e.history)) e.history = [];
+    return e;
+  }
+  function updateEduReformAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    const e = ensureEduReformState(s);
+    const eff = {};
+    if (e.channels) { eff.youthPop = round2((eff.youthPop || 0) + 0.06); eff.balance = round2((eff.balance || 0) + 0.06); }
+    if (e.dualRegistration) { eff.youthPop = round2((eff.youthPop || 0) + 0.05); eff.youthQuality = round2((eff.youthQuality || 0) + 0.04); }
+    if (e.peTeacher) { eff.coachQuality = round2((eff.coachQuality || 0) + 0.05); eff.campusCoverage = round2((eff.campusCoverage || 0) + 0.04); }
+    if (e.insurance) { eff.campusCoverage = round2((eff.campusCoverage || 0) + 0.04); eff.fanTrust = round2((eff.fanTrust || 0) + 0.02); }
+    if (e.ageAudit) { eff.integrity = round2((eff.integrity || 0) + 0.04); eff.youthQuality = round2((eff.youthQuality || 0) + 0.02); }
+    if (Object.keys(eff).length) applyRawEffects(s, eff);
+    const score = round1(25 + (e.channels ? 18 : 0) + (e.dualRegistration ? 15 : 0) + (e.peTeacher ? 17 : 0) + (e.insurance ? 12 : 0) + (e.ageAudit ? 13 : 0));
+    e.lastReport = { score: score, channels: e.channels, dualRegistration: e.dualRegistration, peTeacher: e.peTeacher, insurance: e.insurance, ageAudit: e.ageAudit };
+    e.history.unshift({ turn: s.turn, text: '体教融合落地指数 ' + score + '：' + [e.channels ? '升学通道' : '', e.dualRegistration ? '学籍与双重注册' : '', e.peTeacher ? '基层教练编制' : '', e.insurance ? '校园保险' : '', e.ageAudit ? '青少年保护与年龄审核' : ''].filter(Boolean).join('、') });
+    if (e.history.length > 8) e.history.length = 8;
+    return e.lastReport;
+  }
+  function getEduReformOverview(s) {
+    const e = ensureEduReformState(s);
+    return { state: e, stats: e.lastReport || { score: 25 + (e.channels ? 18 : 0) + (e.dualRegistration ? 15 : 0) + (e.peTeacher ? 17 : 0) + (e.insurance ? 12 : 0) + (e.ageAudit ? 13 : 0), channels: e.channels, dualRegistration: e.dualRegistration, peTeacher: e.peTeacher, insurance: e.insurance, ageAudit: e.ageAudit }, history: e.history.slice(0, 6) };
+  }
+
+  function ensureAntidopingState(s) {
+    if (!s.antidoping) s.antidoping = {};
+    const ad = s.antidoping;
+    const def = { program: false, education: false, passport: false, welfare: false, whereaboutsOk: false, tests: 0, positives: 0, banned: [], history: [], lastReport: null };
+    Object.keys(def).forEach(function (k) { if (ad[k] == null) ad[k] = Array.isArray(def[k]) ? [] : typeof def[k] === 'boolean' ? false : def[k]; });
+    if (!Array.isArray(ad.banned)) ad.banned = [];
+    if (!Array.isArray(ad.history)) ad.history = [];
+    return ad;
+  }
+  function updateAntidopingAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    const ad = ensureAntidopingState(s);
+    ensurePlayerStatus(s);
+    const res = { testsThis: 0, positives: 0, newBans: [], note: '' };
+    const pool = (s.players || []).concat((s.overseas && s.overseas.legion) || []).filter(function (p) { return (p.dopingBan || 0) <= 0; });
+    if (ad.program) {
+      ad.whereaboutsOk = true;
+      const tests = randInt(s, 8, 16) + (ad.education ? 2 : 0);
+      ad.tests += tests;
+      res.testsThis = tests;
+      const pChance = clamp(0.07 - (ad.education ? 0.025 : 0) - (ad.passport ? 0.015 : 0) - policyLevel(s, 'anti_corruption') * 0.006 + (s.risk > 60 ? 0.02 : 0), 0.004, 0.12);
+      if (pool.length && chance(s, pChance)) {
+        const target = pool.slice().sort(function (a, b) { return (b.ovr || 60) - (a.ovr || 60); })[randInt(s, 0, Math.min(pool.length - 1, 8))] || pool[0];
+        const stages = randInt(s, 4, 8);
+        target.dopingBan = Math.max(target.dopingBan || 0, stages);
+        target.injuryStages = Math.max(target.injuryStages || 0, stages);
+        const substance = ['利尿剂', '合成代谢类固醇', '掩蔽剂', 'β2 激动剂'][randInt(s, 0, 3)];
+        ad.positives += 1;
+        ad.banned.unshift({ name: target.name, club: target.club || '海外俱乐部', substance: substance, stages: stages, turn: s.turn });
+        if (ad.banned.length > 12) ad.banned.length = 12;
+        res.positives = 1; res.newBans.push({ name: target.name, stages: stages, substance: substance });
+        applyRawEffects(s, { integrity: -0.4, fanTrust: -0.45, mediaSelf: -0.5, mediaOfficial: -0.3 });
+        addNews(s, { source: 'official', title: '反兴奋剂检查通报：' + target.name + '兴奋剂检测呈阳性，被禁赛 ' + stages + ' 个阶段', summary: '中国反兴奋剂中心通报，' + (target.club || '海外俱乐部') + '球员' + target.name + '在赛外检查中被查出' + substance + '阳性，依据反兴奋剂规则被禁赛 ' + stages + ' 个阶段并取消相关比赛成绩。', tone: 'neg', tag: '反兴奋剂' });
+        res.note = target.name + '兴奋剂阳性，禁赛 ' + stages + ' 阶段';
+      }
+    } else {
+      if (chance(s, 0.08)) {
+        applyRawEffects(s, { integrity: -0.15, fanTrust: -0.1 });
+        addNews(s, { source: 'self', title: '反兴奋剂检查缺位引质疑：多支球队赛外飞行检查“零记录”', summary: '媒体统计发现，本赛季职业联赛赛外兴奋剂检查次数少得可怜，多支球队没有任何抽检记录。专家呼吁建立常态化检测、行踪申报与生物护照制度。', tone: 'neg', tag: '反兴奋剂' });
+        res.note = '检测缺位引质疑';
+      }
+    }
+    if (ad.welfare) applyRawEffects(s, { players: 0.06, fanTrust: 0.04 });
+    ad.lastReport = res;
+    ad.history.unshift({ turn: s.turn, text: '反兴奋剂抽检 ' + res.testsThis + ' 例，阳性 ' + res.positives + ' 例' + (ad.education ? '；教育与生物护照已启用' : '') + (ad.welfare ? '；球员保障体系运行中' : '') });
+    if (ad.history.length > 10) ad.history.length = 10;
+    return res;
+  }
+  function getAntidopingOverview(s) {
+    const ad = ensureAntidopingState(s);
+    return { state: ad, stats: { program: ad.program, education: ad.education, passport: ad.passport, welfare: ad.welfare, whereaboutsOk: ad.whereaboutsOk, tests: ad.tests, positives: ad.positives, bannedCount: ad.banned.length }, banned: ad.banned.slice(0, 10), history: ad.history.slice(0, 8), lastReport: ad.lastReport };
+  }
+
+  /* ---------- 外部冲击 ---------- */
+  const P1_SHOCKS = [
+    { id: 'property_downturn', name: '房地产深度调整', glyph: '房', weight: 1.1, duration: 2, factor: 0.95, desc: '房企现金流收紧、地方土地出让收入下滑，房地产企业赞助与足球城投资意愿下降，俱乐部营收承压。' },
+    { id: 'pandemic', name: '公共卫生事件 · 空场与赛会制', glyph: '疫', weight: 0.7, duration: 2, factor: 0.92, desc: '公共事件导致联赛空场或赛会制，门票、比赛日消费与粉丝经济大幅下降，俱乐部现金流吃紧。' },
+    { id: 'economic_slowdown', name: '经济放缓与消费收缩', glyph: '缓', weight: 1.1, duration: 2, factor: 0.96, desc: '企业缩减广告预算，赞助与商业收入下滑，俱乐部与联赛经营压力增大。' },
+    { id: 'geopolitical', name: '国际环境与外交摩擦', glyph: '外', weight: 0.7, duration: 2, factor: 0.98, desc: '国际关系紧张影响外企投资、球员留洋与洲际赛事交流，海外联赛合作收紧。' },
+    { id: 'natural_disaster', name: '自然灾害与极端天气', glyph: '灾', weight: 0.6, duration: 1, factor: 0.97, desc: '极端天气或自然灾害影响比赛日、场馆与城市项目进度，应急支出增加。' }
+  ];
+  function ensureExternalState(s) {
+    if (!s.external) s.external = { active: [], history: [], lastShockTurn: -9, crisisReadyUntil: -1 };
+    const ex = s.external;
+    if (!Array.isArray(ex.active)) ex.active = [];
+    if (!Array.isArray(ex.history)) ex.history = [];
+    if (typeof ex.lastShockTurn !== 'number') ex.lastShockTurn = -9;
+    if (typeof ex.crisisReadyUntil !== 'number') ex.crisisReadyUntil = -1;
+    return ex;
+  }
+  function getActiveShockIds(s) { return ((s.external && s.external.active) || []).map(function (a) { return a.id; }); }
+  function getExternalFinanceFactor(s) {
+    const ex = ensureExternalState(s);
+    let factor = 1; const mitigated = ex.crisisReadyUntil >= s.turn;
+    ex.active.forEach(function (a) {
+      const def = P1_SHOCKS.filter(function (d) { return d.id === a.id; })[0];
+      if (def && def.factor) { const f = def.factor; factor *= mitigated ? 1 - (1 - f) * 0.5 : f; }
+    });
+    return factor;
+  }
+  function triggerExternalShock(s, id) {
+    const ex = ensureExternalState(s);
+    const def = P1_SHOCKS.filter(function (d) { return d.id === id; })[0]; if (!def) return null;
+    const a = { id: def.id, name: def.name, glyph: def.glyph, desc: def.desc, remaining: def.duration, startedTurn: s.turn };
+    ex.active.push(a);
+    ex.history.unshift({ turn: s.turn, type: 'start', id: def.id, text: '外部冲击：' + def.name + '发生（预计持续 ' + def.duration + ' 个阶段）', tone: 'neg' });
+    if (ex.history.length > 16) ex.history.length = 16;
+    addNews(s, { source: 'pro', title: '外部冲击：' + def.name, summary: def.desc + ' 足协与职业联盟需启动应急预案，稳定联赛与俱乐部经营。', tone: 'neg', tag: '宏观' });
+    return a;
+  }
+  function updateExternalAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    const ex = ensureExternalState(s);
+    const mitigated = ex.crisisReadyUntil >= s.turn;
+    const sev = mitigated ? 0.5 : 1;
+    let newShock = null;
+    if (!ex.active.length && (s.turn - ex.lastShockTurn) >= 3 && chance(s, 0.22)) {
+      let totalW = 0; P1_SHOCKS.forEach(function (d) { totalW += d.weight; });
+      let r = nextRand(s) * totalW, picked = P1_SHOCKS[0];
+      for (let i = 0; i < P1_SHOCKS.length; i++) { r -= P1_SHOCKS[i].weight; if (r <= 0) { picked = P1_SHOCKS[i]; break; } }
+      newShock = triggerExternalShock(s, picked.id);
+      ex.lastShockTurn = s.turn;
+    }
+    const remain = [], activeNames = [];
+    ex.active.forEach(function (a) {
+      activeNames.push(a.name);
+      if (a.id === 'property_downturn') {
+        const items = s.enterprises && s.enterprises.items ? s.enterprises.items : {};
+        ENTERPRISES.filter(function (e) { return e.sector === 'realestate'; }).forEach(function (e) { const it = items[e.id]; if (it) { it.relation = clamp(round1(it.relation - 4 * sev), 0, 100); it.willing = clamp(round1(it.willing - 5 * sev), 8, 96); } });
+        applyRawEffects(s, { commercial: round2(-0.3 * sev), leagueHealth: round2(-0.12 * sev) });
+      } else if (a.id === 'pandemic') {
+        applyRawEffects(s, { fanTrust: round2(-0.35 * sev), commercial: round2(-0.35 * sev), leagueHealth: round2(-0.18 * sev) });
+      } else if (a.id === 'economic_slowdown') {
+        applyRawEffects(s, { commercial: round2(-0.3 * sev), fanTrust: round2(-0.12 * sev) });
+        const items = s.enterprises && s.enterprises.items ? s.enterprises.items : {};
+        ENTERPRISES.forEach(function (e) { const it = items[e.id]; if (it && e.sector !== 'soe') it.willing = clamp(round1(it.willing - 2 * sev), 8, 96); });
+      } else if (a.id === 'geopolitical') {
+        const items = s.enterprises && s.enterprises.items ? s.enterprises.items : {};
+        ENTERPRISES.filter(function (e) { return e.sector === 'foreign'; }).forEach(function (e) { const it = items[e.id]; if (it) { it.relation = clamp(round1(it.relation - 5 * sev), 0, 100); it.willing = clamp(round1(it.willing - 7 * sev), 8, 96); } });
+        if (s.overseas && s.overseas.leagues) Object.keys(s.overseas.leagues).forEach(function (k) { s.overseas.leagues[k].relation = clamp(round1(s.overseas.leagues[k].relation - 2 * sev), 0, 100); });
+        applyRawEffects(s, { commercial: round2(-0.18 * sev), mediaSelf: round2(-0.15 * sev) });
+      } else if (a.id === 'natural_disaster') {
+        applyRawEffects(s, { fanTrust: round2(-0.15 * sev), leagueHealth: round2(-0.08 * sev) });
+        s.funds = round1(Math.max(0, s.funds - 0.4 * sev));
+      }
+      a.remaining -= 1;
+      if (a.remaining <= 0) ex.history.unshift({ turn: s.turn, type: 'end', id: a.id, text: a.name + '影响逐步消退，联赛与市场开始恢复', tone: 'pos' });
+      else remain.push(a);
+    });
+    ex.active = remain;
+    if (ex.history.length > 16) ex.history.length = 16;
+    const rep = { active: activeNames, newShock: newShock ? newShock.name : null, mitigated: mitigated, readyUntil: ex.crisisReadyUntil };
+    ex.lastReport = rep;
+    if (newShock) addNews(s, { source: 'official', title: '足协启动应急预案应对' + newShock.name, summary: '足协与职业联盟召开紧急会议，研究赛程调整、俱乐部纾困与转播保底方案，努力把外部冲击对联赛和青训的影响降到最低。', tone: 'neu', tag: '宏观' });
+    return rep;
+  }
+  function getExternalOverview(s) {
+    const ex = ensureExternalState(s);
+    return { active: ex.active.slice(), history: ex.history.slice(0, 10), lastShockTurn: ex.lastShockTurn, crisisReadyUntil: ex.crisisReadyUntil, lastReport: ex.lastReport, defs: P1_SHOCKS };
+  }
+
+  /* ---------- 纪律处罚工具箱 ---------- */
+  function ensureSanctionsState(s) {
+    if (!s.sanctions) s.sanctions = { active: [], history: [], lastEnforceTurn: -9 };
+    const sn = s.sanctions;
+    if (!Array.isArray(sn.active)) sn.active = [];
+    if (!Array.isArray(sn.history)) sn.history = [];
+    if (typeof sn.lastEnforceTurn !== 'number') sn.lastEnforceTurn = -9;
+    return sn;
+  }
+  function hasActiveSanction(s, clubId, type) {
+    const sn = ensureSanctionsState(s);
+    return sn.active.some(function (a) { return a.clubId === clubId && (!type || a.type === type) && (a.remaining || 0) > 0; });
+  }
+  function isClubTransferBanned(s, clubId) { return hasActiveSanction(s, clubId, 'transfer_ban'); }
+  function addSanction(s, club, type, detail, stages) {
+    const sn = ensureSanctionsState(s);
+    const cf = ensureClubFinanceState(s);
+    const rec = cf.clubs[club.id] || null;
+    const map = { points: '扣分', fine: '罚款', transfer_ban: '转会禁令', stadium_ban: '空场/取消主场', revoke: '取消准入资格' };
+    const st = { turn: s.turn, clubId: club.id, clubName: club.name, type: map[type] || type, keys: type, detail: detail || '', tone: 'neg' };
+    if (type === 'points') {
+      club.points = Math.max(0, (club.points || 0) - 3);
+      club.strength = clamp(round1((club.strength || 60) - 0.4), 40, 90);
+      if (rec) rec.health = clamp(round1(rec.health - 2), 8, 100);
+    } else if (type === 'fine') {
+      if (rec) rec.debt = round1(rec.debt + 0.3);
+    } else if (type === 'revoke') {
+      if (rec) { rec.license = 'fail'; rec.arrears = true; rec.health = clamp(round1(rec.health - 5), 8, 100); }
+      club.health = clamp(round1((club.health || 60) - 5), 8, 100);
+      club.strength = clamp(round1((club.strength || 60) - 1.2), 40, 90);
+    } else {
+      sn.active.push({ clubId: club.id, clubName: club.name, type: type, remaining: stages || 2, detail: st.detail, startedTurn: s.turn });
+    }
+    sn.history.unshift(st);
+    if (sn.history.length > 30) sn.history.length = 30;
+    return st;
+  }
+  function updateSanctionsAtEndTurn(s, isHalfEnd) {
+    if (!isHalfEnd) return null;
+    const sn = ensureSanctionsState(s);
+    const ended = [];
+    sn.active = sn.active.filter(function (a) { a.remaining -= 1; if (a.remaining <= 0) { ended.push(a.clubName + '（' + (a.type === 'transfer_ban' ? '转会禁令' : a.type === 'stadium_ban' ? '空场/取消主场' : a.type) + '）'); return false; } return true; });
+    if (ended.length) sn.history.unshift({ turn: s.turn, clubName: '', type: '到期', keys: 'expire', detail: '处罚期满：' + ended.join('、'), tone: 'neu' });
+    return { activeCount: sn.active.length, active: sn.active.map(function (a) { return { clubName: a.clubName, type: a.type, remaining: a.remaining }; }), ended: ended };
+  }
+  function runSanctionEnforce(s) {
+    const cf = ensureClubFinanceState(s);
+    const list = financeClubsList(s);
+    const candidates = [];
+    list.forEach(function (club) {
+      const rec = cf.clubs[club.id]; if (!rec) return;
+      let score = 0;
+      if (rec.license === 'fail') score += 4;
+      else if (rec.license === 'review') score += 2;
+      if (rec.arrears) score += 3;
+      if (rec.debt > rec.revenue * 1.8) score += 1;
+      if (s.fans && s.fans.pending && s.fans.pending.length) score += 0.2;
+      if (score > 0) candidates.push({ club: club, rec: rec, score: score });
+    });
+    candidates.sort(function (a, b) { return b.score - a.score; });
+    const chosen = candidates.slice(0, 4);
+    const done = [];
+    chosen.forEach(function (x, i) {
+      const club = x.club, rec = x.rec;
+      let type = 'points';
+      if (rec.license === 'fail' && i === 0) type = 'revoke';
+      else if (rec.arrears && i % 3 === 1) type = 'transfer_ban';
+      else if (rec.debt > rec.revenue * 1.6 && i % 3 === 2) type = 'stadium_ban';
+      else if (rec.license === 'review') type = 'points';
+      else if (rec.wageBill > rec.revenue * 1.1) type = 'fine';
+      else type = 'points';
+      const detail = type === 'revoke' ? '准入不合格且欠薪未清，取消下赛季准入资格（由低级别俱乐部递补）' : type === 'points' ? '财务违规/欠薪未清，扣除联赛积分 3 分' : type === 'transfer_ban' ? '欠薪与阴阳合同问题，禁止两个转会窗注册新球员' : type === 'stadium_ban' ? '债务与经营违规，主场空场两场并核减主场收入' : '工资超支与财务违规，处以罚款';
+      addSanction(s, club, type, detail);
+      done.push(club.name + '（' + ({ revoke: '取消准入资格', points: '扣 3 分', transfer_ban: '转会禁令 2 窗', stadium_ban: '空场 2 场', fine: '罚款' }[type]) + '）');
+    });
+    const sn = ensureSanctionsState(s);
+    sn.lastEnforceTurn = s.turn;
+    if (done.length) {
+      addNews(s, { source: 'official', title: '足协纪律处罚通报：' + done.length + ' 家俱乐部被处罚', summary: '足协纪律委员会依据准入、欠薪与赛风赛纪规定，对' + done.join('、') + '作出处罚。独立纪律与仲裁制度越完善，处罚越能得到俱乐部与球迷认可。', tone: 'neu', tag: '联赛' });
+    } else {
+      addNews(s, { source: 'official', title: '赛风赛纪专项整治：未发现应处罚俱乐部，重申欠薪与财务红线', summary: '足协开展赛风赛纪与俱乐部合规专项检查，未发现需要立即处罚的俱乐部，但重申欠薪、阴阳合同、看台暴力与歧视的零容忍态度。', tone: 'pos', tag: '联赛' });
+    }
+    return done.length ? '纪律处罚：' + done.join('、') : '赛风赛纪整治完成：未发现需立即处罚的俱乐部，但形成震慑';
+  }
+  function getSanctionsOverview(s) {
+    const sn = ensureSanctionsState(s);
+    return { active: sn.active.slice(), history: sn.history.slice(0, 12), lastEnforceTurn: sn.lastEnforceTurn };
+  }
+
+  /* ---------- P1/P2 行动状态与执行 ---------- */
+  function getP1ActionState(s, id) {
+    const soc = ensureSocietyState(s), ad = ensureAntidopingState(s), edu = ensureEduReformState(s), ext = ensureExternalState(s);
+    if (id === 'club_membership' && (soc.actions.membership || 0) >= 16) return { ok: false, reason: '全部 16 家俱乐部已建立会员制与社区股权' };
+    if (id === 'ticket_integrity' && soc.actions.ticketIntegrity) return { ok: false, reason: '票务实名制与反黄牛制度已经建立' };
+    if (id === 'stadium_safety' && soc.actions.stadiumSafety) return { ok: false, reason: '看台安保与反歧视行动计划已经建立' };
+    if (id === 'stadium_asset' && soc.actions.stadiumAsset) return { ok: false, reason: '球场资产运营与社区共享机制已经建立' };
+    if (id === 'antidoping_program' && ad.program) return { ok: false, reason: '反兴奋剂检测与行踪申报制度已经建立' };
+    if (id === 'antidoping_edu' && ad.education) return { ok: false, reason: '反兴奋剂教育与生物护照已经建立' };
+    if (id === 'player_welfare' && ad.welfare) return { ok: false, reason: '球员保障体系已经建立' };
+    if (id === 'national_calendar' && s.flags && s.flags.nationalCalendar) return { ok: false, reason: '国家队征召与赛历协调机制已经建立' };
+    if (id === 'edu_channel' && edu.channels) return { ok: false, reason: '升学通道改革已经落地' };
+    if (id === 'dual_registration' && edu.dualRegistration) return { ok: false, reason: '学籍与双重注册改革已经落地' };
+    if (id === 'pe_coach' && edu.peTeacher) return { ok: false, reason: '基层教练编制与体育教师待遇政策已经落地' };
+    if (id === 'campus_insurance' && edu.insurance) return { ok: false, reason: '校园足球保险与运动康复体系已经建立' };
+    if (id === 'youth_protection' && edu.ageAudit) return { ok: false, reason: '青少年保护与年龄审核机制已经建立' };
+    if (id === 'crisis_response' && ext.crisisReadyUntil > (s.turn + 1)) return { ok: false, reason: '应急方案仍在有效期内，暂无需重复部署' };
+    return { ok: true, reason: '' };
+  }
+  function pushP1History(s, type, text, tone) {
+    const soc = ensureSocietyState(s);
+    soc.history.unshift({ turn: s.turn, type: type || 'society', text: text, tone: tone || 'neu' });
+    if (soc.history.length > 12) soc.history.length = 12;
+  }
+  function runP1Action(s, actionId) {
+    const soc = ensureSocietyState(s);
+    if (actionId === 'club_membership') {
+      soc.actions.membership = Math.min(16, (soc.actions.membership || 0) + 4); soc.membershipClubs = soc.actions.membership;
+      addNews(s, { source: 'official', title: '俱乐部会员制与社区股权试点：' + soc.membershipClubs + ' 家俱乐部向球迷开放会员与社区股权', summary: '试点俱乐部推出会员制、社区股权与球迷信托，球迷可以参与俱乐部事务、购买会员权益并监督财务，俱乐部真正扎根城市社区。', tone: 'pos', tag: '联赛' });
+      pushP1History(s, 'fan', '俱乐部会员制与社区股权扩至 ' + soc.membershipClubs + ' 家', 'pos');
+      return '俱乐部会员制与社区股权：会员制俱乐部达到 ' + soc.membershipClubs + ' 家，球迷信任与俱乐部社区属性提升';
+    }
+    if (actionId === 'ticket_integrity') {
+      soc.actions.ticketIntegrity = true; soc.ticketIntegrity = clamp(round1(soc.ticketIntegrity + 15), 0, 100);
+      addNews(s, { source: 'official', title: '票务实名制与官方转售平台上线：打击黄牛与假票', summary: '足协与职业联盟推出实名制球票、动态票价与官方转售平台，热门场次实行抽签购票，黄牛倒票与假票空间被大幅压缩。', tone: 'pos', tag: '球迷' });
+      pushP1History(s, 'fan', '票务实名制与反黄牛制度建立', 'pos');
+      return '票务实名制与反黄牛制度建立：真正想看球的球迷更容易买到票';
+    }
+    if (actionId === 'stadium_safety') {
+      soc.actions.stadiumSafety = true; soc.stadiumSafety = clamp(round1(soc.stadiumSafety + 12), 0, 100); soc.antiDiscrimination = clamp(round1(soc.antiDiscrimination + 12), 0, 100); soc.fanGroups = clamp(round1(soc.fanGroups + 6), 0, 100);
+      addNews(s, { source: 'official', title: '看台安保与反歧视行动计划启动：暴力与歧视将被黑名单与空场处罚', summary: '足协联合公安、俱乐部与球迷组织建立看台安保标准、客队球迷隔离与反歧视机制，对暴力、种族歧视与辱骂行为实行黑名单与空场处罚。', tone: 'pos', tag: '球迷' });
+      pushP1History(s, 'fan', '看台安保与反歧视行动计划建立', 'pos');
+      return '看台安保与反歧视行动计划建立：球场更安全，歧视与暴力有明确处罚依据';
+    }
+    if (actionId === 'stadium_asset') {
+      soc.actions.stadiumAsset = true; soc.stadiumAsset = clamp(round1(soc.stadiumAsset + 15), 0, 100); soc.facilities = clamp(round1(soc.facilities + 3), 0, 100);
+      addNews(s, { source: 'official', title: '球场资产运营与社区共享：专业球场向市民与校园分时开放', summary: '足协推动专业球场多功能运营，比赛日之外向社区、校园与业余联赛分时开放，球场从“比赛日资产”变成城市公共空间，也为俱乐部带来新收入。', tone: 'pos', tag: '球迷' });
+      pushP1History(s, 'fan', '球场资产运营与社区共享机制建立', 'pos');
+      return '球场资产运营与社区共享机制建立：球场利用率与俱乐部非比赛日收入提升';
+    }
+    if (actionId === 'county_football') {
+      soc.countyCoverage = clamp(round1(soc.countyCoverage + 6), 0, 100); soc.facilities = clamp(round1(soc.facilities + 3), 0, 100); soc.actions.county = true;
+      addNews(s, { source: 'official', title: '县域足球与乡村球场建设推进：县县有联赛、镇镇有球场', summary: '足协支持县域和乡镇建设小型球场、组建草根球队与县区联赛，让足球走出大城市与专业体校，扩大足球人口。', tone: 'pos', tag: '社会足球' });
+      pushP1History(s, 'society', '县域足球与乡村球场：县级覆盖率升至 ' + Math.round(soc.countyCoverage) + '%', 'pos');
+      return '县域足球与乡村球场推进：县级足球覆盖率 ' + Math.round(soc.countyCoverage) + '%';
+    }
+    if (actionId === 'community_league') {
+      soc.community = clamp(round1(soc.community + 6), 0, 100); soc.workers = clamp(round1(soc.workers + 6), 0, 100); soc.actions.community = true;
+      addNews(s, { source: 'official', title: '城市社区与职工联赛扩面：单位组队、社区报名、周末开赛', summary: '足协与工会、社区合作推广城市社区联赛与职工联赛，降低参赛门槛，让更多成年人重新走上球场。', tone: 'pos', tag: '社会足球' });
+      pushP1History(s, 'society', '城市社区与职工联赛扩大，社区指数 ' + Math.round(soc.community), 'pos');
+      return '城市社区与职工联赛扩大：社区与职工足球基础更厚实';
+    }
+    if (actionId === 'five_a_side') {
+      soc.fiveASide = clamp(round1(soc.fiveASide + 8), 0, 100); soc.beach = clamp(round1(soc.beach + 7), 0, 100); soc.actions.fiveASide = true;
+      addNews(s, { source: 'official', title: '五人制与沙滩足球推广：城市联赛与校园五人制同步启动', summary: '足协推动五人制、沙滩足球场地建设与城市联赛，提升青少年脚下技术与全民参与度，也为职业球员提供更多技术训练场景。', tone: 'pos', tag: '社会足球' });
+      pushP1History(s, 'society', '五人制与沙滩足球推广，五人制指数 ' + Math.round(soc.fiveASide), 'pos');
+      return '五人制与沙滩足球推广：五人制指数 ' + Math.round(soc.fiveASide) + '，群众参与与技术基础提升';
+    }
+    if (actionId === 'disabled_football') {
+      soc.disabled = clamp(round1(soc.disabled + 10), 0, 100); soc.actions.disabled = true;
+      addNews(s, { source: 'official', title: '残障足球与公益足球计划启动：盲人足球、轮椅足球走进社区', summary: '足协支持盲人足球、聋人足球、轮椅足球与乡村公益足球项目，让足球的公共价值被更多人看见。', tone: 'pos', tag: '社会足球' });
+      pushP1History(s, 'society', '残障足球与公益足球计划启动，残障足球指数 ' + Math.round(soc.disabled), 'pos');
+      return '残障足球与公益足球计划启动：足球的公益底色更鲜明';
+    }
+    if (actionId === 'national_games') {
+      soc.actions.nationalGames = true;
+      addNews(s, { source: 'official', title: '全运会与省运会足球改革：调整年龄组与地方考核，鼓励人才输送', summary: '全运会、省运会足球项目调整年龄组与计分方式，鼓励地方体育局与俱乐部联合培养、向国字号输送人才，遏制“为全运囤人、改年龄”等乱象。', tone: 'pos', tag: '社会足球' });
+      pushP1History(s, 'society', '全运会与省运会足球改革落地', 'pos');
+      return '全运会与省运会足球改革落地：地方体育局更有动力做长期青训与输送';
+    }
+    if (actionId === 'regional_fund') {
+      const r = ensureRegionsState(s);
+      r.fundCount = (r.fundCount || 0) + 1; r.fundUsed = round1((r.fundUsed || 0) + 2.0);
+      const avg = r.avgIndex || 55;
+      const boosted = [];
+      r.list.forEach(function (x) {
+        if (x.index < avg - 3) {
+          x.football = clamp(round1(x.football + 4), 20, 95); x.youth = clamp(round1(x.youth + 4), 20, 95); x.fans = clamp(round1(x.fans + 2), 20, 95); x.localDebt = round1(Math.max(25, x.localDebt - 0.8)); x.support = clamp(round1(x.support + 4), 15, 95);
+          boosted.push(x.name);
+        }
+      });
+      refreshRegionStats(s);
+      r.history.unshift({ turn: s.turn, text: '区域足球均衡发展基金第 ' + r.fundCount + ' 期：重点支持' + (boosted.length ? boosted.join('、') : '中西部与东北地区') });
+      if (r.history.length > 10) r.history.length = 10;
+      addNews(s, { source: 'official', title: '区域足球均衡发展基金拨付：重点支持' + (boosted.length ? boosted.join('、') : '中西部与东北地区'), summary: '足协向足球基础薄弱地区拨付专项基金，用于球场、青训中心、基层教练与地方联赛，缓解地方足球债务压力，缩小区域差距。', tone: 'pos', tag: '社会足球' });
+      pushP1History(s, 'society', '区域均衡基金支持' + (boosted.length ? boosted.join('、') : '欠发达地区'), 'pos');
+      return '区域均衡基金：重点支持' + (boosted.length ? boosted.join('、') : '中西部与东北地区') + '，区域足球指数差距缩小';
+    }
+    if (actionId === 'antidoping_program') {
+      const ad = ensureAntidopingState(s); ad.program = true; ad.whereaboutsOk = true;
+      addNews(s, { source: 'official', title: '反兴奋剂检测与行踪申报制度上线：赛内赛外抽检常态化', summary: '足协委托中国反兴奋剂中心与第三方机构开展赛内赛外检查，职业球员须按规定申报行踪信息，逃避检查将按违规处理。', tone: 'pos', tag: '反兴奋剂' });
+      pushP1History(s, 'welfare', '反兴奋剂检测与行踪申报制度建立', 'pos');
+      return '反兴奋剂检测与行踪申报制度上线：每半年将进行赛内赛外抽检';
+    }
+    if (actionId === 'antidoping_edu') {
+      const ad = ensureAntidopingState(s); ad.education = true; ad.passport = true;
+      addNews(s, { source: 'official', title: '反兴奋剂教育与运动员生物护照启动：从源头减少误服与故意用药', summary: '足协对球员、教练与队医开展反兴奋剂教育，建立球员生物护照与治疗用药豁免审核，严查“误服”借口与故意使用兴奋剂行为。', tone: 'pos', tag: '反兴奋剂' });
+      pushP1History(s, 'welfare', '反兴奋剂教育与生物护照建立', 'pos');
+      return '反兴奋剂教育与生物护照建立：阳性风险下降，球员用药更规范';
+    }
+    if (actionId === 'player_welfare') {
+      const ad = ensureAntidopingState(s); ad.welfare = true;
+      (s.players || []).forEach(function (p) { p.form = clamp(round1((p.form || 60) + 3), 30, 98); p.discipline = clamp(round1((p.discipline || 60) + 3), 0, 100); });
+      addNews(s, { source: 'official', title: '球员心理健康、伤病保险与退役保障体系建立', summary: '足协与球员工会推出球员心理健康热线、伤病保险、欠薪法律援助与退役转型保障，让球员敢于对欠薪、假球与过度比赛说“不”。', tone: 'pos', tag: '球员' });
+      pushP1History(s, 'welfare', '球员心理健康、保险与退役保障体系建立', 'pos');
+      return '球员保障体系建立：球员状态与自律提升，伤病与场外风险下降';
+    }
+    if (actionId === 'cup_az_support') {
+      const cups = ensureCupsState(s); cups.supportCount = (cups.supportCount || 0) + 1;
+      cups.asia.coefficient = clamp(round1(cups.asia.coefficient + 1), 20, 98);
+      addNews(s, { source: 'official', title: '足协杯扩军与亚冠保障方案：低级别与业余球队同场，亚冠队获赛程与奖金支持', summary: '足协杯进一步向中冠、业余与校园球队开放；足协为亚冠参赛队协调赛程、提供奖金与后勤保障，鼓励中超球队在亚洲赛场全力争胜。', tone: 'pos', tag: '联赛' });
+      pushP1History(s, 'league', '足协杯扩军与亚冠保障（累计 ' + cups.supportCount + ' 期）', 'pos');
+      return '足协杯扩军与亚冠保障：杯赛覆盖面与亚冠竞争力提升';
+    }
+    if (actionId === 'national_calendar') {
+      s.flags.nationalCalendar = true;
+      if (s.national && s.national.squadMeta) s.national.squadMeta.conflicts = [];
+      addNews(s, { source: 'official', title: '国家队征召与俱乐部赛历协调机制建立：国际比赛窗口、放人补偿与伤病保险落地', summary: '足协与国际足联比赛窗口、中超俱乐部与海外联赛建立征召协调机制，明确放人补偿、伤病保险与归队时间，减少俱乐部拒放与国脚疲劳。', tone: 'pos', tag: '国家队' });
+      pushP1History(s, 'national', '国家队征召与俱乐部赛历协调机制建立', 'pos');
+      return '国家队征召协调机制建立：俱乐部拒放与国脚疲劳冲突将明显减少';
+    }
+    if (actionId === 'edu_channel') {
+      const e = ensureEduReformState(s); e.channels = true;
+      addNews(s, { source: 'official', title: '升学通道打通：中考体育足球、高考体育单招与高校高水平运动队衔接', summary: '足球特长生升学通道进一步打通：中考体育增加足球选项，高考体育单招与高校高水平运动队扩大足球招生，让踢球的孩子看得到升学出路。', tone: 'pos', tag: '青训' });
+      pushP1History(s, 'edu', '升学通道（中考/高考单招/高水平运动队）落地', 'pos');
+      return '升学通道打通：家长更愿意让孩子踢球，青训人口与体教融合提升';
+    }
+    if (actionId === 'dual_registration') {
+      const e = ensureEduReformState(s); e.dualRegistration = true;
+      addNews(s, { source: 'official', title: '学籍与双重注册改革：校园校队与俱乐部梯队可同时注册、学分互认', summary: '教育部门与足协推动学籍与俱乐部青训双重注册、文化课学分互认，解决“踢球还是读书”的二选一难题，让青训球员不再过早离开校园。', tone: 'pos', tag: '青训' });
+      pushP1History(s, 'edu', '学籍与双重注册改革落地', 'pos');
+      return '学籍与双重注册改革：校园与俱乐部青训之间的墙被打通';
+    }
+    if (actionId === 'pe_coach') {
+      const e = ensureEduReformState(s); e.peTeacher = true;
+      addNews(s, { source: 'official', title: '基层教练编制与体育教师待遇落实：退役球员进校园有了正式岗位', summary: '足协与教育、人社部门推动基层足球教练编制、职称与体育教师待遇落实，吸引退役球员与专业教练进入校园和县区青训。', tone: 'pos', tag: '青训' });
+      pushP1History(s, 'edu', '基层教练编制与体育教师待遇政策落地', 'pos');
+      return '基层教练编制与待遇落实：校园与县区青训有了稳定师资';
+    }
+    if (actionId === 'campus_insurance') {
+      const e = ensureEduReformState(s); e.insurance = true;
+      addNews(s, { source: 'official', title: '校园足球保险与运动康复体系建立：学校敢开课、家长敢放手', summary: '足协与教育、保险机构完善校园足球意外伤害保险、校医与运动康复体系，降低学校与家长的后顾之忧。', tone: 'pos', tag: '青训' });
+      pushP1History(s, 'edu', '校园足球保险与运动康复体系建立', 'pos');
+      return '校园足球保险与康复体系建立：校园足球覆盖面与家长支持度提升';
+    }
+    if (actionId === 'youth_protection') {
+      const e = ensureEduReformState(s); e.ageAudit = true;
+      addNews(s, { source: 'official', title: '青少年保护与年龄审核机制建立：骨龄抽检、监护人同意与受教育权保障', summary: '足协建立青少年球员注册年龄审核、骨龄抽检、监护人同意与受教育权保障制度，打击改年龄、黑经纪与未成年违规留洋。', tone: 'pos', tag: '青训' });
+      pushP1History(s, 'edu', '青少年保护与年龄审核机制建立', 'pos');
+      return '青少年保护与年龄审核机制建立：改年龄与黑经纪空间被压缩';
+    }
+    if (actionId === 'crisis_response') {
+      const ext = ensureExternalState(s);
+      ext.crisisReadyUntil = s.turn + 3;
+      const before = ext.active.length;
+      ext.active.forEach(function (a) { a.remaining = Math.max(0, a.remaining - 1); });
+      ext.active = ext.active.filter(function (a) { return a.remaining > 0; });
+      const reduced = before - ext.active.length;
+      ext.history.unshift({ turn: s.turn, text: '足协启动联赛纾困与应急方案：未来 3 个阶段外部冲击影响减半' + (reduced ? '，并提前结束 ' + reduced + ' 项冲击' : ''), tone: 'pos' });
+      addNews(s, { source: 'official', title: '足协启动联赛纾困与外部冲击应急方案', summary: '足协与职业联盟设立纾困基金、协调赛程与转播保底，并提前储备应急预案：未来三个半年阶段外部冲击对联赛与俱乐部的影响减半，部分冲击提前消退。', tone: 'pos', tag: '宏观' });
+      pushP1History(s, 'macro', '联赛纾困与应急方案启动（未来 3 个阶段冲击减半）', 'pos');
+      return '联赛纾困与应急方案启动：未来 3 个阶段外部冲击影响减半' + (reduced ? '，提前结束 ' + reduced + ' 项冲击' : '');
+    }
+    if (actionId === 'sanction_enforce') {
+      const msg = runSanctionEnforce(s);
+      pushP1History(s, 'law', '纪律处罚与赛风赛纪整治：' + msg, 'neu');
+      return msg;
+    }
+    return '';
+  }
+
+  /* ============================================================
    * 导出
    * ============================================================ */
   global.CFR_ENGINE = {
@@ -14166,7 +15363,16 @@ em { font-style: normal; }
     getRefereeOverview: getRefereeOverview, getRefereeStats: getRefereeStats, updateRefereesAtEndTurn: updateRefereesAtEndTurn,
     getLawOverview: getLawOverview, refreshLawState: refreshLawState, updateLawAtEndTurn: updateLawAtEndTurn,
     getAlumniOverview: getAlumniOverview, assignRetiredCareer: assignRetiredCareer, updateAlumniAtEndTurn: updateAlumniAtEndTurn,
-    getP0ActionState: getP0ActionState, runP0Action: runP0Action, RETIRE_CAREERS: D.RETIRE_CAREERS || {}
+    getP0ActionState: getP0ActionState, runP0Action: runP0Action, RETIRE_CAREERS: D.RETIRE_CAREERS || {},
+    // P1/P2 扩展：球员状态、国家队大名单、杯赛/亚冠、社会足球、区域、体教、反兴奋剂、外部冲击、纪律处罚
+    ensureP1States: ensureP1States, getNationalSquadOverview: getNationalSquadOverview, getCupsOverview: getCupsOverview,
+    getSocietyOverview: getSocietyOverview, getRegionsOverview: getRegionsOverview, getEduReformOverview: getEduReformOverview,
+    getAntidopingOverview: getAntidopingOverview, getExternalOverview: getExternalOverview, getSanctionsOverview: getSanctionsOverview,
+    getP1ActionState: getP1ActionState, runP1Action: runP1Action, updateExternalAtEndTurn: updateExternalAtEndTurn, triggerExternalShock: triggerExternalShock, getExternalFinanceFactor: getExternalFinanceFactor,
+    addSanction: addSanction, hasActiveSanction: hasActiveSanction, updateCupsAtEndTurn: updateCupsAtEndTurn, updateNationalSquadAtEndTurn: updateNationalSquadAtEndTurn,
+    updatePlayerStatusAtEndTurn: updatePlayerStatusAtEndTurn, updateSocietyAtEndTurn: updateSocietyAtEndTurn, updateRegionsAtEndTurn: updateRegionsAtEndTurn,
+    updateEduReformAtEndTurn: updateEduReformAtEndTurn, updateAntidopingAtEndTurn: updateAntidopingAtEndTurn, updateSanctionsAtEndTurn: updateSanctionsAtEndTurn,
+    P1_SHOCKS: P1_SHOCKS, P1_REGION_DEFS: P1_REGION_DEFS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.CFR_ENGINE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -14920,6 +16126,23 @@ em { font-style: normal; }
         return '<div class="event-log-row"><span class="event-log-time">' + U.timeLabel(e.turn, e.quarter) + '</span><div><strong>' + esc(e.title) + '</strong><span>你的选择：' + esc(e.choice) + '</span></div></div>';
       }).join('') + '</div></section>';
     }
+    // 体教融合落地（P1）：升学通道、学籍双重注册、基层教练编制、校园保险、青少年保护
+    const eduOv = E.getEduReformOverview(s);
+    const eduState = eduOv.state;
+    const eduItems = [
+      { key: 'channels', title: '升学通道', glyph: '学', actionId: 'edu_channel', desc: '中考体育足球、高考体育单招与高校高水平运动队招生衔接，让踢球的孩子看得到升学出路。' },
+      { key: 'dualRegistration', title: '学籍与双重注册', glyph: '籍', actionId: 'dual_registration', desc: '校园校队与俱乐部青训梯队可同时注册、文化课学分互认，不再“踢球还是读书”二选一。' },
+      { key: 'peTeacher', title: '基层教练编制与待遇', glyph: '编', actionId: 'pe_coach', desc: '基层足球教练与体育教师落实编制、职称与待遇，吸引退役球员与专业教练进校园、进县区。' },
+      { key: 'insurance', title: '校园足球保险与康复', glyph: '保', actionId: 'campus_insurance', desc: '意外伤害保险、校医与运动康复体系，让学校敢开课、家长敢放手。' },
+      { key: 'ageAudit', title: '青少年保护与年龄审核', glyph: '护', actionId: 'youth_protection', desc: '注册年龄审核、骨龄抽检、监护人同意与受教育权保障，打击改年龄、黑经纪与未成年违规留洋。' }
+    ];
+    html += '<section class="panel edu-reform-panel"><div class="panel-head"><div><h3>体教融合落地：从指标到升学与保障</h3><p>青训人口与校园覆盖不能只靠数字：升学通道、学籍与双重注册、基层教练编制、校园保险与青少年保护，才是让家长愿意把孩子送进足球场的底层制度。每项制度建立后会在每个半年节点持续产生小幅正向效果。</p></div><span class="p0-status ' + (eduOv.stats.score >= 70 ? 'ok' : 'warn') + '">体教落地指数 ' + Math.round(eduOv.stats.score) + ' / 100</span></div>';
+    html += '<div class="edu-check-grid">' + eduItems.map(function (it) {
+      const done = !!eduState[it.key];
+      return '<div class="edu-check ' + (done ? 'is-done' : '') + '"><div class="edu-check-head"><span class="edu-glyph">' + it.glyph + '</span><div><strong>' + esc(it.title) + '</strong><em class="' + (done ? 'pos' : 'neg') + '">' + (done ? '已落地' : '未落地') + '</em></div></div><p>' + esc(it.desc) + '</p></div>';
+    }).join('') + '</div>';
+    html += '<div class="p0-action-grid p0-action-grid-3">' + eduItems.map(function (it) { return actionCard(s, it.actionId); }).join('') + '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：教育部与体育总局体教融合政策、中考体育改革、高考体育单招、高校高水平运动队、青少年校园足球保险与运动员注册年龄管理。政策「校园足球」「体教融合双轨制」「青少年保护」会与上述落地制度叠加放大效果。</div></section>';
     html += '</div>';
     return html;
   }
@@ -15103,6 +16326,23 @@ em { font-style: normal; }
       '<section class="panel"><div class="panel-head"><div><h3>联赛政策</h3><p>治理、版权、球迷文化、外援战略</p></div><button class="link-btn" data-action="goto-domain" data-domain="league">前往政策中心 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'league') + '</section>' +
       '<section class="panel"><div class="panel-head"><div><h3>联赛舆情</h3><p>媒体与球迷正在讨论什么</p></div></div><div class="news-list">' + (leagueNews.length ? leagueNews.map(function (n) { return newsItem(n, { compact: true }); }).join('') : '<div class="empty-block small"><p>暂无联赛相关报道。推进阶段后，各级联赛的半程与赛季综述会出现在这里。</p></div>') + '</div></section>' +
       '</div>';
+    // 足协杯、超级杯与亚冠（P1）
+    const cups = E.getCupsOverview(s);
+    const asiaLast = cups.asia.lastSeason;
+    html += '<section class="panel cups-panel"><div class="panel-head"><div><h3>足协杯 · 超级杯 · 亚冠精英/二级联赛</h3><p>赛季末自动模拟：足协杯 64 队单场淘汰（中超、中甲、中乙、中冠同场，低级别球队可爆冷）；超级杯由联赛冠军对阵足协杯冠军；足协杯冠军与联赛前列球队晋级亚冠，按亚足联系数与东亚排名决定名额。</p></div><span class="faint-tag">已结算 ' + Math.max(0, cups.cfaCup.history.length) + ' 个赛季</span></div>';
+    html += '<div class="cups-top-grid">' +
+      '<div class="cup-card"><span class="cup-glyph">杯</span><div><span>足协杯卫冕冠军</span><strong>' + esc(cups.cfaCup.winner || '尚未产生') + '</strong><em>' + (cups.cfaCup.runnerUp ? '决赛对手：' + esc(cups.cfaCup.runnerUp) + ' · 爆冷 ' + (cups.cfaCup.upsets || 0) + ' 场' : '赛季结束后产生') + '</em></div></div>' +
+      '<div class="cup-card"><span class="cup-glyph">超</span><div><span>超级杯冠军</span><strong>' + esc(cups.superCup.winner || '尚未产生') + '</strong><em>' + (cups.superCup.history[0] ? '击败 ' + esc(cups.superCup.history[0].loser) : '联赛冠军 vs 足协杯冠军') + '</em></div></div>' +
+      '<div class="cup-card"><span class="cup-glyph">亚</span><div><span>亚足联技术积分 / 东亚排名</span><strong>' + num(cups.asia.coefficient, 1) + ' <small>· 第 ' + cups.asia.rank + ' 位</small></strong><em>亚冠精英 ' + cups.asia.slotsElite + ' 席 · 亚冠二级 ' + cups.asia.slotsTwo + ' 席</em></div></div>' +
+      '</div>';
+    if (asiaLast) {
+      html += '<div class="p0-subhead"><h4>' + asiaLast.season + ' 赛季亚冠战报</h4><span>合计 ' + asiaLast.wins + ' 胜 ' + asiaLast.draws + ' 平 ' + asiaLast.losses + ' 负 · 技术积分 ' + asiaLast.pointsEarned + ' 分 · 系数 ' + asiaLast.prevCoefficient + ' → ' + asiaLast.coefficient + '</span></div>';
+      html += '<div class="p0-table-wrap"><table class="p0-table"><thead><tr><th class="tl">参赛俱乐部</th><th class="tl">赛事</th><th>胜</th><th>平</th><th>负</th><th>技术积分</th><th>奖金(亿)</th><th class="tl">表现</th></tr></thead><tbody>' + asiaLast.clubs.map(function (x) { return '<tr><td class="tl"><strong>' + esc(x.name) + '</strong></td><td class="tl">' + esc(x.comp) + '</td><td>' + x.wins + '</td><td>' + x.draws + '</td><td>' + x.losses + '</td><td>' + x.points + '</td><td>' + num(x.prize || 0, 2) + '</td><td class="tl">' + esc(x.note) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    } else {
+      html += '<div class="empty-block small"><p>亚冠与足协杯将在本赛季结束（下半年结算）后产生冠军并结算亚足联系数。足协杯向中冠、业余与校园球队开放，低级别球队有机会一路爆冷。</p></div>';
+    }
+    html += '<div class="p0-action-grid" style="margin-top:10px">' + actionCard(s, 'cup_az_support') + '<div class="cups-history-note">' + icon('info', 14) + ' <div><strong>足协杯历史冠军</strong><p>' + (cups.cfaCup.history.length ? cups.cfaCup.history.slice(0, 4).map(function (h) { return h.season + '：' + esc(h.winner); }).join('；') : '暂无记录') + '</p></div></div></div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：中国足协杯（中超—中冠/业余跨级淘汰）、中国超级杯、亚冠精英联赛与亚冠二级联赛及亚足联会员协会技术积分。杯赛是低级别俱乐部与城市球迷的节日，也是亚冠名额与联赛商业价值的重要来源。</div></section>';
     html += '</div>';
     return html;
   }
@@ -15205,6 +16445,23 @@ em { font-style: normal; }
         }).join('') + '</div></div>';
       }).join('') + '</div>' : '<div class="empty-block small"><p>暂无历史记录。</p></div>') +
       '</section></div>';
+
+    // 国家队 23 人大名单、征召与球员数据（P1/P2）
+    const natOv = E.getNationalSquadOverview(s);
+    const sq = natOv.squad || [];
+    const sqMeta = natOv.meta;
+    html += '<section class="panel squad-callup-panel"><div class="panel-head"><div><h3>国家队 23 人大名单、征召与球员数据</h3><p>每个半年节点根据能力、状态、体能、年龄、位置与伤病，从国内与留洋球员中选拔 23 人；国脚累积出场次数与国家队进球，赛季中累积进球、助攻、红黄牌与伤病。海外或中超俱乐部可能因赛程冲突拒放球员，实施「国家队征召与俱乐部赛历协调」可明显减少冲突。</p></div><span class="faint-tag">' + (sqMeta ? sqMeta.season + ' 赛季 · 名单 ' + sq.length + ' 人 · 队长 ' + esc(sqMeta.captain || '—') + ' · 平均能力 ' + (sqMeta.avgOvr || '—') : '尚未公布名单') + '</span></div>';
+    if (sq.length) {
+      html += '<div class="squad-callup-stats"><div><span>平均状态</span><strong>' + (sqMeta ? sqMeta.avgForm : '—') + '</strong></div><div><span>伤停/禁赛缺席</span><strong>' + (sqMeta ? sqMeta.injuredOut : '—') + '</strong></div><div><span>俱乐部拒放/召回冲突</span><strong class="' + (sqMeta && sqMeta.conflicts && sqMeta.conflicts.length ? 'neg' : 'pos') + '">' + (sqMeta && sqMeta.conflicts ? sqMeta.conflicts.length : 0) + '</strong></div><div><span>名单人数</span><strong>' + sq.length + ' / 23</strong></div></div>';
+      if (sqMeta && sqMeta.conflicts && sqMeta.conflicts.length) html += '<div class="p0-warn-line">' + icon('alert', 14) + ' <span>俱乐部拒放/提前召回：' + esc(sqMeta.conflicts.map(function (x) { return x.name + '（' + x.club + '）'; }).join('、')) + '。国家队排兵布阵与集训完整性受到影响。</span></div>';
+      html += '<div class="p0-table-wrap"><table class="p0-table"><thead><tr><th class="tl">球员</th><th>位置</th><th>年龄</th><th>能力</th><th class="tl">俱乐部</th><th>状态</th><th>体能</th><th>国家队出场</th><th>国家队进球</th><th>赛季进球</th></tr></thead><tbody>' + sq.map(function (p) {
+        return '<tr><td class="tl"><strong>' + esc(p.name) + '</strong></td><td>' + esc(p.pos) + '</td><td>' + p.age + '</td><td>' + num(p.ovr, 1) + '</td><td class="tl">' + esc(p.club) + (p.at === 'overseas' ? ' <em class="p0-badge neu">留洋</em>' : '') + '</td><td>' + p.form + '</td><td>' + p.fitness + '</td><td>' + p.caps + '</td><td>' + p.goalsIntl + '</td><td>' + (p.seasonGoals || 0) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    } else {
+      html += '<div class="empty-block small"><p>国家队大名单尚未公布。上半年结算后，将根据球员能力、状态、体能与位置选出 23 人名单，并累积国家队出场与进球。</p></div>';
+    }
+    html += '<div class="p0-action-grid" style="margin-top:10px">' + actionCard(s, 'national_calendar') + '<div class="awards-box">' + icon('star', 16) + ' <div><strong>上赛季球员奖项</strong><p>' + (natOv.awards ? '金靴：' + esc(natOv.awards.goldenBoot ? natOv.awards.goldenBoot.name + '（' + natOv.awards.goldenBoot.club + '，' + natOv.awards.goldenBoot.goals + ' 球）' : '—') + '；助攻王：' + esc(natOv.awards.assistKing ? natOv.awards.assistKing.name + '（' + natOv.awards.assistKing.assists + ' 次）' : '—') + '；MVP：' + esc(natOv.awards.mvp ? natOv.awards.mvp.name + '（' + natOv.awards.mvp.club + '）' : '—') : '赛季结束后产生金靴、助攻王与赛季 MVP') + '</p></div></div></div>';
+    html += '</section>';
 
     // 退役名宿、第二职业与新老交替
     const retired = s.retiredPlayers || [];
@@ -16039,7 +17296,9 @@ em { font-style: normal; }
     html += '<section class="panel"><div class="panel-head"><div><h3>俱乐部财务与转会治理行动</h3><p>准入清欠、财务公平、转会窗备案与青训补偿落实——同一「俱乐部与转会」板块首次行动消耗 1 行动点，后续顺势推进不额外扣点</p></div><button class="link-btn" data-action="switch-tab" data-tab="policies">相关政策 ' + icon('arrowRight', 13) + '</button></div><div class="p0-action-grid">' + ['club_license_audit', 'club_finance_audit', 'transfer_window_reform', 'training_compensation'].map(function (id) { return actionCard(s, id); }).join('') + '</div><div class="table-note">' + icon('info', 13) + ' 政策「俱乐部治理与准入」：Lv1 准入与欠薪清零、Lv2 财务公平与工资帽、Lv3 股权多元化；政策「经纪人行业治理」「转播权与商业开发」与治理法治会放大治理效果。</div></section>';
     html += '<section class="panel"><div class="panel-head"><div><h3>中超俱乐部经营与财务（16 家）</h3><p>营收、工资、债务、工资帽合规与准入状态；营收与工资随联赛健康、商业价值、上座、成绩与政策变化，半年结算一次</p></div><span class="faint-tag">俱乐部账本 · 半年结算</span></div>';
     html += '<div class="p0-table-wrap"><table class="p0-table"><thead><tr><th class="tl">俱乐部</th><th class="tl">股权结构</th><th>营收(亿)</th><th>工资(亿)</th><th>工资/营收</th><th>债务(亿)</th><th>健康</th><th>准入</th><th class="tl">合规状态</th></tr></thead><tbody>' + cf.csl.map(function (c) {
-      return '<tr><td class="tl"><strong>' + esc(c.name) + '<em>' + esc(c.city) + '</em></strong></td><td class="tl"><span class="p0-tag">' + esc(c.ownership) + '</span></td><td>' + num(c.revenue, 1) + '</td><td>' + num(c.wageBill, 1) + '</td><td class="' + (c.wageRatio > 1.05 ? 'neg' : 'pos') + '">' + num(c.wageRatio * 100, 0) + '%</td><td class="' + (c.debt > c.revenue * 1.5 ? 'neg' : '') + '">' + num(c.debt, 1) + '</td><td>' + Math.round(c.health) + '</td><td><span class="p0-badge ' + (licenseCls[c.license] || 'neu') + '">' + esc(licenseLabel[c.license] || c.license) + '</span></td><td class="tl">' + (c.arrears ? '<em class="neg">欠薪/高风险</em>' : c.wageCapCompliance ? '<em class="pos">工资帽合规</em>' : '<em class="neg">超工资帽</em>') + (c.ffpCompliance ? ' · <em class="pos">FFP 合规</em>' : ' · <em class="neg">FFP 预警</em>') + '</td></tr>';
+      const hasTBan = E.hasActiveSanction && E.hasActiveSanction(s, c.id, 'transfer_ban');
+      const hasSBan = E.hasActiveSanction && E.hasActiveSanction(s, c.id, 'stadium_ban');
+      return '<tr><td class="tl"><strong>' + esc(c.name) + '<em>' + esc(c.city) + '</em></strong></td><td class="tl"><span class="p0-tag">' + esc(c.ownership) + '</span></td><td>' + num(c.revenue, 1) + '</td><td>' + num(c.wageBill, 1) + '</td><td class="' + (c.wageRatio > 1.05 ? 'neg' : 'pos') + '">' + num(c.wageRatio * 100, 0) + '%</td><td class="' + (c.debt > c.revenue * 1.5 ? 'neg' : '') + '">' + num(c.debt, 1) + '</td><td>' + Math.round(c.health) + '</td><td><span class="p0-badge ' + (licenseCls[c.license] || 'neu') + '">' + esc(licenseLabel[c.license] || c.license) + '</span>' + (hasTBan ? ' <span class="p0-badge neg">转会禁令</span>' : '') + (hasSBan ? ' <span class="p0-badge neg">空场</span>' : '') + '</td><td class="tl">' + (c.arrears ? '<em class="neg">欠薪/高风险</em>' : c.wageCapCompliance ? '<em class="pos">工资帽合规</em>' : '<em class="neg">超工资帽</em>') + (c.ffpCompliance ? ' · <em class="pos">FFP 合规</em>' : ' · <em class="neg">FFP 预警</em>') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
     if (cf.lower.length) html += '<div class="p0-lower-grid">' + cf.lower.map(function (l) { return '<div class="p0-mini"><strong>' + esc(l.tierName) + ' · ' + l.count + ' 家</strong><span>总营收 ' + num(l.revenue, 1) + ' 亿 · 工资 ' + num(l.wage, 1) + ' 亿 · 债务 ' + num(l.debt, 1) + ' 亿</span><em class="' + (l.arrears ? 'neg' : 'pos') + '">' + (l.arrears ? l.arrears + ' 家欠薪/高风险' : '暂无欠薪预警') + '</em></div>'; }).join('') + '</div>';
     html += '<div class="table-note">' + icon('info', 13) + ' 工资帽与奢侈税：政策「俱乐部治理与准入」Lv2 起，超过工资帽的俱乐部在半年结算时被压缩薪酬并征收奢侈税/调节费进入青训与联赛基金；准入核查行动可直接清理欠薪、压降债务，但会触动资本与地方派系利益。</div></section>';
@@ -16059,11 +17318,19 @@ em { font-style: normal; }
       html += '<div class="empty-block small"><p>转会窗尚未结算。<br>每半年阶段结束后，合同到期、续约、自由身、国内转会、留洋/海归与租借将集中结算。</p></div>';
     }
     html += '<div class="p0-subhead"><h4>职业球员合同与身价（重点球员）</h4><span>合同按“阶段”计算：每半年递减 1；到期后进入续约谈判或自由身市场</span></div>';
-    html += '<div class="p0-table-wrap"><table class="p0-table"><thead><tr><th class="tl">球员</th><th class="tl">现效力</th><th>位置</th><th>年龄</th><th>能力</th><th>合同剩余</th><th>年薪(亿)</th><th>身价(亿)</th><th>违约金(亿)</th><th class="tl">经纪人</th></tr></thead><tbody>' + tr.players.slice(0, 16).map(function (p) {
-      return '<tr><td class="tl"><strong>' + esc(p.name) + '</strong></td><td class="tl">' + esc(p.club) + '</td><td>' + esc(p.pos) + '</td><td>' + p.age + '</td><td>' + p.ovr + '</td><td class="' + (p.contractStages <= 1 ? 'neg' : '') + '">' + p.contractStages + ' 阶段</td><td>' + num(p.wage || 0, 2) + '</td><td>' + num(p.value || 0, 2) + '</td><td>' + num(p.releaseClause || 0, 2) + '</td><td class="tl">' + esc(p.agentName) + '</td></tr>';
+    html += '<div class="p0-table-wrap"><table class="p0-table"><thead><tr><th class="tl">球员</th><th class="tl">现效力</th><th>位置</th><th>年龄</th><th>能力</th><th>合同剩余</th><th>年薪(亿)</th><th>身价(亿)</th><th>违约金(亿)</th><th class="tl">状态/体能</th><th>伤停</th><th>赛季(球/助)</th><th>国家队(场/球)</th><th class="tl">经纪人</th></tr></thead><tbody>' + tr.players.slice(0, 18).map(function (p) {
+      const injTxt = p.dopingBan > 0 ? '禁赛 ' + p.dopingBan : p.injuryStages > 0 ? '伤停 ' + p.injuryStages : '—';
+      return '<tr><td class="tl"><strong>' + esc(p.name) + '</strong></td><td class="tl">' + esc(p.club) + '</td><td>' + esc(p.pos) + '</td><td>' + p.age + '</td><td>' + p.ovr + '</td><td class="' + (p.contractStages <= 1 ? 'neg' : '') + '">' + p.contractStages + ' 阶段</td><td>' + num(p.wage || 0, 2) + '</td><td>' + num(p.value || 0, 2) + '</td><td>' + num(p.releaseClause || 0, 2) + '</td><td>' + (p.form || 60) + ' / ' + (p.fitness || 80) + '</td><td class="' + (p.injuryStages > 0 || p.dopingBan > 0 ? 'neg' : '') + '">' + injTxt + '</td><td>' + (p.seasonGoals || 0) + ' / ' + (p.seasonAssists || 0) + '</td><td>' + (p.caps || 0) + ' / ' + (p.goalsIntl || 0) + '</td><td class="tl">' + esc(p.agentName) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
     if (tr.freeAgents.length) html += '<div class="p0-free-list"><span>自由身待签：</span>' + tr.freeAgents.map(function (a) { return '<em>' + esc(a.name) + '（' + a.age + ' 岁 · 能力 ' + Math.round(a.ovr) + ' · 来自' + esc(a.source || '国内') + '）</em>'; }).join('') + '</div>';
     html += '<div class="table-note">' + icon('info', 13) + ' 转会窗每半年结算：合同到期 → 续约/自由身 → 自由身签约 → 国内转会 → 留洋/海归 → 租借。未备案的阴阳合同、未满 18 岁球员留洋未完成 TMS 与保护审查，都会触发舆论与清廉处罚。</div></section>';
+    // 外部冲击与联赛纾困（P1）
+    const extOv = E.getExternalOverview(s);
+    html += '<section class="panel external-panel"><div class="panel-head"><div><h3>外部冲击与联赛纾困</h3><p>房地产深度调整、公共卫生事件、经济放缓、国际摩擦与自然灾害会随机出现并持续 1—2 个阶段，影响俱乐部营收、企业投资意愿、留洋与城市项目；「联赛纾困与外部冲击应急方案」可在未来 3 个阶段把冲击影响减半。</p></div><span class="p0-status ' + (extOv.active.length ? 'warn' : 'ok') + '">' + (extOv.active.length ? '当前冲击 ' + extOv.active.length + ' 项' : '当前无外部冲击') + (extOv.crisisReadyUntil >= s.turn ? ' · 应急方案生效中' : '') + '</span></div>';
+    if (extOv.active.length) html += '<div class="shock-grid">' + extOv.active.map(function (a) { return '<div class="shock-card"><div class="shock-head"><span class="shock-glyph">' + esc(a.glyph || '!') + '</span><div><strong>' + esc(a.name) + '</strong><em>剩余 ' + a.remaining + ' 个阶段</em></div></div><p>' + esc(a.desc) + '</p></div>'; }).join('') + '</div>';
+    else html += '<div class="empty-block small"><p>当前没有正在发生的外部冲击。保持俱乐部财务健康、治理能力与应急储备，能让你在下一次冲击来临时更从容。</p></div>';
+    html += '<div class="p0-action-grid" style="margin-top:10px">' + actionCard(s, 'crisis_response') + '<div class="shock-history-note">' + icon('info', 14) + ' <div><strong>外部冲击大事记</strong><p>' + (extOv.history.length ? extOv.history.slice(0, 4).map(function (h) { return h.text; }).join('；') : '暂无记录') + '</p></div></div></div></section>';
+
     if (cf.history.length) html += '<section class="panel"><div class="panel-head"><div><h3>俱乐部财务大事记</h3><p>营收、工资、债务与准入变化</p></div></div><div class="history-list">' + cf.history.map(function (h) { return '<div class="history-row"><span>' + h.season + ' 年</span><div><strong>' + esc(h.summary) + '</strong></div></div>'; }).join('') + '</div></section>';
     html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：欧足联/英超 PSR、西甲 LCPD、亚足联俱乐部准入、中国足协限薪限投与准入递补制度。足球不只看比分：俱乐部长期入不敷出，最终买单的是球员、球迷与城市。</div>';
     html += '</div>';
@@ -16156,15 +17423,90 @@ em { font-style: normal; }
     }).join('') + '</div>';
     html += '<div class="p0-action-grid">' + ['integrity_declare', 'integrity_gift', 'integrity_audit', 'integrity_whistle'].map(function (id) { return actionCard(s, id); }).join('') + '</div>';
     html += '<div class="corrupt-more">' + icon('alert', 13) + ' <span><b>警示：</b>合规制度不是“免责金牌”。一旦伸手，审计公开与举报核查会让旧合作更早被翻出、被调查概率显著上升；权钱交易、权色交易、赌球博彩的最终结局是“贪腐落马 · 警示结局”。' + '<button type="button" class="link-btn" data-action="switch-tab" data-tab="finance">查看财务与权力寻租警示</button></span></div></section>';
-    if (lo.history.length) html += '<section class="panel"><div class="panel-head"><div><h3>法治与监督大事记</h3><p>治理、裁判与合规制度演进记录</p></div></div><div class="history-list">' + lo.history.map(function (h) { return '<div class="history-row"><span>' + U.timeLabel(h.turn, 0) + '</span><div><strong>' + esc(h.text) + '</strong><em>' + esc((D.RETIRE_CAREERS ? '' : '') + (h.type === 'integrity' ? '预防廉政' : h.type === 'law' ? '治理法治' : '监督')) + '</em></div></div>'; }).join('') + '</div></section>';
+    // 纪律处罚工具箱（P1/P2）
+    const snOv = E.getSanctionsOverview(s);
+    html += '<section class="panel sanctions-panel"><div class="panel-head"><div><h3>纪律处罚工具箱</h3><p>对欠薪、财务违规、看台暴力、歧视与腐败关联俱乐部，可实施扣分、罚款、转会禁令、空场/取消主场与取消准入资格；独立纪律与仲裁、审计公开越完善，处罚越能服众。</p></div><span class="faint-tag">生效中处罚 ' + snOv.active.length + ' 项</span></div>';
+    html += '<div class="p0-action-grid" style="margin-bottom:10px">' + actionCard(s, 'sanction_enforce') + '<div class="sanction-note">' + icon('info', 14) + ' <span>转会禁令会让俱乐部在接下来的转会窗无法注册新球员；空场处罚会削减主场收入；扣分直接影响联赛排名；取消准入资格将由低级别俱乐部递补。处罚不是目的，让俱乐部敬畏规则、让球员拿到工资才是。</span></div></div>';
+    if (snOv.active.length) html += '<div class="p0-free-list"><span>生效中：</span>' + snOv.active.map(function (a) { return '<em>' + esc(a.clubName) + ' · ' + (a.type === 'transfer_ban' ? '转会禁令' : a.type === 'stadium_ban' ? '空场/取消主场' : a.type) + '（剩 ' + a.remaining + ' 阶段）</em>'; }).join('') + '</div>';
+    if (snOv.history.length) html += '<div class="history-list" style="margin-top:10px">' + snOv.history.slice(0, 8).map(function (h) { return '<div class="history-row"><span>' + U.timeLabel(h.turn, 0) + '</span><div><strong>' + esc(h.detail || ((h.clubName ? h.clubName + '：' : '') + h.type)) + '</strong><em>' + esc((h.clubName ? h.clubName + ' · ' : '') + h.type) + '</em></div></div>'; }).join('') + '</div>';
+    else html += '<div class="empty-block small"><p>尚未实施纪律处罚。当俱乐部出现欠薪、财务违规或赛风赛纪问题时，可使用上方行动开展专项整治。</p></div>';
+    html += '</section>';
+    if (lo.history.length) html += '<section class="panel"><div class="panel-head"><div><h3>法治与监督大事记</h3><p>治理、裁判与合规制度演进记录</p></div></div><div class="history-list">' + lo.history.map(function (h) { return '<div class="history-row"><span>' + U.timeLabel(h.turn, 0) + '</span><div><strong>' + esc(h.text) + '</strong><em>' + esc(h.type === 'integrity' ? '预防廉政' : h.type === 'law' ? '治理法治' : '监督') + '</em></div></div>'; }).join('') + '</div></section>';
     html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：《中国足球协会章程》会员代表大会与执委会、管办分离与职业联盟、球员工会集体协商、独立纪律/仲裁与体育仲裁、裁判职业化与 VAR、利益冲突申报与审计公开。制度不是装饰：没有它们，反腐只能靠运动式风暴。</div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ============================================================
+   * P1/P2：社会与区域（社会足球、球迷文化、反兴奋剂与保障、区域差异与地方财政）
+   * ============================================================ */
+  function viewSociety(s, ui) {
+    const so = E.getSocietyOverview(s);
+    const st = so.state, ss = so.stats;
+    const rg = E.getRegionsOverview(s);
+    const ad = E.getAntidopingOverview(s);
+    const ads = ad.stats;
+    let html = '<div class="view view-society">';
+    html += pageHead('SOCIETY & REGIONS', '社会与区域', '足球不只有国家队和职业联赛：县域与乡村球场、社区与职工联赛、五人制与沙滩足球、残障与公益足球，决定足球人口的厚度；会员制、票务、安保与球场资产决定俱乐部与球迷的关系；七大区域的经济、足球传统、青训与地方债务差异，决定中国足球能否均衡发展。',
+      '<div class="head-stat"><span>社会足球参与指数</span><strong>' + Math.round(ss.participation) + ' <small>/100</small></strong></div>' +
+      '<div class="head-stat"><span>球迷文化指数</span><strong>' + Math.round(ss.fanCulture) + ' <small>/100</small></strong></div>' +
+      '<div class="head-stat"><span>区域足球指数均值</span><strong>' + num(rg.avgIndex, 1) + ' <small>/100</small></strong></div>');
+    html += p0StatTiles([
+      { label: '社会足球参与指数', value: Math.round(ss.participation) + '<small>/100</small>', cls: ss.participation >= 60 ? 'pos' : '', sub: '场地 ' + Math.round(ss.facilities) + ' · 县级覆盖 ' + Math.round(ss.countyCoverage) + '% · 社区 ' + Math.round(ss.community) },
+      { label: '五人制 / 沙滩 / 残障', value: Math.round(ss.fiveASide) + ' / ' + Math.round(ss.beach) + ' / ' + Math.round(ss.disabled), sub: '五人制、沙滩足球与残障/公益足球发展水平' },
+      { label: '会员制俱乐部 / 球迷文化', value: ss.membershipClubs + '<small>家</small>', sub: '球迷文化指数 ' + Math.round(ss.fanCulture) + ' · 票务 ' + Math.round(ss.ticketIntegrity) + ' · 安保 ' + Math.round(ss.stadiumSafety) + ' · 球场运营 ' + Math.round(ss.stadiumAsset) },
+      { label: '反兴奋剂抽检 / 阳性', value: ads.tests + '<small>例 / ' + ads.positives + ' 阳</small>', cls: ads.positives > 0 ? 'neg' : '', sub: (ads.program ? '检查与行踪申报已建立' : '尚未建立常态化检测') + ' · 教育 ' + (ads.education ? '✔' : '✘') + ' · 生物护照 ' + (ads.passport ? '✔' : '✘') + ' · 球员保障 ' + (ads.welfare ? '✔' : '✘') },
+      { label: '区域足球指数均值', value: num(rg.avgIndex, 1) + '<small>/100</small>', sub: '7 大区域 · 均衡基金已投入 ' + num(rg.fundUsed || 0, 1) + ' 亿 · 累计 ' + rg.fundCount + ' 期' },
+      { label: '地方足球债务', value: num(rg.totalLocalDebt, 1) + '<small>亿</small>', sub: '地方财政与城投约束 · 区域均衡基金可缓解欠发达地区压力' }
+    ]);
+    // 社会足球
+    html += '<section class="panel society-panel"><div class="panel-head"><div><h3>社会足球：扩大足球人口的厚度</h3><p>县域足球与乡村球场、城市社区与职工联赛、五人制与沙滩足球、残障与公益足球、全运会/省运会改革——每一项都在为足球人口、群众参与与青训选材打地基。</p></div><button class="link-btn" data-action="switch-tab" data-tab="policies">相关政策 ' + icon('arrowRight', 13) + '</button></div>';
+    html += '<div class="society-metric-grid">' + [
+      { label: '场地设施', value: ss.facilities, note: '社区、校园与公共球场供给' },
+      { label: '县级足球覆盖', value: ss.countyCoverage, note: '县县有联赛、镇镇有球场' },
+      { label: '社区足球', value: ss.community, note: '社区联赛与草根俱乐部' },
+      { label: '职工足球', value: ss.workers, note: '企业、行业与单位联赛' },
+      { label: '五人制', value: ss.fiveASide, note: '五人制城市联赛与校园五人制' },
+      { label: '沙滩足球', value: ss.beach, note: '沙滩足球赛事与场地' },
+      { label: '残障/公益足球', value: ss.disabled, note: '盲人、轮椅足球与公益项目' },
+      { label: '综合参与指数', value: ss.participation, note: '经常参加足球运动人口代理指标' }
+    ].map(function (x) { return '<div class="society-metric"><div class="sm-top"><span>' + esc(x.label) + '</span><strong>' + Math.round(x.value) + '</strong></div><div class="bar ' + U.barTone(x.value) + '"><i style="width:' + clampPct(x.value) + '%"></i></div><em>' + esc(x.note) + '</em></div>'; }).join('') + '</div>';
+    html += '<div class="p0-action-grid p0-action-grid-3">' + ['county_football', 'community_league', 'five_a_side', 'disabled_football', 'national_games'].map(function (id) { return actionCard(s, id); }).join('') + '</div></section>';
+    // 球迷文化与球场运营
+    html += '<section class="panel society-panel"><div class="panel-head"><div><h3>球迷文化 · 会员制 · 票务安保 · 球场资产</h3><p>俱乐部不只是投资人的球队：会员制与社区股权、票务实名制与反黄牛、看台安保与反歧视、球场资产运营与社区共享，让俱乐部真正属于城市与球迷。</p></div></div>';
+    html += '<div class="fan-culture-grid">' + [
+      { label: '会员制与社区股权', value: ss.membershipClubs >= 16 ? '16 家' : ss.membershipClubs + ' 家', note: '球迷参与俱乐部治理与社区股权', done: ss.membershipClubs > 0 },
+      { label: '票务实名制与反黄牛', value: ss.ticketIntegrity + ' / 100', note: '实名购票、官方转售与动态票价', done: !!st.actions.ticketIntegrity },
+      { label: '看台安保与反歧视', value: ss.stadiumSafety + ' / 100', note: '客队隔离、黑名单与反歧视行动计划', done: !!st.actions.stadiumSafety },
+      { label: '球场资产运营与社区共享', value: ss.stadiumAsset + ' / 100', note: '非比赛日开放、社区与校园共享', done: !!st.actions.stadiumAsset },
+      { label: '球迷组织与看台文化', value: ss.fanGroups + ' / 100', note: '球迷协会、助威文化与客场文化', done: ss.fanGroups >= 55 }
+    ].map(function (x) { return '<div class="fan-culture-card ' + (x.done ? 'is-done' : '') + '"><div class="fcc-top"><span>' + esc(x.label) + '</span><em class="' + (x.done ? 'pos' : 'neg') + '">' + (x.done ? '已建立' : '建设中') + '</em></div><strong>' + esc(x.value) + '</strong><p>' + esc(x.note) + '</p></div>'; }).join('') + '</div>';
+    html += '<div class="p0-action-grid">' + ['club_membership', 'ticket_integrity', 'stadium_safety', 'stadium_asset'].map(function (id) { return actionCard(s, id); }).join('') + '</div></section>';
+    // 反兴奋剂与球员保障
+    html += '<section class="panel society-panel"><div class="panel-head"><div><h3>反兴奋剂常态化与球员保障</h3><p>反兴奋剂不只是事件文本：检测与行踪申报、教育与生物护照、球员心理健康/保险/退役保障，共同守住干净足球与球员尊严。</p></div><span class="p0-status ' + (ads.program ? 'ok' : 'warn') + '">' + (ads.program ? '常态化检测已建立' : '尚未建立常态化检测') + '</span></div>';
+    html += '<div class="antidoping-grid">' + [
+      { label: '检查与行踪申报', value: ads.program ? '已建立' : '未建立', note: '赛内赛外抽检与球员行踪申报', done: ads.program },
+      { label: '教育与生物护照', value: ads.education ? '已建立' : '未建立', note: '反兴奋剂教育、用药豁免与生物护照', done: ads.education },
+      { label: '球员保障体系', value: ads.welfare ? '已建立' : '未建立', note: '心理健康、伤病保险、欠薪法律援助与退役保障', done: ads.welfare },
+      { label: '历史抽检 / 阳性 / 禁赛', value: ads.tests + ' / ' + ads.positives + ' / ' + ads.bannedCount, note: '累计抽检、阳性与禁赛人数', done: ads.positives === 0 }
+    ].map(function (x) { return '<div class="antidoping-card ' + (x.done ? 'is-done' : '') + '"><div class="ad-top"><span>' + esc(x.label) + '</span><em class="' + (x.done ? 'pos' : 'neg') + '">' + (x.done ? 'OK' : '待完善') + '</em></div><strong>' + esc(x.value) + '</strong><p>' + esc(x.note) + '</p></div>'; }).join('') + '</div>';
+    html += '<div class="p0-action-grid p0-action-grid-3">' + ['antidoping_program', 'antidoping_edu', 'player_welfare'].map(function (id) { return actionCard(s, id); }).join('') + '</div>';
+    if ((ad.banned || []).length || (ad.history || []).length) html += '<div class="history-list" style="margin-top:10px">' + (ad.banned || []).slice(0, 5).map(function (b) { return '<div class="history-row"><span>禁赛</span><div><strong>' + esc(b.name) + '（' + esc(b.club || '') + '）' + esc(b.substance || '') + '阳性，禁赛 ' + b.stages + ' 阶段</strong></div></div>'; }).join('') + (ad.history || []).slice(0, 4).map(function (h) { return '<div class="history-row"><span>' + U.timeLabel(h.turn, 0) + '</span><div><strong>' + esc(h.text) + '</strong></div></div>'; }).join('') + '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：中国反兴奋剂中心赛内赛外检查、世界反兴奋剂条例（WADA）行踪申报与运动员生物护照、球员心理健康与退役转型保障。反兴奋剂制度建立后每半年自动抽检，教育与生物护照可降低阳性概率；阳性将禁赛并影响清廉与球迷信任。</div></section>';
+    // 区域足球与地方财政
+    html += '<section class="panel society-panel"><div class="panel-head"><div><h3>区域足球与地方财政</h3><p>全国七大区域在经济、足球传统、青训产出、球迷基础与地方债务上差异明显：经济与财政影响俱乐部营收、股东支持与城投项目；区域均衡基金可向欠发达地区转移支付，缩小差距。</p></div><span class="faint-tag">区域足球指数均值 ' + num(rg.avgIndex, 1) + ' · 地方足球债务 ' + num(rg.totalLocalDebt, 1) + ' 亿</span></div>';
+    html += '<div class="region-grid">' + rg.list.map(function (r) {
+      return '<article class="region-card ' + (r.index < rg.avgIndex - 5 ? 'is-lagging' : '') + '"><div class="region-head"><span class="region-name">' + esc(r.name) + '</span><span class="region-index">' + num(r.index, 1) + '</span></div><div class="region-bars"><div><span>经济</span><div class="bar mini ' + U.barTone(r.economy) + '"><i style="width:' + clampPct(r.economy) + '%"></i></div><b>' + Math.round(r.economy) + '</b></div><div><span>足球传统</span><div class="bar mini ' + U.barTone(r.football) + '"><i style="width:' + clampPct(r.football) + '%"></i></div><b>' + Math.round(r.football) + '</b></div><div><span>青训产出</span><div class="bar mini ' + U.barTone(r.youth) + '"><i style="width:' + clampPct(r.youth) + '%"></i></div><b>' + Math.round(r.youth) + '</b></div><div><span>球迷基础</span><div class="bar mini ' + U.barTone(r.fans) + '"><i style="width:' + clampPct(r.fans) + '%"></i></div><b>' + Math.round(r.fans) + '</b></div></div><div class="region-foot"><span>职业俱乐部 <b>' + r.proClubs + '</b> 家（中超 ' + r.topClubs + '）</span><span>地方债务 <b class="' + (r.localDebt >= 60 ? 'neg' : '') + '">' + num(r.localDebt, 1) + ' 亿</b></span></div></article>';
+    }).join('') + '</div>';
+    html += '<div class="p0-action-grid" style="margin-top:10px">' + actionCard(s, 'regional_fund') + '<div class="region-history-note">' + icon('info', 14) + ' <div><strong>区域均衡基金记录</strong><p>' + (rg.history.length ? rg.history.slice(0, 4).map(function (h) { return h.text; }).join('；') : '尚未拨付区域均衡基金') + '</p></div></div></div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：中国东中西部与东北足球发展差异、地方财政与城投债务约束、县域足球与乡村振兴、全国足球发展重点城市。区域经济影响俱乐部营收与股东支持；地方债务高企会限制城投与足球城投入。</div></section>';
     html += '</div>';
     return html;
   }
 
   global.CFR_VIEWS = {
     overview: viewOverview, finance: viewFinance, enterprises: viewEnterprises, policies: viewPolicies, youth: viewYouth, league: viewLeague, clubs: viewClubs, agents: viewAgents,
-    national: viewNational, women: viewWomen, overseas: viewOverseas, city: viewCity, media: viewMedia, fans: viewFans, governance: viewGovernance, law: viewLaw, rulebook: viewRulebook
+    national: viewNational, women: viewWomen, overseas: viewOverseas, city: viewCity, media: viewMedia, fans: viewFans, governance: viewGovernance, law: viewLaw, society: viewSociety, rulebook: viewRulebook
   };
 })(window);
 
@@ -16188,7 +17530,7 @@ em { font-style: normal; }
 
   const NAV = [
     { group: '施政', items: [['overview', '总览', 'dashboard'], ['finance', '财务与预算', 'coin'], ['enterprises', '企业与投资', 'building'], ['policies', '政策改革', 'policy'], ['youth', '青训与体教', 'youth'], ['league', '职业联赛', 'league'], ['clubs', '俱乐部与转会', 'briefcase'], ['agents', '经纪与市场', 'users'], ['national', '国家队', 'national'], ['women', '女足发展', 'star'], ['overseas', '留洋与海外', 'plane']] },
-    { group: '社会与监督', items: [['city', '足球城', 'city'], ['media', '舆情监督', 'media'], ['fans', '球迷与场外', 'heart'], ['governance', '治理与派系', 'shield'], ['law', '法治与监督', 'scale']] },
+    { group: '社会与监督', items: [['city', '足球城', 'city'], ['media', '舆情监督', 'media'], ['fans', '球迷与场外', 'heart'], ['society', '社会与区域', 'globe'], ['governance', '治理与派系', 'shield'], ['law', '法治与监督', 'scale']] },
     { group: '参考', items: [['rulebook', '规则手册', 'book']] }
   ];
   const TOTAL_POLICY_LEVELS = D.POLICIES.reduce(function (a, p) { return a + p.levels.length; }, 0);
@@ -16202,7 +17544,8 @@ em { font-style: normal; }
     national: { title: '国家队与国字号', sub: '国字号 · 世预赛 · 战术与人才池 · 退役第二职业' }, women: { title: '女足发展', sub: '女超联赛 · 女足球员池 · 女足青训 · 留洋计划' },
     overseas: { title: '留洋与海外', sub: '28 个海外联赛（顶级 + 二级） · 留洋军团' }, city: { title: '足球城', sub: '多座足球城项目 · 6 种定位 · 长期运营' },
     media: { title: '舆情监督', sub: '官方媒体 · 专业媒体 · 自媒体 · 派系施压 · 足球网红' }, fans: { title: '球迷与场外', sub: '粉丝效应 · 娱乐绯闻 · 夜店酒吧与球员自律' }, governance: { title: '治理与派系', sub: '派系温度 · 治理沟通 · 事件档案' },
-    law: { title: '法治与监督', sub: '会员大会/执委会/职业联盟/球员工会 · 纪律仲裁 · 裁判与 VAR · 预防型合规' },
+    law: { title: '法治与监督', sub: '会员大会/执委会/职业联盟/球员工会 · 纪律仲裁 · 裁判与 VAR · 预防型合规 · 处罚工具箱' },
+    society: { title: '社会与区域', sub: '社会足球 · 球迷文化/会员制/球场 · 反兴奋剂与球员保障 · 区域差距与地方财政' },
     rulebook: { title: '规则手册', sub: '现实制度参考与模型边界' }
   };
   const DIM_LABELS = { youth: '青训根基', national: '国家队', leagueGov: '联赛与治理', eduBalance: '体教与派系', city: '足球城与城市', media: '媒体与民意' };
@@ -16520,6 +17863,38 @@ em { font-style: normal; }
       const alR = report.alumni;
       const alBad = !!(alR.warnings && alR.warnings.length);
       html += '<div class="report-league ' + (alBad ? 'neg' : '') + '">' + icon('users', 15) + ' <span>退役名宿：' + (report.retirements && report.retirements.length ? '本期退役 ' + report.retirements.length + ' 人；' : '') + (alBad ? esc(alR.warnings.join('；')) + '；' : '') + '累计转型 足协 ' + (alR.counts.fa_official || 0) + ' 人 / 主教练 ' + (alR.counts.head_coach || 0) + ' 人 / 青训教练 ' + (alR.counts.youth_coach || 0) + ' 人 / 足球网红 ' + (alR.counts.influencer || 0) + ' 人 / 企业代表 ' + (alR.counts.enterprise_rep || 0) + ' 人 / 经纪代表 ' + (alR.counts.agency_rep || 0) + ' 人' + (alR.conversions ? '；帮扶转化 ' + alR.conversions + ' 人' : '') + '。</span></div>';
+    }
+    if (report.external && (report.external.newShock || (report.external.active && report.external.active.length))) {
+      html += '<div class="report-league neg">' + icon('alert', 15) + ' <span>外部冲击：' + (report.external.newShock ? report.external.newShock + '发生' : '') + (report.external.active && report.external.active.length ? (report.external.newShock ? '；' : '') + '当前持续：' + esc(report.external.active.join('、')) : '') + (report.external.mitigated ? '（应急方案已将影响减半）' : '') + '。</span></div>';
+    }
+    if (report.cups) {
+      const cp = report.cups;
+      html += '<div class="report-league">' + icon('star', 15) + ' <span>杯赛与亚冠：' + esc(cp.cupWinner) + '夺得足协杯冠军' + (cp.superCupWinner ? '，' + esc(cp.superCupWinner) + '夺得超级杯' : '') + '；亚冠 ' + cp.asia.wins + ' 胜 ' + cp.asia.draws + ' 平 ' + cp.asia.losses + ' 负，技术积分 ' + cp.asia.pointsEarned + ' 分，亚足联系数 ' + num(cp.asia.coefficient, 1) + '（东亚第 ' + cp.asia.rank + '）。</span></div>';
+    }
+    if (report.nationalSquad && ((report.nationalSquad.conflicts && report.nationalSquad.conflicts.length) || report.nationalSquad.size < 20)) {
+      html += '<div class="report-league ' + (report.nationalSquad.conflicts && report.nationalSquad.conflicts.length ? 'neg' : '') + '">' + icon('users', 15) + ' <span>国家队名单：' + report.nationalSquad.size + ' 人，平均能力 ' + report.nationalSquad.avgOvr + '，队长 ' + esc(report.nationalSquad.captain || '—') + (report.nationalSquad.conflicts && report.nationalSquad.conflicts.length ? '；俱乐部拒放/召回：' + esc(report.nationalSquad.conflicts.slice(0, 3).map(function (x) { return x.name; }).join('、')) : '') + '。</span></div>';
+    }
+    if (report.playerStatus && (report.playerStatus.awards || (report.playerStatus.injuries && report.playerStatus.injuries.length))) {
+      const ps = report.playerStatus;
+      html += '<div class="report-league">' + icon('trend', 15) + ' <span>球员数据：' + (ps.awards ? '金靴 ' + esc(ps.awards.goldenBoot ? ps.awards.goldenBoot.name + '（' + ps.awards.goldenBoot.goals + ' 球）' : '—') + '，助攻王 ' + esc(ps.awards.assistKing ? ps.awards.assistKing.name : '—') + '，MVP ' + esc(ps.awards.mvp ? ps.awards.mvp.name : '—') : '赛季进行中') + (ps.injuries && ps.injuries.length ? '；本期伤病：' + esc(ps.injuries.slice(0, 3).map(function (x) { return x.name + '（' + x.stages + ' 阶段）'; }).join('、')) : '') + '。</span></div>';
+    }
+    if (report.antidoping && (report.antidoping.testsThis > 0 || report.antidoping.positives > 0 || report.antidoping.note)) {
+      const adR = report.antidoping;
+      html += '<div class="report-league ' + (adR.positives > 0 ? 'neg' : '') + '">' + icon('shield', 15) + ' <span>反兴奋剂：抽检 ' + adR.testsThis + ' 例，阳性 ' + adR.positives + ' 例' + (adR.note ? '；' + esc(adR.note) : '') + '。</span></div>';
+    }
+    if (report.society) {
+      const sr = report.society;
+      html += '<div class="report-league">' + icon('users', 15) + ' <span>社会足球：参与指数 ' + Math.round(sr.participation) + '，球迷文化指数 ' + Math.round(sr.fanCultureScore) + '；会员制俱乐部 ' + sr.membershipClubs + ' 家，县级足球覆盖 ' + Math.round(sr.countyCoverage) + '%。</span></div>';
+    }
+    if (report.regions) {
+      const rr = report.regions;
+      html += '<div class="report-league">' + icon('globe', 15) + ' <span>区域与地方财政：区域足球指数均值 ' + num(rr.avgIndex, 1) + '，地方足球债务 ' + num(rr.totalLocalDebt, 1) + ' 亿' + (rr.lagging && rr.lagging.length ? '；相对滞后：' + esc(rr.lagging.join('、')) : '') + '。</span></div>';
+    }
+    if (report.eduReform && report.eduReform.score > 25) {
+      html += '<div class="report-league">' + icon('youth', 15) + ' <span>体教融合落地指数 ' + Math.round(report.eduReform.score) + ' / 100（' + [report.eduReform.channels ? '升学通道' : '', report.eduReform.dualRegistration ? '双重注册' : '', report.eduReform.peTeacher ? '教练编制' : '', report.eduReform.insurance ? '校园保险' : '', report.eduReform.ageAudit ? '年龄审核' : ''].filter(Boolean).join('、') + '）。</span></div>';
+    }
+    if (report.sanctions && report.sanctions.activeCount > 0) {
+      html += '<div class="report-league neg">' + icon('scale', 15) + ' <span>纪律处罚：生效中 ' + report.sanctions.activeCount + ' 项——' + esc(report.sanctions.active.slice(0, 4).map(function (a) { return a.clubName + '（' + (a.type === 'transfer_ban' ? '转会禁令' : a.type === 'stadium_ban' ? '空场/取消主场' : a.type) + '）'; }).join('、')) + '。</span></div>';
     }
     if (report.corruptionEnd) {
       html += '<div class="report-league neg">' + icon('alert', 15) + ' <span>东窗事发：纪检监察机关已对你立案审查调查，违纪所得将被追缴，政治生命与改革成果面临终结。</span></div>';
