@@ -12,7 +12,7 @@ const V = global.CFR_VIEWS;
 function assert(c, m) { if (!c) throw new Error('ASSERT FAIL: ' + m); }
 function res(s) { let g = 0; while (s.events.pending.length && g++ < 30) { const r = E.resolveEventChoice(s, 0); if (!r.ok) s.events.pending.shift(); } }
 
-// 1) 廉政警示：权力寻租不再被包装成只展示好处的“合作机会”，而是明确标注性质、风险、证据与后果
+// 1) 界面不再提前展示廉政警示/风险/证据；合作卡片只展示合作好处；警示教育移到结局
 E.CORRUPTION_ACTS.forEach(function (a) {
   const cov = E.getCorruptionCover(a);
   assert(a.name && a.desc, 'real act name/desc exists ' + a.id);
@@ -21,19 +21,27 @@ E.CORRUPTION_ACTS.forEach(function (a) {
 });
 const s = E.createInitialState('standard'); res(s);
 const finHtml = V.finance(s, {});
-assert(finHtml.indexOf('廉政警示') >= 0 && finHtml.indexOf('权力寻租：贪腐、赌球博彩与权色钱权交易') >= 0, 'finance integrity warning panel');
-assert(finHtml.indexOf('被调查概率') >= 0 && finHtml.indexOf('隐秘收益') >= 0 && finHtml.indexOf('可能留下的证据') >= 0 && finHtml.indexOf('了解后果 · 伸手') >= 0, 'finance page shows risk/evidence/warning');
-assert(finHtml.indexOf('了解合作') < 0, 'old cover CTA removed');
+assert(finHtml.indexOf('社会合作与资源对接') >= 0 && finHtml.indexOf('了解合作 · 接受支持') >= 0, 'finance cooperation panel rendered');
+['廉政警示', '被调查概率', '隐秘收益', '可能留下的证据', '了解后果 · 伸手', '最后没有赢家'].forEach(function (w) {
+  assert(finHtml.indexOf(w) < 0, 'finance hides sensitive warning text: ' + w);
+});
+const entHtml0 = V.enterprises(s, { enterpriseSector: 'all' });
+['廉政警示', '企业围猎', '权钱交易', '权色交易', '被调查概率', '可能留下的证据'].forEach(function (w) {
+  assert(entHtml0.indexOf(w) < 0, 'enterprise page hides sensitive warning text: ' + w);
+});
 const govHtml = V.governance(s, {});
-// 派系界面仍不展示派系阻抗数值或风险档案提示，阻抗仍在引擎内计算
-assert(govHtml.indexOf('派系阻抗') < 0 && govHtml.indexOf('风险档案') < 0 && govHtml.indexOf('被调查概率') < 0, 'governance hides resistance/risk hints');
+assert(govHtml.indexOf('派系施压的实际影响') >= 0, 'governance shows what faction pressure actually does');
+assert(govHtml.indexOf('正在摩擦') >= 0 || govHtml.indexOf('沟通顺畅') >= 0, 'faction impact status rendered');
+// 结局警示：根据任内行为生成教育性反思
+const edu0 = E.getEndingEducationWarnings(s);
+assert(Array.isArray(edu0) && edu0.length >= 1 && edu0[0].title && edu0[0].text, 'ending education warnings available');
 
-// 2) 伸手后的反馈：明确提示廉政风险、调查概率与证据，负面效果仍延后兑现
+// 2) 接受合作后的反馈：只显示合作资金到账，负面效果仍延后兑现
 s.ap = 5; const funds0 = s.funds;
 const r1 = E.commitCorruption(s, 'kickback');
 assert(r1.ok, 'commit ok');
-assert(r1.message.indexOf('廉政风险') >= 0 && r1.message.indexOf('调查') >= 0 && r1.message.indexOf('证据') >= 0, 'warning toast: ' + r1.message);
-assert(r1.tone === 'neg', 'commit corruption returns warning tone');
+['廉政风险', '调查概率', '证据', '伸出'].forEach(function (w) { assert(r1.message.indexOf(w) < 0, 'cooperation toast hides warning text: ' + w); });
+assert(r1.tone === 'pos', 'cooperation returns positive tone');
 assert(s.funds > funds0, 'funds increased immediately');
 const act0 = s.corruption.acts[0];
 assert(act0.deferred && act0.deferred.integrity < 0, 'negative effects deferred');
@@ -59,6 +67,16 @@ assert(rs.penalty > rt.penalty && rh.penalty > rs.penalty, 'difficulty scales re
 const rsLow = resistAt('standard', ['local', 'capital', 'edu', 'players']);
 assert(rsLow.penalty > rs.penalty, 'dissenting factions increase resistance');
 assert(rsLow.politicalDrain > rs.politicalDrain, 'dissent increases political drain');
+assert(rsLow.frictions && rsLow.frictions.youthQuality < 0 && rsLow.frictions.commercial < 0 && rsLow.frictions.cityBrand < 0, 'dissenting factions have concrete domain frictions');
+assert(Array.isArray(rsLow.factionEffects) && rsLow.factionEffects.length >= 4, 'faction effects described for UI');
+// 派系摩擦在推进中实际作用于指标
+const sA = E.createInitialState('standard'); res(sA); sA.rngState = 123456; sA.events.pending = []; sA.ap = 0;
+D.FACTION_IDS.forEach(function (f) { sA.factions[f] = 25; });
+const sB = E.createInitialState('standard'); res(sB); sB.rngState = 123456; sB.events.pending = []; sB.ap = 0;
+D.FACTION_IDS.forEach(function (f) { sB.factions[f] = 65; });
+E.advanceTurn(sA); res(sA); E.advanceTurn(sB); res(sB);
+console.log('faction friction compare: low youthQuality', sA.metrics.youthQuality, 'high', sB.metrics.youthQuality, '| low commercial', sA.metrics.commercial, 'high', sB.metrics.commercial);
+assert(sA.metrics.youthQuality < sB.metrics.youthQuality && sA.metrics.commercial < sB.metrics.commercial, 'faction friction actually lowers related metrics');
 // 派系阻抗在推进中扣政治资本
 const s2 = E.createInitialState('hard'); res(s2);
 const rjHard = E.getFactionResistance(s2);

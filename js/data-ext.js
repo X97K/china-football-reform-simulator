@@ -1052,6 +1052,167 @@
     addP1Rule({ title: '外部冲击与纪律处罚工具箱', text: '房地产深度调整、公共卫生事件（空场）、经济放缓、国际环境摩擦、自然灾害等外部冲击会随机出现并持续 1—2 个阶段，影响俱乐部营收、企业投资意愿、留洋与城市项目；「联赛纾困与外部冲击应急方案」可提前储备并减弱冲击。纪律处罚工具箱可对欠薪、财务违规、看台暴力与腐败关联俱乐部实施扣分、转会禁令、空场/取消主场、取消准入等处罚；球迷与媒体会关注处罚是否公正，独立纪律与仲裁制度越完善，处罚公信力越高。', links: ['俱乐部经营、财务公平与准入清欠', '反赌扫黑与足球反腐'] });
   }
 
+  /* ============================================================
+   * 十一、现实化调整：行动成本、主帅薪酬与合同、前几任遗产、补充政策
+   * ============================================================ */
+
+  /* 11.1 行动成本现实化：会议、发布会、约谈、座谈、申报等以时间成本（行动点）为主，不再样样都要花大钱；
+   *      培训、审计、基建、留洋与联赛扶持等才按现实口径列支（单位：亿元，0 = 不额外列支资金）。 */
+  const ACTION_COST_REALISM = {
+    edu_meeting: 0, coach_seminar: 0.05, coach_abroad: 0.15, character_class: 0.03,
+    investor_roadshow: 0.15, enterprise_service: 0, budget_apply: 0,
+    agent_registry: 0.03, agent_transparency: 0.05, agent_crackdown: 0.1, agent_awards: 0.03,
+    press_conference: 0, audit_release: 0.05, discipline_talk: 0, fan_open_day: 0.02, club_dialogue: 0,
+    city_community: 0.5, city_youth: 1.5, city_event: 1.0, city_invest: 0.5, city_promo: 0.3,
+    club_license_audit: 0.08, club_finance_audit: 0.1, transfer_window_reform: 0.03, training_compensation: 0.03,
+    women_league_support: 0.3, women_youth_centers: 0.5, women_overseas: 0.15, women_club_standard: 0.05,
+    member_congress: 0, league_company: 0.05, union_talks: 0, independent_discipline: 0.05, local_fa_reform: 0.1,
+    referee_pro: 0.2, referee_var: 0.5, referee_review: 0,
+    integrity_declare: 0, integrity_gift: 0, integrity_audit: 0.05, integrity_whistle: 0.02,
+    alumni_support: 0.2, club_membership: 0.05, ticket_integrity: 0.03, stadium_safety: 0.1, stadium_asset: 0.2,
+    county_football: 0.5, community_league: 0.15, five_a_side: 0.1, disabled_football: 0.1, national_games: 0.05,
+    antidoping_program: 0.2, antidoping_edu: 0.05, player_welfare: 0.1, regional_fund: 1.0,
+    cup_az_support: 0.3, national_calendar: 0, crisis_response: 0.3, sanction_enforce: 0.03,
+    edu_channel: 0.08, dual_registration: 0.03, pe_coach: 0.3, campus_insurance: 0.08, youth_protection: 0.03
+  };
+  Object.keys(ACTION_COST_REALISM).forEach(function (id) {
+    if (D.ACTIONS && D.ACTIONS[id]) D.ACTIONS[id].cost = ACTION_COST_REALISM[id];
+  });
+
+  /* 11.2 主教练薪酬、签字补偿金现实化（单位：亿，wage 为每半年薪资）
+   *      现实里国字号本土主帅年薪约一两百万元级，外教数百万欧元级；青训梯队教练更低；
+   *      所有金额在界面按“万元 / 亿元”自适应显示。 */
+  function _round2(v) { return Math.round(v * 100) / 100; }
+  function _round3(v) { return Math.round(v * 1000) / 1000; }
+  (D.COACH_CANDIDATES || []).forEach(function (c) {
+    c.fee = Math.max(0.005, _round3((c.fee != null ? c.fee : 1) * 0.008));
+    c.wage = Math.max(0.001, _round3((c.wage != null ? c.wage : 0.3) * 0.006));
+  });
+  Object.keys(D.COACH_BASE_PROFILES || {}).forEach(function (k) {
+    const c = D.COACH_BASE_PROFILES[k];
+    c.fee = Math.max(0.005, _round3((c.fee != null ? c.fee : 0.8) * 0.008));
+    c.wage = Math.max(0.001, _round3((c.wage != null ? c.wage : 0.3) * 0.006));
+  });
+  Object.keys(D.NT_INITIAL_COACHES || {}).forEach(function (k) {
+    const c = D.NT_INITIAL_COACHES[k];
+    const wageFactor = k === 'senior' ? 0.012 : 0.008;
+    c.fee = Math.max(0.01, _round2((c.fee != null ? c.fee : 2) * 0.03));
+    c.wage = Math.max(0.004, _round3((c.wage != null ? c.wage : 0.7) * wageFactor));
+    c.contractYears = 2;
+  });
+  (D.NATIONAL_COACH_CANDIDATES || []).forEach(function (c) {
+    const wageFactor = c.marketSource === 'overseas' ? 0.025 : 0.015;
+    c.fee = Math.max(0.01, _round2((c.fee != null ? c.fee : 4) * 0.03));
+    c.wage = Math.max(0.005, _round3((c.wage != null ? c.wage : 1) * wageFactor));
+    c.contractYears = 3;
+  });
+
+  /* 11.3 补充政策：赞助商体系、青训补偿与培养激励（回应现实里长期缺失/被忽视的制度） */
+  if (!D.POLICIES.some(function (p) { return p.id === 'sponsor_system'; })) {
+    D.POLICIES.push({
+      id: 'sponsor_system', domain: 'economy', glyph: '赞', name: '国家队与联赛赞助商体系',
+      refs: ['国家队赞助商权益', '联赛冠名与版权分账', '赞助合同公示', '青训反哺条款'],
+      desc: '把赞助商从“提款机”变成长期伙伴：规范准入与权益保护、合同公开透明、约定青训与女足反哺比例，并支持本土品牌借足球走向海外。',
+      levels: [
+        { name: '赞助商准入与权益保障', cost: 6, ap: 1, upkeep: 1, income: 0.6, effects: { commercial: 0.9, integrity: 0.6 }, factions: { capital: 1, media: 1, bureau: 1 } },
+        { name: '赞助合同透明与青训反哺', cost: 10, ap: 1, upkeep: 2, income: 0.9, effects: { commercial: 1.2, integrity: 0.8, fanTrust: 0.6, youthQuality: 0.4 }, factions: { capital: 1, media: 2, grassroots: 1 } },
+        { name: '本土品牌出海与长期赞助', cost: 15, ap: 1, upkeep: 2, income: 1.4, effects: { commercial: 1.6, mediaOfficial: 0.6, fanTrust: 0.6, seniorStrength: 0.1 }, factions: { capital: 2, media: 1, bureau: 1 } }
+      ]
+    });
+  }
+  if (!D.POLICIES.some(function (p) { return p.id === 'youth_compensation'; })) {
+    D.POLICIES.push({
+      id: 'youth_compensation', domain: 'youth', glyph: '偿', name: '青训补偿与培养激励',
+      refs: ['培训补偿与联合机制', '青训机构激励', '校园与职业梯队联合培养', '跨境转会青训补偿'],
+      desc: '让踏实培养孩子的学校、青训中心与梯队真正拿到补偿和激励：培训补偿备案、青训机构与校园联合补偿、跨境转会联合机制与青训基金。',
+      levels: [
+        { name: '培训补偿备案与联合机制', cost: 5, ap: 1, upkeep: 1, effects: { youthQuality: 1.2, youthStrength: 0.5, youthPop: 0.4, integrity: 0.4 }, factions: { grassroots: 2, edu: 1, capital: -1 } },
+        { name: '青训机构与校园联合补偿', cost: 9, ap: 1, upkeep: 1, effects: { youthQuality: 1.5, youthStrength: 0.7, campusCoverage: 1, balance: 1, youthPop: 0.4 }, factions: { grassroots: 2, edu: 1 } },
+        { name: '跨境转会补偿与青训基金', cost: 13, ap: 1, upkeep: 2, effects: { youthQuality: 1.8, youthStrength: 0.8, seniorStrength: 0.2, commercial: 0.8, mediaSelf: 0.5 }, factions: { grassroots: 2, media: 1, capital: 1 } }
+      ]
+    });
+  }
+
+  /* 11.4 前任遗产：前几任足协主席留下的政策、战绩与体制惯性
+   *      开局直接改写初始状态，并在上任后继续影响；对应新政策达到指定等级后视为“历史遗留化解”。 */
+  const LEGACY_REFORMS = [
+    {
+      id: 'legacy_youth_campus', category: '青训', era: '前几任', glyph: '校',
+      title: '校园足球特色校“重挂牌、轻训练”',
+      desc: '前几任推动校园足球特色校快速扩面，数量上去了，但不少学校缺少专职教练与常态校际联赛，青训质量与选材面没有同步提升。',
+      initial: { campusCoverage: 8, youthQuality: -1.5 },
+      resolvePolicy: 'campus_football', resolveLevel: 2,
+      resolveText: '校园足球扩面进入 Lv.2：特色校开始配上专职教练与校际联赛，挂牌学校逐步变成真正会踢球的学校。'
+    },
+    {
+      id: 'legacy_u23_policy', category: '青训', era: '前任', glyph: '龄',
+      title: 'U23 强制出场政策留下的年龄断层',
+      desc: '前任以行政命令要求 U23 球员出场，短期让年轻人拿到比赛时间，也让部分俱乐部“应付式换人”，适龄球员年龄结构出现断层。',
+      initial: { youthQuality: 1.5, leagueHealth: -1.5 },
+      resolvePolicy: 'youth_league', resolveLevel: 1,
+      resolveText: '全国青少年联赛一体化 Lv.1：年龄段不再靠行政命令拔苗助长，比赛时间与成长曲线回到规律。'
+    },
+    {
+      id: 'legacy_youth_compensation', category: '青训', era: '前几任', glyph: '补',
+      title: '青训补偿与联合机制长期未落实',
+      desc: '青训补偿、联合机制补偿拖欠严重，基层青训机构与校园球队培养球员得不到回报，愿意踏实做青训的人越来越少。',
+      initial: { youthQuality: -1, youthPop: -0.4, grassroots: -3 },
+      resolvePolicy: 'youth_compensation', resolveLevel: 1,
+      resolveText: '青训补偿与培养激励 Lv.1：培训补偿与联合机制开始备案落实，基层青训机构重新看到回报。'
+    },
+    {
+      id: 'legacy_club_debt', category: '联赛', era: '前几任', glyph: '债',
+      title: '金元退潮后的俱乐部债务与欠薪',
+      desc: '金元时代留下的高薪合同、母公司断供与俱乐部债务尚未清理，联赛表面仍有热度，底层现金流却十分紧张。',
+      initial: { leagueHealth: -3, commercial: 2 },
+      resolvePolicy: 'club_governance', resolveLevel: 1,
+      resolveText: '俱乐部治理与准入 Lv.1：准入与欠薪清零开始执行，金元遗留的债务窟窿逐步被清理。'
+    },
+    {
+      id: 'legacy_neutral_name', category: '联赛', era: '前任', glyph: '名',
+      title: '俱乐部中性名与限薪政策的后续影响',
+      desc: '中性名与限薪政策压缩了泡沫，也挫伤了部分投资人冠名赞助的积极性；俱乐部品牌与地方绑定的商业价值仍在重建。',
+      initial: { commercial: -2, capital: -2, fanTrust: 0.5 },
+      resolvePolicy: 'sponsor_system', resolveLevel: 1,
+      resolveText: '国家队与联赛赞助商体系 Lv.1：赞助商权益与准入规则重新明确，投资人的冠名与长期赞助信心回升。'
+    },
+    {
+      id: 'legacy_technical', category: '技战术指导', era: '前几任', glyph: '术',
+      title: '国字号技战术路线反复摇摆',
+      desc: '前几任在传控、长传冲吊与防守反击之间来回切换，国字号与青训梯队没有统一技术大纲，教练培训也各教各的。',
+      initial: { seniorStrength: -1.5, youthStrength: -1, coachQuality: -2 },
+      resolvePolicy: 'technical_style', resolveLevel: 2,
+      resolveText: '技术路线与青训大纲 Lv.2：外籍技术总监与国字号统一打法落地，从 U 系列到成年队的技战术语言开始一致。'
+    },
+    {
+      id: 'legacy_sponsor', category: '赞助商', era: '前任', glyph: '约',
+      title: '赞助商权益透支与合同遗留',
+      desc: '前任留下的赞助合同存在权益兑付纠纷与关联交易不规范问题，部分赞助商仍在观望，愿意续约的长期伙伴变少。',
+      initial: { commercial: -2, integrity: -1, funds: -8 },
+      resolvePolicy: 'sponsor_system', resolveLevel: 2,
+      resolveText: '国家队与联赛赞助商体系 Lv.2：赞助合同公开透明、权益兑付与青训反哺有章可循，遗留纠纷逐步化解。'
+    },
+    {
+      id: 'legacy_nt_results', category: '国家队成绩', era: '前任', glyph: '绩',
+      title: '上一任期国家队大赛成绩低迷',
+      desc: '前任任内男足世预赛 18 强赛止步、亚洲杯小组未出线，女足与国奥也未拿到奥运资格；球迷信任、政治资本与赞助商信心都受到影响。',
+      initial: { fanTrust: -4, political: -3 },
+      resolvePolicy: 'national_team', resolveLevel: 2,
+      resolveText: '国家队保障体系 Lv.2：高质量热身、旅欧保障与国字号后勤成型，新班子正用新的成绩单慢慢修复球迷信任。'
+    }
+  ];
+  if (!D.LEGACY_REFORMS) D.LEGACY_REFORMS = LEGACY_REFORMS;
+
+  if (rb) {
+    if (!rb.items.some(function (x) { return x.title === '现实成本、主帅合同与前任遗产'; })) {
+      rb.items.push({
+        title: '现实成本、主帅合同与前任遗产',
+        text: '成本按现实口径重新校准：联席会议、新闻发布会、恳谈会、约谈、制度申报等以时间与行动点为主，不再动辄花费大笔资金；教练研修、青训营地、球场共建、联赛扶持、区域基金等才按现实项目列支（界面会按“万元／亿元”自适应显示）。所有主教练都有合同年限：国字号新任主帅签约 3 年、梯队主帅签约 2 年，合同期内可续约；到期未续约将自由身离任，无需支付违约金；成绩未达合同约定目标时，按绩效条款解约可减免或免除违约金，成绩达标时则按剩余合同赔付。新主席上任时会继承前几任留下的青训、联赛、技战术指导、赞助商与国家队成绩遗产，它们直接改写开局指标并在之后持续影响；推进对应新政策（校园足球、青少年联赛、青训补偿、俱乐部治理、赞助商体系、技术路线、国家队保障等）至指定等级，可逐项化解历史遗留。',
+        links: ['政策改革与前任遗产', '国字号与梯队主教练任免', '财务与预算：收入与支出']
+      });
+    }
+  }
+
   global.CFR_DATA = D;
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -243,15 +243,15 @@ ok(hClubs.indexOf('俱乐部与转会') >= 0 && hClubs.indexOf('中超俱乐部�
 const hWomen = V.women(s8, {});
 ok(hWomen.indexOf('女足发展') >= 0 && hWomen.indexOf('女超联赛') >= 0 && hWomen.indexOf('女足球员池') >= 0 && hWomen.indexOf('女足青训') >= 0, '女足发展页板块齐全');
 const hLaw = V.law(s8, {});
-ok(hLaw.indexOf('法治与监督') >= 0 && hLaw.indexOf('治理结构：把权力关进制度的笼子') >= 0 && hLaw.indexOf('裁判与技术官员体系') >= 0 && hLaw.indexOf('预防型廉政与合规监督') >= 0, '法治与监督页板块齐全');
+ok(hLaw.indexOf('法治与监督') >= 0 && hLaw.indexOf('治理结构：现代足协的制度框架') >= 0 && hLaw.indexOf('裁判与技术官员体系') >= 0 && hLaw.indexOf('合规与监督制度') >= 0, '法治与监督页板块齐全');
 const hNat = V.national(s8, {});
 ok(hNat.indexOf('退役名宿、第二职业与新老交替') >= 0 && hNat.indexOf('退役球员转型帮扶计划') >= 0, '国家队页展示退役第二职业与帮扶行动');
 const hFin = V.finance(s8, {});
-ok(hFin.indexOf('廉政警示') >= 0 && hFin.indexOf('权力寻租：贪腐、赌球博彩与权色钱权交易') >= 0 && hFin.indexOf('可能留下的证据') >= 0 && hFin.indexOf('了解后果 · 伸手') >= 0, '财务页恢复明确廉政警示与证据提示');
-ok(hFin.indexOf('社会资源与合作机会') < 0 && hFin.indexOf('了解合作') < 0, '财务页不再以“合作机会”隐藏腐败风险');
+ok(hFin.indexOf('社会合作与资源对接') >= 0 && hFin.indexOf('了解合作 · 接受支持') >= 0, '财务页以中性社会资源合作展示');
+ok(['廉政警示', '被调查概率', '隐秘收益', '可能留下的证据', '了解后果 · 伸手', '最后没有赢家'].every(function (w) { return hFin.indexOf(w) < 0; }), '财务页不提前展示敏感警示');
 const hEnt = V.enterprises(s8, { enterpriseSector: 'all' });
-ok(hEnt.indexOf('企业围猎警示') >= 0 && hEnt.indexOf('权色围猎警示') === -1 && hEnt.indexOf('廉政警示') >= 0, '企业页围猎面板明确警示');
-ok(hEnt.indexOf('可能留下的证据') >= 0 && hEnt.indexOf('了解后果 · 伸手') >= 0, '企业围猎卡片展示风险与证据');
+ok(hEnt.indexOf('社会资源合作与产业支持') >= 0 && hEnt.indexOf('企业围猎') < 0 && hEnt.indexOf('廉政警示') < 0, '企业页不展示敏感围猎警示');
+ok(hEnt.indexOf('可能留下的证据') < 0 && hEnt.indexOf('了解合作 · 接受支持') >= 0 && hEnt.indexOf('合作好处') >= 0, '企业合作卡片只展示合作好处');
 
 // 9) 旧存档迁移
 const s9 = E.createInitialState('standard');

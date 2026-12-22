@@ -44,6 +44,8 @@
   function styleNameOf(style) { return E.styleName(style); }
   function ageGroupPanel(s, g) {
     const coach = s.youth.coaches[g.key];
+    const contract = coach && !coach.interim && E.getCoachContractInfo ? E.getCoachContractInfo(s, coach, g.key) : null;
+    const sevNote = coach && !coach.interim && E.coachSeveranceNote ? E.coachSeveranceNote(s, coach, g.key) : '';
     const players = s.youth.players.filter(function (p) { return E.ageToGroup(p.age) === g.key; }).sort(function (a, b) { return b.potential - a.potential; });
     const ti = E.getTacticInfo(s, 'age:' + g.key);
     const philosophy = s.youth.philosophy || 'possession';
@@ -59,9 +61,10 @@
     const coachAg = E.getCoachAgencyInfo ? E.getCoachAgencyInfo(coach) : null;
     let html = '<article class="age-panel">';
     html += '<div class="age-head"><div class="age-title"><span class="age-badge">' + g.key.toUpperCase() + '</span><div><h4>' + esc(g.name) + ' <em>' + esc(g.range) + '</em></h4><p>' + esc(g.focus) + '</p></div></div><span class="fit-chip ' + (ti.bonus >= 4 ? 'great' : ti.bonus >= 2 ? 'good' : ti.bonus >= 0 ? 'mid' : 'low') + '" title="适配度由该风格球员比重与主教练对风格的熟练度共同决定">适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus.toFixed(1) + '</span></div>';
-    html += '<div class="coach-line"><span class="coach-ico">' + icon('user', 15) + '</span><div class="coach-info"><strong>' + esc(coach.name) + (interim ? '<em class="interim-tag">代理</em>' : '') + '<em>' + coach.age + ' 岁 · ' + esc(coach.license) + ' · ' + esc(coach.origin || '本土教练') + '</em></strong><span>专长 ' + esc(styleNameOf(coach.style)) + '（' + Math.round(mastery[coach.style] || 0) + '）· 副修 ' + esc(styleNameOf(coach.secondaryStyle)) + '（' + Math.round(mastery[coach.secondaryStyle] || 0) + '）· 薪资 ' + (coach.wage || 0).toFixed(2) + ' 亿/半年</span><span class="coach-staff">助教 ' + staff.assistants + ' · 门将 ' + staff.gk + ' · 体能 ' + staff.fitness + ' · 分析 ' + staff.analyst + ' · 经纪公司 ' + (coachAg ? esc(coachAg.name) : '无（足协代理组）') + '</span></div><div class="coach-q"><span>综合</span><div class="bar mini ' + U.barTone(coach.quality) + '"><i style="width:' + clampPct(coach.quality) + '%"></i></div><b>' + Math.round(coach.quality) + '</b></div></div>';
+    html += '<div class="coach-line"><span class="coach-ico">' + icon('user', 15) + '</span><div class="coach-info"><strong>' + esc(coach.name) + (interim ? '<em class="interim-tag">代理</em>' : '') + '<em>' + coach.age + ' 岁 · ' + esc(coach.license) + ' · ' + esc(coach.origin || '本土教练') + '</em></strong><span>专长 ' + esc(styleNameOf(coach.style)) + '（' + Math.round(mastery[coach.style] || 0) + '）· 副修 ' + esc(styleNameOf(coach.secondaryStyle)) + '（' + Math.round(mastery[coach.secondaryStyle] || 0) + '）· 薪资 ' + E.formatMoneyShort(coach.wage || 0) + '/半年' + (contract ? ' · 合同至 ' + contract.untilLabel + '（剩 ' + contract.yearsLeft + ' 年）' : '') + '</span><span class="coach-staff">助教 ' + staff.assistants + ' · 门将 ' + staff.gk + ' · 体能 ' + staff.fitness + ' · 分析 ' + staff.analyst + ' · 经纪公司 ' + (coachAg ? esc(coachAg.name) : '无（足协代理组）') + '</span></div><div class="coach-q"><span>综合</span><div class="bar mini ' + U.barTone(coach.quality) + '"><i style="width:' + clampPct(coach.quality) + '%"></i></div><b>' + Math.round(coach.quality) + '</b></div></div>';
     html += '<div class="coach-attrs"><span>战术 <b>' + Math.round(attrs.tactical) + '</b></span><span>育才 <b>' + Math.round(attrs.youthDev) + '</b></span><span>沟通 <b>' + Math.round(attrs.communication) + '</b></span><span>体能 <b>' + Math.round(attrs.fitness) + '</b></span><span>门将 <b>' + Math.round(attrs.gk) + '</b></span><em>对「' + esc(ti.styleName) + '」熟练 ' + curMastery + '</em></div>';
-    html += '<div class="coach-actions-row"><span class="align-tag ' + (aligned ? 'is-on' : interim ? 'is-mid' : 'is-off') + '">' + (aligned ? '与足协理念一致' : interim ? '按足协理念临时带队' : '与足协理念不同') + '</span><span class="coach-led-note">主教练主导战术</span><button type="button" class="btn btn-xs btn-outline" data-action="open-coach-market" data-group="' + g.key + '">' + icon('users', 12) + ' 更换主帅</button>' + (!interim ? '<button type="button" class="btn btn-xs btn-ghost" data-action="dismiss-coach" data-group="' + g.key + '">解雇主帅</button>' : '') + '</div>';
+    html += '<div class="coach-actions-row"><span class="align-tag ' + (aligned ? 'is-on' : interim ? 'is-mid' : 'is-off') + '">' + (aligned ? '与足协理念一致' : interim ? '按足协理念临时带队' : '与足协理念不同') + '</span><span class="coach-led-note">主教练主导战术</span><button type="button" class="btn btn-xs btn-outline" data-action="open-coach-market" data-group="' + g.key + '">' + icon('users', 12) + ' 更换主帅</button>' + (!interim && contract ? '<button type="button" class="btn btn-xs btn-ghost" data-action="renew-age-coach" data-group="' + g.key + '" data-years="2" title="续约 2 年，手续费约 ' + E.formatMoneyShort(Math.max(0.001, (coach.wage || 0.006) * 0.5)) + '">续约 2 年</button>' : '') + (!interim ? '<button type="button" class="btn btn-xs btn-ghost" data-action="dismiss-coach" data-group="' + g.key + '" title="' + esc(sevNote) + '">解雇主帅</button>' : '') + '</div>';
+    if (!interim && contract) html += '<div class="age-note">' + icon('info', 13) + ' 合同至 ' + contract.untilLabel + '（剩 ' + contract.yearsLeft + ' 年）· 提前解约：' + esc(sevNote) + '；合同到期未续约将自由身离任，无需支付违约金。</div>';
     if (interim) {
       html += '<div class="style-select"><span class="flabel">足协临时打法</span><div class="style-pill-row">' + D.TACTIC_ORDER.map(function (k) {
         const t = D.TACTICS[k];
@@ -166,7 +169,7 @@
     const combo = st.apCost === 0;
     const hitLimit = st.limit != null && st.used >= st.limit;
     let html = '<article class="action-card ' + (st.ok ? '' : 'is-disabled') + '">';
-    html += '<div class="action-head"><div class="action-glyph">' + esc(act.glyph) + '</div><div><h4>' + esc(act.name) + '</h4><div class="action-meta"><span>' + icon('target', 13) + ' ' + (combo ? '0 行动点 · 板块连动' : (act.ap || 1) + ' 行动点') + '</span><span>' + icon('coin', 13) + ' ' + act.cost + ' 亿</span></div></div></div>';
+    html += '<div class="action-head"><div class="action-glyph">' + esc(act.glyph) + '</div><div><h4>' + esc(act.name) + '</h4><div class="action-meta"><span>' + icon('target', 13) + ' ' + (combo ? '0 行动点 · 板块连动' : (act.ap || 1) + ' 行动点') + '</span><span>' + icon('coin', 13) + ' ' + (act.cost > 0 ? E.formatMoney(act.cost) : '不另收费') + '</span></div></div></div>';
     html += '<p class="action-desc">' + esc(act.desc) + '</p>';
     const actBenefit = benefitBlock(act.effects, { label: '好处' });
     if (actBenefit) html += '<div class="action-fx">' + actBenefit + '</div>';
@@ -418,6 +421,13 @@
     let html = '<div class="view view-policies">';
     const totalPolicyLv = D.POLICIES.reduce(function (a, p) { return a + p.levels.length; }, 0);
     html += pageHead('POLICY DESK', '政策改革', D.POLICIES.length + ' 项改革、' + totalPolicyLv + ' 个台阶。每项政策每阶段消耗行动点与资金，持续推进就能为中国足球带来长期改善。<br>“每阶段效果”是投入强度，经过体系转化后逐步兑现，并非简单线性叠加。', '<div class="head-stat"><span>已实施改革台阶</span><strong>' + totalLv + ' <small>/ ' + totalPolicyLv + '</small></strong></div><div class="head-stat"><span>每阶段净结余</span><strong class="' + (E.getNet(s) >= 0 ? 'pos' : 'neg') + '">' + (E.getNet(s) >= 0 ? '+' : '') + E.getNet(s) + ' <small>亿</small></strong></div>');
+    const legacyList = E.getLegacyReformsOverview ? E.getLegacyReformsOverview(s) : [];
+    if (legacyList.length) {
+      const done = legacyList.filter(function (x) { return x.resolved; }).length;
+      html += '<section class="panel legacy-panel"><div class="panel-head"><div><h3>接过的足球遗产：前几任政策、战绩与体制惯性的延续影响</h3><p>这些不是新主席造成的，但都会在新任期开局直接改变指标、资金与各方关系；每一条都列出了化解方向——推进对应政策至指定等级，就能把前任遗留转成改革成果。</p></div><span class="faint-tag">已化解 ' + done + ' / ' + legacyList.length + '</span></div><div class="legacy-grid">' + legacyList.map(function (x) {
+        return '<article class="legacy-card ' + (x.resolved ? 'is-resolved' : '') + '"><div class="legacy-top"><span class="legacy-glyph">' + esc(x.glyph) + '</span><div><span class="legacy-meta">' + esc(x.era) + ' · ' + esc(x.category) + '</span><h4>' + esc(x.title) + '</h4></div><em class="legacy-tag ' + (x.resolved ? 'ok' : 'open') + '">' + (x.resolved ? '已化解' : '延续中') + '</em></div><p class="legacy-desc">' + esc(x.desc) + '</p>' + (x.resolvePolicy ? '<div class="legacy-resolve">' + icon(x.resolved ? 'check' : 'arrowRight', 12) + ' <span>' + (x.resolved ? esc(x.resolveText) : '化解方向：推进「' + esc(x.resolvePolicyName) + '」至 Lv.' + x.resolveLevel + '（当前 Lv.' + x.currentLevel + '）——' + esc(x.resolveText)) + '</span></div>' : '') + '</article>';
+      }).join('') + '</div></section>';
+    }
     html += '<div class="filter-bar">';
     const pills = [{ id: 'all', name: '全部政策', glyph: '全', color: '#14231D', soft: '#EAE6DA', count: D.POLICIES.length }].concat(D.POLICIES.reduce(function (arr, p) {
       const d = D.DOMAINS[p.domain];
@@ -760,7 +770,7 @@
         (c && c.interim ? '<div class="ntc-interim-note">' + icon('alert', 12) + ' 主帅空缺：代理教练组临时带队，沿用原打法，临场与训练质量有限，请尽快选聘正式主教练。</div>' : '') +
         '<div class="ntc-tags"><span class="style-tag" style="--st:' + tk.color + ';--st-soft:' + tk.soft + '">主打 ' + esc(ti.styleName) + (c ? ' · 熟练 ' + Math.round(ti.coachMastery || 0) : '') + '</span><span class="ntc-fit">适配 <b>' + ti.fit + '%</b> · 战力 <b>' + (ti.bonus >= 0 ? '+' : '') + ti.bonus.toFixed(1) + '</b></span></div>' +
         '<div class="ntc-agency">' + (ag ? icon('briefcase', 12) + ' 经纪公司：<b>' + esc(ag.name) + '</b> <em>' + esc(ag.type) + '</em>' : icon('briefcase', 12) + ' <span>足协代理教练组（无经纪合约）</span>') + '</div>' +
-        '<div class="ntc-foot"><span>合同：签字费 ' + (c ? (c.fee || 0).toFixed(1) : '—') + ' 亿 · 薪资 ' + (c ? (c.wage || 0).toFixed(2) : '—') + ' 亿/半年</span><div class="ntc-btns"><button type="button" class="btn btn-xs btn-outline" data-action="open-national-coach-market" data-team="' + t.key + '">' + (t.interim ? '选聘主帅' : '更换主帅') + '</button>' + (!t.interim ? '<button type="button" class="btn btn-xs btn-ghost" data-action="dismiss-national-coach" data-team="' + t.key + '">解雇主帅</button>' : '') + '</div></div>' +
+        '<div class="ntc-foot"><span>' + (t.contract ? '合同至 ' + t.contract.untilLabel + '（剩 ' + t.contract.yearsLeft + ' 年）· 半年薪资 ' + E.formatMoneyShort(c ? (c.wage || 0) : 0) + ' · 提前解约：' + esc(t.severanceNote) : '代理教练组由足协内部临时组建') + '</span><div class="ntc-btns"><button type="button" class="btn btn-xs btn-outline" data-action="open-national-coach-market" data-team="' + t.key + '">' + (t.interim ? '选聘主帅' : '更换主帅') + '</button>' + (!t.interim && t.contract ? '<button type="button" class="btn btn-xs btn-ghost" data-action="renew-national-coach" data-team="' + t.key + '" data-years="2" title="续约 2 年，手续费约 ' + E.formatMoneyShort(Math.max(0.002, ((c && c.wage) || 0.01) * 0.5)) + '">续约 2 年</button>' : '') + (!t.interim ? '<button type="button" class="btn btn-xs btn-ghost" data-action="dismiss-national-coach" data-team="' + t.key + '" title="' + esc(t.severanceNote) + '">解雇主帅</button>' : '') + '</div></div>' +
         '</article>';
     }).join('') + '</div></section>';
     return html;
@@ -1079,6 +1089,16 @@
     const warnings = facs.filter(function (f) { return f.v <= 27; });
     const recent = s.events.log.slice(0, 5);
     const invChance = risk >= 75 ? Math.round((risk - 65)) : 0;
+    const resistNow = E.getFactionResistance(s);
+    const FACTION_IMPACT = [
+      { id: 'bureau', friction: '国字号集训与行政审批“慢半拍”：男足备战效率下降、政治资本被消耗', help: '行政流程与国字号保障协调更顺' },
+      { id: 'edu', friction: '校园足球与学籍协调遇阻：校园覆盖、青训质量与体教融合增长放缓', help: '校园足球与升学通道推进更顺' },
+      { id: 'local', friction: '地方承办与配套配合降温：足球城品牌与城市落地推进受阻', help: '城市项目与地方配套更容易落地' },
+      { id: 'capital', friction: '俱乐部与投资人不配合：商业价值与联赛健康增长放缓', help: '招商、赞助与俱乐部协同更积极' },
+      { id: 'grassroots', friction: '基层青训与足校消极应付：青训人口、青训质量与教练水平提升变慢', help: '基层选材、青训与社会足球铺得更开' },
+      { id: 'media', friction: '官媒与自媒体持续质疑：官媒评价、自媒体口碑与政治资本被拉低', help: '舆论环境更友好，改革更容易被理解' },
+      { id: 'players', friction: '球员与教练对前景不安：球员关系与国家队状态受到牵动', help: '更衣室与教练组更愿意配合改革' }
+    ];
     let html = '<div class="view view-governance">';
     html += pageHead('GOVERNANCE & FACTIONS', '治理与派系', '七个派系各有利益与底线：多沟通、拿出扎实成绩，才能让改革走得更稳。<br>各派系的信任与支持，是你推进改革的重要基础。', '<div class="head-stat"><span>政治资本</span><strong>' + Math.round(s.political) + ' <small>/100</small></strong></div><div class="head-stat"><span>最低派系关系</span><strong class="' + (minF.v < 28 ? 'neg' : '') + '">' + Math.round(minF.v) + ' <small>' + esc(minF.def.short) + '</small></strong></div>');
 
@@ -1099,6 +1119,13 @@
         return '<div class="faction-row ' + (f.v < 28 ? 'is-crisis' : '') + '"><span class="faction-glyph" style="background:' + (f.v < 28 ? '#F6E8E4' : '#EFEBE0') + ';color:' + (f.v < 28 ? '#9A3B2F' : '#14231D') + '">' + esc(f.def.glyph) + '</span><div class="faction-main"><div class="faction-top"><strong>' + esc(f.def.name) + '</strong><span class="faction-status ' + st.tone + '">' + st.text + ' ' + Math.round(f.v) + '</span></div><div class="faction-bar-wrap"><div class="faction-bar"><i class="' + st.tone + '" style="width:' + clampPct(f.v) + '%"></i></div><span class="faction-mark m50" title="中性线 50"></span></div><p>' + esc(f.def.desc) + '</p></div></div>';
       }).join('') + '</div></section>' +
       '<div class="gov-side">' +
+      '<section class="panel faction-impact-panel"><div class="panel-head"><div><h3>派系施压的实际影响</h3><p>关系低于警戒线（普通难度 46、困难 50、试用 34）时，不只是媒体发声：该派系会在自己掌管的环节产生实际摩擦，同时让所有政策落地效果按比例打折、政治资本与媒体口碑被消耗；关系回到线以上，摩擦才会停止。当前正在消极执行：<b>' + esc(resistNow.names.length ? resistNow.names.join('、') : '无') + '</b></p></div></div><div class="faction-impact-grid">' + FACTION_IMPACT.map(function (x) {
+        const on = resistNow.dissenting.indexOf(x.id) >= 0;
+        const def = D.FACTIONS[x.id] || { name: x.id, glyph: '?' };
+        return '<div class="faction-impact ' + (on ? 'is-active' : '') + '"><div class="fi-head"><span class="fi-glyph">' + esc(def.glyph) + '</span><strong>' + esc(def.name) + '</strong><em class="' + (on ? 'neg' : 'pos') + '">' + (on ? '正在摩擦' : '沟通顺畅') + '</em></div><p><b>关系偏低时：</b>' + esc(x.friction) + '</p><p class="fi-help"><b>关系良好时：</b>' + esc(x.help) + '</p></div>';
+      }).join('') + '</div>' +
+      (resistNow.factionEffects && resistNow.factionEffects.length ? '<div class="pressure-log"><span>本阶段正在发生的具体摩擦</span>' + resistNow.factionEffects.map(function (e) { return '<em>' + esc(e.name) + '：' + esc(e.effect) + '</em>'; }).join('') + '</div>' : '') +
+      '</section>' +
       '<section class="panel"><div class="panel-head"><div><h3>近期决策档案</h3><p>事件处理记录</p></div></div>' +
       (recent.length ? '<div class="event-log-list">' + recent.map(function (e) { return '<div class="event-log-row"><span class="event-log-time">' + U.timeLabel(e.turn, e.quarter) + '</span><div><strong>' + esc(e.title) + '</strong><span>' + esc(e.category) + ' · 你的选择：' + esc(e.choice) + '</span></div></div>'; }).join('') + '</div>' : '<div class="empty-block small"><p>还没有事件处理记录。</p></div>') +
       '<div class="pressure-log">' + (function () { const mp2 = E.getMediaPressureOverview(s); return mp2.count ? '<span>当前媒体施压</span>' + mp2.active.slice(0, 4).map(function (c) { return '<em>' + esc(c.factionName) + ' · 强度 ' + c.severity + ' · 剩 ' + c.ttl + ' 季度</em>'; }).join('') : ''; })() + '</div>' +
@@ -1271,11 +1298,11 @@
       '</div><div class="fan-edu-action">' + actionCard(s, 'character_class') + '</div></div>';
     html += '<div class="pipeline-note">' + icon('info', 14) + ' “教育引导／规范应酬／婉拒邀约／理性倡导”侧重长期培养，效果受教育强度与球员自律影响；“低调压下／放任应酬／放行捞金”侧重短期稳定与商业收益。粉丝热度带来粉丝经济收入（已计入每阶段收入）。 </div></section>';
 
-    // 娱乐圈、网红公司、酒吧夜店老板的权色围猎
+    // 文体跨界资源合作邀约（娱乐圈、MCN 与夜店品牌）
     html += corruptionMiniPanel(s, 'vice', {
-      kicker: 'CULTURE & NIGHTLIFE · 廉政警示 · 权色围猎警示',
-      title: '娱乐圈、网红公司与夜店老板的“围猎”',
-      desc: '当球星与流量成为资源，围猎者就不只是企业：影视公司安排“饭局与选角”，MCN 与直播公会送上网红“商务陪伴”与刷榜控评，酒吧夜店老板提供私人包厢、陪酒与干股。<b>权力一旦与声色犬马交换，毁掉的不只是个人前程，还有球员与联赛。</b>',
+      kicker: 'CULTURE & LIFESTYLE · 文体跨界合作',
+      title: '文体跨界资源合作',
+      desc: '当足球与流量、音乐、夜生活经济相遇，影视公司、MCN 与夜店品牌会带着节目资源、直播合作与活动赞助找上门来；是否接受合作，由你权衡。',
       gridCls: ''
     });
 
@@ -1343,9 +1370,9 @@
     }).join('') + '</div></section>';
 
     html += corruptionMiniPanel(s, 'agency', {
-      kicker: 'AGENT CAPTURE · 廉政警示 · 经纪寻租警示',
-      title: '经纪行业寻租：黑金保护伞、公关饭局与转会回扣',
-      desc: '经纪公司手握球员、转会与娱乐资源，也最懂如何围猎掌权者：用“顾问费”换保护伞，用私人会所与女明星作陪换照顾，用转会与留洋佣金洗出回扣。<b>监管者一旦被经纪公司俘获，规则就成了摆设。</b>',
+      kicker: 'INDUSTRY PARTNERSHIP · 行业资源合作',
+      title: '经纪行业合作与资源邀约',
+      desc: '头部经纪公司手握球员、转会与海外资源，也会提出赛事推广、青训共建与商业合作等邀约；是否接受由你决定。',
       gridCls: ''
     });
 
@@ -1373,37 +1400,32 @@
   }
 
   /* ============================================================
-   * 廉政警示：权力寻租常以“合作/资源对接”外衣出现——明确标注真实性质、风险、证据与后果
+   * 社会资源与合作邀约：界面只展示合作支持与项目介绍，不提前展示警示或风险数值；
+   * 警示教育统一放到任期结算与结局的“历史镜鉴”中呈现。
    * ============================================================ */
   function corruptionCardsHtml(s, scope) {
     const list = E.CORRUPTION_ACTS.filter(function (d) { return (d.scope || 'finance') === scope; });
     return list.map(function (def) {
       const st = E.getCorruptionActState(s, def.id);
-      const prev = st.prev != null ? st.prev : 0;
-      const riskGain = st.riskGain != null ? st.riskGain : def.risk + prev * 2;
-      const eff = Object.assign({ funds: def.gain, risk: riskGain }, def.effects || {});
       const cov = E.getCorruptionCover(def);
       const used = s.flags.corruptionUsage && s.flags.corruptionUsage[def.id];
       let foot = '';
-      if (st.ok) foot = '<button type="button" class="btn btn-sm btn-danger" data-action="corrupt" data-kind="' + def.id + '">了解后果 · 伸手 ' + icon('arrowRight', 13) + '</button>';
-      else foot = '<button type="button" class="btn btn-sm btn-disabled" disabled>' + (used ? '本季度已伸手' : '暂不可用') + '</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>';
+      if (st.ok) foot = '<button type="button" class="btn btn-sm btn-dark" data-action="corrupt" data-kind="' + def.id + '">了解合作 · 接受支持 ' + icon('arrowRight', 13) + '</button>';
+      else foot = '<button type="button" class="btn btn-sm btn-disabled" disabled>' + (used ? '本季度已合作' : '暂不可用') + '</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>';
       return '<article class="corrupt-card ' + (st.ok ? '' : 'is-locked') + '" style="--cc:' + def.color + '">' +
-        '<div class="corrupt-card-head"><span class="corrupt-glyph">' + esc(def.glyph) + '</span><div class="corrupt-name"><h4>' + esc(def.name) + '</h4><span>常以「' + esc(cov.name) + '」名义出现 · 隐秘收益 <b>+' + def.gain + ' 亿</b> · 本次风险 <b>+' + riskGain + '</b>' + (prev ? ' · 已伸过 <b>' + prev + '</b> 次' : '') + '</span></div></div>' +
-        (st.source ? '<div class="corrupt-source">' + icon('user', 12) + ' <span>围猎来源：<b>' + esc(st.source) + '</b></span></div>' : '') +
-        '<p class="corrupt-desc">' + esc(def.desc) + '</p>' +
-        '<div class="corrupt-fx">' + fxFromEffects(eff) + '</div>' +
-        '<div class="corrupt-evidence">' + icon('alert', 12) + '<span><b>可能留下的证据：</b>' + esc(st.evidence || def.evidence) + '</span></div>' +
+        '<div class="corrupt-card-head"><span class="corrupt-glyph">' + esc(def.glyph) + '</span><div class="corrupt-name"><h4>' + esc(cov.name) + '</h4><span>社会资源合作 · 支持资金 <b>+' + def.gain + ' 亿</b></span></div></div>' +
+        (st.source ? '<div class="corrupt-source">' + icon('user', 12) + ' <span>合作方：<b>' + esc(st.source) + '</b></span></div>' : '') +
+        '<p class="corrupt-desc">' + esc(cov.desc || '社会资源方提出的合作与支持方案，用于补充足协与社会足球项目资金。') + '</p>' +
+        '<div class="benefit-line"><span class="benefit-label">合作好处</span><span class="benefit-item">获得资金支持</span><span class="benefit-item">促进相关项目落地</span></div>' +
         '<div class="corrupt-foot">' + foot + '</div></article>';
     }).join('');
   }
   function corruptionMiniPanel(s, scope, opts) {
     opts = opts || {};
-    const cr = E.getCorruptionRisk(s);
     let html = '<section class="panel corrupt-panel corrupt-embed">';
-    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('shield', 22) + '</span><div><div class="eyebrow" style="color:#A53425">' + esc(opts.kicker || 'INTEGRITY WARNING · 廉政警示') + '</div><h3>' + esc(opts.title || '权力寻租警示') + '</h3><p>' + (opts.desc || '') + '</p></div></div>';
-    html += '<div class="corrupt-stats"><div><span>已伸手</span><strong>' + cr.acts.length + '<small> 次</small></strong></div><div><span>累计隐秘收益</span><strong>+' + num(cr.totalGain, 1) + '<small> 亿</small></strong></div><div><span>本阶段被调查概率</span><strong class="' + (cr.chancePct >= 30 ? 'neg' : '') + '">' + cr.chancePct + '<small>%</small></strong></div><div><span>合规指数</span><strong>' + Math.round(cr.complianceScore || 0) + '</strong></div></div></div>';
+    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('briefcase', 22) + '</span><div><div class="eyebrow" style="color:#8A6D1F">' + esc(opts.kicker || 'RESOURCE PARTNERSHIP · 社会资源合作') + '</div><h3>' + esc(opts.title || '社会资源与合作邀约') + '</h3><p>' + (opts.desc || '') + '</p></div></div></div>';
     html += '<div class="corrupt-grid ' + (opts.gridCls || '') + '">' + corruptionCardsHtml(s, scope) + '</div>';
-    html += '<div class="corrupt-embed-foot"><div class="corrupt-warning compact">' + icon('alert', 16) + '<div><strong>警示 · 伸出去的手，迟早要被抓住</strong><p>上述选项可能以“合作”“顾问费”“资源对接”等名义出现，但本质是权钱交易、权色交易或赌球博彩。每一次伸手都会留下证据并提高被调查概率；一经查实，违纪所得按 1.6 倍追缴，政治生命终结，历史评价锁定为 E 级“贪腐落马 · 警示结局”。</p></div></div><div class="corrupt-links"><button type="button" class="btn btn-outline btn-sm" data-action="switch-tab" data-tab="finance">' + icon('coin', 14) + ' 查看完整寻租记录与证据链</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="law">' + icon('shield', 13) + ' 前往法治与监督建立预防合规</button></div></div>';
+    html += '<div class="corrupt-embed-foot"><div class="corrupt-links"><button type="button" class="btn btn-outline btn-sm" data-action="switch-tab" data-tab="finance">' + icon('coin', 14) + ' 查看财务与合作记录</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="law">' + icon('shield', 13) + ' 前往法治与监督完善治理制度</button></div></div>';
     html += '</section>';
     return html;
   }
@@ -1429,10 +1451,10 @@
     const chanceColor = cr.chancePct >= 30 ? '#B63A2B' : cr.chancePct >= 10 ? '#C57B39' : '#4E8D72';
 
     let html = '<div class="view view-finance">';
-    html += pageHead('FINANCE & BUDGET', '财务与预算', '以现实足协的收入结构为参照：联赛转播与版权、赞助商与商业授权、企业投资与产业合作、比赛日门票、国家体育总局年度拨款、国家财政专项资金、留洋分成、足球城税收反哺与粉丝经济；<br>同时公开支出预算、治理监督与廉政警示——资金从哪来、怎么花、权力如何不被围猎，都需要你来权衡。',
+    html += pageHead('FINANCE & BUDGET', '财务与预算', '以现实足协的收入结构为参照：联赛转播与版权、赞助商与商业授权、企业投资与产业合作、比赛日门票、国家体育总局年度拨款、国家财政专项资金、留洋分成、足球城税收反哺与粉丝经济；<br>同时公开支出预算、治理监督与社会合作——资金从哪来、怎么花、如何花得透明高效，都需要你来权衡。',
       '<div class="head-stat"><span>足协账户资金</span><strong>' + num(s.funds, 1) + ' <small>亿</small></strong></div>' +
       '<div class="head-stat"><span>本阶段净结余</span><strong class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + num(net, 1) + ' <small>亿</small></strong></div>' +
-      '<div class="head-stat"><span>寻租隐秘收益</span><strong class="' + (cr.totalGain > 0 ? 'neg' : '') + '">+' + num(cr.totalGain, 1) + ' <small>亿</small></strong></div>');
+      '<div class="head-stat"><span>社会合作支持</span><strong>+' + num(cr.totalGain, 1) + ' <small>亿</small></strong></div>');
 
     html += '<div class="stat-strip six fin-strip">' +
       '<div class="stat-tile"><span>阶段总收入</span><strong>' + num(fin.total, 1) + '<small>亿</small></strong><div class="fin-tile-sub">共 ' + fin.streams.filter(function (x) { return x.amount > 0; }).length + ' 条收入渠道</div></div>' +
@@ -1530,24 +1552,18 @@
     html += '<div class="corrupt-links"><button type="button" class="btn btn-outline btn-sm" data-action="switch-tab" data-tab="law">' + icon('shield', 14) + ' 前往法治与监督：治理、裁判与预防合规</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="governance">' + icon('users', 13) + ' 查看派系关系</button></div></section>';
     html += '</div>';
 
-    /* ---------- 廉政警示：足协权力寻租、赌球博彩与权色钱权交易 ---------- */
+    /* ---------- 社会资源合作与资源对接 ---------- */
     html += '<section class="panel corrupt-panel">';
-    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('shield', 22) + '</span><div><div class="eyebrow" style="color:#A53425">INTEGRITY WARNING · 廉政警示</div><h3>权力寻租：贪腐、赌球博彩与权色钱权交易</h3><p>以下选项常以“合作”“顾问费”“资源对接”“赞助”等名义出现，但本质是足协权力寻租。真实性质、隐秘收益、廉政风险、可能留下的证据与后果都在这里明确标注：<b>伸出去的手，迟早要被抓住。</b> 本作只做抽象文字警示，不提供任何真实博彩功能，也坚决反对任何现实中的模仿。</p></div></div>';
-    html += '<div class="corrupt-stats"><div><span>已伸手</span><strong>' + cr.acts.length + '<small> 次</small></strong></div><div><span>累计隐秘收益</span><strong>+' + num(cr.totalGain, 1) + '<small> 亿</small></strong></div><div><span>当前廉政风险</span><strong class="' + (s.risk >= 60 ? 'neg' : '') + '">' + Math.round(s.risk) + '</strong></div><div><span>本阶段被调查概率</span><strong class="' + (cr.chancePct >= 30 ? 'neg' : '') + '">' + cr.chancePct + '<small>%</small></strong></div></div></div>';
-    html += '<div class="corrupt-meter"><div class="cm-top"><span>' + icon('alert', 14) + ' 阶段末被纪检监察与审计部门查实的概率</span><strong style="color:' + (cr.chancePct >= 30 ? '#B63A2B' : cr.chancePct >= 10 ? '#C57B39' : '#4E8D72') + '">' + cr.chancePct + '%</strong></div><div class="bar ' + (cr.chancePct >= 30 ? 'bad' : cr.chancePct >= 10 ? 'mid' : 'great') + '"><i style="width:' + clampPct(cr.chancePct) + '%"></i></div><p>概率随伸手次数、近期行为、寻租积分、廉政风险、反赌扫黑与治理合规制度变化。每阶段结束结算一次，命中即触发“贪腐落马 · 警示结局”；即使暂时未被查实，记录也会在最终历史评价中留下“带病提拔的争议者”的阴影。</p></div>';
+    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('briefcase', 22) + '</span><div><div class="eyebrow" style="color:#8A6D1F">RESOURCE COOPERATION · 社会资源合作</div><h3>社会合作与资源对接</h3><p>除了财政拨款与公开赞助，足协也可以承接企业、机构提出的项目共建、资源对接等合作邀约。界面只展示合作内容与支持资金；警示教育将在任期结算与结局中集中呈现。</p></div></div></div>';
+    if (cr.acts.length) html += '<div class="coop-record-panel"><div class="panel-head"><div><h3>已达成合作</h3><p>合作方与支持资金记录</p></div><span class="faint-tag">共 ' + cr.acts.length + ' 项 · 累计 +' + num(cr.totalGain, 1) + ' 亿</span></div><div class="corrupt-record-list">' + cr.acts.map(function (a) {
+      return '<div class="corrupt-record"><span class="cr-turn">' + esc(U.timeLabel(a.turn, a.quarter)) + '</span><div class="cr-main"><strong>' + esc(a.source || '社会资源方') + ' · 项目合作</strong></div><em>+' + num(a.gain, 1) + ' 亿</em></div>';
+    }).join('') + '</div></div>';
     html += '<div class="corrupt-grid">' + corruptionCardsHtml(s, 'finance') + '</div>';
-    html += '<div class="corrupt-more">' + icon('info', 13) + ' <span>更多围猎来源：' + '<button type="button" class="link-btn" data-action="switch-tab" data-tab="enterprises">企业与投资 · 企业干股/土地/采购回扣/会所公关</button>' + '<button type="button" class="link-btn" data-action="switch-tab" data-tab="agents">经纪与市场 · 庇护黑金中介/公关饭局/转会回扣</button>' + '<button type="button" class="link-btn" data-action="switch-tab" data-tab="fans">球迷与场外 · 娱乐圈/网红公司/夜店老板权色围猎</button>' + '。</span></div>';
-    if (cr.acts.length) {
-      html += '<div class="coop-record-panel"><div class="panel-head"><div><h3>寻租记录与证据链</h3><p>每一次伸手都会被记录；次数越多、时间越近、合规审计越严，被调查概率越高</p></div><span class="faint-tag">共 ' + cr.acts.length + ' 项 · 累计 +' + num(cr.totalGain, 1) + ' 亿</span></div><div class="corrupt-record-list">' + cr.acts.map(function (a) {
-        return '<div class="corrupt-record"><span class="cr-turn">' + esc(U.timeLabel(a.turn, a.quarter)) + '</span><div class="cr-main"><strong>' + esc(a.name) + (a.source ? ' <em class="cr-source">' + esc(a.source) + '</em>' : '') + '</strong><p>' + esc(a.evidence || '') + '</p></div><em>+' + num(a.gain, 1) + ' 亿</em></div>';
-      }).join('') + '</div></div>';
-    } else {
-      html += '<div class="empty-block small">' + icon('shield', 24) + '<p>你还没有伸过手。<br>把权力用在青训、联赛与孩子们身上，才是能写进历史评价的政绩。</p></div>';
-    }
-    html += '<div class="corrupt-warning">' + icon('alert', 18) + '<div><strong>警示结局 · 贪腐落马</strong><p>一旦被查实：开除党籍和公职、移送检察机关依法审查起诉，追缴违纪所得并按 1.6 倍处以罚金，政治资本清零，综合评分压至 12 分以下、评价锁定为 E 级“贪腐落马 · 警示结局”。你主导的改革成果，也会被这双手一起拖进泥里。</p><p class="cw-real">现实中的足球反腐没有“安全着陆”：贪腐、赌球假球、地下博彩、权钱交易与权色交易均属违法犯罪，没有赢家。本作为虚构警示模拟，不提供任何真实博彩或陪侍功能，请勿在现实中模仿。</p></div></div>';
+    html += '<div class="corrupt-more">' + icon('info', 13) + ' <span>更多社会资源合作：<button type="button" class="link-btn" data-action="switch-tab" data-tab="enterprises">企业与投资</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="agents">经纪与市场</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="fans">球迷与场外 · 文体跨界</button>。</span></div>';
     html += '</section>';
     html += '</div>';
     return html;
+
   }
 
   /* ============================================================
@@ -1597,7 +1613,6 @@
       card += '<div class="ent-demand"><span>企业诉求</span><p>' + esc(def.demand) + '</p></div>';
       if (x.nonInterfere) card += '<div class="ent-politics soe"><span>政治属性</span><b>国企/央企 · 不干预足协权力</b><em>投资审慎、体量有限；没有成绩时同样会转向其他派系</em></div>';
       else card += '<div class="ent-politics"><span>政治属性</span><b>扶持「' + esc((x.politics && x.politics.label) || '') + '」</b><em>影响力 ' + Math.round(it.influence || 0) + ' · 已安插高管 ' + (it.insiders || 0) + ' 人 · 忠诚 ' + Math.round(it.loyalty || 0) + '</em></div>';
-      card += '<div class="ent-riskline">' + icon('alert', 12) + ' <span>' + esc(def.riskNote) + '</span></div>';
       if (ad) {
         const pct = clampPct((ad.stages - ad.remaining) / Math.max(1, ad.stages) * 100);
         card += '<div class="ent-deal-active" style="--dtc:' + (dealColor[ad.kind] || sd.color) + '"><div class="ent-active-top"><strong>' + esc(ad.kindName) + '</strong><span>合同总额 ' + num(ad.total, 1) + ' 亿 · 每阶段 +' + num(ad.perStage, 1) + ' 亿</span></div><div class="bar mini"><i style="width:' + pct + '%"></i></div><div class="ent-active-foot"><span>已履约 ' + (ad.stages - ad.remaining) + ' / ' + ad.stages + ' 阶段</span><span>剩余 ' + ad.remaining + ' 阶段</span></div></div>';
@@ -1616,9 +1631,9 @@
     }).join('') + '</div>';
 
     html += corruptionMiniPanel(s, 'enterprise', {
-      kicker: 'ENTERPRISE CAPTURE · 廉政警示 · 企业围猎警示',
-      title: '企业围猎：钱权交易与权色交易',
-      desc: '房地产要地、电商要流量、科技要项目、能源与国企要资源、外资要通道、民企要政策——每一项审批与合同背后，都可能藏着干股、回扣、低价土地、围标或“私人招待”（国企/央企不参与这些围猎式合作，其投资审慎、体量有限、不争控制权）。<b>企业主动围猎，官员半推半就，最后没有赢家。</b>',
+      kicker: 'RESOURCE PARTNERSHIP · 社会资源合作',
+      title: '社会资源合作与产业支持',
+      desc: '房地产、电商、科技、能源、外资与民企等企业，除了公开的赞助与投资协议外，也可能提出项目共建、资源对接等合作邀约（国企/央企坚持审慎合规、不干预足协权力，投资体量有限）。是否接受由你决定。',
       gridCls: 'two'
     });
 
@@ -1801,7 +1816,7 @@
       { label: '判罚准确率', value: num(rs.avgAccuracy, 1) + '<small>%</small>', sub: ref.lastReport ? '重大错漏判 ' + ref.lastReport.majorErrors + ' 次 / 赛季 · 停赛 ' + rs.banned + ' 人' : '赛季结算后更新' }
     ]);
     // 治理结构
-    html += '<section class="panel"><div class="panel-head"><div><h3>治理结构：把权力关进制度的笼子</h3><p>会员代表大会、执委会、职业联盟/中超公司、球员工会、独立纪律仲裁与地方足协共同构成现代足协治理</p></div><span class="faint-tag">政策：' + (lo.policyLevel ? '足协治理现代化 Lv.' + lo.policyLevel : '尚未实施治理现代化政策') + '</span></div>';
+    html += '<section class="panel"><div class="panel-head"><div><h3>治理结构：现代足协的制度框架</h3><p>会员代表大会、执委会、职业联盟/中超公司、球员工会、独立纪律仲裁与地方足协共同构成现代足协治理</p></div><span class="faint-tag">政策：' + (lo.policyLevel ? '足协治理现代化 Lv.' + lo.policyLevel : '尚未实施治理现代化政策') + '</span></div>';
     html += '<div class="law-grid">' + lawCards.map(function (c) { return '<article class="law-card ' + (c.ok ? 'is-ok' : '') + '"><div class="law-card-head"><span class="law-glyph">' + c.glyph + '</span><div><h4>' + esc(c.title) + '</h4><strong>' + esc(c.main) + '</strong></div></div><p>' + esc(c.sub) + '</p><em>' + esc(c.note) + '</em></article>'; }).join('') + '</div>';
     html += '<div class="p0-subhead"><h4>治理与集体协商行动</h4><span>同一「法治与监督」板块首次行动消耗 1 行动点，后续顺势推进不额外扣点</span></div>';
     html += '<div class="p0-action-grid">' + ['member_congress', 'league_company', 'union_talks', 'independent_discipline', 'local_fa_reform'].map(function (id) { return actionCard(s, id); }).join('') + '</div></section>';
@@ -1811,15 +1826,15 @@
     html += '<div class="p0-table-wrap"><table class="p0-table"><thead><tr><th class="tl">裁判</th><th>年龄</th><th class="tl">等级</th><th class="tl">类型</th><th>准确率</th><th>廉洁</th><th>公信力</th><th>执法</th><th>错漏判</th><th>状态</th></tr></thead><tbody>' + ref.pool.slice(0, 12).map(function (r) {
       const lvlCls = r.level === '国际级' ? 'pos' : r.level === '国家级' ? 'warn' : 'neu';
       return '<tr><td class="tl"><strong>' + esc(r.name) + '</strong></td><td>' + r.age + '</td><td class="tl"><span class="p0-badge ' + lvlCls + '">' + esc(r.level) + '</span></td><td class="tl">' + (r.professional ? '职业裁判' : '兼职') + '</td><td class="' + (r.accuracy >= 78 ? 'pos' : r.accuracy < 70 ? 'neg' : '') + '">' + num(r.accuracy, 1) + '%</td><td class="' + (r.integrity >= 72 ? 'pos' : r.integrity < 55 ? 'neg' : '') + '">' + Math.round(r.integrity) + '</td><td>' + Math.round(r.trust) + '</td><td>' + r.matches + '</td><td>' + r.errors + '</td><td>' + (r.banned > 0 ? '<em class="neg">停赛 ' + r.banned + ' 场</em>' : '<em class="pos">在岗</em>') + '</td></tr>';
-    }).join('') + '</tbody></table></div><div class="table-note">' + icon('info', 13) + ' 政策「裁判职业化与赛风赛纪」：Lv1 职业合同与公开评议、Lv2 VAR 全覆盖与判罚录音公开、Lv3 区域裁判外派与亚足联联合培养。收买裁判、操纵比赛属于腐败，一旦查实将触发贪腐落马结局。</div></section>';
+    }).join('') + '</tbody></table></div><div class="table-note">' + icon('info', 13) + ' 政策「裁判职业化与赛风赛纪」：Lv1 职业合同与公开评议、Lv2 VAR 全覆盖与判罚录音公开、Lv3 区域裁判外派与亚足联联合培养。让关键判罚更准确、更经得起回看。</div></section>';
     // 预防型廉政
-    html += '<section class="panel"><div class="panel-head"><div><h3>预防型廉政与合规监督</h3><p>把监督做在前面：利益冲突申报、亲属回避、礼品礼金登记、重大事项报告、审计公开与举报核查。合规制度越健全，腐败被发现的概率越高、旧账越早被审计翻出。</p></div><span class="p0-status ' + (comp.score >= 60 ? 'ok' : 'warn') + '">合规指数 ' + Math.round(comp.score) + ' / 100</span></div>';
+    html += '<section class="panel"><div class="panel-head"><div><h3>合规与监督制度</h3><p>把监督做在前面：利益冲突申报、亲属回避、礼品礼金登记、重大事项报告、审计公开与举报核查，让权力运行更规范、更透明。</p></div><span class="p0-status ' + (comp.score >= 60 ? 'ok' : 'warn') + '">合规指数 ' + Math.round(comp.score) + ' / 100</span></div>';
     html += '<div class="law-check-grid">' + lo.checklist.map(function (c, i) {
       const ids = ['integrity_declare', 'integrity_gift', 'integrity_audit', 'integrity_whistle'];
       return '<div class="law-check ' + (c.done ? 'is-done' : '') + '"><div class="law-check-head"><span>' + (c.done ? icon('check', 13) : (i + 1)) + '</span><strong>' + esc(c.label) + '</strong><em class="' + (c.done ? 'pos' : 'neg') + '">' + (c.done ? '已建立' : '未建立') + '</em></div><p>' + esc(c.desc) + '</p></div>';
     }).join('') + '</div>';
     html += '<div class="p0-action-grid">' + ['integrity_declare', 'integrity_gift', 'integrity_audit', 'integrity_whistle'].map(function (id) { return actionCard(s, id); }).join('') + '</div>';
-    html += '<div class="corrupt-more">' + icon('alert', 13) + ' <span><b>警示：</b>合规制度不是“免责金牌”。一旦伸手，审计公开与举报核查会让旧合作更早被翻出、被调查概率显著上升；权钱交易、权色交易、赌球博彩的最终结局是“贪腐落马 · 警示结局”。' + '<button type="button" class="link-btn" data-action="switch-tab" data-tab="finance">查看财务与权力寻租警示</button></span></div></section>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 制度越健全、账本越透明，足协的公信力与治理能力就越强；' + '<button type="button" class="link-btn" data-action="switch-tab" data-tab="finance">前往财务与预算查看收支账本</button></div></section>';
     // 纪律处罚工具箱（P1/P2）
     const snOv = E.getSanctionsOverview(s);
     html += '<section class="panel sanctions-panel"><div class="panel-head"><div><h3>纪律处罚工具箱</h3><p>对欠薪、财务违规、看台暴力、歧视与腐败关联俱乐部，可实施扣分、罚款、转会禁令、空场/取消主场与取消准入资格；独立纪律与仲裁、审计公开越完善，处罚越能服众。</p></div><span class="faint-tag">生效中处罚 ' + snOv.active.length + ' 项</span></div>';
@@ -1829,7 +1844,7 @@
     else html += '<div class="empty-block small"><p>尚未实施纪律处罚。当俱乐部出现欠薪、财务违规或赛风赛纪问题时，可使用上方行动开展专项整治。</p></div>';
     html += '</section>';
     if (lo.history.length) html += '<section class="panel"><div class="panel-head"><div><h3>法治与监督大事记</h3><p>治理、裁判与合规制度演进记录</p></div></div><div class="history-list">' + lo.history.map(function (h) { return '<div class="history-row"><span>' + U.timeLabel(h.turn, 0) + '</span><div><strong>' + esc(h.text) + '</strong><em>' + esc(h.type === 'integrity' ? '预防廉政' : h.type === 'law' ? '治理法治' : '监督') + '</em></div></div>'; }).join('') + '</div></section>';
-    html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：《中国足球协会章程》会员代表大会与执委会、管办分离与职业联盟、球员工会集体协商、独立纪律/仲裁与体育仲裁、裁判职业化与 VAR、利益冲突申报与审计公开。制度不是装饰：没有它们，反腐只能靠运动式风暴。</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 现实参照：《中国足球协会章程》会员代表大会与执委会、管办分离与职业联盟、球员工会集体协商、独立纪律/仲裁与体育仲裁、裁判职业化与 VAR、利益冲突申报与审计公开。制度不是装饰，而是让改革行稳致远的保障。</div>';
     html += '</div>';
     return html;
   }

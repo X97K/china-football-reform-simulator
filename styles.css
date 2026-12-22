@@ -2810,3 +2810,35 @@ em { font-style: normal; }
 @media (max-width: 560px) {
   .edu-check-grid, .cups-top-grid, .shock-grid, .squad-callup-stats, .antidoping-grid, .region-grid, .fan-culture-grid, .society-metric-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+ * 前任遗产 / 派系施压影响 / 结局镜鉴 / 主帅合同
+ * ============================================================ */
+.legacy-panel { margin-bottom: 16px; }
+.legacy-grid, .faction-impact-grid, .ending-edu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.legacy-card, .faction-impact, .ending-edu-item { border: 1px solid #E4DECF; border-radius: 12px; padding: 12px 14px; background: #FCFBF7; }
+.legacy-card.is-resolved { border-color: #B9D7C6; background: #F3F8F4; }
+.legacy-top, .fi-head { display: flex; align-items: center; gap: 8px; }
+.legacy-glyph, .fi-glyph { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #EFEBE0; color: #14231D; font-weight: 700; flex: none; }
+.legacy-top > div { flex: 1; min-width: 0; }
+.legacy-meta { font-size: 11px; letter-spacing: .04em; color: #8A6D1F; }
+.legacy-top h4 { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
+.legacy-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-style: normal; white-space: nowrap; }
+.legacy-tag.open { background: #F5EEDF; color: #8A6D1F; }
+.legacy-tag.ok { background: #E7F1EB; color: #1F6B52; }
+.legacy-desc { margin: 8px 0 6px; font-size: 12px; line-height: 1.6; color: #4B5D57; }
+.legacy-resolve { font-size: 12px; line-height: 1.55; color: #1F6B52; display: flex; gap: 6px; align-items: flex-start; }
+.legacy-resolve .ico { margin-top: 2px; flex: none; }
+.faction-impact.is-active { border-color: #E0B7A8; background: #FBF2EE; }
+.faction-impact p { margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: #4B5D57; }
+.faction-impact .fi-help { color: #1F6B52; }
+.faction-impact strong { flex: 1; font-size: 13px; }
+.faction-impact em { font-style: normal; font-size: 11px; }
+.ending-education { margin: 16px 0; padding: 14px 16px; border: 1px solid #E4DECF; border-radius: 14px; background: #FCFAF4; }
+.ending-education .report-sec-title { margin-bottom: 10px; }
+.ending-edu-item strong { display: block; font-size: 13px; color: #14231D; margin-bottom: 4px; }
+.ending-edu-item p { margin: 0; font-size: 12px; line-height: 1.65; color: #4B5D57; }
+.coach-contract, .ntc-foot span { line-height: 1.6; }
+@media (max-width: 760px) {
+  .legacy-grid, .faction-impact-grid, .ending-edu-grid { grid-template-columns: 1fr; }
+}

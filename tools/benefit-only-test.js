@@ -43,10 +43,11 @@ assert(actionCardMatch && actionCardMatch[0].indexOf('好处') >= 0, 'action car
 assert(actionCardMatch[0].indexOf('fx-chip') < 0, 'action card has no fx-chip numeric chips');
 assert(actionCardMatch[0].indexOf('neg') < 0 || actionCardMatch[0].indexOf('benefit-item') >= 0, 'action card uses benefit items');
 
-// 4) 廉政警示卡片：明确展示真实性质、风险、证据与后果（不再只展示好处）
+// 4) 社会资源合作卡片：界面只展示合作内容与好处，不提前出现风险/证据/警示
 const finHtml = V.finance(s, {});
 const corruptMatch = finHtml.match(/<article class="corrupt-card[\s\S]*?<\/article>/);
-assert(corruptMatch && corruptMatch[0].indexOf('本次风险') >= 0 && corruptMatch[0].indexOf('可能留下的证据') >= 0 && corruptMatch[0].indexOf('fx-chip') >= 0, 'corruption card shows risk/evidence/effects');
-assert(corruptMatch[0].indexOf('常以「') >= 0, 'corruption card still reveals the disguised cooperation name');
+assert(corruptMatch && corruptMatch[0].indexOf('社会资源合作') >= 0 && corruptMatch[0].indexOf('合作好处') >= 0, 'cooperation card shows only benefits');
+assert(corruptMatch[0].indexOf('本次风险') < 0 && corruptMatch[0].indexOf('可能留下的证据') < 0 && corruptMatch[0].indexOf('fx-chip') < 0, 'cooperation card hides risk/evidence chips');
+assert(finHtml.indexOf('廉政警示') < 0 && finHtml.indexOf('被调查概率') < 0 && finHtml.indexOf('隐秘收益') < 0, 'finance page has no sensitive integrity warning text');
 
 console.log('ALL BENEFIT-ONLY TESTS PASSED');
