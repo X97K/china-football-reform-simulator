@@ -27,6 +27,28 @@ assert(s.career.openingPromiseDone && s.career.promises.length === 2, 'promises 
 assert(!E.setStartPromises(s, ['result_senior', 'youth_ten']).ok, 'cannot set promises twice');
 console.log('accepted:', acc.message);
 
+// 1.1) 总览必须显著展示本届 2 项承诺、目标/当前进度与跳转入口
+{
+  const ovHtml = V.overview(s, {});
+  ['本届承诺', 'U17 国少重返世界杯', '青训十年计划', '成绩承诺 · 连任硬指标', '改革承诺 · 考核加分项', '目标', '当前', '距本届任期考核', 'data-tab="national"', 'data-tab="youth"'].forEach(function (t) {
+    assert(ovHtml.indexOf(t) >= 0, 'overview shows promise info: ' + t);
+  });
+  const pv = E.evaluatePromises(s, 0);
+  assert(pv.length === 2 && pv.every(function (p) { return p.target && p.current && p.tab && typeof p.pct === 'number' && p.pct >= 0 && p.pct <= 100; }), 'evaluatePromises exposes target/current/pct/tab');
+  // 每种承诺都有可读的进度说明，避免总览出现空目标
+  const probe = E.createInitialState('standard'); resAll(probe);
+  const ids = E.getStartPromises(probe).map(function (p) { return p.id; });
+  ids.forEach(function (id) {
+    probe.career.promises = [id];
+    const row = E.evaluatePromises(probe, 0)[0];
+    assert(row && row.id === id && row.target && row.current && row.tab && row.tab !== 'overview' && typeof row.pct === 'number', 'promise detail complete: ' + id);
+  });
+  // 蛰伏期未登记承诺时，总览不显示承诺面板
+  const dep = E.createInitialState('standard'); resAll(dep);
+  dep.career.status = 'department'; dep.career.promises = [];
+  assert(V.overview(dep, {}).indexOf('本届承诺') < 0, 'overview hides promise panel when no promises');
+}
+
 // 2) 各年龄段赛事按赛历结算；U17/U20 亚洲杯四强晋级对应世界杯
 {
   const g = E.createInitialState('standard'); resAll(g);
@@ -55,6 +77,8 @@ console.log('accepted:', acc.message);
   // 视图可见
   const html = V.national(g, {});
   ['各年龄段国字号与青训赛事', 'U22 国家队', 'U19 青年队', 'U15 国少'].forEach(t => assert(html.indexOf(t) >= 0, 'national view shows ' + t));
+  const ovG = V.overview(g, {});
+  assert(ovG.indexOf('本届承诺') >= 0 && ovG.indexOf('已达成') >= 0, 'overview reflects met promise status');
 }
 
 // 3) 成绩承诺未达成 → 任期考核不能直接连任

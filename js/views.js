@@ -297,6 +297,31 @@
       html += '<div class="pending-strip"><div class="pending-strip-left"><span class="pulse-dot"></span><strong>' + pending.length + ' 项待办事件等待决策</strong><span>事件未处理前无法推进阶段</span></div><button class="btn btn-sm btn-primary" data-action="handle-events">立即处理 ' + icon('arrowRight', 14) + '</button></div>';
     }
 
+    // 本届承诺（就任 / 竞选时公布的 2 项承诺，始终摆在总览显眼处，避免玩家跑偏方向）
+    if (!s.gameOver && !ti.inDept && E.evaluatePromises) {
+      const promiseList = E.evaluatePromises(s, ti.startTurn);
+      if (promiseList.length) {
+        const doneN = promiseList.filter(function (p) { return p.met; }).length;
+        const remainingQ = Math.max(0, ti.totalQuarters - ti.elapsedQuarters);
+        html += '<section class="panel ov-promise-panel">' +
+          '<div class="panel-head"><div><h3>本届承诺</h3><p>你在就任或竞选时公布的 ' + promiseList.length + ' 项目标，任期考核会逐项核对——日常事务再多，也别偏离这两件事。</p></div><span class="ov-promise-count ' + (doneN === promiseList.length ? 'is-done' : '') + '">' + doneN + ' / ' + promiseList.length + ' 已达成</span></div>' +
+          '<div class="ov-promise-grid">' + promiseList.map(function (p) {
+            const color = p.color || '#1F6B52';
+            const pct = Math.max(0, Math.min(100, Math.round(p.pct || 0)));
+            const statusText = p.met ? icon('check', 12) + ' 已达成' : esc(p.progress || '推进中');
+            return '<article class="ov-promise-card ' + (p.met ? 'is-done ' : '') + (p.isResult ? 'is-result' : '') + '" style="--pc:' + color + '">' +
+              '<div class="ov-promise-top"><span class="ov-promise-glyph">' + esc(p.glyph || '诺') + '</span><div class="ov-promise-title"><strong>' + esc(p.title) + '</strong><span>' + (p.isResult ? '成绩承诺 · 连任硬指标' : '改革承诺 · 考核加分项') + '</span></div><em class="ov-promise-status ' + (p.met ? 'is-done' : 'is-progress') + '">' + statusText + '</em></div>' +
+              '<p class="ov-promise-desc">' + esc(p.desc) + '</p>' +
+              '<div class="ov-promise-progress"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + pct + '%</span></div>' +
+              '<div class="ov-promise-meta"><div><span>目标</span><b>' + esc(p.target || '—') + '</b></div><div><span>当前</span><b>' + esc(p.current || '—') + '</b></div></div>' +
+              '<div class="ov-promise-foot"><span>' + icon('clock', 12) + ' 距本届任期考核还剩 ' + remainingQ + ' 个季度</span><button type="button" class="link-btn" data-action="switch-tab" data-tab="' + esc(p.tab || 'overview') + '">' + esc(p.actionLabel || ('前往' + (p.tabName || '相关页面'))) + ' ' + icon('arrowRight', 12) + '</button></div>' +
+              '</article>';
+          }).join('') + '</div>' +
+          '<div class="ov-promise-note">' + icon('info', 12) + ' 每达成 1 项承诺任期考核 +1.5 分（最多 +3 分）；成绩承诺未达成会直接影响连任资格。</div>' +
+          '</section>';
+      }
+    }
+
     // KPI 卡片
     html += '<div class="kpi-grid">';
     html += kpiCard({

@@ -3385,6 +3385,56 @@
     if (id === 'overseas_open') return (getOverseasCount(s) >= 16 || m.youthQuality >= 55) ? '已达成' : '推进中';
     return '推进中';
   }
+  // 承诺在总览里的进度说明：目标、当前值、进度百分比与可跳转页面
+  function getPromiseDetail(s, id, sinceTurn, met) {
+    const m = s.metrics;
+    const pctTo = function (cur, target) { return clamp(round1(cur / Math.max(0.0001, target) * 100), 0, 100); };
+    const out = { target: '', current: '', pct: met ? 100 : 0, tab: 'overview', tabName: '总览', actionLabel: '查看总览' };
+    if (id === 'youth_ten') {
+      const a = pctTo(m.youthQuality, 52);
+      const b = Math.min(pctTo(m.youthPop, 18), pctTo(m.campusCoverage, 52));
+      return Object.assign(out, { target: '青训质量 ≥ 52，或注册青少年 ≥ 18 万且校园覆盖 ≥ 52', current: '青训质量 ' + Math.round(m.youthQuality) + ' · 注册青少年 ' + round1(m.youthPop) + ' 万 · 校园覆盖 ' + Math.round(m.campusCoverage), pct: met ? 100 : Math.max(a, b), tab: 'youth', tabName: '青训与体教', actionLabel: '去抓青训' });
+    }
+    if (id === 'clean_fa') {
+      const a = pctTo(m.integrity, 55);
+      const b = s.risk <= 55 ? 100 : clamp(round1((100 - s.risk) / 45 * 100), 0, 100);
+      return Object.assign(out, { target: '清廉指数 ≥ 55 且廉政风险 ≤ 55', current: '清廉指数 ' + Math.round(m.integrity) + ' · 廉政风险 ' + Math.round(s.risk), pct: met ? 100 : Math.min(a, b), tab: 'governance', tabName: '治理与派系', actionLabel: '去抓治理' });
+    }
+    if (id === 'league_revival') {
+      const a = pctTo(m.leagueHealth, 55), b = pctTo(m.commercial, 50);
+      return Object.assign(out, { target: '联赛健康 ≥ 55 且商业价值 ≥ 50', current: '联赛健康 ' + Math.round(m.leagueHealth) + ' · 商业价值 ' + Math.round(m.commercial), pct: met ? 100 : Math.min(a, b), tab: 'league', tabName: '职业联赛', actionLabel: '去抓联赛' });
+    }
+    if (id === 'world_cup_push') {
+      const str = Math.round(getTeamStrength(s, 'senior'));
+      const gotResult = checkResultPromise(s, 'result_senior', sinceTurn);
+      return Object.assign(out, { target: '男足实力 ≥ 60，或任内取得世界杯晋级／亚洲杯四强', current: '男足实力 ' + str + ' · FIFA 第 ' + getFifaRank(s) + ' 位 · 大赛硬成绩：' + (gotResult ? '已取得' : '未取得'), pct: met ? 100 : pctTo(str, 60), tab: 'national', tabName: '国家队', actionLabel: '去抓国家队' });
+    }
+    if (id === 'city_engine') {
+      const phase = getMaxCityPhase(s);
+      const phaseNames = ['未立项', '规划选址', '建设施工', '开园运营', '成熟足球之城'];
+      const a = pctTo(phase, 3), b = pctTo(m.commercial, 55);
+      return Object.assign(out, { target: '任一座足球城进入开园运营（三期），或商业价值 ≥ 55', current: '足球城最高阶段 ' + (phaseNames[phase] || phaseNames[0]) + '（' + getCityList(s).length + ' 座）· 商业价值 ' + Math.round(m.commercial), pct: met ? 100 : Math.max(a, b), tab: 'city', tabName: '足球城', actionLabel: '去抓足球城' });
+    }
+    if (id === 'overseas_open') {
+      const cnt = getOverseasCount(s);
+      const a = pctTo(cnt, 16), b = pctTo(m.youthQuality, 55);
+      return Object.assign(out, { target: '留洋军团 ≥ 16 人，或青训质量 ≥ 55', current: '留洋军团 ' + cnt + ' 人 · 青训质量 ' + Math.round(m.youthQuality), pct: met ? 100 : Math.max(a, b), tab: 'overseas', tabName: '留洋与海外', actionLabel: '去抓留洋' });
+    }
+    // 成绩承诺：以任内国字号大赛战绩为准，战力进度只作准备度参考
+    const resultMeta = {
+      result_senior: { team: 'senior', name: '男足国家队', target: '任内晋级世界杯正赛，或打进亚洲杯四强', base: 60 },
+      result_u23: { team: 'u23', name: 'U23 国奥', target: '任内 U23 亚洲杯打进四强，拿到世界大赛入场券', base: 64 },
+      result_u17_wc: { team: 'u17', name: 'U17 国少', target: '任内 U17 亚洲杯打进四强，晋级 FIFA U17 世界杯', base: 64 },
+      result_u20_wc: { team: 'u20', name: 'U20 国青', target: '任内 U20 亚洲杯打进四强，晋级 FIFA U20 世界杯', base: 64 },
+      result_youth_cup: { team: 'youth', name: 'U 系列梯队', target: '任内中青赛、潍坊杯或 U 系列青少年赛事打进四强／夺冠', base: 58 }
+    };
+    const rm = resultMeta[id];
+    if (rm) {
+      const power = Math.round(getTeamStrength(s, rm.team));
+      return Object.assign(out, { target: rm.target, current: rm.name + '战力 ' + power + ' · 任内战绩：' + (met ? '已达成' : '尚未突破'), pct: met ? 100 : Math.min(90, pctTo(power, rm.base)), tab: 'national', tabName: '国家队', actionLabel: '去抓国字号' });
+    }
+    return out;
+  }
   function evaluatePromises(s, sinceTurn) {
     const c = s.career || {};
     const ids = Array.isArray(c.promises) ? c.promises : [];
@@ -3392,7 +3442,13 @@
     return ids.map(function (id) {
       const p = ELECTION_PROMISE_MAP[id]; if (!p) return null;
       const progress = getPromiseProgress(s, id, since);
-      return { id: p.id, title: p.title, desc: p.desc, isResult: !!p.isResult, met: progress === '已达成', progress: progress };
+      const met = progress === '已达成';
+      const detail = getPromiseDetail(s, id, since, met);
+      return {
+        id: p.id, title: p.title, desc: p.desc, isResult: !!p.isResult, met: met, progress: progress,
+        glyph: p.glyph, color: p.color, target: detail.target, current: detail.current, pct: detail.pct,
+        tab: detail.tab, tabName: detail.tabName, actionLabel: detail.actionLabel
+      };
     }).filter(Boolean);
   }
   function setStartPromises(s, promiseIds) {
