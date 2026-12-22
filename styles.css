@@ -2842,3 +2842,42 @@ em { font-style: normal; }
 @media (max-width: 760px) {
   .legacy-grid, .faction-impact-grid, .ending-edu-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+ * 存档管理：3 个手动存档位
+ * ============================================================ */
+.save-slots-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.modal-slots { margin-top: 6px; }
+.save-slot-card { border: 1px solid #E4DECF; border-radius: 16px; padding: 16px; background: #FCFBF7; display: flex; flex-direction: column; gap: 10px; }
+.save-slot-card.is-empty { border-style: dashed; background: #FAF8F2; }
+.save-slot-card.is-filled { background: #fff; box-shadow: 0 6px 18px rgba(20, 35, 29, .05); }
+.ss-head { display: flex; align-items: center; gap: 10px; }
+.ss-num { width: 36px; height: 36px; border-radius: 12px; background: #14231D; color: #F5EEDF; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex: none; }
+.ss-title { flex: 1; min-width: 0; }
+.ss-title .eyebrow { color: #8A6D1F; font-size: 10px; letter-spacing: .08em; }
+.ss-title h3 { margin: 2px 0 0; font-size: 16px; }
+.ss-state { font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #EFEBE0; color: #4B5D57; white-space: nowrap; }
+.save-slot-card.is-filled .ss-state { background: #E7F1EB; color: #1F6B52; }
+.ss-empty { text-align: center; padding: 16px 8px; color: #7B6B52; font-size: 12px; line-height: 1.6; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; }
+.ss-empty-ico { width: 48px; height: 48px; border-radius: 50%; background: #EFEBE0; display: flex; align-items: center; justify-content: center; color: #8A6D1F; }
+.ss-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ss-period strong { font-size: 15px; }
+.ss-period span { margin-left: 6px; font-size: 11px; color: #8A6D1F; }
+.ss-role { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #EFEBE0; color: #14231D; }
+.ss-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ss-stats > div { background: #F6F2E8; border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 2px; }
+.ss-stats span { font-size: 10px; color: #7B6B52; }
+.ss-stats strong { font-size: 14px; color: #14231D; }
+.ss-stats small { font-size: 10px; margin-left: 1px; color: #7B6B52; }
+.ss-foot-info { font-size: 11px; color: #6B6255; display: flex; gap: 5px; align-items: flex-start; line-height: 1.5; }
+.ss-actions { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 4px; }
+.ss-disabled-note { font-size: 11px; color: #8A7F6B; }
+.save-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.save-info-grid > div { background: #F6F2E8; border-radius: 12px; padding: 12px 14px; }
+.save-info-grid strong { display: block; font-size: 13px; margin-bottom: 4px; }
+.save-info-grid p { margin: 0; font-size: 12px; line-height: 1.6; color: #4B5D57; }
+.save-info-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.landing-saves-btn { margin-top: 10px; }
+@media (max-width: 980px) {
+  .save-slots-grid, .save-info-grid { grid-template-columns: 1fr; }
+}

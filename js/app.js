@@ -17,7 +17,7 @@
   const NAV = [
     { group: '施政', items: [['overview', '总览', 'dashboard'], ['finance', '财务与预算', 'coin'], ['enterprises', '企业与投资', 'building'], ['policies', '政策改革', 'policy'], ['youth', '青训与体教', 'youth'], ['league', '职业联赛', 'league'], ['clubs', '俱乐部与转会', 'briefcase'], ['agents', '经纪与市场', 'users'], ['national', '国家队', 'national'], ['women', '女足发展', 'star'], ['overseas', '留洋与海外', 'plane']] },
     { group: '社会与监督', items: [['city', '足球城', 'city'], ['media', '舆情监督', 'media'], ['fans', '球迷与场外', 'heart'], ['society', '社会与区域', 'globe'], ['governance', '治理与派系', 'shield'], ['law', '法治与监督', 'scale']] },
-    { group: '参考', items: [['rulebook', '规则手册', 'book']] }
+    { group: '系统与参考', items: [['saves', '存档管理', 'save'], ['rulebook', '规则手册', 'book']] }
   ];
   const TOTAL_POLICY_LEVELS = D.POLICIES.reduce(function (a, p) { return a + p.levels.length; }, 0);
   const TAB_META = {
@@ -32,7 +32,8 @@
     media: { title: '舆情监督', sub: '官方媒体 · 专业媒体 · 自媒体 · 派系施压 · 足球网红' }, fans: { title: '球迷与场外', sub: '粉丝效应 · 娱乐绯闻 · 夜店酒吧与球员自律' }, governance: { title: '治理与派系', sub: '派系温度 · 治理沟通 · 事件档案' },
     law: { title: '法治与监督', sub: '会员大会/执委会/职业联盟/球员工会 · 纪律仲裁 · 裁判与 VAR · 预防型合规 · 处罚工具箱' },
     society: { title: '社会与区域', sub: '社会足球 · 球迷文化/会员制/球场 · 反兴奋剂与球员保障 · 区域差距与地方财政' },
-    rulebook: { title: '规则手册', sub: '现实制度参考与模型边界' }
+    rulebook: { title: '规则手册', sub: '现实制度参考与模型边界' },
+    saves: { title: '存档管理', sub: '最多 3 个手动存档位 · 自动存档 · 导出 / 导入存档' }
   };
   const DIM_LABELS = { youth: '青训根基', national: '国家队', leagueGov: '联赛与治理', eduBalance: '体教与派系', city: '足球城与城市', media: '媒体与民意' };
   const DIM_WEIGHTS = { youth: 0.22, national: 0.25, leagueGov: 0.19, eduBalance: 0.12, city: 0.10, media: 0.12 };
@@ -52,6 +53,41 @@
       if (!s || s.version !== 1 || !s.metrics || !s.events || !s.history || !s.national) return null;
       return E.migrateState ? E.migrateState(s) : s;
     } catch (e) { return null; }
+  }
+  /* ---------- 3 个手动存档位 ---------- */
+  const SLOT_PREFIX = 'cfr_manual_slot_';
+  const SLOT_COUNT = 3;
+  function slotKey(slot) { return SLOT_PREFIX + (parseInt(slot, 10) || 1); }
+  function readManualSlot(slot) {
+    try {
+      const raw = localStorage.getItem(slotKey(slot));
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      if (!entry || !entry.state || entry.state.version !== 1 || !entry.state.metrics || !entry.state.events) return null;
+      return entry;
+    } catch (e) { return null; }
+  }
+  function saveManualSlot(slot) {
+    if (!state) return { ok: false, reason: '当前没有进行中的游戏' };
+    try {
+      localStorage.setItem(slotKey(slot), JSON.stringify({ savedAt: Date.now(), state: state }));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: '保存失败（浏览器存储空间不足或被禁用）：' + (e && e.message ? e.message : '未知错误') };
+    }
+  }
+  function removeManualSlot(slot) {
+    try { localStorage.removeItem(slotKey(slot)); return true; } catch (e) { return false; }
+  }
+  function restoreManualSlot(slot) {
+    const entry = readManualSlot(slot);
+    if (!entry) return { ok: false, reason: '存档位 ' + slot + ' 为空或存档已损坏' };
+    try {
+      const migrated = E.migrateState ? E.migrateState(entry.state) : entry.state;
+      return { ok: true, state: migrated };
+    } catch (e) {
+      return { ok: false, reason: '读取存档失败：' + (e && e.message ? e.message : '格式不兼容') };
+    }
   }
   function showToast(text, type, ms) {
     const root = $('toast-root'); if (!root) return;
@@ -97,8 +133,9 @@
         return '<button type="button" class="diff-card ' + (ui.landingDifficulty === d.id ? 'selected' : '') + '" data-action="landing-difficulty" data-id="' + d.id + '"><span class="diff-seal">' + esc(d.seal) + '</span><div class="diff-body"><div class="diff-top"><strong>' + esc(d.name) + '</strong><em>' + esc(d.label) + '</em></div><p>' + esc(d.desc) + '</p></div><span class="diff-radio">' + (ui.landingDifficulty === d.id ? icon('check', 13) : '') + '</span></button>';
       }).join('') + '</div>' +
       '<button type="button" class="btn btn-primary btn-xl btn-block" data-action="landing-start">就任足协主席 ' + icon('arrowRight', 18) + '</button>' +
+      '<button type="button" class="btn btn-outline btn-lg btn-block landing-saves-btn" data-action="open-saves">' + icon('save', 15) + ' 存档管理 · 读取手动存档（最多 3 个）</button>' +
       '<button type="button" class="link-btn landing-import-btn" data-action="open-save-transfer" data-mode="import">' + icon('arrowDown', 13) + ' 已有其他设备存档？导入存档</button>' +
-      '<div class="landing-note">' + icon('save', 13) + ' 自动存档于本地浏览器 · 支持多届连任、部门蛰伏、竞选回归与接班人交棒</div>' +
+      '<div class="landing-note">' + icon('save', 13) + ' 自动存档于本地浏览器 · 最多 3 个手动存档位 · 支持多届连任、部门蛰伏、竞选回归与接班人交棒</div>' +
       '<div class="landing-disclaimer">本作纯属虚构：所有人物、俱乐部、媒体、城市与事件均不对应现实个人或机构。游戏不构成对现实政策的预测或建议。</div>' +
       '</div></section></div>';
     el.innerHTML = html;
@@ -146,8 +183,8 @@
     }
     html += '</div><span class="term-progress">' + t.progressText + '</span></div>' +
       (t.inDept && t.rival ? '<div class="side-role"><span>代理主席</span><b>' + esc(t.rival.name) + '</b><em>你在 ' + esc(t.deptName) + '</em></div>' : '') +
-      '<div class="side-note">' + icon('save', 12) + ' 自动存档已开启</div>' +
-      '<div class="side-btns"><button type="button" class="side-btn" data-action="save-game">' + icon('save', 14) + ' 保存进度</button><button type="button" class="side-btn" data-action="open-save-transfer" data-mode="export">' + icon('arrowUp', 14) + ' 导出存档</button><button type="button" class="side-btn" data-action="open-save-transfer" data-mode="import">' + icon('arrowDown', 14) + ' 导入存档</button><button type="button" class="side-btn" data-action="request-new-game">' + icon('refresh', 14) + ' 重新开始</button></div></div>';
+      '<div class="side-note">' + icon('save', 12) + ' 自动存档已开启 · 手动存档位 3 个</div>' +
+      '<div class="side-btns"><button type="button" class="side-btn" data-action="switch-tab" data-tab="saves">' + icon('save', 14) + ' 存档 / 读档</button><button type="button" class="side-btn" data-action="open-save-transfer" data-mode="export">' + icon('arrowUp', 14) + ' 导出存档</button><button type="button" class="side-btn" data-action="open-save-transfer" data-mode="import">' + icon('arrowDown', 14) + ' 导入存档</button><button type="button" class="side-btn" data-action="request-new-game">' + icon('refresh', 14) + ' 重新开始</button></div></div>';
     $('sidebar').innerHTML = html;
   }
 
@@ -782,6 +819,15 @@
     return '<div class="processing"><div class="spinner"></div><h3>正在结算本季度…</h3><p>财政半额结算、政策效果、舆论施压、足球城运营与媒体舆情正在汇总；半年节点还会汇总联赛、国家队与球员新老交替。</p><div class="proc-steps"><span>财政与政策</span><span>舆论与网红</span><span>足球城</span><span>半年节点：联赛与国字号</span></div></div>';
   }
 
+  function renderSavesModal() {
+    return modalShell('saves', '<div class="eval-head"><div class="eyebrow">SAVE & LOAD · 手动存档</div><h2 class="modal-title">读取手动存档</h2><p class="modal-sub">选择一个存档位继续游戏；读取后会用该存档覆盖当前自动存档。开始游戏后，可在左侧「存档管理」把进度保存到任意一个存档位（最多 3 个）。</p></div>' +
+      '<div class="save-slots-grid modal-slots">' + V.saveSlotCards(null, { canSave: false }) + '</div>' +
+      '<div class="modal-actions"><span class="foot-note">共 3 个手动存档位；自动存档会持续保存当前进度；删除手动存档不会影响自动存档。</span><button type="button" class="btn btn-outline" data-action="close-modal">关闭</button></div>', { closable: true, cls: 'modal-wide' });
+  }
+  function renderConfirmDeleteSlotModal() {
+    const slot = (ui.modal && ui.modal.slot) || 1;
+    return modalShell('confirmDeleteSlot', '<div class="modal-body"><div class="eyebrow">DELETE SAVE · 删除手动存档</div><h2 class="modal-title">删除存档位 ' + slot + '？</h2><p class="modal-sub">该手动存档会被永久删除，无法恢复；自动存档中的当前进度不受影响。</p><div class="modal-actions"><button type="button" class="btn btn-outline" data-action="close-modal">保留存档</button><button type="button" class="btn btn-danger btn-lg" data-action="confirm-delete-slot" data-slot="' + slot + '">确认删除</button></div></div>', { closable: true });
+  }
   function renderModal() {
     const root = $('modal-root'); if (!root) return;
     const m = ui.modal;
@@ -795,6 +841,8 @@
     else if (m.type === 'electionResult') content = renderElectionResultModal();
     else if (m.type === 'successor') content = renderSuccessorModal();
     else if (m.type === 'saveTransfer') content = renderSaveTransferModal();
+    else if (m.type === 'saves') content = renderSavesModal();
+    else if (m.type === 'confirmDeleteSlot') content = renderConfirmDeleteSlotModal();
     else if (m.type === 'confirmCorrupt') content = renderConfirmCorruptModal();
     else if (m.type === 'confirmEnterpriseDeal') content = renderConfirmEnterpriseDealModal();
     else if (m.type === 'final') content = renderFinalModal();
@@ -1173,6 +1221,43 @@
         showToast(res.message, 'success'); toastAchievements(res.newAchievements); afterStateChange({ keepScroll: true }); break;
       }
       case 'save-game': { saveGame(); showToast('进度已保存到本地浏览器', 'success'); break; }
+      case 'open-saves': { ui.modal = { type: 'saves' }; renderModal(); break; }
+      case 'save-slot': {
+        if (!state) { showToast('当前没有进行中的游戏', 'error'); return; }
+        const slot = parseInt(el.dataset.slot, 10) || 1;
+        const sres = saveManualSlot(slot);
+        if (!sres.ok) { showToast(sres.reason || '保存失败', 'error', 4800); return; }
+        const sp = E.periodInfo(state.turn, state.quarter || 0);
+        showToast('已保存到存档位 ' + slot + '（' + sp.label + '）', 'success', 3200);
+        if (ui.tab === 'saves') renderApp({ keepScroll: true });
+        if (ui.modal) renderModal();
+        break;
+      }
+      case 'load-slot': {
+        const slot = parseInt(el.dataset.slot, 10) || 1;
+        const lres = restoreManualSlot(slot);
+        if (!lres.ok) { showToast(lres.reason || '读取存档失败', 'error', 4600); return; }
+        state = lres.state;
+        ui.modal = null; ui.tab = 'overview'; ui.citySelected = null; ui.cityPlanning = false; ui.cityDraft = { cityId: null, modelId: null };
+        saveGame();
+        renderModal(); renderAll(); window.scrollTo(0, 0);
+        const lp = E.periodInfo(state.turn, state.quarter || 0);
+        showToast('已读取存档位 ' + slot + '：' + lp.label + '，继续游戏', 'success', 4200);
+        if (state && !state.gameOver && state.career && state.career.status === 'president' && !state.career.openingPromiseDone) { ui.modal = { type: 'startPromises', promises: [] }; renderModal(); }
+        break;
+      }
+      case 'delete-slot': {
+        const slot = parseInt(el.dataset.slot, 10) || 1;
+        ui.modal = { type: 'confirmDeleteSlot', slot: slot }; renderModal(); break;
+      }
+      case 'confirm-delete-slot': {
+        const slot = parseInt(el.dataset.slot, 10) || ((ui.modal && ui.modal.slot) || 1);
+        removeManualSlot(slot);
+        showToast('已删除存档位 ' + slot, 'info', 2800);
+        if (!state) { ui.modal = { type: 'saves' }; renderModal(); renderLanding(); }
+        else { ui.modal = null; renderModal(); if (ui.tab === 'saves') renderApp({ keepScroll: true }); }
+        break;
+      }
       case 'open-save-transfer': { ui.modal = { type: 'saveTransfer', mode: el.dataset.mode || 'export' }; renderModal(); break; }
       case 'copy-save-code': {
         const ta = document.getElementById('save-export-text');
@@ -1249,7 +1334,7 @@
       }
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && ui.modal && ['confirmEnd', 'confirmCity', 'confirmNew', 'confirmCorrupt', 'confirmEnterpriseDeal', 'final', 'saveTransfer'].indexOf(ui.modal.type) >= 0) closeModal();
+      if (ev.key === 'Escape' && ui.modal && ['confirmEnd', 'confirmCity', 'confirmNew', 'confirmCorrupt', 'confirmEnterpriseDeal', 'final', 'saveTransfer', 'saves', 'confirmDeleteSlot'].indexOf(ui.modal.type) >= 0) closeModal();
     });
     renderAll();
     if (state && state.gameOver) { /* 保留结束状态，由玩家点击“查看任期评价” */ }

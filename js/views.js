@@ -1916,8 +1916,99 @@
     return html;
   }
 
+  /* ============================================================
+   * 存档管理：3 个手动存档位（自动存档仍由 app.js 持续写入）
+   * ============================================================ */
+  const SAVE_SLOT_COUNT = 3;
+  const SAVE_SLOT_PREFIX = 'cfr_manual_slot_';
+  function readSaveSlot(slot) {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem(SAVE_SLOT_PREFIX + slot);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      if (!entry || !entry.state) return null;
+      return entry;
+    } catch (e) { return null; }
+  }
+  function getSaveSlotList() {
+    const out = [];
+    for (let i = 1; i <= SAVE_SLOT_COUNT; i++) out.push({ slot: i, entry: readSaveSlot(i) });
+    return out;
+  }
+  function describeSaveEntry(entry) {
+    const s = (entry && entry.state) || {};
+    const p = E.periodInfo(s.turn || 0, s.quarter || 0);
+    const c = s.career || {};
+    const dep = c.status === 'department' && E.DEPARTMENT_MAP ? E.DEPARTMENT_MAP[c.departmentId] : null;
+    let role = (E.termNumberLabel ? E.termNumberLabel(c.termNumber || s.term || 1) : ('第 ' + (s.term || 1) + ' 任期'));
+    if (s.gameOver) role = '任期已结束';
+    else if (dep) role = '蛰伏期 · ' + dep.name;
+    else role = role + ' · 足协主席';
+    const diff = (D.DIFFICULTIES && D.DIFFICULTIES[s.difficulty]) || { name: s.difficulty || '标准' };
+    const totalPol = Object.keys(s.policies || {}).reduce(function (a, k) { return a + (s.policies[k] || 0); }, 0);
+    const m = s.metrics || {};
+    let savedText = '';
+    if (entry && entry.savedAt) {
+      try {
+        savedText = new Date(entry.savedAt).toLocaleString('zh-CN', { hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch (e) { savedText = ''; }
+    }
+    return {
+      period: p.label, role: role, difficulty: diff.name, funds: s.funds, political: s.political,
+      integrity: m.integrity, youthQuality: m.youthQuality, seniorStrength: m.seniorStrength,
+      totalPol: totalPol, ach: (s.achievements || []).length, savedText: savedText,
+      pendingPromises: !c.openingPromiseDone && (s.turn || 0) === 0 && !s.gameOver
+    };
+  }
+  function saveSlotCards(s, opts) {
+    opts = opts || {};
+    const canSave = !!(opts.canSave && s);
+    return getSaveSlotList().map(function (x) {
+      const slot = x.slot, entry = x.entry;
+      let html = '<article class="save-slot-card ' + (entry ? 'is-filled' : 'is-empty') + '">';
+      html += '<div class="ss-head"><span class="ss-num">' + slot + '</span><div class="ss-title"><span class="eyebrow">SLOT ' + slot + '</span><h3>存档位 ' + slot + '</h3></div><em class="ss-state">' + (entry ? '已存档' : '空存档位') + '</em></div>';
+      if (!entry) {
+        html += '<div class="ss-empty"><div class="ss-empty-ico">' + icon('save', 26) + '</div><p>还没有手动存档。<br>' + (canSave ? '把当前进度保存到这里，方便随时读回。' : '开始游戏后即可把进度保存到存档位。') + '</p></div>';
+      } else {
+        const m = describeSaveEntry(entry);
+        html += '<div class="ss-meta"><div class="ss-period"><strong>' + esc(m.period) + '</strong><span>' + esc(m.difficulty) + '难度</span></div><span class="ss-role">' + esc(m.role) + '</span></div>';
+        html += '<div class="ss-stats"><div><span>资金</span><strong>' + num(m.funds, 1) + '<small>亿</small></strong></div><div><span>政治资本</span><strong>' + Math.round(m.political || 0) + '</strong></div><div><span>清廉指数</span><strong>' + Math.round(m.integrity || 0) + '</strong></div><div><span>青训质量</span><strong>' + num(m.youthQuality || 0, 1) + '</strong></div><div><span>男足实力</span><strong>' + num(m.seniorStrength || 0, 1) + '</strong></div><div><span>改革台阶</span><strong>' + m.totalPol + '<small>级</small></strong></div></div>';
+        html += '<div class="ss-foot-info">' + icon('clock', 12) + ' 保存于 ' + esc(m.savedText || '—') + ' · 里程碑 ' + m.ach + ' 项' + (m.pendingPromises ? ' · <b>待公布就任承诺</b>' : '') + '</div>';
+      }
+      html += '<div class="ss-actions">';
+      if (entry) {
+        html += '<button type="button" class="btn btn-primary btn-sm" data-action="load-slot" data-slot="' + slot + '">' + icon('play', 13) + ' 读取存档</button>';
+        if (canSave) html += '<button type="button" class="btn btn-outline btn-sm" data-action="save-slot" data-slot="' + slot + '">' + icon('save', 13) + ' 覆盖保存</button>';
+        html += '<button type="button" class="btn btn-ghost btn-sm" data-action="delete-slot" data-slot="' + slot + '">' + icon('x', 13) + ' 删除</button>';
+      } else {
+        html += '<button type="button" class="btn btn-dark btn-sm" data-action="save-slot" data-slot="' + slot + '" ' + (canSave ? '' : 'disabled') + '>' + icon('save', 13) + ' 保存当前进度</button>';
+        if (!canSave) html += '<span class="ss-disabled-note">当前没有进行中的游戏</span>';
+      }
+      html += '</div></article>';
+      return html;
+    }).join('');
+  }
+  function viewSaves(s) {
+    const slots = getSaveSlotList();
+    const filled = slots.filter(function (x) { return !!x.entry; }).length;
+    const p = s ? E.periodInfo(s.turn || 0, s.quarter || 0) : null;
+    let html = '<div class="view view-saves">';
+    html += pageHead('SAVE & LOAD', '存档管理', '这里集中管理手动存档：最多 3 个手动存档位，可随时保存当前进度、读取任意存档或删除旧档。<br>另有自动存档：每次决策、推进季度与操作后都会自动保存到当前浏览器；读取手动存档会用该存档覆盖自动存档中的当前进度。',
+      '<div class="head-stat"><span>手动存档位</span><strong>' + filled + ' <small>/ ' + SAVE_SLOT_COUNT + '</small></strong></div>' + (p ? '<div class="head-stat"><span>当前进度</span><strong>' + esc(p.label) + '</strong></div>' : ''));
+    html += '<div class="save-slots-grid">' + saveSlotCards(s, { canSave: !!s }) + '</div>';
+    html += '<section class="panel save-info-panel"><div class="panel-head"><div><h3>存档说明与跨设备转移</h3><p>自动存档 + 3 个手动存档位；需要换电脑或手机继续玩时，用“导出存档 / 导入存档”把进度带走。</p></div></div><div class="save-info-grid">' +
+      '<div><strong>自动存档</strong><p>每个操作后自动保存当前进度，无需手动操作；读取手动存档位会覆盖自动存档中的当前进度。</p></div>' +
+      '<div><strong>3 个手动存档位</strong><p>建议在不同任期节点各存一个档（如就任、任期考核前、下课蛰伏前），方便回看或重玩。</p></div>' +
+      '<div><strong>跨设备存档</strong><p>存档只保存在当前浏览器；导出存档可下载 .json 文件或复制存档码，在另一台设备导入即可继续。</p></div>' +
+      '</div><div class="save-info-actions"><button type="button" class="btn btn-outline" data-action="open-save-transfer" data-mode="export">' + icon('arrowUp', 14) + ' 导出存档</button><button type="button" class="btn btn-outline" data-action="open-save-transfer" data-mode="import">' + icon('arrowDown', 14) + ' 导入存档</button><button type="button" class="btn btn-ghost" data-action="switch-tab" data-tab="overview">' + icon('dashboard', 14) + ' 返回总览</button></div></section>';
+    html += '</div>';
+    return html;
+  }
+
   global.CFR_VIEWS = {
     overview: viewOverview, finance: viewFinance, enterprises: viewEnterprises, policies: viewPolicies, youth: viewYouth, league: viewLeague, clubs: viewClubs, agents: viewAgents,
-    national: viewNational, women: viewWomen, overseas: viewOverseas, city: viewCity, media: viewMedia, fans: viewFans, governance: viewGovernance, law: viewLaw, society: viewSociety, rulebook: viewRulebook
+    national: viewNational, women: viewWomen, overseas: viewOverseas, city: viewCity, media: viewMedia, fans: viewFans, governance: viewGovernance, law: viewLaw, society: viewSociety, saves: viewSaves, rulebook: viewRulebook,
+    saveSlotCards: saveSlotCards
   };
 })(window);
