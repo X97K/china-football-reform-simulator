@@ -11,6 +11,15 @@ require(path.join(root, 'js/views.js'));
 const V = global.CFR_VIEWS;
 function assert(c, m) { if (!c) throw new Error('ASSERT FAIL: ' + m); }
 function resAll(s) { let g = 0; while (s.events.pending.length && g++ < 40) { const r = E.resolveEventChoice(s, 0); if (!r.ok) s.events.pending.shift(); } }
+function buyOk(s, id) {
+  for (let i = 0; i < 25; i++) {
+    s.ap = Math.max(s.ap || 0, 9); s.funds = Math.max(s.funds || 0, 300);
+    const r = E.buyPolicy(s, id);
+    if (r.ok) return r;
+    if (!r.attempted) return r;
+  }
+  return { ok: false };
+}
 
 // 1) 行动成本现实化：会议/发布会/约谈不额外列支资金，培训/工程等按现实口径
 assert(D.ACTIONS.press_conference.cost === 0, 'press conference costs no extra funds');
@@ -78,9 +87,9 @@ assert(sl.funds === 82, 'legacy sponsor deficit affects starting funds: ' + sl.f
 assert(sl.metrics.youthQuality === 35, 'legacy youth impacts apply to starting metrics: ' + sl.metrics.youthQuality);
 resAll(sl);
 sl.ap = 10; sl.funds = 300; sl.events.pending = [];
-assert(E.buyPolicy(sl, 'campus_football').ok && E.buyPolicy(sl, 'campus_football').ok, 'buy campus football Lv.2');
+assert(buyOk(sl, 'campus_football').ok && buyOk(sl, 'campus_football').ok, 'buy campus football Lv.2');
 assert(E.getLegacyReformsOverview(sl).find(function (x) { return x.id === 'legacy_youth_campus'; }).resolved === true, 'legacy youth campus resolved by Lv.2 policy');
-assert(E.buyPolicy(sl, 'sponsor_system').ok && E.buyPolicy(sl, 'sponsor_system').ok, 'buy sponsor system Lv.2');
+assert(buyOk(sl, 'sponsor_system').ok && buyOk(sl, 'sponsor_system').ok, 'buy sponsor system Lv.2');
 const legAfter = E.getLegacyReformsOverview(sl);
 assert(legAfter.find(function (x) { return x.id === 'legacy_neutral_name'; }).resolved === true && legAfter.find(function (x) { return x.id === 'legacy_sponsor'; }).resolved === true, 'sponsor legacy resolved at Lv.2');
 assert(E.canBuyPolicy(sl, 'youth_compensation').ok, 'new youth compensation policy available');

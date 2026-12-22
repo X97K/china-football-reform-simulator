@@ -267,6 +267,13 @@
 
     let html = '<div class="view view-overview">';
 
+    if (!s.gameOver) {
+      const _prof = E.normalizeProfile ? E.normalizeProfile(s.profile) : (s.profile || { name: '陈远', primary: 'grassroots', secondary: 'media' });
+      const _pd = D.DIRECTION_MAP ? D.DIRECTION_MAP[_prof.primary] : null;
+      const _sd = _prof.secondary && D.DIRECTION_MAP ? D.DIRECTION_MAP[_prof.secondary] : null;
+      html += '<div class="profile-banner"><span class="pb-seal" style="background:' + (_pd ? _pd.color : '#1F6B52') + '">' + (_pd ? esc(_pd.glyph) : '主') + '</span><div><span class="eyebrow">CHAIRMAN PROFILE · 主席档案</span><strong>' + esc(_prof.name) + ' <em>中国足协主席</em></strong><p>发展倾向：<b>' + esc(_pd ? _pd.name + '（' + _pd.title + '）' : _prof.primary) + '</b>' + (_sd ? ' · 次要：<b>' + esc(_sd.name + '（' + _sd.title + '）') + '</b>' : '') + '。主/次倾向对应方向派系开局关系 +8 / +4，对应方向政策实施成功率 +12% / +6%。</p></div></div>';
+    }
+
     if (s.gameOver) {
       const go = s.gameOver;
       html += '<div class="result-banner"><div class="result-banner-main"><span class="grade-badge ' + U.gradeClass(go.evaluation.grade) + '">' + esc(go.evaluation.grade) + '</span><div><div class="eyebrow">任期结束 · ' + esc(go.reason) + '</div><h2>' + esc(go.evaluation.legacy.title) + '</h2><p>' + esc(go.evaluation.legacy.desc) + '</p></div></div><button class="btn btn-gold" data-action="open-final">查看任期评价 ' + icon('arrowRight', 15) + '</button></div>';
@@ -404,6 +411,7 @@
     const lvl = E.policyLevel(s, p.id);
     const chk = E.canBuyPolicy(s, p.id);
     const next = lvl < p.levels.length ? p.levels[lvl] : null;
+    const attempt = E.getPolicyAttemptInfo ? E.getPolicyAttemptInfo(s, p.id) : null;
     let html = '<article class="policy-card ' + (lvl > 0 ? 'is-active' : '') + '" style="--dom-color:' + dom.color + ';--dom-soft:' + dom.soft + '">';
     html += '<div class="policy-head"><div class="policy-glyph">' + esc(p.glyph) + '</div><div class="policy-title-wrap"><div class="policy-domain">' + esc(dom.name) + ' · <span class="policy-lvl-tag">' + (lvl > 0 ? '已实施 Lv.' + lvl : '未实施') + '</span></div><h3>' + esc(p.name) + '</h3></div><div class="lvl-pips" title="改革等级 ' + lvl + '/3"><i class="' + (lvl >= 1 ? 'on' : '') + '"></i><i class="' + (lvl >= 2 ? 'on' : '') + '"></i><i class="' + (lvl >= 3 ? 'on' : '') + '"></i></div></div>';
     html += '<p class="policy-desc">' + esc(p.desc) + '</p>';
@@ -427,10 +435,21 @@
       }
       const policyBenefit = benefitBlock(benefitEff, { footballOnly: true, label: '对足球的好处' });
       if (policyBenefit) html += policyBenefit;
+      if (attempt && !attempt.maxed) {
+        const dirDef = attempt.dirAff && attempt.dirAff.direction && D.DIRECTION_MAP ? D.DIRECTION_MAP[attempt.dirAff.direction] : null;
+        const dirTxt = attempt.dirAff && attempt.dirAff.primary ? '契合主倾向「' + (dirDef ? dirDef.name : '') + '」 · 成功率 +12%' : attempt.dirAff && attempt.dirAff.secondary ? '契合次倾向「' + (dirDef ? dirDef.name : '') + '」 · 成功率 +6%' : '与你的发展倾向不直接相关';
+        html += '<div class="plan-box ' + ((attempt.failures || 0) > 0 ? 'has-fail' : '') + '">' +
+          '<div class="plan-line"><span>当前部署计划</span><strong>' + esc(attempt.planName) + '</strong><em>预计成功率 ' + attempt.chancePct + '%</em></div>' +
+          '<div class="plan-sub"><span>' + icon('target', 12) + ' ' + esc(dirTxt) + '</span>' + ((attempt.failures || 0) > 0 ? '<span class="plan-fail">' + icon('alert', 11) + ' 上次受阻：' + esc(attempt.lastReason) + '（已尝试 ' + attempt.attempts + ' 次，推进动能 +' + Math.round((attempt.momentum || 0) * 100) + '%）</span>' : '') + '</div>' +
+          ((attempt.failures || 0) > 0 ? '<div class="plan-next">点击「重新部署」将以当前修订方案继续推进；若再次受阻，将自动切换下一套备选方案：<b>' + esc(attempt.nextPlanName) + '</b></div>' : '') +
+          '<div class="plan-warn">' + icon('info', 11) + ' <span>改革不可能一次成功：可能因派系阻挠、市场遇冷、舆论与家长质疑、行政协调或预算程序而失败。失败仍消耗 ' + next.ap + ' 行动点并损耗约 ' + attempt.failCost + ' 亿前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%），可重新点击继续部署下一套方案。</span></div>' +
+          '</div>';
+      }
       html += '<div class="policy-meta"><span>' + icon('coin', 13) + ' 资金 <b>' + cost + ' 亿</b></span><span>' + icon('target', 13) + ' 行动点 <b>' + next.ap + '</b></span><span>' + icon('trend', 13) + ' 维护 <b>' + up + ' 亿/阶段</b></span>' + (next.income ? '<span class="income">收入 +' + next.income + ' 亿/阶段</span>' : '') + '</div>';
       html += '<div class="policy-cta">';
-      if (chk.ok) html += '<button type="button" class="btn btn-dark btn-block" data-action="buy-policy" data-id="' + p.id + '">' + (lvl === 0 ? '实施改革' : '升级至 Lv.' + (lvl + 1)) + ' ' + icon('arrowRight', 15) + '</button>';
-      else html += '<button type="button" class="btn btn-disabled btn-block" disabled>' + (lvl === 0 ? '实施改革' : '升级至 Lv.' + (lvl + 1)) + '</button><div class="lock-reason">' + icon('lock', 13) + ' ' + esc(chk.reason || '条件未满足') + '</div>';
+      const ctaLabel = attempt && attempt.failures > 0 ? '重新部署 · 继续推进' : (lvl === 0 ? '实施改革' : '升级至 Lv.' + (lvl + 1));
+      if (chk.ok) html += '<button type="button" class="btn btn-dark btn-block" data-action="buy-policy" data-id="' + p.id + '">' + ctaLabel + ' ' + icon('arrowRight', 15) + '</button>';
+      else html += '<button type="button" class="btn btn-disabled btn-block" disabled>' + ctaLabel + '</button><div class="lock-reason">' + icon('lock', 13) + ' ' + esc(chk.reason || '条件未满足') + '</div>';
       html += '</div></div>';
     } else {
       html += '<div class="policy-maxed">' + icon('check', 15) + ' 已满级 · 改革进入制度定型阶段</div>';
@@ -445,7 +464,11 @@
     const totalLv = D.POLICIES.reduce(function (a, p) { return a + E.policyLevel(s, p.id); }, 0);
     let html = '<div class="view view-policies">';
     const totalPolicyLv = D.POLICIES.reduce(function (a, p) { return a + p.levels.length; }, 0);
-    html += pageHead('POLICY DESK', '政策改革', D.POLICIES.length + ' 项改革、' + totalPolicyLv + ' 个台阶。每项政策每阶段消耗行动点与资金，持续推进就能为中国足球带来长期改善。<br>“每阶段效果”是投入强度，经过体系转化后逐步兑现，并非简单线性叠加。', '<div class="head-stat"><span>已实施改革台阶</span><strong>' + totalLv + ' <small>/ ' + totalPolicyLv + '</small></strong></div><div class="head-stat"><span>每阶段净结余</span><strong class="' + (E.getNet(s) >= 0 ? 'pos' : 'neg') + '">' + (E.getNet(s) >= 0 ? '+' : '') + E.getNet(s) + ' <small>亿</small></strong></div>');
+    html += pageHead('POLICY DESK', '政策改革', D.POLICIES.length + ' 项改革、' + totalPolicyLv + ' 个台阶，覆盖青训与体教、联赛与俱乐部、治理、经济、国家队等细分专项计划。<br>每一级政策都是一份需要“部署实施”的命名计划：点击实施会消耗行动点，并可能因派系阻挠、市场遇冷、舆论质疑或行政协调而失败；失败后需重新部署修订方案继续推进，直到成功落地。', '<div class="head-stat"><span>已实施改革台阶</span><strong>' + totalLv + ' <small>/ ' + totalPolicyLv + '</small></strong></div><div class="head-stat"><span>每阶段净结余</span><strong class="' + (E.getNet(s) >= 0 ? 'pos' : 'neg') + '">' + (E.getNet(s) >= 0 ? '+' : '') + E.getNet(s) + ' <small>亿</small></strong></div>');
+    const _prof = E.normalizeProfile ? E.normalizeProfile(s.profile) : (s.profile || { name: '陈远', primary: 'grassroots', secondary: 'media' });
+    const _pd = D.DIRECTION_MAP ? D.DIRECTION_MAP[_prof.primary] : null;
+    const _sd = _prof.secondary && D.DIRECTION_MAP ? D.DIRECTION_MAP[_prof.secondary] : null;
+    html += '<div class="policy-profile-banner"><span class="pb-glyph">' + (_pd ? esc(_pd.glyph) : '主') + '</span><div><strong>' + esc(_prof.name) + ' 的发展倾向</strong><span>主倾向：<b>' + esc(_pd ? _pd.name + '（' + _pd.title + '）' : _prof.primary) + '</b>' + (_sd ? ' · 次倾向：<b>' + esc(_sd.name + '（' + _sd.title + '）') + '</b>' : '') + '。对应方向政策实施成功率 +12% / +6%，派系关系开局 +8 / +4；其他方向仍可推进，只是没有倾向加成。</span></div></div>';
     const legacyList = E.getLegacyReformsOverview ? E.getLegacyReformsOverview(s) : [];
     if (legacyList.length) {
       const done = legacyList.filter(function (x) { return x.resolved; }).length;
@@ -484,6 +507,7 @@
     const coachKeys = Object.keys(s.youth.coaches);
     const avgCoach = Math.round(coachKeys.reduce(function (a, k) { return a + s.youth.coaches[k].quality; }, 0) / coachKeys.length);
     const eliteYouth = yAll.filter(function (p) { return p.potential >= 75; }).length;
+    const goldenInfo = E.getYouthGoldenOverview ? E.getYouthGoldenOverview(s) : { elite: 0, golden: 0, high: 0, cooldown: 0 };
     const stylesCovered = D.TACTIC_ORDER.filter(function (k) { return yAll.some(function (p) { return p.style === k && p.potential >= 70; }); }).length;
     let balanceText, balanceTone;
     if (edu >= 55 && cap >= 55 && m.balance >= 65) { balanceText = '教育系统与资本阵营形成合力：校园提供基数，俱乐部提供精英出口。'; balanceTone = 'good'; }
@@ -502,6 +526,7 @@
     const alignedCoachCount = E.AGE_GROUPS.filter(function (g) { const c = s.youth.coaches[g.key]; return c && !c.interim && c.style === philKey; }).length;
     html += '<section class="panel age-section" id="age-section"><div class="panel-head"><div><h3>年龄段梯队 · 主教练 · 战术风格</h3><p>U9—U19 六个年龄段各有独立主帅。主教练主导战术：主帅上任后，该年龄段主打打法自动切换为他的足球理念；足协负责设定青训理念、到教练市场选聘或解雇主帅。理念一致最好；即使不一致，只要主帅的战术更适合这批球员，国少／国青的战力加成也会更高。</p></div><div class="age-head-btns"><button class="btn btn-sm btn-primary" data-action="open-coach-market">' + icon('users', 14) + ' 梯队教练市场 · 选帅/解雇（' + (s.youth.coachMarket || []).length + ' 人）</button><button class="link-btn" data-action="switch-tab" data-tab="overseas">留洋出口 ' + icon('arrowRight', 13) + '</button></div></div>' +
       '<div class="age-summary"><div><span>梯队在训</span><strong>' + yAll.length + '<small> 人</small></strong></div><div><span>各年龄段教练平均水准</span><strong>' + avgCoach + '<small> / 100</small></strong></div><div><span>潜力 75+ 新星</span><strong>' + eliteYouth + '<small> 人</small></strong></div><div><span>已有 70+ 新星的流派</span><strong>' + stylesCovered + '<small> / ' + D.TACTIC_ORDER.length + '</small></strong></div><div><span>理念一致主帅</span><strong>' + alignedCoachCount + '<small> / 6</small></strong></div></div>' +
+      '<div class="golden-note">' + icon('target', 14) + ' <span><b>黄金一代上限与选材规律：</b>潜力 88+ 的黄金一代级苗子在训上限 1 人、需至少 6 年冷却（当前' + (goldenInfo.cooldown > 0 ? '冷却中，剩余 ' + goldenInfo.cooldown + ' 个阶段' : '可等待下一次黄金一代') + '）；潜力 85+ 极高天赋在训上限 4 人（当前 ' + goldenInfo.elite + ' 人），82+ 高潜上限 7 人（当前 ' + goldenInfo.high + ' 人）。青训水平提升的是成才概率与基数，不可能连续不断刷出黄金一代。</span></div>' +
       '<div class="philosophy-bar"><div class="phil-head"><strong>足协青训理念</strong><span>主帅主导战术，足协定方向：理念一致的教练带来沟通与成长加成；不一致时，只要主帅战术更适合该批球员，成绩同样会更好。当前 ' + alignedCoachCount + ' / 6 位主帅与理念一致。</span></div><div class="phil-pills">' + D.TACTIC_ORDER.map(function (k) {
         const t = D.TACTICS[k];
         return '<button type="button" class="style-pill ' + (philKey === k ? 'active' : '') + '" data-action="set-youth-philosophy" data-style="' + k + '" style="--st:' + t.color + ';--st-soft:' + t.soft + '" title="' + esc(t.desc) + '">' + esc(t.name) + '</button>';
@@ -653,7 +678,7 @@
       '<div class="stat-tile"><span>商业价值</span><strong>' + Math.round(m.commercial) + '</strong><div class="bar ' + U.barTone(m.commercial) + '"><i style="width:' + clampPct(m.commercial) + '%"></i></div></div>' +
       '<div class="stat-tile"><span>场均上座</span><strong>' + num(m.attendance, 2) + '<small>万</small></strong><div class="bar ' + U.barTone(m.attendance / 4.5 * 100) + '"><i style="width:' + clampPct(m.attendance / 4.5 * 100) + '%"></i></div></div>' +
       '<div class="stat-tile"><span>中超俱乐部平均健康</span><strong>' + avgHealth + '</strong><div class="bar ' + U.barTone(avgHealth) + '"><i style="width:' + clampPct(avgHealth) + '%"></i></div></div>' +
-      '<div class="stat-tile"><span>商业信心（资本派系）</span><strong>' + Math.round(s.factions.capital) + '</strong><div class="bar ' + U.barTone(s.factions.capital) + '"><i style="width:' + clampPct(s.factions.capital) + '%"></i></div></div>' +
+      '<div class="stat-tile"><span>商业信心（市场经营派）</span><strong>' + Math.round(s.factions.capital) + '</strong><div class="bar ' + U.barTone(s.factions.capital) + '"><i style="width:' + clampPct(s.factions.capital) + '%"></i></div></div>' +
       '<div class="stat-tile"><span>财政公平/治理等级</span><strong>' + E.policyLevel(s, 'club_governance') + '<small>/3</small></strong><div class="bar"><i style="width:' + clampPct(E.policyLevel(s, 'club_governance') / 3 * 100) + '%"></i></div></div>' +
       '</div>';
 
@@ -1754,7 +1779,7 @@
       return '<tr><td class="tl"><strong>' + esc(c.name) + '<em>' + esc(c.city) + '</em></strong></td><td class="tl"><span class="p0-tag">' + esc(c.ownership) + '</span></td><td>' + num(c.revenue, 1) + '</td><td>' + num(c.wageBill, 1) + '</td><td class="' + (c.wageRatio > 1.05 ? 'neg' : 'pos') + '">' + num(c.wageRatio * 100, 0) + '%</td><td class="' + (c.debt > c.revenue * 1.5 ? 'neg' : '') + '">' + num(c.debt, 1) + '</td><td>' + Math.round(c.health) + '</td><td><span class="p0-badge ' + (licenseCls[c.license] || 'neu') + '">' + esc(licenseLabel[c.license] || c.license) + '</span>' + (hasTBan ? ' <span class="p0-badge neg">转会禁令</span>' : '') + (hasSBan ? ' <span class="p0-badge neg">空场</span>' : '') + '</td><td class="tl">' + (c.arrears ? '<em class="neg">欠薪/高风险</em>' : c.wageCapCompliance ? '<em class="pos">工资帽合规</em>' : '<em class="neg">超工资帽</em>') + (c.ffpCompliance ? ' · <em class="pos">FFP 合规</em>' : ' · <em class="neg">FFP 预警</em>') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
     if (cf.lower.length) html += '<div class="p0-lower-grid">' + cf.lower.map(function (l) { return '<div class="p0-mini"><strong>' + esc(l.tierName) + ' · ' + l.count + ' 家</strong><span>总营收 ' + num(l.revenue, 1) + ' 亿 · 工资 ' + num(l.wage, 1) + ' 亿 · 债务 ' + num(l.debt, 1) + ' 亿</span><em class="' + (l.arrears ? 'neg' : 'pos') + '">' + (l.arrears ? l.arrears + ' 家欠薪/高风险' : '暂无欠薪预警') + '</em></div>'; }).join('') + '</div>';
-    html += '<div class="table-note">' + icon('info', 13) + ' 工资帽与奢侈税：政策「俱乐部治理与准入」Lv2 起，超过工资帽的俱乐部在半年结算时被压缩薪酬并征收奢侈税/调节费进入青训与联赛基金；准入核查行动可直接清理欠薪、压降债务，但会触动资本与地方派系利益。</div></section>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 工资帽与奢侈税：政策「俱乐部治理与准入」Lv2 起，超过工资帽的俱乐部在半年结算时被压缩薪酬并征收奢侈税/调节费进入青训与联赛基金；准入核查行动可直接清理欠薪、压降债务，但会触动市场经营派与地方实干派的利益。</div></section>';
 
     html += '<section class="panel"><div class="panel-head"><div><h3>转会窗与合同市场</h3><p>' + esc(tr.windowNote) + '</p></div><span class="p0-status ' + (tr.compensation && tr.tms ? 'ok' : 'warn') + '">' + (tr.tms ? '合同备案已上线' : '合同备案未上线') + ' · ' + (tr.compensation ? '青训补偿已落实' : '青训补偿待落实') + '</span></div>';
     html += '<div class="p0-window-stats"><div><span>已结算转会窗</span><strong>' + tr.windows + '</strong></div><div><span>累计青训补偿/调节费</span><strong>' + num(tr.levyTotal, 2) + '<small> 亿</small></strong></div><div><span>自由身待签</span><strong>' + tr.freeAgents.length + '</strong></div><div><span>重点球员合同</span><strong>' + tr.activeContracts + '<small> 份</small></strong></div></div>';

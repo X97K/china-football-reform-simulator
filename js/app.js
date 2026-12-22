@@ -10,6 +10,7 @@
   const ui = {
     tab: 'overview', policyDomain: 'all', mediaFilter: 'all', overseasRegion: 'all', overseasTier: 'all',
     leagueTier: 'csl', amateurRegion: 'north', enterpriseSector: 'all', landingDifficulty: 'standard',
+    landingPlayerName: '陈远', landingPrimary: 'grassroots', landingSecondary: 'media',
     cityDraft: { cityId: null, modelId: null }, citySelected: null, cityPlanning: false,
     coachGroup: null, coachFilter: 'all', modal: null
   };
@@ -128,6 +129,22 @@
       '<section class="landing-panel"><div class="appointment">' +
       '<div class="appointment-head"><span class="appointment-seal">任</span><div><span>LETTER OF APPOINTMENT</span><strong>任命书</strong></div><em>2026 · 春</em></div>' +
       '<p class="appointment-text">“兹任命你为中国足球协会主席，任期四年。你不必承诺奇迹，但必须回答一个问题：<b>当足球回到孩子、城市与规则之中，中国足球能不能换一种活法？</b>”</p>' +
+      (function () {
+        const dirs = D.DIRECTIONS || [];
+        const curP = ui.landingPrimary || 'grassroots', curS = ui.landingSecondary || 'media';
+        return '<div class="profile-setup">' +
+          '<div class="profile-field"><label for="player-name-input">你的姓名</label><input id="player-name-input" type="text" maxlength="12" value="' + esc(ui.landingPlayerName || '陈远') + '" placeholder="请输入你的姓名（最多 12 字）" autocomplete="off"></div>' +
+          '<div class="diff-label">你的主要发展倾向（类似 FM：决定派系亲和与政策实施成功率）</div>' +
+          '<div class="dir-grid">' + dirs.map(function (d) {
+            return '<button type="button" class="dir-card ' + (curP === d.id ? 'selected' : '') + '" data-action="pick-direction" data-kind="primary" data-id="' + d.id + '" style="--dc:' + d.color + ';--dc-soft:' + d.soft + '"><span class="dir-glyph">' + esc(d.glyph) + '</span><div><strong>' + esc(d.name) + '</strong><em>' + esc(d.title) + '</em><p>' + esc(d.desc) + '</p></div></button>';
+          }).join('') + '</div>' +
+          '<div class="diff-label small">次要倾向（可选，与主倾向不同；兼顾另一方向）</div>' +
+          '<div class="dir-pills">' + dirs.map(function (d) {
+            return '<button type="button" class="dir-pill ' + (curS === d.id ? 'selected' : '') + '" data-action="pick-direction" data-kind="secondary" data-id="' + d.id + '" style="--dc:' + d.color + ';--dc-soft:' + d.soft + '"><span>' + esc(d.glyph) + '</span>' + esc(d.name) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="profile-hint">' + icon('info', 12) + ' <span>主倾向对应方向派系开局关系 +8、次要倾向 +4；对应方向政策实施成功率主倾向 +12%、次倾向 +6%。派系按发展方向命名：' + dirs.map(function (d) { return d.title; }).join('、') + '。</span></div>' +
+          '</div>';
+      })() +
       '<div class="diff-label">选择你的开局难度</div>' +
       '<div class="diff-list">' + diffs.map(function (d) {
         return '<button type="button" class="diff-card ' + (ui.landingDifficulty === d.id ? 'selected' : '') + '" data-action="landing-difficulty" data-id="' + d.id + '"><span class="diff-seal">' + esc(d.seal) + '</span><div class="diff-body"><div class="diff-top"><strong>' + esc(d.name) + '</strong><em>' + esc(d.label) + '</em></div><p>' + esc(d.desc) + '</p></div><span class="diff-radio">' + (ui.landingDifficulty === d.id ? icon('check', 13) : '') + '</span></button>';
@@ -462,7 +479,10 @@
     const hasResult = promos.some(function (p) { return p.isResult && picked.indexOf(p.id) >= 0; });
     const ready = picked.length === 2 && hasResult;
     const hint = picked.length < 2 ? '还需选择 ' + (2 - picked.length) + ' 项承诺' : (!hasResult ? '还缺 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' : '承诺已就绪，可以在发布会上公布');
-    let html = '<div class="eval-head"><div class="eyebrow">INAUGURATION PLEDGE · 就任承诺</div><h2 class="modal-title">就任发布会：公布你的承诺</h2><p class="modal-sub">就任之初，你需要向执委会和全国球迷公开 <b>2 项承诺</b>，其中 <b>至少 1 项必须是成绩承诺</b>——可以是男足国家队、U23 国奥，也可以是 U17 国少、U20 国青、中青赛 / 潍坊杯 / 熊猫杯等青训 U 系列赛事。<br>每个任期考核时，成绩承诺是否兑现会直接决定能否连任：成绩承诺未达成，其他指标再好看也无法续任；各年龄段国字号与青训赛事的成绩也会计入任期评价与后续参选支持度。</p></div>';
+    const prof = E.normalizeProfile ? E.normalizeProfile(state.profile) : (state.profile || { name: '陈远', primary: 'grassroots', secondary: 'media' });
+    const pd = D.DIRECTION_MAP ? D.DIRECTION_MAP[prof.primary] : null;
+    const sd = prof.secondary && D.DIRECTION_MAP ? D.DIRECTION_MAP[prof.secondary] : null;
+    let html = '<div class="eval-head"><div class="eyebrow">INAUGURATION PLEDGE · 就任承诺</div><h2 class="modal-title">就任发布会：' + esc(prof.name) + '，公布你的承诺</h2><p class="modal-sub">新任主席 <b>' + esc(prof.name) + '</b> 的发展倾向：<b>' + esc(pd ? pd.name + '（' + pd.title + '）' : prof.primary) + '</b>' + (sd ? '，次要倾向：<b>' + esc(sd.name + '（' + sd.title + '）') + '</b>' : '') + '。就任之初，你需要向执委会和全国球迷公开 <b>2 项承诺</b>，其中 <b>至少 1 项必须是成绩承诺</b>——可以是男足国家队、U23 国奥，也可以是 U17 国少、U20 国青、中青赛 / 潍坊杯 / 熊猫杯等青训 U 系列赛事。<br>每个任期考核时，成绩承诺是否兑现会直接决定能否连任：成绩承诺未达成，其他指标再好看也无法续任；各年龄段国字号与青训赛事的成绩也会计入任期评价与后续参选支持度。</p></div>';
     html += '<div class="promise-section start-promise-section"><div class="promise-head"><h3 class="report-sec-title">' + icon('flag', 15) + ' 选择 2 项就任承诺（至少 1 项成绩承诺）</h3><span class="promise-count ' + (picked.length === 2 ? 'is-full' : '') + '">已选 ' + picked.length + ' / 2</span></div><p class="promise-tip">' + esc(hint) + '。点击卡片选择或取消；承诺共鸣度越高（与各派系关系、相关指标现状匹配），开局各方支持越稳。</p><div class="promise-grid">' + promos.map(function (p) { return promiseCardHtml(p, picked.indexOf(p.id) >= 0, 'toggle-start-promise'); }).join('') + '</div></div>';
     html += '<div class="modal-actions split"><span class="foot-note">成绩承诺是硬指标：任期考核时未达成将直接影响连任资格。</span><div class="btn-row"><button type="button" class="btn btn-primary btn-lg" data-action="accept-start-promises" ' + (ready ? '' : 'disabled') + '>公布就任承诺 · 开始施政 ' + icon('arrowRight', 16) + '</button></div></div>';
     return modalShell('startPromises', html, { cls: 'modal-wide' });
@@ -649,10 +669,28 @@
     return modalShell('successor', html, { cls: 'modal-wide' });
   }
 
+  function renderComebackModal() {
+    const go = state.gameOver;
+    if (!go || !go.successorFailed) return modalShell('comeback', '<div class="modal-body"><p>当前没有可复出竞选的接班人失败结局。</p><div class="modal-actions"><button type="button" class="btn btn-outline" data-action="open-final">返回结局</button></div></div>');
+    const ep = go.successorEpilogue || {};
+    const picked = (ui.modal && ui.modal.promises) || [];
+    const promos = E.getElectionPromises(state);
+    const hasResult = promos.some(function (p) { return p.isResult && picked.indexOf(p.id) >= 0; });
+    const ready = picked.length === 2 && hasResult;
+    const last = (ui.modal && ui.modal.lastResult) || null;
+    const prof = E.normalizeProfile(state.profile);
+    let html = '<div class="eval-head"><div class="eyebrow">COMEBACK ELECTION · 重新出山</div><h2 class="modal-title">' + esc(prof.name) + '，重新出山参加足协主席补选？</h2><p class="modal-sub">接班人 <b>' + esc(ep.successor ? ep.successor.name : '') + '</b> 任内失败：' + (ep.failureReasons && ep.failureReasons.length ? esc(ep.failureReasons.join('；')) : '未能完成你的改革预设') + '。<br>执委会决定提前补选。你需要重新选择 <b>2 项竞选承诺</b>（至少 1 项成绩承诺），与看守班子竞争；胜选将开启新的任期，继续完成未竟的改革。竞选失利后可调整承诺再次尝试。</p></div>';
+    if (ep.failureReasons && ep.failureReasons.length) html += '<div class="comeback-reasons"><strong>接班人为何失败</strong><ul>' + ep.failureReasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>';
+    if (last && !last.win) html += '<div class="alert-line warn">' + icon('alert', 15) + ' <span>上次补选失利：支持度 ' + last.support + ' 对 ' + last.opponent + '。调整竞选承诺、提高共鸣度后再试一次。</span></div>';
+    html += '<div class="promise-section"><div class="promise-head"><h3 class="report-sec-title">' + icon('flag', 15) + ' 选择 2 项补选承诺（至少 1 项成绩承诺）</h3><span class="promise-count ' + (picked.length === 2 ? 'is-full' : '') + '">已选 ' + picked.length + ' / 2</span></div><p class="promise-tip">' + (picked.length < 2 ? '请选择 2 项竞选承诺' : (!hasResult ? '还缺 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' : '承诺已就绪，可以提交补选')) + '。支持度由发展倾向派系关系、政治资本、派系平均关系、承诺共鸣与接班人失败程度决定。</p><div class="promise-grid">' + promos.map(function (p) { return promiseCardHtml(p, picked.indexOf(p.id) >= 0, 'toggle-comeback-promise'); }).join('') + '</div></div>';
+    html += '<div class="modal-actions split"><span class="foot-note">支持度 = 承诺共鸣×32% + 政治资本×16% + 派系平均×15% + 主倾向派系×13% + 接班人失败程度×12% + 球迷信任；失败可调整承诺再次尝试。</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="open-final">返回结局</button><button type="button" class="btn btn-primary btn-lg" data-action="run-successor-comeback" ' + (ready ? '' : 'disabled') + '>提交承诺 · 参加补选 ' + icon('arrowRight', 16) + '</button></div></div>';
+    return modalShell('comeback', html, { cls: 'modal-wide' });
+  }
+
   function renderFinalModal() {
     const go = state.gameOver; if (!go) return '';
     const ev = go.evaluation;
-    const heading = go.corruptionEnding ? '违纪被查 · 警示结局' : go.exitFrontLine ? '退出第一线' : go.successor ? '接班人时代 · 改革延续' : go.forced ? '提前结束任期' : go.retired ? '功成身退' : '任期圆满结束';
+    const heading = go.corruptionEnding ? '违纪被查 · 警示结局' : go.exitFrontLine ? '退出第一线' : go.successorFailed ? '接班人失败 · 东山再起' : go.successor ? '接班人时代 · 改革延续' : go.forced ? '提前结束任期' : go.retired ? '功成身退' : '任期圆满结束';
     const wc = Object.keys(state.flags.wcQualified || {}).filter(function (y) { return state.flags.wcQualified[y]; });
     if (state.flags.wc2030 && wc.indexOf('2030') < 0) wc.push('2030');
     if (state.flags.wc2034 && wc.indexOf('2034') < 0) wc.push('2034');
@@ -673,6 +711,9 @@
       const ep = go.successorEpilogue, sc = ep.successor;
       const uniqPols = []; ep.policiesBought.forEach(function (id) { if (uniqPols.indexOf(id) < 0) uniqPols.push(id); });
       html += '<div class="successor-result" style="--sc:' + sc.color + '"><div class="sr-head"><span class="successor-glyph">' + esc(sc.glyph) + '</span><div><span class="eyebrow">SUCCESSOR · ' + ep.startYear + '—' + ep.endYear + (sc.stance ? ' · ' + esc(sc.stance.label) : '') + '</span><h3>' + esc(sc.name) + ' <em>' + esc(sc.title) + '</em></h3><p>' + esc(sc.promise) + '</p></div><div class="sr-score"><span>接班人任期评分</span><strong>' + num(ep.evaluation.total, 1) + '</strong><em>' + esc(ep.evaluation.grade) + ' 级 · ' + esc(ep.evaluation.legacy.title) + '</em></div></div><div class="sr-body"><div class="sr-policies"><span>推动政策</span>' + (uniqPols.length ? uniqPols.slice(0, 8).map(function (id) { return '<em>' + esc(policyNameById(id)) + '</em>'; }).join('') : '<em>政策体系已基本成型</em>') + '</div><div class="sr-metrics">' + (ep.metricsDiff.length ? ep.metricsDiff.map(function (d) { return '<span class="fx-chip ' + d.css + '">' + esc(d.label) + ' ' + esc(d.text) + '</span>'; }).join('') : '<span class="fx-chip">指标基本持平</span>') + '</div></div></div>';
+      if (go.successorFailed) {
+        html += '<div class="comeback-offer">' + icon('flag', 18) + ' <div><strong>接班人失败 · 你可以重新出山参加足协主席补选</strong>' + (ep.failureReasons && ep.failureReasons.length ? '<ul>' + ep.failureReasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') + '<p>执委会已解除接班人职务，你当年留下的改革尚未完成。你可以重新出山，选择 2 项竞选承诺参加足协主席补选，胜选后开启新的任期继续推进改革；也可以退出足坛，接受历史评价。</p></div></div>';
+      }
       const ph = ep.policyHandover;
       if (ph) {
         html += '<div class="handover-review"><div class="hr-head"><span class="stance-tag stance-' + ph.mode + '">' + esc(ph.label) + '</span><strong>' + esc(ep.summary) + '</strong></div><div class="hr-cols">' +
@@ -695,7 +736,7 @@
     if (tl.length) html += '<div class="career-timeline"><h3 class="report-sec-title">' + icon('clock', 15) + ' 任期履历</h3><div class="career-log">' + tl.map(function (e) {
       return '<div class="career-log-row"><span>' + e.startYear + '—' + e.endYear + '</span><div><strong>' + esc(e.role) + '</strong><em>' + esc(e.outcome || '') + (e.score ? ' · 评分 ' + num(e.score, 1) : '') + (e.grade ? ' · ' + esc(e.grade) + ' 级' : '') + '</em></div></div>';
     }).join('') + '</div></div>';
-    html += '<div class="modal-actions split"><span class="foot-note">' + esc(ev.legacy.desc) + '</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">继续浏览</button><button type="button" class="btn btn-primary btn-lg" data-action="back-to-landing">开启新任期 ' + icon('refresh', 15) + '</button></div></div>';
+    html += '<div class="modal-actions split"><span class="foot-note">' + esc(ev.legacy.desc) + '</span><div class="btn-row">' + (go.successorFailed ? '<button type="button" class="btn btn-gold btn-lg" data-action="open-successor-comeback">' + icon('flag', 16) + ' 重新出山 · 参加足协主席补选</button>' : '') + '<button type="button" class="btn btn-outline" data-action="close-modal">继续浏览</button><button type="button" class="btn btn-primary btn-lg" data-action="back-to-landing">开启新任期 ' + icon('refresh', 15) + '</button></div></div>';
     return modalShell('final', html, { cls: 'modal-wide' });
   }
 
@@ -854,6 +895,7 @@
     else if (m.type === 'departmentEnd') content = renderDepartmentEndModal();
     else if (m.type === 'electionResult') content = renderElectionResultModal();
     else if (m.type === 'successor') content = renderSuccessorModal();
+    else if (m.type === 'comeback') content = renderComebackModal();
     else if (m.type === 'saveTransfer') content = renderSaveTransferModal();
     else if (m.type === 'saves') content = renderSavesModal();
     else if (m.type === 'confirmDeleteSlot') content = renderConfirmDeleteSlotModal();
@@ -913,8 +955,8 @@
     saveGame();
     renderApp({ keepScroll: opts.keepScroll !== false });
   }
-  function startNewGame(difficulty) {
-    state = E.createInitialState(difficulty || 'standard');
+  function startNewGame(difficulty, profile) {
+    state = E.createInitialState(difficulty || 'standard', profile || { name: ui.landingPlayerName, primary: ui.landingPrimary, secondary: ui.landingSecondary });
     ui.tab = 'overview'; ui.policyDomain = 'all'; ui.mediaFilter = 'all'; ui.overseasRegion = 'all'; ui.overseasTier = 'all';
     ui.leagueTier = 'csl'; ui.amateurRegion = 'north'; ui.enterpriseSector = 'all';
     ui.cityDraft = { cityId: null, modelId: null }; ui.citySelected = null; ui.cityPlanning = false;
@@ -938,9 +980,29 @@
       if (ev && ev.target === ev.currentTarget && ui.modal && ['confirmEnd', 'confirmCity', 'confirmNew', 'final'].indexOf(ui.modal.type) >= 0) closeModal();
       return;
     }
-    if (action === 'landing-difficulty') { ui.landingDifficulty = el.dataset.id; renderLanding(); return; }
-    if (action === 'landing-start') { startNewGame(ui.landingDifficulty); return; }
-    if (!state && action !== 'landing-difficulty' && action !== 'landing-start') return;
+    const _captureLandingName = function () { const inp = $('player-name-input'); if (inp) ui.landingPlayerName = inp.value; };
+    if (action === 'landing-difficulty') { _captureLandingName(); ui.landingDifficulty = el.dataset.id; renderLanding(); return; }
+    if (action === 'pick-direction') {
+      _captureLandingName();
+      const kind = el.dataset.kind, id = el.dataset.id;
+      if (!id || !D.DIRECTION_MAP || !D.DIRECTION_MAP[id]) return;
+      if (kind === 'primary') {
+        if (ui.landingSecondary === id) ui.landingSecondary = ui.landingPrimary;
+        ui.landingPrimary = id;
+      } else if (kind === 'secondary') {
+        if (id === ui.landingPrimary) { showToast('次要倾向需与主要倾向不同，可先切换主倾向或选择其他方向', 'info'); return; }
+        ui.landingSecondary = (ui.landingSecondary === id) ? null : id;
+      }
+      renderLanding(); return;
+    }
+    if (action === 'landing-start') {
+      _captureLandingName();
+      const name = (ui.landingPlayerName || '').trim().slice(0, 12) || '陈远';
+      ui.landingPlayerName = name;
+      startNewGame(ui.landingDifficulty, { name: name, primary: ui.landingPrimary || 'grassroots', secondary: ui.landingSecondary || null });
+      return;
+    }
+    if (!state && action !== 'landing-difficulty' && action !== 'pick-direction' && action !== 'landing-start') return;
 
     switch (action) {
       case 'switch-tab': {
@@ -1067,8 +1129,15 @@
       case 'end-turn': { closeModal(); runEndTurn(); break; }
       case 'buy-policy': {
         const res = E.buyPolicy(state, el.dataset.id);
-        if (!res.ok) { showToast(res.reason || '无法实施该政策', 'error'); return; }
-        showToast(res.message + ' · 资金 -' + res.cost + ' 亿 · 行动点 -' + res.levelData.ap, 'success', 4600);
+        if (!res.ok) {
+          if (res.attempted) {
+            showToast(res.message, 'error', 7200);
+            window.setTimeout(function () { showToast('可重新点击「重新部署 · 继续推进」：下一套方案为「' + res.nextPlanName + '」，预计成功率约 ' + res.chancePct + '%', 'info', 5600); }, 420);
+            afterStateChange({ keepScroll: true });
+          } else showToast(res.reason || '无法实施该政策', 'error');
+          return;
+        }
+        showToast(res.message + ' · 采用计划：' + res.planName + ' · 资金 -' + res.cost + ' 亿 · 行动点 -' + res.levelData.ap, 'success', 5200);
         if (res.backlash && res.backlash.length) window.setTimeout(function () { showToast('派系施压：' + res.backlash.map(function (b) { return b.factionName; }).join('、') + '发动官媒与自媒体施压，请到“舆情监督”查看', 'error', 5600); }, 520);
         toastAchievements(res.newAchievements); afterStateChange({ keepScroll: true }); break;
       }
@@ -1155,6 +1224,30 @@
         openEventModal(); break;
       }
       case 'open-successor': { ui.modal = { type: 'successor' }; renderModal(); break; }
+      case 'open-successor-comeback': { ui.modal = { type: 'comeback', promises: [] }; renderModal(); break; }
+      case 'toggle-comeback-promise': {
+        const id = el.dataset.id;
+        if (!ui.modal || ui.modal.type !== 'comeback') return;
+        let ps = (ui.modal.promises || []).slice();
+        if (ps.indexOf(id) >= 0) ps = ps.filter(function (x) { return x !== id; });
+        else if (ps.length >= 2) { showToast('最多选择 2 项补选承诺，请先取消一项', 'info'); return; }
+        else ps.push(id);
+        ui.modal.promises = ps; renderModal(); break;
+      }
+      case 'run-successor-comeback': {
+        const ps = (ui.modal && ui.modal.promises) || [];
+        const res = E.runSuccessorComeback(state, ps);
+        if (!res.ok) { showToast(res.reason || '无法提交补选', 'error', 4200); return; }
+        if (res.win) {
+          ui.modal = null; saveGame(); renderApp({}); renderModal();
+          showToast(res.message, 'gold', 5600);
+          if (state.events && state.events.pending && state.events.pending.length) openEventModal();
+        } else {
+          saveGame(); ui.modal = { type: 'comeback', promises: ps, lastResult: res }; renderModal();
+          showToast(res.message, 'error', 5600);
+        }
+        break;
+      }
       case 'choose-successor': {
         const res = E.startSuccessorEpilogue(state, el.dataset.id);
         if (!res.ok) { showToast(res.reason || '无法交棒', 'error'); return; }

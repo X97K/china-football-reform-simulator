@@ -56,7 +56,7 @@ const recOfficial = mkRec('陈官员');
 E.assignRetiredCareer(s, pCoach, recOfficial, { forcePath: 'fa_official' });
 s.retiredPlayers.push(recOfficial);
 assert(recOfficial.career.factionId && recOfficial.career.factionName, 'fa official assigned a faction');
-assert(/主席派|体育行政|教育|地方|媒体|球员|基层/.test(recOfficial.career.factionName), 'faction name meaningful: ' + recOfficial.career.factionName);
+assert(/主席派|铁腕|体教|地方|演讲|战术|青年|纪律/.test(recOfficial.career.factionName), 'faction name meaningful: ' + recOfficial.career.factionName);
 if (recOfficial.career.factionId === 'chairman') assert(s.political >= pcBefore, 'chairman faction supports player');
 else assert(recOfficial.career.factionName === D.FACTIONS[recOfficial.career.factionId].name, 'other faction name matches');
 

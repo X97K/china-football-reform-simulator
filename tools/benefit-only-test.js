@@ -20,7 +20,7 @@ console.log('ffp choice A benefits:', choices[0].benefits.join('、'));
 console.log('ffp choice B benefits:', choices[1].benefits.join('、'));
 assert(choices[0].benefits.indexOf('清廉指数提升') >= 0 && choices[0].benefits.indexOf('球迷信任提升') >= 0, 'choice A has positive benefits');
 assert(choices[0].benefits.every(b => b.indexOf('资本') < 0 && b.indexOf('地方') < 0 && b.indexOf('资金') < 0), 'choice A hides negatives');
-assert(choices[1].benefits.indexOf('获得资金支持') >= 0 && choices[1].benefits.indexOf('资本与俱乐部关系回暖') >= 0, 'choice B benefits');
+assert(choices[1].benefits.indexOf('获得资金支持') >= 0 && choices[1].benefits.indexOf('市场经营派关系回暖') >= 0, 'choice B benefits');
 assert(choices[1].benefits.every(b => b.indexOf('清廉') < 0 && b.indexOf('球迷信任') < 0), 'choice B hides negative metrics');
 // 事件结果只返回 positive benefits
 const sr = E.createInitialState('standard'); resAll(sr);

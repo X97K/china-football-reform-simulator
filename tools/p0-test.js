@@ -15,6 +15,15 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL:', m); } else console.l
 function resAll(s) { let g = 0; while (s.events && s.events.pending.length && g++ < 30) { const r = E.resolveEventChoice(s, 0); if (!r || !r.ok) s.events.pending.shift(); } }
 function fresh(diff) { const s = E.createInitialState(diff || 'standard'); try { E.setStartPromises(s, ['result_senior', 'clean_fa']); } catch (e) {} resAll(s); return s; }
 function advanceQuarters(s, n) { const reps = []; for (let i = 0; i < n; i++) { resAll(s); const r = E.advanceTurn(s); reps.push(r); if (!r) break; resAll(s); } return reps; }
+function buyOk(s, id) {
+  for (let _i = 0; _i < 30; _i++) {
+    s.ap = Math.max(s.ap || 0, 9); s.funds = Math.max(s.funds || 0, 300);
+    const _r = E.buyPolicy(s, id);
+    if (_r.ok) return _r;
+    if (!_r.attempted) return _r;
+  }
+  return { ok: false };
+}
 const clean = h => h.indexOf('undefined') < 0 && h.indexOf('NaN') < 0 && h.indexOf('{ent}') < 0 && h.indexOf('{agency}') < 0 && h.indexOf('{vice}') < 0;
 
 // 1) 行动点：基础 5 点、新板块与连动、治理能力≥65 额外 +1
@@ -96,9 +105,13 @@ const rW1 = E.performAction(s4, 'women_league_support');
 ok(rW1.ok && s4.women.actions.league, '女足联赛扶持行动生效');
 const rW2 = E.performAction(s4, 'women_youth_centers');
 ok(rW2.ok && s4.women.youth.centers === 6 && s4.women.youth.prospects.length >= 9, '女足青训中心扩容至 6 个并新增苗子');
-s4.funds = 200; s4.ap = 5;
-const pW = E.buyPolicy(s4, 'women_football');
-ok(pW.ok, '购买女足振兴计划 Lv.1');
+let pW = null;
+for (let _i = 0; _i < 20 && !pW; _i++) {
+  s4.funds = 200; s4.ap = 5;
+  const _r = E.buyPolicy(s4, 'women_football');
+  if (_r.ok) pW = _r;
+}
+ok(pW && pW.ok, '购买女足振兴计划 Lv.1');
 s4.ap = 5; s4.funds = 200; s4.flags.categoryUsage = {};
 const stWO = E.getActionState(s4, 'women_overseas');
 ok(stWO.ok, '女足振兴 Lv.1 解锁女足留洋：' + stWO.reason);
@@ -163,7 +176,7 @@ console.log('corruption chance no compliance vs compliance:', pA, pB);
 ok(pB > pA, '审计公开+举报核查提高腐败被调查概率：' + pA + '% -> ' + pB + '%');
 // 治理行动
 const s6c = fresh(); s6c.funds = 300; s6c.ap = 5;
-ok(E.buyPolicy(s6c, 'governance_reform').ok, '购买足协治理现代化 Lv.1');
+ok(buyOk(s6c, 'governance_reform').ok, '购买足协治理现代化 Lv.1');
 s6c.ap = 5;
 ok(E.performAction(s6c, 'member_congress').ok && s6c.law.congress.sessions === 1, '召开会员代表大会');
 ok(E.performAction(s6c, 'league_company').ok && s6c.law.leagueCompany.established, '推进职业联盟/中超公司成立');
@@ -178,9 +191,9 @@ s6c.ap = 5; s6c.flags.categoryUsage = {}; s6c.flags.actionUsage = {};
 ok(E.performAction(s6c, 'local_fa_reform').ok && s6c.law.localAssociations.reform > 40, '地方足协改革推进');
 // 政策 Lv2/Lv3 自动落地管办分离、独立纪律仲裁
 const s6d = fresh(); s6d.funds = 300;
-E.buyPolicy(s6d, 'governance_reform'); s6d.ap = 5; E.buyPolicy(s6d, 'governance_reform');
+buyOk(s6d, 'governance_reform'); buyOk(s6d, 'governance_reform');
 ok(s6d.law.leagueCompany.established, '治理现代化 Lv.2 自动落地管办分离与职业联盟');
-s6d.ap = 5; E.buyPolicy(s6d, 'governance_reform');
+buyOk(s6d, 'governance_reform');
 ok(s6d.law.discipline.independent && s6d.law.arbitration.independent, '治理现代化 Lv.3 自动落地独立纪律与仲裁');
 console.log('governance lv3:', { capacity: s6d.law.capacity, ruleOfLaw: s6d.law.ruleOfLaw, maxAp: s6d.maxAp });
 

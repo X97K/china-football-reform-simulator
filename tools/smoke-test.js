@@ -22,10 +22,17 @@ resolveAllEvents(s);
 
 // 1) 季度推进 & 板块连动
 assert(s.ap === 5, 'initial ap 5');
-// 买一项政策
+// 买一项政策（新机制下可能因派系阻挠等失败，测试中重置并重试直到成功）
 const pol = D.POLICIES.filter(p => p.id === 'campus_football')[0];
-const buy = E.buyPolicy(s, 'campus_football');
-assert(buy.ok, 'buy policy: ' + buy.reason);
+let buy = null;
+const _smokeFunds = s.funds;
+for (let _i = 0; _i < 20; _i++) {
+  s.ap = 5; s.funds = _smokeFunds;
+  const _r = E.buyPolicy(s, 'campus_football');
+  if (_r.ok) { buy = _r; break; }
+  if (!_r.attempted) { buy = _r; break; }
+}
+assert(buy && buy.ok, 'buy policy: ' + (buy && buy.reason));
 assert(s.ap === 4, 'ap after policy 4');
 // 同一板块（youth）连续执行多个细类行动：首次 1AP，后续 0AP，受板块上限约束
 const a1 = E.performAction(s, 'edu_meeting');
@@ -108,10 +115,13 @@ console.log('media pressure active:', s.mediaPressure.length, 'influencer heat:'
 // 5) 继承 / 推翻政策：先确保有多项政策，再模拟下课交棒
 const s2 = E.createInitialState('standard');
 resolveAllEvents(s2);
-s2.ap = 9;
 ['campus_football', 'dual_track', 'club_governance', 'tv_rights', 'anti_corruption', 'foreign_stars', 'naturalization', 'key_cities'].forEach(id => {
-  const r = E.buyPolicy(s2, id);
-  if (!r.ok) console.log('pre-buy fail', id, r.reason);
+  for (let _i = 0; _i < 20; _i++) {
+    s2.ap = 9; s2.funds = Math.max(s2.funds, 200);
+    const r = E.buyPolicy(s2, id);
+    if (r.ok) break;
+    if (!r.attempted) { console.log('pre-buy fail', id, r.reason); break; }
+  }
 });
 console.log('policies before handover:', JSON.stringify(s2.policies));
 const pv1 = E.previewPolicyHandover(s2, 'shen'); // inherit

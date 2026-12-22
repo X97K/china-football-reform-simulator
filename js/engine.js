@@ -818,7 +818,9 @@
       const cand = players.filter(function (p) { return p.style === st; }).sort(function (a, b) { return b.potential - a.potential; })[0];
       if (cand) cand.potential = Math.max(cand.potential, 81 + (i === 0 ? 1 : 0));
     });
-    return { seq: seq, players: players, coaches: coaches, promoted: 0, intake: 0, exports: 0, coachSystem: createInitialCoachSystem(), coachMarket: [], coachHistory: [], coachSeq: 0, philosophy: 'possession' };
+    const yState = { seq: seq, players: players, coaches: coaches, promoted: 0, intake: 0, exports: 0, coachSystem: createInitialCoachSystem(), coachMarket: [], coachHistory: [], coachSeq: 0, philosophy: 'possession', golden: { lastGoldenTurn: -99, lastEliteTurn: -99, goldenCount: 0, eliteCount: 0, history: [] } };
+    enforceInitialYouthCaps(yState);
+    return yState;
   }
   function legionStatus(ovr, league) {
     if (ovr >= league.level - 8) return '核心';
@@ -1817,11 +1819,12 @@
     });
   }
 
-  function createInitialState(difficulty) {
+  function createInitialState(difficulty, profileInput) {
     const diff = D.DIFFICULTIES[difficulty] || D.DIFFICULTIES.standard;
+    const prof = normalizeProfile(profileInput);
     const seed = ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 20260611;
     const s = {
-      version: 1, rngState: seed, difficulty: diff.id,
+      version: 1, rngState: seed, difficulty: diff.id, profile: prof, policyPlans: {},
       turn: 0, quarter: 0, term: 1, year: 2026, half: 0, ap: 5, maxAp: 5,
       funds: diff.funds, political: diff.political, risk: diff.risk,
       metrics: clone(D.INITIAL_METRICS), factions: clone(diff.factions),
@@ -1861,9 +1864,15 @@
     ensureInfluencers(s);
     s.enterprises = createEnterprisesState(s);
     ensureP0States(s);
+    // 玩家姓名与发展倾向：对应方向派系开局 +8 / +4
+    s.profile = prof;
+    if (prof.primary && s.factions[prof.primary] != null) s.factions[prof.primary] = clamp((s.factions[prof.primary] || 50) + 8, 0, 100);
+    if (prof.secondary && prof.secondary !== prof.primary && s.factions[prof.secondary] != null) s.factions[prof.secondary] = clamp((s.factions[prof.secondary] || 50) + 4, 0, 100);
+    ensurePolicyPlans(s);
     applyLegacyReforms(s);
     addNews(s, { source: 'pro', title: '新主席接过的“前任遗产”：青训、联赛、技战术、赞助商与国家队的旧账', summary: '校园足球特色校重挂牌轻训练、U23 政策留下的年龄断层、青训补偿多年拖欠、金元债务与欠薪、中性名与限薪之后的招商寒冬、技战术路线反复摇摆、赞助商合同纠纷、国家队大赛成绩低迷——这些不是新主席造成的，却都要在新任期里面对。', tone: 'neu', tag: '深度' });
-    addNews(s, { source: 'official', title: '中国足协完成换届，新任主席提出“青训为本、联赛为基、清廉为底”', summary: '新任主席在就职讲话中承诺：尊重足球规律，重建联赛信用，让更多孩子回到操场。', tone: 'pos', tag: '时政' });
+    addNews(s, { source: 'official', title: '中国足协完成换届，新任主席' + prof.name + '提出“青训为本、联赛为基、清廉为底”', summary: '新任主席' + prof.name + '在就职讲话中承诺：尊重足球规律，重建联赛信用，让更多孩子回到操场。', tone: 'pos', tag: '时政' });
+    addNews(s, { source: 'official', title: '新任主席' + prof.name + '亮出发展倾向：' + directionName(prof.primary) + '（主）· ' + (prof.secondary ? directionName(prof.secondary) : '—') + '（次）', summary: '新任主席' + prof.name + '明确提出以「' + directionName(prof.primary) + '」为主方向、兼顾「' + (prof.secondary ? directionName(prof.secondary) : '—') + '」。足协内部派系按发展方向重新整合为：' + (D.DIRECTIONS || []).map(function (d) { return d.title; }).join('、') + '。', tone: 'pos', tag: '时政' });
     addNews(s, { source: 'pro', title: '深度｜中国足球的十年之问：为什么我们的孩子不踢球了？', summary: '从体校萎缩到校园足球“有场无赛”，从金元泡沫到俱乐部欠薪——新主席接手的是一套需要重装的系统。', tone: 'neu', tag: '深度' });
     addNews(s, { source: 'self', title: '新主席上任，球迷最关心的还是那三件事：别折腾、别欠薪、别再输给越南', summary: '评论区高赞留言：“我们不指望一夜进世界杯，只希望别再推倒重来。”', tone: 'neu', tag: '热议' });
     s.history.push(makeSnapshot(s, '就任', -1));
@@ -3215,24 +3224,59 @@
     const chk = canBuyPolicy(s, id);
     if (!chk.ok) return { ok: false, reason: chk.reason };
     const policy = chk.policy, lvl = chk.level, ld = chk.data;
-    s.funds = round1(s.funds - chk.cost);
+    const plans = ensurePolicyPlans(s);
+    const pl = plans[id] || (plans[id] = { attempts: 0, failures: 0, momentum: 0, lastReason: '', planIndex: 0 });
+    const info = getPolicyAttemptInfo(s, id);
+    const planName = info.planName;
+    // 每次部署实施都先消耗行动点；可能因派系阻挡、市场遇冷、舆论质疑、行政协调或预算程序失败
     s.ap -= ld.ap;
+    const success = chance(s, info.chance);
+    if (!success) {
+      const failCost = info.failCost;
+      s.funds = round1(s.funds - failCost);
+      pl.attempts = (pl.attempts || 0) + 1;
+      pl.failures = (pl.failures || 0) + 1;
+      pl.momentum = Math.min(0.42, (pl.momentum || 0) + 0.12);
+      pl.planIndex = (pl.planIndex || 0) + 1;
+      pl.lastPlan = planName;
+      pl.lastTurn = s.turn;
+      const fail = pickPolicyFailureReason(s, policy, ld, info.dirAff);
+      pl.lastReason = fail.title + '：' + fail.text;
+      applyRawEffects(s, { political: -1, mediaSelf: -0.15 });
+      if (fail.faction) s.factions[fail.faction] = clamp((s.factions[fail.faction] || 50) - 1, 0, 100);
+      addNews(s, { source: fail.type === 'faction' || fail.type === 'public' ? 'self' : 'pro', title: '「' + planName + '」推进受阻：' + fail.title, summary: '足协原计划推进「' + policy.name + ' · ' + ld.name + '」，但' + fail.text + '。本次尝试消耗 1 点行动点与前期经费 ' + failCost + ' 亿元，改革未获通过。足协表示将调整方案、重新部署，继续推进。', tone: 'neg', tag: '政策' });
+      refreshLawState(s);
+      const nextInfo = getPolicyAttemptInfo(s, id);
+      clampAll(s);
+      return {
+        ok: false, attempted: true, failed: true, reason: fail.title + '：' + fail.text,
+        failTitle: fail.title, failText: fail.text, failCost: failCost, planName: planName,
+        nextPlanName: nextInfo.planName, attempts: pl.attempts, failures: pl.failures, chancePct: nextInfo.chancePct,
+        levelData: ld, policy: policy,
+        message: '「' + planName + '」推进失败：' + fail.title + ' · 资金 -' + failCost + ' 亿 · 行动点 -' + ld.ap + '；可重新部署「' + nextInfo.planName + '」继续推进（下次成功率约 ' + nextInfo.chancePct + '%）'
+      };
+    }
+    // 成功落地
+    const attemptsUsed = (pl.attempts || 0) + 1;
+    const priorFailures = pl.failures || 0;
+    s.funds = round1(s.funds - chk.cost);
     s.policies[id] = lvl;
+    plans[id] = { attempts: 0, failures: 0, momentum: 0, lastReason: '', planIndex: 0, lastPlan: planName, lastTurn: s.turn, totalAttempts: (pl.totalAttempts || 0) + attemptsUsed, totalFailures: (pl.totalFailures || 0) + priorFailures };
     if (ld.factions) applyRawEffects(s, ld.factions);
     if (ld.instant) applyRawEffects(s, ld.instant);
     if (ld.onBuy) runOnBuy(s, id, lvl);
     refreshLawState(s);
-    // 触动派系利益：相关派系发动官方媒体与自媒体给玩家施压
     const backlash = triggerFactionBacklash(s, '「' + policy.name + ' · ' + ld.name + '」改革', ld.factions || {}, { policy: id });
     const posts = generateInfluencerPosts(s, { kind: 'policy', name: policy.name + ' · ' + ld.name, tone: 'pos' });
     clampAll(s);
-    addNews(s, { source: lvl >= 2 ? 'pro' : 'official', title: '足协推出“' + ld.name + '”改革举措', summary: policy.name + '再进一步：' + policy.desc, tone: 'pos', tag: '政策' });
+    addNews(s, { source: lvl >= 2 ? 'pro' : 'official', title: '「' + planName + '」落地：' + policy.name + '再进一步', summary: policy.name + '推进至 Lv.' + lvl + '「' + ld.name + '」：' + policy.desc + (priorFailures ? ' 该计划此前经历 ' + priorFailures + ' 次受阻，重新部署后最终落地。' : ''), tone: 'pos', tag: '政策' });
     const legacyResolved = checkLegacyReforms(s);
     const newAch = checkAchievements(s);
     return {
       ok: true, level: lvl, cost: chk.cost, policy: policy, levelData: ld, tokens: effectTokens(ld.factions || {}),
       newAchievements: newAch, backlash: backlash, posts: posts, legacyResolved: legacyResolved,
-      message: '已实施「' + policy.name + ' · ' + ld.name + '」' + (backlash && backlash.length ? '（' + backlash.map(function (b) { return b.factionName; }).join('、') + '发动媒体施压）' : '') + (legacyResolved && legacyResolved.length ? '；化解历史遗留：' + legacyResolved.map(function (x) { return x.title; }).join('、') : '')
+      planName: planName, attempts: attemptsUsed, priorFailures: priorFailures,
+      message: '已通过「' + planName + '」实施「' + policy.name + ' · ' + ld.name + '」' + (priorFailures ? '（历经 ' + priorFailures + ' 次受阻后落地）' : '') + (backlash && backlash.length ? '（' + backlash.map(function (b) { return b.factionName; }).join('、') + '发动媒体施压）' : '') + (legacyResolved && legacyResolved.length ? '；化解历史遗留：' + legacyResolved.map(function (x) { return x.title; }).join('、') : '')
     };
   }
 
@@ -4006,19 +4050,46 @@
     const evaluation = evaluateTenure(s); evaluation.eligible = false;
     const stanceLabel = handover.label || '延续改革';
     const changedN = handover.repealed.length + handover.adjusted.length;
+    const deviated = changedN >= 3 || (handover.mode === 'repeal' && handover.repealed.length >= 1);
+    const compScore = s.law && s.law.compliance ? s.law.compliance.score : 25;
+    const antiPol = policyLevel(s, 'anti_corruption');
+    const corrProb = clamp(0.05 + Math.max(0, 52 - (s.metrics.integrity || 45)) * 0.006 + ((s.risk || 0) >= 48 ? 0.07 : 0) + (compScore < 45 ? 0.05 : 0) - antiPol * 0.02 + (succ.stance && succ.stance.mode === 'repeal' ? 0.04 : 0), 0.02, 0.35);
+    let successorCorruption = { happened: false };
+    if (chance(s, corrProb)) {
+      successorCorruption = { happened: true, title: '接班人腐败落马', detail: succ.name + '在任内被查出收受企业干股、权钱交易与违规旧账，被纪检监察机关立案审查调查并免职，留下一个烂摊子。' };
+      applyRawEffects(s, { integrity: -4, fanTrust: -4, mediaSelf: -4, mediaOfficial: -3 });
+      addNews(s, { source: 'official', title: '足协主席' + succ.name + '涉嫌严重违纪违法被立案审查调查', summary: successorCorruption.detail + ' 刚刚接过的改革班底陷入震荡，足协与联赛公信力遭受重创。', tone: 'neg', tag: '监督' });
+      evaluation.total = Math.min(evaluation.total, 38); evaluation.grade = 'E';
+      evaluation.legacy = { title: '接班人腐败落马 · 警示', desc: succ.name + '未能守住底线，因腐败问题落马，留下未竟的改革与受伤的足球环境。' };
+    }
+    const poorResults = !successorCorruption.happened && (evaluation.total < 48 || ['D', 'E'].indexOf(evaluation.grade) >= 0);
+    const failureReasons = [];
+    if (successorCorruption.happened) failureReasons.push(successorCorruption.detail);
+    if (deviated) failureReasons.push('未按你的预设管理方向延续改革：撤销 ' + handover.repealed.length + ' 项、下调 ' + handover.adjusted.length + ' 项你留下的政策');
+    if (poorResults) failureReasons.push('任内综合评分仅 ' + evaluation.total + '（' + evaluation.grade + ' 级），成绩与治理不佳，被执委会解职');
+    const successorFailed = successorCorruption.happened || poorResults || (deviated && evaluation.total < 58);
+    if (successorFailed && deviated && !poorResults && evaluation.total < 58) failureReasons.push('偏离预设管理方向且综合评分 ' + evaluation.total + ' 未达预期，被执委会解职');
+    if (successorFailed && !failureReasons.length) failureReasons.push('任内成绩未达预期，被执委会解职');
     const epilogue = {
       successor: clone(c.successor), startTurn: startTurn, endTurn: s.turn, startYear: startYear, endYear: startYear + 3,
       metricsBefore: before, metricsAfter: after, metricsDiff: diffs, policiesBought: policiesBought,
       evaluation: evaluation, achievements: s.achievements.length,
-      policyHandover: clone(handover),
-      summary: succ.name + '接任后以「' + stanceLabel + '」的方式处理你的政治遗产：延续 ' + handover.continued.length + ' 项、保留 ' + handover.kept.length + ' 项、下调 ' + handover.adjusted.length + ' 项、撤销 ' + handover.repealed.length + ' 项，并完成了' + startYear + '—' + (startYear + 3) + '四年任期。'
+      policyHandover: clone(handover), successorFailed: successorFailed, failureReasons: failureReasons,
+      successorCorruption: successorCorruption, deviated: deviated, poorResults: poorResults, comebackAvailable: successorFailed,
+      summary: successorFailed
+        ? succ.name + '接任后未能完成你的改革预设：' + failureReasons.join('；') + '。'
+        : succ.name + '接任后以「' + stanceLabel + '」的方式处理你的政治遗产：延续 ' + handover.continued.length + ' 项、保留 ' + handover.kept.length + ' 项、下调 ' + handover.adjusted.length + ' 项、撤销 ' + handover.repealed.length + ' 项，并完成了' + startYear + '—' + (startYear + 3) + '四年任期。'
     };
-    c.termsLog.push({ term: c.termNumber, role: '接班人 ' + succ.name, startTurn: startTurn, endTurn: s.turn, startYear: startYear, endYear: startYear + 3, outcome: (changedN > 0 ? '调整前任政策（' + stanceLabel + '）' : '延续改革') + ' · 完成四年任期', score: evaluation.total, grade: evaluation.grade, goalsMet: evaluation.goalsMet });
+    c.termsLog.push({ term: c.termNumber, role: '接班人 ' + succ.name, startTurn: startTurn, endTurn: s.turn, startYear: startYear, endYear: startYear + 3, outcome: successorFailed ? ('接班人失败 · ' + (successorCorruption.happened ? '腐败落马' : deviated ? '偏离预设/成绩不佳被解职' : '成绩不佳被解职')) : ((changedN > 0 ? '调整前任政策（' + stanceLabel + '）' : '延续改革') + ' · 完成四年任期'), score: evaluation.total, grade: evaluation.grade, goalsMet: evaluation.goalsMet });
     c.successorEpilogue = epilogue; c.status = 'ended'; c.pendingDecision = null;
     const lead = forced ? (s.flags.forcedOut || '你被迫离开主席岗位，') : wasEligible ? '你选择把改革火种交给' : '任期考核未达标，你下课离任，把位置交给';
-    const go = setGameOver(s, evaluation, { reason: lead + succ.name + '（' + succ.title + '）。TA以「' + stanceLabel + '」的方式完成了四年任期：延续 ' + handover.continued.length + ' 项、保留 ' + handover.kept.length + ' 项、下调 ' + handover.adjusted.length + ' 项、撤销 ' + handover.repealed.length + ' 项前任政策。', retired: true });
+    const reasonText = successorFailed
+      ? succ.name + '接任后未能延续你的改革预设：' + failureReasons.join('；') + '。执委会已解除其职务，足协与球迷期待你重新出山，参加足协主席补选，完成未竟的改革。'
+      : lead + succ.name + '（' + succ.title + '）。TA以「' + stanceLabel + '」的方式完成了四年任期：延续 ' + handover.continued.length + ' 项、保留 ' + handover.kept.length + ' 项、下调 ' + handover.adjusted.length + ' 项、撤销 ' + handover.repealed.length + ' 项前任政策。';
+    const go = setGameOver(s, evaluation, { reason: reasonText, retired: true });
     go.successor = true; go.successorEpilogue = epilogue;
-    return { ok: true, epilogue: epilogue, gameOver: go };
+    if (successorFailed) { go.successorFailed = true; go.comebackAvailable = true; go.comebackAttempts = 0; }
+    return { ok: true, epilogue: epilogue, gameOver: go, successorFailed: successorFailed };
   }
   function exitFrontLine(s, reason) {
     const c = ensureCareer(s);
@@ -6198,6 +6269,7 @@
       style: style, ovr: ovr, potential: potential, status: '梯队', trait: ageTrait(pos, style), intakeTurn: s.turn,
       fame: initialFame(ovr, potential, age, 'youth'), discipline: initialDiscipline(ovr, potential, age, 'youth', y.seq)
     };
+    applyYouthPotentialCap(s, p, y);
     y.players.push(p);
     return p;
   }
@@ -6528,6 +6600,8 @@
       intakeTurn: s.turn
     };
     p.contractStages = 4; p.wage = playerWageOf(p); p.value = playerValueOf(p); p.releaseClause = round1(p.value * 1.8);
+    // 一线队年度新苗同样来自青训与校园体系，受“黄金一代冷却 / 精英在训上限”约束
+    if (s.youth) applyYouthPotentialCap(s, p, s.youth);
     s.players.push(p);
     return p;
   }
@@ -6767,6 +6841,9 @@
     }
     ensureLegacyReformsState(s);
     ensureP0States(s);
+    s.profile = normalizeProfile(s.profile || { name: '陈远', primary: 'grassroots', secondary: 'media' });
+    ensurePolicyPlans(s);
+    if (s.youth) ensureYouthGoldenState(s.youth);
     if (s.ap > s.maxAp) s.ap = s.maxAp;
     clampAll(s);
     return s;
@@ -9824,6 +9901,267 @@
   }
 
   /* ============================================================
+   * 新版本扩展：姓名与发展倾向、政策失败重试、黄金一代上限、接班人复出竞选
+   * ============================================================ */
+  function normalizeProfile(input) {
+    input = input || {};
+    const dirs = D.DIRECTIONS || [];
+    const valid = function (id) { return !!(D.DIRECTION_MAP && D.DIRECTION_MAP[id]); };
+    let name = String(input.name == null ? '' : input.name).trim().replace(/\s+/g, ' ');
+    if (!name) name = '陈远';
+    if (name.length > 12) name = name.slice(0, 12);
+    let primary = valid(input.primary) ? input.primary : (dirs[0] ? dirs[0].id : 'grassroots');
+    let secondary = valid(input.secondary) ? input.secondary : (primary === 'media' ? 'players' : 'media');
+    if (secondary === primary) secondary = dirs.filter(function (d) { return d.id !== primary; })[0] ? dirs.filter(function (d) { return d.id !== primary; })[0].id : null;
+    return { name: name, primary: primary, secondary: secondary, createdAt: input.createdAt || null };
+  }
+  function directionName(id) { return (D.DIRECTION_MAP && D.DIRECTION_MAP[id]) ? D.DIRECTION_MAP[id].name : id; }
+  function directionPartyName(id) { return (D.DIRECTION_MAP && D.DIRECTION_MAP[id]) ? D.DIRECTION_MAP[id].title : id; }
+  function getPolicyDirectionAffinity(s, policy) {
+    if (!policy) return { primary: false, secondary: false, score: 0, direction: null, label: '无倾向加成' };
+    const prof = normalizeProfile(s && s.profile);
+    const match = function (dirId) {
+      const d = D.DIRECTION_MAP ? D.DIRECTION_MAP[dirId] : null;
+      if (!d) return false;
+      if ((d.policyIds || []).indexOf(policy.id) >= 0) return true;
+      if ((d.domains || []).indexOf(policy.domain) >= 0) {
+        // youth 领域细分政策优先匹配 grassroots/edu，其余按 domains
+        if (policy.domain === 'youth' && ['grassroots', 'edu'].indexOf(dirId) >= 0) return true;
+        if (policy.domain !== 'youth') return true;
+      }
+      return false;
+    };
+    const primary = match(prof.primary), secondary = prof.secondary ? match(prof.secondary) : false;
+    return { primary: primary, secondary: secondary, score: primary ? 1 : secondary ? 0.5 : 0, direction: primary ? prof.primary : secondary ? prof.secondary : null, label: primary ? '契合主倾向「' + directionName(prof.primary) + '」' : secondary ? '契合次倾向「' + directionName(prof.secondary) + '」' : '与你的发展倾向不直接相关' };
+  }
+  function getActionDirectionAffinity(s, act) {
+    if (!act) return { primary: false, secondary: false, score: 0, direction: null };
+    const prof = normalizeProfile(s && s.profile);
+    const match = function (dirId) {
+      const d = D.DIRECTION_MAP ? D.DIRECTION_MAP[dirId] : null;
+      if (!d) return false;
+      return (d.sections || []).indexOf(act.section) >= 0 || (d.policyIds || []).indexOf(act.id) >= 0;
+    };
+    const primary = match(prof.primary), secondary = prof.secondary ? match(prof.secondary) : false;
+    return { primary: primary, secondary: secondary, score: primary ? 1 : secondary ? 0.5 : 0, direction: primary ? prof.primary : secondary ? prof.secondary : null };
+  }
+
+  /* ---------- 政策实施：命名计划、成功率与失败重试 ---------- */
+  function ensurePolicyPlans(s) {
+    if (!s.policyPlans || typeof s.policyPlans !== 'object') s.policyPlans = {};
+    return s.policyPlans;
+  }
+  function getPolicyPlanName(policy, lvl, attemptIdx) {
+    const lv = policy.levels[lvl]; if (!lv) return policy.name;
+    const idx = Math.max(0, attemptIdx || 0);
+    let name = lv.name + '行动计划';
+    if (policy.id === 'youth_scouting' || policy.id === 'elite_youth_plan' || policy.id === 'school_sports' || policy.id === 'girls_youth' || policy.id === 'youth_wellbeing' || policy.id === 'campus_football' || policy.id === 'dual_track' || policy.id === 'coach_pipeline' || policy.id === 'youth_league' || policy.id === 'youth_compensation') name = lv.name + '专项计划';
+    if (idx > 0) name += '（修订第 ' + (idx + 1) + ' 版）';
+    return name;
+  }
+  function computePolicySuccessChance(s, policy, lvl, ld, pl, dirAff) {
+    const diff = s.difficulty || 'standard';
+    let p = 0.68 + (diff === 'trial' ? 0.10 : diff === 'hard' ? -0.10 : 0);
+    p += lvl === 0 ? 0.06 : lvl === 2 ? -0.05 : 0;
+    p += Math.min(0.42, (pl && pl.failures ? pl.failures : 0) * 0.12);
+    p += dirAff && dirAff.primary ? 0.12 : dirAff && dirAff.secondary ? 0.06 : 0;
+    p += clamp((s.political - 50) * 0.003, -0.10, 0.10);
+    if (s.law) p += clamp(((s.law.capacity || 45) - 45) * 0.002, -0.06, 0.10) + clamp(((s.law.ruleOfLaw || 40) - 45) * 0.0015, -0.05, 0.06);
+    const facKeys = Object.keys(ld.factions || {});
+    if (facKeys.length) {
+      let avg = 0; facKeys.forEach(function (k) { avg += (s.factions[k] || 50); }); avg /= facKeys.length;
+      p += (avg - 50) * 0.004;
+      let against = 0; facKeys.forEach(function (k) { if ((ld.factions[k] || 0) < -1 || (s.factions[k] || 50) < 42) against++; });
+      p -= Math.min(0.18, against * 0.045);
+    }
+    if (typeof getFactionResistance === 'function') { try { p -= (getFactionResistance(s).penalty || 0) * 0.85; } catch (e) {} }
+    if (policy.domain === 'economy' || policy.domain === 'league') {
+      p += clamp((s.metrics.commercial - 50) * 0.004 + (s.metrics.leagueHealth - 50) * 0.002, -0.08, 0.10);
+      const shocks = (s.external && Array.isArray(s.external.active)) ? s.external.active.length : 0;
+      if (shocks) p -= Math.min(0.15, shocks * 0.05);
+    } else if (policy.domain === 'youth') {
+      p += clamp((s.metrics.campusCoverage - 45) * 0.0015 + (s.metrics.youthQuality - 45) * 0.0015, -0.06, 0.08);
+    } else if (policy.domain === 'national') {
+      p += clamp((s.metrics.seniorStrength - 55) * 0.002, -0.05, 0.06);
+    } else if (policy.domain === 'governance') {
+      const comp = s.law && s.law.compliance ? s.law.compliance.score : 35;
+      p += clamp((comp - 40) * 0.001, -0.05, 0.06);
+    }
+    return clamp(p, 0.12, 0.95);
+  }
+  function getPolicyAttemptInfo(s, policyId) {
+    const policy = POLICY_MAP[policyId]; if (!policy) return null;
+    const lvl = policyLevel(s, policyId);
+    if (lvl >= policy.levels.length) return { maxed: true, policyId: policyId };
+    const ld = policy.levels[lvl];
+    const plans = ensurePolicyPlans(s);
+    const pl = plans[policyId] || { attempts: 0, failures: 0, momentum: 0, lastReason: '', planIndex: 0 };
+    const dirAff = getPolicyDirectionAffinity(s, policy);
+    const chance = computePolicySuccessChance(s, policy, lvl, ld, pl, dirAff);
+    return {
+      maxed: false, policyId: policyId, policyName: policy.name, level: lvl + 1, levelName: ld.name,
+      planName: getPolicyPlanName(policy, lvl, pl.planIndex || 0),
+      nextPlanName: getPolicyPlanName(policy, lvl, (pl.planIndex || 0) + 1),
+      attempts: pl.attempts || 0, failures: pl.failures || 0, momentum: pl.momentum || 0,
+      lastReason: pl.lastReason || '', chance: round2(chance), chancePct: Math.round(chance * 100),
+      dirAff: dirAff, failCost: round1(getPolicyCost(ld) * 0.3)
+    };
+  }
+  function pickPolicyFailureReason(s, policy, ld, dirAff) {
+    const ls = s.law || {};
+    const dissenting = FACTION_IDS.filter(function (f) { return (s.factions[f] || 0) < (s.difficulty === 'hard' ? 50 : s.difficulty === 'trial' ? 34 : 46); });
+    const negKeys = Object.keys(ld.factions || {}).filter(function (k) { return (ld.factions[k] || 0) < -1 || dissenting.indexOf(k) >= 0; });
+    const facCandidates = negKeys.length ? negKeys : dissenting;
+    const shocks = (s.external && Array.isArray(s.external.active)) ? s.external.active : [];
+    const dirStr = dirAff && dirAff.direction ? directionName(dirAff.direction) : '';
+    const options = [];
+    if (facCandidates.length) {
+      const fid = facCandidates[Math.floor(nextRand(s) * facCandidates.length)];
+      const fdef = D.FACTIONS[fid] || { name: fid, short: fid };
+      options.push({ type: 'faction', faction: fid, weight: 3.2, title: '派系阻挠', text: '「' + fdef.name + '」认为「' + policy.name + ' · ' + ld.name + '」触动自身利益，在执委会与媒体上公开质疑并消极执行，方案暂未通过' });
+    }
+    if ((policy.domain === 'economy' || policy.domain === 'league') && (shocks.length || s.metrics.commercial < 50 || s.metrics.leagueHealth < 48)) {
+      const sh = shocks[0];
+      options.push({ type: 'market', weight: 2.5, title: '市场遇冷', text: (sh ? '受「' + sh.name + '」影响' : '受消费与投资收缩影响') + '，赞助商与俱乐部不愿配合，资金与资源未能到位，计划被迫搁置' });
+    }
+    if (s.metrics.mediaSelf < 52 || s.metrics.fanTrust < 50 || policy.domain === 'youth') {
+      options.push({ type: 'public', weight: 2.1, title: '舆论与家长质疑', text: '媒体与家长担心“又是运动式改革、换汤不换药”，反对声音与质疑使方案在听证阶段被暂缓' });
+    }
+    if ((ls.capacity || 45) < 55 || s.political < 48 || policy.level >= 2) {
+      options.push({ type: 'capacity', weight: 2.1, title: '行政协调不畅', text: '秘书处、地方足协与相关部门会签不畅，执行方案迟迟落不了地，改革被拖入“再研究”' });
+    }
+    options.push({ type: 'budget', weight: 1.2, title: '预算与程序受阻', text: '财政部门对长期支出与绩效目标提出异议，预算与审批程序未走完，方案暂缓实施' });
+    // 倾向不匹配时更容易被质疑
+    let total = 0; options.forEach(function (o) { o.weight = Math.max(0.5, o.weight + (dirAff && dirAff.score === 0 ? 0.4 : -0.2)); total += o.weight; });
+    let r = nextRand(s) * total, picked = options[0];
+    for (let i = 0; i < options.length; i++) { r -= options[i].weight; if (r <= 0) { picked = options[i]; break; } }
+    return picked;
+  }
+
+  /* ---------- 青训黄金一代上限与冷却 ---------- */
+  const YOUTH_GEN_POT = 88;
+  const YOUTH_ELITE_POT = 85;
+  function ensureYouthGoldenState(y) {
+    if (!y) return null;
+    if (!y.golden || typeof y.golden !== 'object') y.golden = { lastGoldenTurn: -99, lastEliteTurn: -99, goldenCount: 0, eliteCount: 0, history: [] };
+    const g = y.golden;
+    if (typeof g.lastGoldenTurn !== 'number') g.lastGoldenTurn = -99;
+    if (typeof g.lastEliteTurn !== 'number') g.lastEliteTurn = -99;
+    if (typeof g.goldenCount !== 'number') g.goldenCount = 0;
+    if (typeof g.eliteCount !== 'number') g.eliteCount = 0;
+    if (!Array.isArray(g.history)) g.history = [];
+    return g;
+  }
+  function countYouthPotAtLeast(y, minPot) { return ((y && y.players) || []).filter(function (p) { return (p.potential || 0) >= minPot; }).length; }
+  function applyYouthPotentialCap(s, p, y) {
+    if (!p || !y) return p;
+    const g = ensureYouthGoldenState(y);
+    const activeGen = countYouthPotAtLeast(y, YOUTH_GEN_POT);
+    const activeElite = countYouthPotAtLeast(y, YOUTH_ELITE_POT);
+    const activeHigh = countYouthPotAtLeast(y, 82);
+    let orig = p.potential;
+    if (p.potential >= YOUTH_GEN_POT) {
+      const cooled = (s.turn - (g.lastGoldenTurn == null ? -99 : g.lastGoldenTurn)) >= 12;
+      if (!cooled || activeGen >= 1 || activeElite >= 4) {
+        p.potential = round1(clamp(84.4 + nextRand(s) * 1.2, 84, 85.3));
+        p.youthCapNote = '受“黄金一代冷却/精英在训上限”约束，潜力被控制在 86 以下';
+      } else {
+        g.lastGoldenTurn = s.turn; g.goldenCount += 1;
+        g.history.unshift({ turn: s.turn, name: p.name, potential: orig, note: '黄金一代级苗子（88+）' });
+        if (g.history.length > 8) g.history.length = 8;
+      }
+    }
+    if (p.potential >= YOUTH_ELITE_POT) {
+      if (activeElite >= 4) {
+        p.potential = round1(83.3 + nextRand(s) * 1.0);
+        p.youthCapNote = p.youthCapNote || '受“极高天赋在训上限 4 人”约束，潜力被控制在 84 左右';
+      } else { g.lastEliteTurn = s.turn; g.eliteCount += 1; }
+    }
+    if (p.potential >= 82 && activeHigh >= 7) {
+      p.potential = round1(clamp(80.4 + nextRand(s) * 1.2, 80, 81.5));
+      p.youthCapNote = p.youthCapNote || '受“82+ 高潜苗子上限”约束';
+    }
+    p.potential = clamp(round1(p.potential), round1(p.ovr || 35), 88);
+    return p;
+  }
+  function enforceInitialYouthCaps(y) {
+    if (!y || !Array.isArray(y.players)) return y;
+    const g = ensureYouthGoldenState(y);
+    const list = y.players.slice().sort(function (a, b) { return (b.potential || 0) - (a.potential || 0); });
+    let gen = 0, elite = 0, high = 0;
+    list.forEach(function (p) {
+      if ((p.potential || 0) >= YOUTH_GEN_POT) { gen++; if (gen > 1) p.potential = 86.4; }
+    });
+    const list2 = y.players.slice().sort(function (a, b) { return (b.potential || 0) - (a.potential || 0); });
+    list2.forEach(function (p) {
+      if ((p.potential || 0) >= YOUTH_ELITE_POT) { elite++; if (elite > 4) p.potential = 84.3; }
+      if ((p.potential || 0) >= 82) { high++; if (high > 7) p.potential = 81.4; }
+      p.potential = clamp(round1(Math.min(p.potential, 88)), round1(p.ovr || 35), 88);
+    });
+    g.goldenCount = countYouthPotAtLeast(y, YOUTH_GEN_POT);
+    g.eliteCount = countYouthPotAtLeast(y, YOUTH_ELITE_POT);
+    g.lastGoldenTurn = g.goldenCount > 0 ? 0 : -99;
+    g.lastEliteTurn = g.eliteCount > 0 ? 0 : -99;
+    return y;
+  }
+  function getYouthGoldenOverview(s) {
+    const y = s.youth;
+    if (!y) return { elite: 0, golden: 0, high: 0, cooldown: 0, history: [] };
+    const g = ensureYouthGoldenState(y);
+    const cooldown = g.lastGoldenTurn >= 0 ? Math.max(0, 12 - (s.turn - g.lastGoldenTurn)) : 0;
+    return { elite: countYouthPotAtLeast(y, YOUTH_ELITE_POT), golden: countYouthPotAtLeast(y, YOUTH_GEN_POT), high: countYouthPotAtLeast(y, 82), cooldown: cooldown, lastGoldenTurn: g.lastGoldenTurn, history: g.history.slice(0, 6), capElite: 4, capGen: 1, capHigh: 7 };
+  }
+
+  /* ---------- 接班人失败后重新出山竞选 ---------- */
+  function runSuccessorComeback(s, promiseIds) {
+    if (!s.gameOver || !s.gameOver.successorFailed) return { ok: false, reason: '当前没有可复出竞选的接班人失败结局' };
+    const c = ensureCareer(s);
+    const promosAll = getElectionPromises(s);
+    const idMap = {};
+    promosAll.forEach(function (p) { idMap[p.id] = p; });
+    const ids = [];
+    (promiseIds || []).forEach(function (id) { if (idMap[id] && ids.indexOf(id) < 0) ids.push(id); });
+    if (ids.length < 2) return { ok: false, reason: '请选择 2 项竞选承诺后再提交' };
+    const chosen = ids.slice(0, 2);
+    if (!chosen.some(function (id) { return idMap[id] && idMap[id].isResult; })) return { ok: false, reason: '竞选承诺中必须至少包含 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' };
+    const promos = chosen.map(function (id) { return idMap[id]; });
+    const promiseAvg = promos.reduce(function (a, p) { return a + p.resonance; }, 0) / promos.length;
+    let avgFaction = 0; FACTION_IDS.forEach(function (f) { avgFaction += (s.factions[f] || 50); }); avgFaction /= FACTION_IDS.length;
+    const prof = normalizeProfile(s.profile);
+    const ep = s.gameOver.successorEpilogue || {};
+    const succEval = ep.evaluation || { total: 42, grade: 'D' };
+    const corr = !!(ep.successorCorruption && ep.successorCorruption.happened);
+    const attempts = s.gameOver.comebackAttempts || 0;
+    const primaryRel = s.factions[prof.primary] || 50;
+    const support = round1(clamp(promiseAvg * 0.32 + s.political * 0.16 + avgFaction * 0.15 + primaryRel * 0.13 + (100 - (succEval.total || 42)) * 0.12 + (corr ? 6 : 0) + (s.metrics.fanTrust - 45) * 0.08 - attempts * 2, 0, 100));
+    const opponent = round1(clamp(36 + Math.max(0, (succEval.total || 42) - 35) * 0.22 + attempts * 3, 20, 72));
+    const probability = round2(clamp(0.5 + (support - opponent) / 55, 0.15, 0.92));
+    const win = chance(s, probability);
+    const result = { ok: true, win: win, support: support, opponent: opponent, probability: probability, promiseAvg: round1(promiseAvg), promises: promos, turn: s.turn, year: periodInfo(s.turn).year, role: '复出补选', attempts: attempts + 1 };
+    if (win) {
+      c.termsLog.push({ term: null, role: '等待复出', startTurn: s.turn, endTurn: s.turn, startYear: periodInfo(s.turn).year, endYear: periodInfo(s.turn).year, outcome: '接班人失败 · 重新出山竞选获胜', score: round1(support), grade: '—', goalsMet: 0 });
+      c.termNumber = (c.termNumber || 1) + 1; s.term = c.termNumber; c.termStartTurn = s.turn;
+      c.status = 'president'; c.departmentId = null; c.deptStartTurn = null; c.deptBaseline = null; c.rival = null; c.pendingDecision = null;
+      c.lastDeptResult = null; c.lastTermResult = null; c.lastElection = result; c.promises = chosen.slice(); c.successor = null;
+      s.gameOver = null; s.flags.forcedOut = null; s.flags.epilogue = false; s.flags.reelected = true; s.lastEvaluation = null;
+      resetQuarterResources(s); s.events.pending = []; s.national.lastResults = [];
+      applyRawEffects(s, { political: 5, mediaSelf: 2, fanTrust: 2, integrity: 0.5 });
+      s.factions[prof.primary] = clamp((s.factions[prof.primary] || 50) + 3, 0, 100);
+      const nextYear = periodInfo(s.turn).year;
+      addNews(s, { source: 'official', title: '足协补选：前主席' + prof.name + '重新出山当选，开启' + termNumberLabel(c.termNumber), summary: '在接班人任内失败后，前主席' + prof.name + '宣布重新出山，携「' + promos.map(function (p) { return p.title; }).join('」「') + '」参加足协主席补选，以 ' + support + ' 对 ' + opponent + ' 的支持度获胜。' + termNumberLabel(c.termNumber) + '（' + nextYear + '—' + (nextYear + 3) + '）正式开启，未竟的改革重新启程。', tone: 'pos', tag: '时政' });
+      generateEventsForTurn(s); clampAll(s);
+      result.term = c.termNumber; result.termLabel = termNumberLabel(c.termNumber); result.returned = true;
+      result.message = '你重新出山并赢得补选，开启' + termNumberLabel(c.termNumber) + '（' + nextYear + '—' + (nextYear + 3) + '）';
+    } else {
+      s.gameOver.comebackAttempts = attempts + 1;
+      c.lastElection = result;
+      addNews(s, { source: 'pro', title: '足协补选：前主席' + prof.name + '重新出山参选，未获足够支持', summary: '补选结果显示你的支持度 ' + support + ' 低于看守班子 ' + opponent + '。你可以调整竞选承诺再次尝试，或接受历史评价。', tone: 'neu', tag: '时政' });
+      result.message = '补选失利：支持度 ' + support + ' 对 ' + opponent + '，可调整竞选承诺再次尝试';
+    }
+    return result;
+  }
+
+  /* ============================================================
    * 导出
    * ============================================================ */
   global.CFR_ENGINE = {
@@ -9865,6 +10203,10 @@
     getYouthNtOverview: getYouthNtOverview, isYouthResult: isYouthResult,
     runElection: runElection, stayInDepartment: stayInDepartment,
     getSuccessorCandidates: getSuccessorCandidates, startSuccessorEpilogue: startSuccessorEpilogue, exitFrontLine: exitFrontLine,
+    normalizeProfile: normalizeProfile, getPolicyDirectionAffinity: getPolicyDirectionAffinity, getActionDirectionAffinity: getActionDirectionAffinity,
+    getPolicyAttemptInfo: getPolicyAttemptInfo, ensurePolicyPlans: ensurePolicyPlans, getYouthGoldenOverview: getYouthGoldenOverview,
+    enforceInitialYouthCaps: enforceInitialYouthCaps, applyYouthPotentialCap: applyYouthPotentialCap, addYouthProspect: addYouthProspect,
+    runSuccessorComeback: runSuccessorComeback, DIRECTION_DEFS: D.DIRECTIONS || [],
     ELECTION_PROMISES: ELECTION_PROMISES, SUCCESSOR_CANDIDATES: SUCCESSOR_CANDIDATES, TERM_LEN: TERM_LEN,
     // 青训梯队、教练、战术与海外联赛
     styleName: styleName, ageToGroup: ageToGroup, getStyleCounts: getStyleCounts, getTacticInfo: getTacticInfo,

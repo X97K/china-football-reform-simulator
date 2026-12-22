@@ -1343,6 +1343,140 @@
     }
   }
 
+  /* ============================================================
+   * 十二、FM 式发展倾向与方向派系、政策细分（青训/体教/数据/球场/社会足球）、
+   *      实施失败与重新部署、黄金一代上限、接班人复出竞选
+   * ============================================================ */
+  const DIRECTION_DEFS = [
+    { id: 'bureau', faction: 'bureau', name: '铁腕纪律', title: '铁腕纪律派', short: '纪律', glyph: '纪', color: '#8A5A36', soft: '#F2E9DD', desc: '重纪律、反腐、行政效率与国家队保障；适合治理、廉政、国家队管理方向。', domains: ['governance'], sections: ['governance', 'law'], policyIds: ['anti_corruption', 'governance_reform', 'national_team'] },
+    { id: 'edu', faction: 'edu', name: '体教融合', title: '体教融合派', short: '体教', glyph: '教', color: '#2F6F8F', soft: '#E4F0F5', desc: '重校园足球、升学通道与青少年文化教育；适合青训体教、校园体育与女足青训方向。', domains: ['youth'], sections: ['youth'], policyIds: ['campus_football', 'dual_track', 'school_sports', 'youth_protection', 'girls_youth', 'youth_wellbeing'] },
+    { id: 'local', faction: 'local', name: '地方实干', title: '地方实干派', short: '地方', glyph: '城', color: '#9C5A1E', soft: '#F6EDE2', desc: '重城市足球、足球城、地方配套与县域社会足球；适合城市运营、社会足球与地方赛事方向。', domains: ['economy'], sections: ['city', 'society'], policyIds: ['key_cities', 'stadium_system', 'local_football'] },
+    { id: 'capital', faction: 'capital', name: '市场经营', title: '市场经营派', short: '市场', glyph: '市', color: '#1F6B52', soft: '#E7F1EB', desc: '重商业开发、企业投资、俱乐部经营与转会市场；适合联赛、俱乐部财务、赞助与产业方向。', domains: ['league', 'economy'], sections: ['league', 'clubs', 'agents', 'enterprise', 'finance'], policyIds: ['tv_rights', 'foreign_stars', 'enterprise_invest', 'industry_sponsor', 'sponsor_system', 'transfer_system', 'club_governance', 'fan_culture', 'agent_governance', 'stadium_system'] },
+    { id: 'grassroots', faction: 'grassroots', name: '青年治军', title: '青年治军派', short: '青年', glyph: '青', color: '#2F7D5B', soft: '#E7F3EC', desc: '严抓青训、梯队、基层教练与青年球员作风纪律；适合青训体系、球探选材、精英学院与青训补偿方向。', domains: ['youth'], sections: ['youth'], policyIds: ['youth_scouting', 'elite_youth_plan', 'youth_league', 'coach_pipeline', 'girls_youth', 'youth_compensation', 'youth_wellbeing', 'study_abroad'] },
+    { id: 'media', faction: 'media', name: '演讲动员', title: '演讲动员派', short: '演讲', glyph: '讲', color: '#8A3D70', soft: '#F5E7EF', desc: '重演讲动员、媒体沟通、球迷文化与公共舆论；适合新闻发布会、球迷文化、社会动员与女足推广方向。', domains: ['governance'], sections: ['media', 'society', 'governance'], policyIds: ['fan_culture', 'local_football', 'girls_youth', 'anti_corruption'] },
+    { id: 'players', faction: 'players', name: '战术革新', title: '战术革新派', short: '战术', glyph: '战', color: '#255C8A', soft: '#E7EFF6', desc: '重技战术、教练体系、数据科技与留洋；适合技术路线、国家队、数据科技、留洋与球员发展方向。', domains: ['national'], sections: ['national', 'overseas', 'clubs'], policyIds: ['technical_style', 'naturalization', 'national_team', 'data_tech', 'study_abroad', 'coach_pipeline'] }
+  ];
+  D.DIRECTIONS = DIRECTION_DEFS;
+  D.DIRECTION_MAP = {};
+  DIRECTION_DEFS.forEach(function (d) { D.DIRECTION_MAP[d.id] = d; });
+  D.FACTION_DIRECTION_MAP = {};
+  DIRECTION_DEFS.forEach(function (d) { D.FACTION_DIRECTION_MAP[d.faction] = d; });
+
+  // 派系以发展方向重新命名（保持内部 id 不变，全部机制照常运作）
+  const FACTION_DIRECTION_NAMES = {
+    bureau: { name: '铁腕纪律派', short: '纪律', glyph: '纪', desc: '体育行政与纪检力量，强调纪律、程序、反腐与国家队保障；被绕过或触碰既得利益时会消极执行。' },
+    edu: { name: '体教融合派', short: '体教', glyph: '教', desc: '教育系统与校园足球力量，掌握学籍、课时与升学，强调体教融合与青少年文化教育。' },
+    local: { name: '地方实干派', short: '地方', glyph: '城', desc: '地方政府与地方足协力量，关注城市足球、足球城项目、地方配套与县域社会足球。' },
+    capital: { name: '市场经营派', short: '市场', glyph: '市', desc: '俱乐部、投资人与商业资本，强调市场经营、赞助、转播与俱乐部财务可持续。' },
+    grassroots: { name: '青年治军派', short: '青年', glyph: '青', desc: '基层青训、足校与青训教练群体，强调青训体系、梯队纪律、基层教练待遇与青年球员作风。' },
+    media: { name: '演讲动员派', short: '演讲', glyph: '讲', desc: '媒体、自媒体与球迷公众，关注舆论监督、发布会表现、球迷文化与足球社会动员。' },
+    players: { name: '战术革新派', short: '战术', glyph: '战', desc: '球员、教练与技战术研究人员，强调技术路线、数据科技、留洋与国家队战术现代化。' }
+  };
+  Object.keys(FACTION_DIRECTION_NAMES).forEach(function (k) { if (D.FACTIONS[k]) Object.assign(D.FACTIONS[k], FACTION_DIRECTION_NAMES[k]); });
+
+  // 政策细分扩容：新增 9 项政策 × 3 级（共 27 级），重点细分青训与体教、数据科技、球场与社会足球
+  const NEW_POLICIES = [
+    {
+      id: 'youth_scouting', domain: 'youth', glyph: '探', name: '球探网络与选材计划',
+      refs: ['校园与地方球探网点', '全国青训数据平台', '跨区域与华裔选材通道'],
+      desc: '不再坐在办公室等孩子上门：把球探派到校园、县域和基层赛场，建立全国青训数据库，打通跨区域与华裔选材通道，让有天赋的孩子不被漏掉。',
+      levels: [
+        { name: '校园与地方球探网点', cost: 4, ap: 1, upkeep: 1, effects: { youthPop: 0.4, youthQuality: 0.6, campusCoverage: 0.8, balance: 0.3 }, factions: { grassroots: 2, edu: 2, local: 1 } },
+        { name: '全国青训球员数据库', cost: 8, ap: 1, upkeep: 1, effects: { youthQuality: 0.9, youthStrength: 0.4, coachQuality: 0.3, commercial: 0.3 }, factions: { grassroots: 2, edu: 1, media: 1, capital: 1 } },
+        { name: '跨区域与华裔选材通道', cost: 12, ap: 1, upkeep: 2, effects: { youthQuality: 1.1, youthStrength: 0.6, seniorStrength: 0.2, mediaSelf: 0.4 }, factions: { grassroots: 2, edu: 1, media: 1, local: -1 } }
+      ]
+    },
+    {
+      id: 'elite_youth_plan', domain: 'youth', glyph: '精', name: '精英青训学院计划',
+      refs: ['国家级精英青训中心', '大区精英学院与双导师制', '精英留洋直通车'],
+      desc: '把资源集中到真正有天赋的少数人：国家级精英青训中心、大区精英学院双导师制、精英留洋直通车与回国保障，打造可持续的精英育成通道。',
+      levels: [
+        { name: '国家级精英青训中心', cost: 6, ap: 1, upkeep: 2, effects: { youthQuality: 1.2, youthStrength: 0.7, coachQuality: 0.4 }, factions: { grassroots: 2, local: 2, edu: 1, capital: -1 } },
+        { name: '大区精英学院与双导师制', cost: 11, ap: 1, upkeep: 3, effects: { youthQuality: 1.4, youthStrength: 0.8, balance: 0.6, coachQuality: 0.5 }, factions: { grassroots: 2, edu: 2, local: 1, capital: -1 } },
+        { name: '精英留洋直通车与回流保障', cost: 15, ap: 1, upkeep: 3, effects: { youthQuality: 1.5, youthStrength: 0.9, seniorStrength: 0.3, mediaSelf: 0.5, commercial: 0.5 }, factions: { grassroots: 2, media: 1, capital: 1, local: -1 } }
+      ]
+    },
+    {
+      id: 'school_sports', domain: 'youth', glyph: '师', name: '校园体育师资与场地计划',
+      refs: ['体育教师专项编制', '校园球场与社区共享', '特色校质量评估'],
+      desc: '校园足球最缺的不是口号，而是能上足球课的老师和能踢球的场地：专项编制、校园球场与社区分时共享、特色校从“挂牌”转向质量评估。',
+      levels: [
+        { name: '体育教师专项编制', cost: 4, ap: 1, upkeep: 2, effects: { campusCoverage: 1.5, coachQuality: 0.8, youthPop: 0.3, balance: 0.5 }, factions: { edu: 3, grassroots: 2, bureau: -1 } },
+        { name: '校园球场与社区共享', cost: 7, ap: 1, upkeep: 2, effects: { campusCoverage: 1.8, youthPop: 0.5, balance: 0.6, local: 0.4 }, factions: { edu: 2, local: 2, grassroots: 1, capital: 1 } },
+        { name: '校园足球特色校质量评估', cost: 10, ap: 1, upkeep: 2, effects: { campusCoverage: 1.5, youthQuality: 0.8, balance: 0.7, mediaSelf: 0.3 }, factions: { edu: 3, grassroots: 2, media: 1, local: -1 } }
+      ]
+    },
+    {
+      id: 'girls_youth', domain: 'youth', glyph: '玫', name: '女足青训与校园女足计划',
+      refs: ['校园女足特色校与校队', '女足青训中心与 U13—U18 联赛', '女足精英留洋与职业衔接'],
+      desc: '女足复兴不能只靠国家队集训：从校园女足校队、女足青训中心与 U13—U18 联赛抓起，再打通女足精英留洋与职业衔接。',
+      levels: [
+        { name: '校园女足特色校与校队', cost: 4, ap: 1, upkeep: 1, effects: { womenStrength: 0.5, campusCoverage: 0.8, youthPop: 0.3, balance: 0.4 }, factions: { edu: 2, grassroots: 2, media: 1 } },
+        { name: '女足青训中心与 U13—U18 联赛', cost: 8, ap: 1, upkeep: 2, effects: { womenStrength: 0.9, youthQuality: 0.6, youthStrength: 0.5, coachQuality: 0.4 }, factions: { grassroots: 2, edu: 2, local: 1 } },
+        { name: '女足精英留洋与职业衔接', cost: 12, ap: 1, upkeep: 2, effects: { womenStrength: 1.0, commercial: 0.4, mediaSelf: 0.5, seniorStrength: 0.1 }, factions: { grassroots: 2, media: 2, capital: 1, edu: 1 } }
+      ]
+    },
+    {
+      id: 'youth_wellbeing', domain: 'youth', glyph: '护', name: '青少年心理、伤病与保护计划',
+      refs: ['心理辅导与伤病保险', '运动医学与康复中心', '未成年球员保护制度'],
+      desc: '天才不是消耗品：为青训球员提供心理辅导、伤病保险、运动医学与康复，建立未成年球员保护与监护人制度，避免“伤仲永”和黑经纪侵害。',
+      levels: [
+        { name: '梯队心理辅导与伤病保险', cost: 3, ap: 1, upkeep: 1, effects: { youthQuality: 0.5, youthPop: 0.3, fanTrust: 0.3, balance: 0.4 }, factions: { edu: 2, grassroots: 2, media: 1 } },
+        { name: '运动医学与康复中心', cost: 7, ap: 1, upkeep: 2, effects: { youthQuality: 0.8, youthStrength: 0.5, coachQuality: 0.3, players: 0.4 }, factions: { grassroots: 2, edu: 1, players: 2, capital: -1 } },
+        { name: '未成年球员保护与监护人制度', cost: 10, ap: 1, upkeep: 2, effects: { integrity: 0.7, youthQuality: 0.6, mediaSelf: 0.5, balance: 0.5 }, factions: { edu: 2, grassroots: 1, media: 2, capital: -1 } }
+      ]
+    },
+    {
+      id: 'transfer_system', domain: 'league', glyph: '转', name: '转会窗与合同治理',
+      refs: ['转会窗与合同备案', '青训补偿与联合机制', '转会调节费与财务监管'],
+      desc: '把转会从灰色地带拉回规则：合同与佣金备案、青训补偿与联合机制、转会调节费与俱乐部财务监管，让培养者受益、让阴阳合同无处藏身。',
+      levels: [
+        { name: '转会窗与合同备案', cost: 4, ap: 1, upkeep: 1, effects: { leagueHealth: 0.6, integrity: 0.5, youthQuality: 0.2 }, factions: { grassroots: 2, players: 1, bureau: 1, capital: -1 } },
+        { name: '青训补偿与联合机制', cost: 8, ap: 1, upkeep: 1, effects: { youthQuality: 0.8, youthPop: 0.3, integrity: 0.4, leagueHealth: 0.4 }, factions: { grassroots: 2, edu: 1, capital: -1 } },
+        { name: '转会调节费与财务监管', cost: 12, ap: 1, upkeep: 2, effects: { leagueHealth: 0.9, integrity: 0.7, commercial: 0.4, fanTrust: 0.4 }, factions: { grassroots: 1, media: 1, players: 1, capital: -2 } }
+      ]
+    },
+    {
+      id: 'data_tech', domain: 'national', glyph: '数', name: '数据科技与运动科学',
+      refs: ['联赛数据采集与 VAR 升级', '俱乐部数据共享与国家数据库', '运动医学与 AI 辅助选材'],
+      desc: '现代足球是数据与运动科学的竞争：统一数据采集、俱乐部数据共享、国家数据库、运动医学与 AI 辅助选材，让选人、训练与伤病管理不再靠经验拍脑袋。',
+      levels: [
+        { name: '联赛数据采集与 VAR 升级', cost: 4, ap: 1, upkeep: 1, effects: { leagueHealth: 0.6, integrity: 0.4, commercial: 0.2, coachQuality: 0.2 }, factions: { players: 2, media: 1, bureau: 1 } },
+        { name: '俱乐部数据共享与国家数据库', cost: 8, ap: 1, upkeep: 2, effects: { coachQuality: 0.6, youthQuality: 0.5, seniorStrength: 0.4, leagueHealth: 0.4 }, factions: { players: 2, capital: 1, media: 1, grassroots: 1 } },
+        { name: '运动医学与 AI 辅助选材', cost: 12, ap: 1, upkeep: 2, effects: { seniorStrength: 0.7, youthQuality: 0.7, coachQuality: 0.6, youthStrength: 0.4 }, factions: { players: 2, media: 2, capital: 1, grassroots: 1 } }
+      ]
+    },
+    {
+      id: 'stadium_system', domain: 'economy', glyph: '场', name: '球场建设与运营体系',
+      refs: ['专业球场与训练基地', '球场社区开放与多功能运营', '球场资产证券化与城市体育综合体'],
+      desc: '球场不只是比赛日的水泥盒子：专业球场与训练基地、社区分时开放、多功能运营与城市体育综合体，让球场成为城市资产而非财政包袱。',
+      levels: [
+        { name: '专业球场与训练基地', cost: 6, ap: 1, upkeep: 2, effects: { commercial: 0.7, leagueHealth: 0.5, local: 0.4, fanTrust: 0.4 }, factions: { local: 2, capital: 2, media: 1, bureau: -1 } },
+        { name: '球场社区开放与多功能运营', cost: 10, ap: 1, upkeep: 2, effects: { commercial: 0.8, fanTrust: 0.6, local: 0.6, youthPop: 0.3 }, factions: { local: 2, capital: 1, grassroots: 1, media: 1 } },
+        { name: '球场资产证券化与城市体育综合体', cost: 15, ap: 1, upkeep: 3, effects: { commercial: 1.0, local: 0.8, fanTrust: 0.5, leagueHealth: 0.5 }, factions: { local: 2, capital: 2, media: 1, grassroots: -1 } }
+      ]
+    },
+    {
+      id: 'local_football', domain: 'economy', glyph: '县', name: '县域与社会足球计划',
+      refs: ['县域足球与乡村球场', '城市社区与职工联赛', '五人制/沙滩/残障与全民足球节'],
+      desc: '国家队的塔尖靠职业联赛，足球人口的塔基靠县域、社区、职工、五人制与沙滩足球：把球场建到县城，把联赛办到社区，把足球还给普通人。',
+      levels: [
+        { name: '县域足球与乡村球场', cost: 4, ap: 1, upkeep: 1, effects: { youthPop: 0.5, campusCoverage: 0.5, balance: 0.4, local: 0.4 }, factions: { local: 2, grassroots: 2, edu: 1 } },
+        { name: '城市社区与职工联赛', cost: 7, ap: 1, upkeep: 1, effects: { youthPop: 0.5, fanTrust: 0.5, balance: 0.4, local: 0.4 }, factions: { local: 2, grassroots: 2, media: 1, capital: 1 } },
+        { name: '五人制/沙滩/残障与全民足球节', cost: 10, ap: 1, upkeep: 2, effects: { youthQuality: 0.6, fanTrust: 0.7, mediaSelf: 0.5, commercial: 0.4 }, factions: { local: 2, media: 2, grassroots: 1, edu: 1 } }
+      ]
+    }
+  ];
+  NEW_POLICIES.forEach(function (p) { if (!D.POLICIES.some(function (x) { return x.id === p.id; })) D.POLICIES.push(p); });
+
+  if (rb) {
+    const addDirRule = function (item) { if (!rb.items.some(function (x) { return x.title === item.title; })) rb.items.push(item); };
+    addDirRule({ title: '主席姓名、发展倾向与方向派系', text: '开局可填写自己的姓名，并从 7 个发展方向中选择主要倾向与次要倾向：铁腕纪律（纪）、体教融合（教）、地方实干（城）、市场经营（市）、青年治军（青）、演讲动员（讲）、战术革新（战）。派系不再以抽象的体制部门命名，而是以发展方向命名；你的主要倾向会让对应派系开局关系 +8、次要倾向 +4，并提高该方向政策实施成功率（主倾向 +12%、次倾向 +6%）。每个方向对应一组政策与行动板块，可在落地页与政策页随时查看你的倾向与契合提示。', links: ['政策改革细分与实施失败重试', '派系温度与治理沟通'] });
+    addDirRule({ title: '政策改革细分与实施失败重试', text: '政策改革已细分扩展到 32 项政策、96 个台阶，新增球探网络、精英青训学院、校园体育师资、女足青训、青少年心理与保护、转会合同治理、数据科技、球场运营、县域社会足球等专项计划。每一级政策都是一份需要“部署实施”的命名计划：点击实施会消耗行动点，并可能因派系阻挠、舆论质疑、市场遇冷、行政协调不畅或预算程序受阻而失败。失败时仍消耗行动点并损耗约 30% 前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%）；同一政策会切换下一套备选计划名称，玩家需重新点击继续部署，直到成功落地。政策页会显示当前计划名、已尝试次数、上次受阻原因与预计成功率。', links: ['政策改革', '派系温度与治理沟通'] });
+    addDirRule({ title: '青训黄金一代上限与选材规律', text: '青训水平再高，也不可能连续不断地产出黄金一代。系统对极高天赋球员设置了硬上限与“黄金一代冷却”：潜力 88+ 的黄金一代级苗子需要至少 6 年（12 个阶段）冷却，且同期在训通常最多 1 人；潜力 85+ 的极高天赋在训最多 4 人，82+ 也设有数量上限。超过上限的新苗会被自动压到 84—86 以下。青训人口与质量决定的是“成才概率与基数”，而不是无限刷出超巨；黄金一代出现后需要多年等待下一批。', links: ['青训与教练培养体系', '球探网络与选材计划'] });
+    addDirRule({ title: '接班人失败与出山复出竞选', text: '把主席位置交给接班人后，接班人可能不按你预设的方向管理（大幅撤销或下调你的政策），或因腐败问题落马，或因成绩与治理不佳被执委会解职。一旦接班人失败，你在结局界面可以选择“重新出山 · 参加足协主席补选”：重新选择 2 项竞选承诺（至少 1 项成绩承诺），与临时看守班子竞争；胜选则开启新的任期、继续完成未竟改革，失败可以调整承诺再次尝试，也可以选择退出足坛接受历史评价。', links: ['接班人培养与交棒', '竞选承诺与蛰伏期'] });
+  }
+
   global.CFR_DATA = D;
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
 })(typeof window !== 'undefined' ? window : globalThis);
