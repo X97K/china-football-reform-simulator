@@ -204,7 +204,7 @@ paths.forEach(function (path, i) {
   if (path === 'gambling_ambassador') ok(c.role.indexOf('博彩') >= 0, '博彩代言人路径标记为误入歧途');
 });
 const al7 = E.getAlumniOverview(s7);
-ok(al7.total === 8 && Object.keys(al7.counts).length === 8 && paths.every(p => al7.counts[p] === 1), '退役名宿八类职业统计完整');
+ok(al7.total === 8 && Object.keys(al7.counts).length === Object.keys(D.RETIRE_CAREERS).length && paths.every(p => al7.counts[p] === 1), '退役名宿职业统计完整（含新增违法失范路径）');
 // 帮扶计划
 const s7b = fresh(); s7b.funds = 100; s7b.ap = 5;
 const sup = E.performAction(s7b, 'alumni_support');

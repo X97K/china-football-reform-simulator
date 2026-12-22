@@ -1203,6 +1203,136 @@
   ];
   if (!D.LEGACY_REFORMS) D.LEGACY_REFORMS = LEGACY_REFORMS;
 
+  /* 11.5 企业合作规则：同一企业可同时推进不同方向合作，不同企业也可就非独家方向分别签约；
+   *     仅“冠名与赞助”等独家权益同一时间只允许 1 家企业签约。 */
+  if (D.ENTERPRISE_DEAL_TYPES) {
+    D.ENTERPRISE_DEAL_TYPES.forEach(function (dt) {
+      if (dt.id === 'sponsor') {
+        dt.exclusive = true;
+        if (dt.desc.indexOf('独家权益') < 0) dt.desc += ' 本项为独家权益：同一时间仅限一家企业签约冠名赞助，其他方向可继续洽谈。';
+      }
+    });
+  }
+
+  /* 11.6 退役名宿更多出路：足协派系与违法失范路径 */
+  if (D.RETIRE_CAREERS) {
+    const _addCareer = function (id, def) { if (!D.RETIRE_CAREERS[id]) { D.RETIRE_CAREERS[id] = Object.assign({ id: id }, def); } };
+    _addCareer('fixing_organizer', {
+      name: '假球赌球组织者', glyph: '庄', color: '#8B1E1E', soft: '#F7E4E4', tone: 'neg',
+      desc: '勾结境外博彩庄家、地下掮客、球员与裁判，赛前约定比分、黄牌与盘口，把足球变成赌局。',
+      impact: '持续破坏联赛公平、清廉指数与球迷信任；案发后将被专案收网、终身禁足并移送司法'
+    });
+    _addCareer('corrupt_broker', {
+      name: '腐败掮客', glyph: '掮', color: '#6B3F2A', soft: '#F3E8E1', tone: 'neg',
+      desc: '以“顾问费”“中介费”名义撮合企业围猎足协与地方官员，干预审批、赞助与人事安排。',
+      impact: '成为企业围猎权力的中间人，抬高腐败风险，侵蚀足协公信力；合规收紧后会被追责'
+    });
+    _addCareer('laundering_host', {
+      name: '娱乐圈洗钱操盘手', glyph: '洗', color: '#8A3D70', soft: '#F5E7EF', tone: 'neg',
+      desc: '借影视投资、综艺制作与直播公司走账，为灰色资金与地下钱庄提供洗钱通道。',
+      impact: '短期带来娱乐资本与商业曝光，长期腐蚀清廉与行业信誉；税务与公安联合查处风险高'
+    });
+    _addCareer('vice_party_organizer', {
+      name: '色情派对组织者', glyph: '夜', color: '#5D478B', soft: '#EEEAF5', tone: 'neg',
+      desc: '以“高端派对”“商务局”名义组织网红陪侍与色情派对，把年轻球员与管理人员拖进夜生活泥潭。',
+      impact: '带坏年轻球员、破坏球员自律与国家队纪律；曝光后重创足协与赞助商形象'
+    });
+    _addCareer('doping_supplier', {
+      name: '违禁药物供应者', glyph: '药', color: '#9A3B2F', soft: '#F6E8E4', tone: 'neg',
+      desc: '向球员与教练兜售兴奋剂、违禁药物甚至毒品，用“恢复快、查不出”的话术诱骗球员。',
+      impact: '直接推高反兴奋剂阳性与球员禁赛，危害球员身心健康；禁毒与反兴奋剂行动会追查源头'
+    });
+  }
+
+  /* 11.7 条件事件：退役名宿假球赌球案 / 娱乐派对与违禁药物案 */
+  if (Array.isArray(D.EVENTS)) {
+    const _badAlumniExists = function (s, paths) {
+      return (s.retiredPlayers || []).some(function (p) { return p.career && paths.indexOf(p.career.path) >= 0 && !p.career.banned; });
+    };
+    const _badAlumniName = function (s, paths) {
+      const p = (s.retiredPlayers || []).filter(function (x) { return x.career && paths.indexOf(x.career.path) >= 0 && !x.career.banned; })[0];
+      return p ? p.name : '某退役名宿';
+    };
+    const _banBadAlumni = function (s, paths, label) {
+      let n = 0;
+      (s.retiredPlayers || []).forEach(function (p) {
+        if (p.career && paths.indexOf(p.career.path) >= 0 && !p.career.banned) {
+          p.career.banned = true; p.career.bannedTurn = s.turn; p.career.bannedReason = label || '被查处'; n++;
+        }
+      });
+      return n;
+    };
+    if (!D.EVENTS.some(function (e) { return e.id === 'alumni_fixing_scandal'; })) {
+      D.EVENTS.push({
+        id: 'alumni_fixing_scandal', title: '昔日名宿沦为赌球庄家：假球链条浮出水面', source: '公安通报与深度调查', category: '联赛', glyph: '庄', cooldown: 99, once: true, weight: 2.2,
+        when: function (s) { return s.turn >= 2 && _badAlumniExists(s, ['fixing_organizer', 'gambling_ambassador']); },
+        intro: function (s) {
+          const nm = _badAlumniName(s, ['fixing_organizer', 'gambling_ambassador']);
+          return '公安机关在侦办跨境博彩案件时发现，前国脚、退役名宿' + nm + '长期充当境外庄家的“中间人”：通过饭局、赞助与“顾问费”拉拢现役球员、裁判与俱乐部工作人员，赛前约定比分与黄牌数，再通过多个壳账户分散下注。\n\n调查还发现，部分年轻球员被以“赢球奖金”“商业活动”名义带到私人会所，随后被掌握把柄、被迫配合打假球。俱乐部与赞助商人人自危，球迷在社交平台刷屏：“我们看的到底是比赛，还是剧本？”\n\n公安已掌握大量聊天记录与转账流水；足协纪律委员会与联赛公司都在等待你的态度。';
+        },
+        choices: [
+          {
+            label: '成立专案组，联合公安与足协纪律委员会彻查到底', detail: '假球赌球必须一查到底，绝不护短。',
+            effects: function (s) {
+              _banBadAlumni(s, ['fixing_organizer', 'gambling_ambassador'], '专案查处');
+              return { integrity: 3.2, leagueHealth: 2, fanTrust: 2.6, mediaSelf: 1.5, mediaOfficial: 1.2, capital: -2, players: -1 };
+            },
+            news: function (s) { return { source: 'official', title: '足协联合公安成立专案组：退役名宿涉嫌组织假球赌球被查', summary: '专案组封存了涉事比赛录像、通讯记录与资金流水，多名球员、裁判与退役人员被带走协助调查。足协宣布对操纵比赛“零容忍”，并启动涉案俱乐部与球员的纪律程序。', tone: 'pos', tag: '联赛' }; },
+            outcome: '专案组很快公布了第一批强制措施名单：那名退役名宿与两名中间人被依法采取刑事强制措施，涉案球员与裁判被禁足。联赛表面经历震荡，但球迷第一次觉得“这次真的有人管了”。'
+          },
+          {
+            label: '低调处理：把影响控制在联赛内部，先保赛季平稳', detail: '联赛经不起又一次震荡，先稳住投资人。',
+            effects: function (s) { return { capital: 1.5, local: 1, political: 1.5, integrity: -2.8, leagueHealth: -1.6, fanTrust: -2.2, mediaSelf: -2 }; },
+            news: function (s) { return { source: 'pro', title: '假球疑云被“冷处理”引发质疑：关键证据未公开', summary: '足协仅发布简短声明称“个别人员正配合了解情况”，未公布调查进展。多家媒体质疑足协在替资本与俱乐部捂盖子，球迷在赛场打出“还我公平”的横幅。', tone: 'neg', tag: '联赛' }; },
+            outcome: '热搜很快被别的新闻压下去，涉事退役名宿暂时消失在你的视野里。但地下盘口没有消失，反而把“足协不会真查”当成了新的信号，年轻球员身边的“中间人”越来越多。'
+          },
+          {
+            label: '公开切割并配合调查：足协零容忍，但只追个人责任', detail: '个人违法个人担，足协要站住规矩。',
+            effects: function (s) {
+              _banBadAlumni(s, ['fixing_organizer'], '配合调查');
+              return { integrity: 1.4, fanTrust: 1.2, mediaSelf: 0.6, leagueHealth: 0.5, political: -0.8 };
+            },
+            news: function (s) { return { source: 'official', title: '足协表态配合调查假球案：依法依规处理个人，不搞株连', summary: '足协宣布暂停涉事退役人员一切合作，配合公安调查，同时强调不搞扩大化、保障联赛正常进行。外界评价“态度有了，但还得看后续有没有真动作”。', tone: 'pos', tag: '联赛' }; },
+            outcome: '你的切割让足协暂时从舆论风暴里抽身，涉事退役名宿被暂停合作并移交司法。但地下赌球盘口并未彻底清除，球迷仍在追问：还有没有下一个“中间人”？'
+          }
+        ]
+      });
+    }
+    if (!D.EVENTS.some(function (e) { return e.id === 'alumni_vice_drug_scandal'; })) {
+      D.EVENTS.push({
+        id: 'alumni_vice_drug_scandal', title: '“私密派对”与违禁药物：退役名宿带坏年轻球员', source: '公安通报与娱乐调查', category: '青训', glyph: '药', cooldown: 99, once: true, weight: 2.0,
+        when: function (s) { return s.turn >= 2 && _badAlumniExists(s, ['laundering_host', 'vice_party_organizer', 'doping_supplier']); },
+        intro: function (s) {
+          const nm = _badAlumniName(s, ['laundering_host', 'vice_party_organizer', 'doping_supplier']);
+          return '一篇暗访报道把退役名宿' + nm + '推上风口浪尖：他借“网红派对”“高端商务局”名义，把年轻球员带进私人会所与夜店，安排网红与陪侍；又介绍“地下药贩”向球员提供违禁兴奋剂甚至毒品，并用“恢复快、查不出”的话术蛊惑球员。\n\n更严重的是，他背后的娱乐公司与直播机构还通过虚假影视投资、刷量合同为灰色资金走账，涉嫌洗钱。报道配上了派对视频、转账截图与球员在更衣室里精神恍惚的照片，舆论瞬间炸锅。\n\n禁毒、公安、税务与足协纪检都在等你的表态。';
+        },
+        choices: [
+          {
+            label: '联合公安、禁毒与税务专案彻查，斩断派对—药物—洗钱链条', detail: '这些人在带坏球员、毁掉联赛，必须连根拔起。',
+            effects: function (s) {
+              _banBadAlumni(s, ['laundering_host', 'vice_party_organizer', 'doping_supplier'], '联合专案查处');
+              return { integrity: 3.5, youthQuality: 0.8, fanTrust: 2.5, mediaSelf: 1.5, players: 1, capital: -1.5 };
+            },
+            news: function (s) { return { source: 'official', title: '公安禁毒税务联合行动：退役名宿涉派对、违禁药物与洗钱被查', summary: '专案组突击检查涉事会所与娱乐公司，查获一批违禁药物、陪侍安排记录与虚假合同。涉案退役名宿及多名中间人被采取强制措施，接受调查的年轻球员进入保护与教育程序。', tone: 'pos', tag: '青训' }; },
+            outcome: '会所被查封，娱乐公司的账本被搬走，涉案退役名宿戴上手铐的画面上了新闻。几名被带坏的年轻球员被送入教育帮扶程序，足协也启动了球员保护与反兴奋剂教育——代价很大，但底线终于守住了。'
+          },
+          {
+            label: '冷处理：否认关联，把报道定性为“博眼球”', detail: '没有判决之前，先稳住局面。',
+            effects: function (s) { return { political: 1, capital: 1, integrity: -3.2, fanTrust: -3, mediaSelf: -2.4, players: -1, youthQuality: -0.8 }; },
+            news: function (s) { return { source: 'pro', title: '足协否认与派对风波有关：报道被指“博眼球”', summary: '足协称相关报道“严重失实”，但未解释为何多名年轻球员出现在派对现场与转账记录中。家长与青训机构公开表达担忧，赞助商开始重新评估合作。', tone: 'neg', tag: '青训' }; },
+            outcome: '舆论没有平息，反而持续发酵。更多年轻球员承认曾被“前辈”带去派对、被劝“尝一口”；地下药贩与娱乐资本换了个马甲，继续在青训圈子里寻找下一个目标。'
+          },
+          {
+            label: '先保护年轻球员：纪律教育+保护性停训，同时移交个别线索', detail: '先救孩子，再追坏人。',
+            effects: function (s) { return { youthQuality: 1.1, players: 1.2, fanTrust: 1, integrity: 0.8, mediaSelf: 0.5, capital: -0.5 }; },
+            news: function (s) { return { source: 'official', title: '足协启动年轻球员保护机制：反兴奋剂与法治教育进梯队，涉案线索移交公安', summary: '足协对涉事年轻球员采取保护性停训与心理辅导，同时将派对组织者与违禁药物渠道线索移交公安机关。青训机构被要求建立外出报备与反兴奋剂承诺制度。', tone: 'pos', tag: '青训' }; },
+            outcome: '你没有立刻把所有脏水泼出去，而是先把被带坏的年轻球员拉回正轨。公安根据移交的线索继续追查，虽然部分链条尚未完全斩断，但更衣室和青训梯队里开始有人主动说“不”。'
+          }
+        ]
+      });
+    }
+  }
+
   if (rb) {
     if (!rb.items.some(function (x) { return x.title === '现实成本、主帅合同与前任遗产'; })) {
       rb.items.push({

@@ -873,15 +873,18 @@
     // 退役名宿、第二职业与新老交替
     const retired = s.retiredPlayers || [];
     const alumni = E.getAlumniOverview ? E.getAlumniOverview(s) : { list: retired, counts: {}, total: retired.length, program: false, defs: {} };
-    const pathOrder = ['fa_official', 'head_coach', 'youth_coach', 'influencer', 'mcn_ambassador', 'gambling_ambassador', 'enterprise_rep', 'agency_rep'];
-    html += '<section class="panel retire-panel alumni-panel"><div class="panel-head"><div><h3>退役名宿、第二职业与新老交替</h3><p>球员随年龄成长、巅峰、下滑并最终退役。退役后，系统会根据能力、自律、粉丝热度、留洋经历、经纪关系与足协转型帮扶情况，将其引向不同职业：足协成员、主教练、青训教练、足球网红/解说、网红带货代言、博彩平台代言（误入歧途）、企业代表或经纪人公司代表。第二职业会反过来影响教练市场、足协治理、网红生态、企业合作与经纪行业。<b>选错路，可能毁掉一生积累；走对路，则继续为中国足球发光。</b></p></div><span class="faint-tag">累计退役 ' + alumni.total + ' 人 · 转型帮扶 ' + (alumni.program ? '已启动' : '未启动') + '</span></div>';
+    const pathOrder = ['fa_official', 'head_coach', 'youth_coach', 'influencer', 'mcn_ambassador', 'gambling_ambassador', 'fixing_organizer', 'corrupt_broker', 'laundering_host', 'vice_party_organizer', 'doping_supplier', 'enterprise_rep', 'agency_rep'];
+    html += '<section class="panel retire-panel alumni-panel"><div class="panel-head"><div><h3>退役名宿、第二职业与新老交替</h3><p>球员随年龄成长、巅峰、下滑并最终退役。退役后，系统会根据能力、自律、粉丝热度、留洋经历、经纪关系与足协转型帮扶情况，将其引向不同职业：足协成员（可能加入主席派/玩家阵营，也可能归属其他派系）、主教练、青训教练、足球网红/解说、网红带货代言、企业代表或经纪人公司代表；若自律差又碰上灰色经纪人、转型帮扶缺位，也可能被地下庄家、娱乐资本与夜场老板拉下水，沦为假球赌球组织者、腐败掮客、娱乐圈洗钱操盘手、色情派对组织者或违禁药物供应者。第二职业会反过来影响教练市场、足协治理、网红生态、企业合作与经纪行业。<b>选错路，可能毁掉一生积累；走对路，则继续为中国足球发光。</b></p></div><span class="faint-tag">累计退役 ' + alumni.total + ' 人 · 转型帮扶 ' + (alumni.program ? '已启动' : '未启动') + '</span></div>';
     html += '<div class="alumni-counts">' + pathOrder.map(function (k) { const def = (alumni.defs && alumni.defs[k]) || { name: k, color: '#666', soft: '#eee', glyph: '退', tone: 'neu' }; const n = (alumni.counts && alumni.counts[k]) || 0; return '<div class="alumni-count ' + (n ? '' : 'is-zero') + ' ' + (def.tone || 'neu') + '" style="--ac:' + def.color + ';--ac-soft:' + def.soft + '"><span>' + esc(def.glyph) + '</span><strong>' + n + '</strong><em>' + esc(def.name) + '</em></div>'; }).join('') + '</div>';
+    const _alr = alumni.lastReport || {};
+    const _illegalN = (_alr.fixing || 0) + (_alr.broker || 0) + (_alr.laundering || 0) + (_alr.party || 0) + (_alr.doping || 0);
+    if (_illegalN > 0) html += '<div class="alumni-illegal-note">' + icon('alert', 14) + ' <span>当前仍在活动的违法失范退役名宿：假球赌球 ' + (_alr.fixing || 0) + ' 人 · 腐败掮客 ' + (_alr.broker || 0) + ' 人 · 洗钱 ' + (_alr.laundering || 0) + ' 人 · 色情派对 ' + (_alr.party || 0) + ' 人 · 违禁药物 ' + (_alr.doping || 0) + ' 人；已查处 ' + (_alr.cracked || 0) + ' 人。加强法治合规、反兴奋剂与转型帮扶可提高查处与转化概率。</span></div>';
     html += '<div class="alumni-action-row">' + actionCard(s, 'alumni_support') + '<div class="alumni-note">' + icon('info', 14) + ' <span>「退役球员转型帮扶计划」启动后，未来退役球员更可能进入足协、教练、青训、解说、企业与正规经纪岗位；每年还会帮助已经误入博彩代言/灰色代言的退役球员转回青训、解说或企业岗位。博彩平台代言人会持续拉低清廉指数与球迷信任，合规收紧后还可能被调查、叫停代言并追责。</span></div></div>';
     if (retired.length) {
       html += '<div class="retire-list alumni-list">' + retired.slice(0, 12).map(function (p) {
         const c = p.career || { path: 'unknown', name: '待转型', glyph: '退', color: '#666', soft: '#eee', org: '', role: '', desc: '', impact: '', note: '', tone: 'neu' };
-        const badge = '<span class="alumni-badge ' + (c.tone || 'neu') + '" style="--ac:' + (c.color || '#666') + ';--ac-soft:' + (c.soft || '#eee') + '"><i>' + esc(c.glyph || '退') + '</i>' + esc(c.name) + (c.banned ? ' · 已被叫停' : '') + '</span>';
-        return '<div class="retire-row alumni-row"><span class="pos-badge">' + esc(p.pos) + '</span><div class="retire-main"><strong>' + esc(p.name) + '<em>' + p.age + ' 岁 · ' + esc(p.quarterLabel || '') + ' · ' + (p.reason === 'injury' ? '重伤退役' : '年龄退役') + ' · 退役时能力 ' + Math.round(p.ovr) + '</em></strong><span>' + esc(p.club) + ' · ' + esc(E.styleName(p.style)) + '</span>' + (c.org ? '<div class="alumni-org">→ ' + esc(c.role || c.name) + ' · ' + esc(c.org) + '</div>' : '') + '<p class="alumni-desc">' + esc(c.note || c.desc || '') + '</p></div>' + badge + '</div>';
+        const badge = '<span class="alumni-badge ' + (c.tone || 'neu') + '" style="--ac:' + (c.color || '#666') + ';--ac-soft:' + (c.soft || '#eee') + '"><i>' + esc(c.glyph || '退') + '</i>' + esc(c.name) + (c.banned ? ' · 已被叫停/查处' : '') + '</span>';
+        return '<div class="retire-row alumni-row"><span class="pos-badge">' + esc(p.pos) + '</span><div class="retire-main"><strong>' + esc(p.name) + '<em>' + p.age + ' 岁 · ' + esc(p.quarterLabel || '') + ' · ' + (p.reason === 'injury' ? '重伤退役' : '年龄退役') + ' · 退役时能力 ' + Math.round(p.ovr) + '</em></strong><span>' + esc(p.club) + ' · ' + esc(E.styleName(p.style)) + '</span>' + (c.org ? '<div class="alumni-org">→ ' + esc(c.role || c.name) + ' · ' + esc(c.org) + (c.factionName ? ' · ' + esc(c.factionName) : '') + '</div>' : '') + '<p class="alumni-desc">' + esc(c.note || c.desc || '') + '</p></div>' + badge + '</div>';
       }).join('') + '</div>';
     } else {
       html += '<div class="empty-block small"><p>还没有球员退役。随着赛季推进，老将们会陆续迎来告别时刻，新秀也会不断补充进来；退役后他们可能成为足协官员、主教练、青训教练、足球网红、企业代表、经纪人，也可能误入博彩代言等歧途。</p></div>';
@@ -1594,7 +1597,7 @@
       '<div class="stat-tile"><span>平均投资意愿</span><strong>' + Math.round(st.avgWilling) + '<small>/100</small></strong><div class="bar ' + U.barTone(st.avgWilling) + '"><i style="width:' + clampPct(st.avgWilling) + '%"></i></div><div class="fin-tile-sub">受行业景气、政策与政绩影响</div></div>' +
       '</div>';
 
-    html += '<section class="panel ent-action-panel"><div class="panel-head"><div><h3>招商与投资者服务</h3><p>企业与投资板块每季度首次行动消耗 1 行动点，同板块后续洽谈／走访顺势推进不额外扣点（板块上限 3—5 次，政策与政治资本越好上限越高）。招商大会每季度 2 次，重点企业恳谈每季度 3 次。</p></div><button class="link-btn" data-action="switch-tab" data-tab="policies">相关招商政策 ' + icon('arrowRight', 13) + '</button></div><div class="ent-action-grid">' + actionCard(s, 'investor_roadshow') + actionCard(s, 'enterprise_service') + '</div><div class="table-note">' + icon('info', 13) + ' 企业板块每季度首次行动消耗 1 点行动点，之后与不同企业洽谈签约不再额外扣点（合计仍受板块 3—5 次上限约束）；每家企业同时只能有一份在执行协议。企业投资会同时作用于收入、联赛与俱乐部健康、青训、城市就业税收与政绩评价。</div></section>';
+    html += '<section class="panel ent-action-panel"><div class="panel-head"><div><h3>招商与投资者服务</h3><p>企业与投资板块每季度首次行动消耗 1 行动点，同板块后续洽谈／走访顺势推进不额外扣点（板块上限 3—5 次，政策与政治资本越好上限越高）。招商大会每季度 2 次，重点企业恳谈每季度 3 次。</p></div><button class="link-btn" data-action="switch-tab" data-tab="policies">相关招商政策 ' + icon('arrowRight', 13) + '</button></div><div class="ent-action-grid">' + actionCard(s, 'investor_roadshow') + actionCard(s, 'enterprise_service') + '</div><div class="table-note">' + icon('info', 13) + ' 企业板块每季度首次行动消耗 1 点行动点，之后与不同企业洽谈签约不再额外扣点（合计仍受板块 3—5 次上限约束）；同一企业可同时推进不同方向合作，不同企业也可就非独家方向分别签约，仅「冠名与赞助」为独家权益。企业投资会同时作用于收入、联赛与俱乐部健康、青训、城市就业税收与政绩评价。</div></section>';
 
     html += '<div class="filter-bar ent-filters">' + ['all'].concat(sectorKeys).map(function (k) {
       const isAll = k === 'all';
@@ -1605,27 +1608,33 @@
 
     html += '<div class="ent-grid">' + filtered.map(function (x) {
       const def = x.def, sd = x.sectorDef, it = x.item, ad = x.activeDeal;
+      const ads = x.activeDeals || (ad ? [ad] : []);
       const rel = it.relation, will = it.willing;
-      let card = '<article class="ent-card ' + (ad ? 'is-active' : '') + '" style="--ec:' + sd.color + ';--ec-soft:' + sd.soft + '">';
-      card += '<div class="ent-head"><span class="ent-glyph">' + esc(def.glyph) + '</span><div class="ent-title"><h4>' + esc(def.name) + ' <em>' + esc(def.scaleLabel) + '</em></h4><span class="ent-meta"><i class="ent-sector-tag">' + esc(sd.name) + '</i> ' + esc(def.hq) + ' · ' + esc(def.tag) + '</span></div>' + (ad ? '<span class="ent-active-tag">合作中 · 剩 ' + ad.remaining + ' 阶段</span>' : '') + '</div>';
+      let card = '<article class="ent-card ' + (ads.length ? 'is-active' : '') + '" style="--ec:' + sd.color + ';--ec-soft:' + sd.soft + '">';
+      card += '<div class="ent-head"><span class="ent-glyph">' + esc(def.glyph) + '</span><div class="ent-title"><h4>' + esc(def.name) + ' <em>' + esc(def.scaleLabel) + '</em></h4><span class="ent-meta"><i class="ent-sector-tag">' + esc(sd.name) + '</i> ' + esc(def.hq) + ' · ' + esc(def.tag) + '</span></div>' + (ads.length ? '<span class="ent-active-tag">合作中 · ' + ads.length + ' 份</span>' : '') + '</div>';
       card += '<p class="ent-desc">' + esc(def.desc) + '</p>';
       card += '<div class="ent-meters"><div><div class="ent-meter-top"><span>关系</span><b>' + Math.round(rel) + '</b></div><div class="bar mini ' + U.barTone(rel) + '"><i style="width:' + clampPct(rel) + '%"></i></div></div><div><div class="ent-meter-top"><span>投资意愿</span><b>' + Math.round(will) + '</b></div><div class="bar mini ' + U.barTone(will) + '"><i style="width:' + clampPct(will) + '%"></i></div></div></div>';
       card += '<div class="ent-demand"><span>企业诉求</span><p>' + esc(def.demand) + '</p></div>';
       if (x.nonInterfere) card += '<div class="ent-politics soe"><span>政治属性</span><b>国企/央企 · 不干预足协权力</b><em>投资审慎、体量有限；没有成绩时同样会转向其他派系</em></div>';
       else card += '<div class="ent-politics"><span>政治属性</span><b>扶持「' + esc((x.politics && x.politics.label) || '') + '」</b><em>影响力 ' + Math.round(it.influence || 0) + ' · 已安插高管 ' + (it.insiders || 0) + ' 人 · 忠诚 ' + Math.round(it.loyalty || 0) + '</em></div>';
-      if (ad) {
-        const pct = clampPct((ad.stages - ad.remaining) / Math.max(1, ad.stages) * 100);
-        card += '<div class="ent-deal-active" style="--dtc:' + (dealColor[ad.kind] || sd.color) + '"><div class="ent-active-top"><strong>' + esc(ad.kindName) + '</strong><span>合同总额 ' + num(ad.total, 1) + ' 亿 · 每阶段 +' + num(ad.perStage, 1) + ' 亿</span></div><div class="bar mini"><i style="width:' + pct + '%"></i></div><div class="ent-active-foot"><span>已履约 ' + (ad.stages - ad.remaining) + ' / ' + ad.stages + ' 阶段</span><span>剩余 ' + ad.remaining + ' 阶段</span></div></div>';
-        card += '<div class="ent-deal-locknote">' + icon('info', 12) + ' 协议到期后可续约或改选其他合作方式；期间该企业不能再签新协议。</div>';
-      } else {
-        card += '<div class="ent-deals">' + x.deals.map(function (d) {
-          const dt = d.type, p = d.preview;
-          if (d.ok) {
-            return '<div class="ent-deal is-ok" style="--dtc:' + dt.color + '"><div class="ent-deal-main"><strong>' + esc(dt.name) + '</strong><span>总额 <b>' + num(p.total, 1) + '</b> 亿 · 首期 <b>' + num(p.signing, 1) + '</b> 亿 · 每阶段 <b>+' + num(p.perStage, 1) + '</b> 亿</span></div><button type="button" class="btn btn-sm btn-dark" data-action="enterprise-deal" data-ent="' + def.id + '" data-kind="' + dt.id + '">洽谈签约 ' + icon('arrowRight', 12) + '</button></div>';
-          }
-          return '<div class="ent-deal is-locked" style="--dtc:' + dt.color + '"><div class="ent-deal-main"><strong>' + esc(dt.name) + ' <em>未达条件</em></strong><span>' + esc(d.reason || '暂不可签约') + '</span></div><button type="button" class="btn btn-sm btn-disabled" disabled>暂不可用</button></div>';
+      if (ads.length) {
+        card += '<div class="ent-active-list">' + ads.map(function (a) {
+          const pct = clampPct((a.stages - a.remaining) / Math.max(1, a.stages) * 100);
+          return '<div class="ent-deal-active" style="--dtc:' + (dealColor[a.kind] || sd.color) + '"><div class="ent-active-top"><strong>' + esc(a.kindName) + (a.exclusive ? ' <em class="ent-exclusive-tag">独家</em>' : '') + '</strong><span>合同总额 ' + num(a.total, 1) + ' 亿 · 每阶段 +' + num(a.perStage, 1) + ' 亿</span></div><div class="bar mini"><i style="width:' + pct + '%"></i></div><div class="ent-active-foot"><span>已履约 ' + (a.stages - a.remaining) + ' / ' + a.stages + ' 阶段</span><span>剩余 ' + a.remaining + ' 阶段</span></div></div>';
         }).join('') + '</div>';
       }
+      card += '<div class="ent-deals">' + x.deals.map(function (d) {
+        const dt = d.type, p = d.preview;
+        const activeSame = ads.filter(function (a) { return a.kind === dt.id; })[0];
+        if (activeSame) {
+          return '<div class="ent-deal is-active-deal" style="--dtc:' + dt.color + '"><div class="ent-deal-main"><strong>' + esc(dt.name) + (dt.exclusive ? ' <em class="ent-exclusive-tag">独家</em>' : '') + '</strong><span>执行中 · 剩余 ' + activeSame.remaining + ' / ' + activeSame.stages + ' 阶段</span></div><button type="button" class="btn btn-sm btn-disabled" disabled>履约中</button></div>';
+        }
+        if (d.ok) {
+          return '<div class="ent-deal is-ok" style="--dtc:' + dt.color + '"><div class="ent-deal-main"><strong>' + esc(dt.name) + (dt.exclusive ? ' <em class="ent-exclusive-tag">独家权益</em>' : '') + '</strong><span>总额 <b>' + num(p.total, 1) + '</b> 亿 · 首期 <b>' + num(p.signing, 1) + '</b> 亿 · 每阶段 <b>+' + num(p.perStage, 1) + '</b> 亿</span></div><button type="button" class="btn btn-sm btn-dark" data-action="enterprise-deal" data-ent="' + def.id + '" data-kind="' + dt.id + '">洽谈签约 ' + icon('arrowRight', 12) + '</button></div>';
+        }
+        return '<div class="ent-deal is-locked" style="--dtc:' + dt.color + '"><div class="ent-deal-main"><strong>' + esc(dt.name) + (dt.exclusive ? ' <em class="ent-exclusive-tag">独家</em>' : '') + ' <em>未达条件</em></strong><span>' + esc(d.reason || '暂不可签约') + '</span></div><button type="button" class="btn btn-sm btn-disabled" disabled>暂不可用</button></div>';
+      }).join('') + '</div>';
+      card += '<div class="ent-deal-locknote">' + icon('info', 12) + ' 同一企业可同时推进不同方向的合作；不同企业也可就同一非独家方向分别签约，仅「冠名与赞助」为独家权益（同时间仅限 1 家）。</div>';
       card += '</article>';
       return card;
     }).join('') + '</div>';

@@ -2656,8 +2656,8 @@
     const ad = (s.flags && s.flags.actionsDone) || {};
     const roadshow = Math.min(3, ad.investor_roadshow || 0);
     const service = Math.min(3, ad.enterprise_service || 0);
-    const active = !!(s.enterprises && Array.isArray(s.enterprises.deals) && s.enterprises.deals.some(function (d) { return d.entId === def.id; }));
-    let v = def.willingBase + fit * 0.55 + (relation - def.relation) * 0.22 + pol * 3 + roadshow * 1.5 + service * 1.2 - (active ? 8 : 0);
+    const activeCount = (s.enterprises && Array.isArray(s.enterprises.deals)) ? s.enterprises.deals.filter(function (d) { return d.entId === def.id; }).length : 0;
+    let v = def.willingBase + fit * 0.55 + (relation - def.relation) * 0.22 + pol * 3 + roadshow * 1.5 + service * 1.2 - Math.min(4, activeCount * 1.2);
     if (def.sector === 'foreign' && (s.metrics.integrity < 40 || s.risk > 65)) v -= 12;
     // 企业不为“爱”投资：没有成绩，投资意愿同步降温；成绩好则加码
     const perf = getTeamPerformance(s);
@@ -2755,8 +2755,11 @@
     const dep = getActiveDepartment(s);
     if (dep && dep.id !== 'economy') reasons.push('你现在的职务是「' + dep.role + '」，产业招商与企业投资由产业与足球城办公室分管');
     if (s.events.pending && s.events.pending.length) reasons.push('请先处理待办事件');
-    const active = es.deals.filter(function (d) { return d.entId === entId; })[0];
-    if (active) reasons.push('该企业已有在执行中的合作协议（' + (ENTERPRISE_DEAL_MAP[active.kind] ? ENTERPRISE_DEAL_MAP[active.kind].short : active.kind) + '，剩余 ' + active.remaining + ' 阶段）');
+    const activeDeals = es.deals.filter(function (d) { return d.entId === entId; });
+    const activeSameKind = activeDeals.filter(function (d) { return d.kind === kind; })[0];
+    if (activeSameKind) reasons.push('该企业已有在执行中的「' + (ENTERPRISE_DEAL_MAP[activeSameKind.kind] ? ENTERPRISE_DEAL_MAP[activeSameKind.kind].name : activeSameKind.kind) + '」协议（剩余 ' + activeSameKind.remaining + ' 阶段），同方向到期后可再签');
+    const exclusiveDeal = dt.exclusive ? es.deals.filter(function (d) { return d.kind === kind && d.entId !== entId; })[0] : null;
+    if (exclusiveDeal) reasons.push('「' + dt.name + '」为独家权益，已由' + exclusiveDeal.entName + '签约（剩余 ' + exclusiveDeal.remaining + ' 阶段）');
     const detail = getDetailState(s, 'enterprise', 'enterprise_deal', { ap: 1, maxPerTurn: 99 });
     if (!detail.ok) reasons.push(detail.reason);
     if (item.willing < dt.reqWilling) reasons.push('企业投资意愿不足（需 ' + dt.reqWilling + '，当前 ' + Math.round(item.willing) + '）');
@@ -2764,7 +2767,8 @@
     if (kind === 'overseas' && !(policyLevel(s, 'study_abroad') >= 1 || policyLevel(s, 'foreign_stars') >= 1 || policyLevel(s, 'enterprise_invest') >= 2)) reasons.push('需先实施「留洋与海外青训」或「外援与球星战略」，或「体育产业招商与企业投资」达到 Lv.2');
     const preview = buildEnterpriseDealPreview(s, def, dt, item);
     return {
-      ok: reasons.length === 0, reason: reasons.join('；'), preview: preview, willing: round1(item.willing), relation: round1(item.relation), activeDeal: active || null,
+      ok: reasons.length === 0, reason: reasons.join('；'), preview: preview, willing: round1(item.willing), relation: round1(item.relation),
+      activeDeal: activeSameKind || activeDeals[0] || null, activeDeals: activeDeals, exclusive: !!dt.exclusive, exclusiveDeal: exclusiveDeal || null,
       apCost: detail.apCost, first: detail.first, catUsed: detail.catUsed, catCap: detail.catCap, categoryName: detail.categoryName
     };
   }
@@ -2788,7 +2792,7 @@
     const deal = {
       id: 'ed' + s.turn + '_' + entId + '_' + kind + '_' + (es.stats.totalDeals + 1),
       entId: entId, entName: def.name, sector: def.sector, sectorName: sectorDef.name,
-      kind: kind, kindName: dt.name, startTurn: s.turn, stages: dt.stages, remaining: dt.stages,
+      kind: kind, kindName: dt.name, exclusive: !!dt.exclusive, startTurn: s.turn, stages: dt.stages, remaining: dt.stages,
       total: pv.total, signing: pv.signing, perStage: pv.perStage, ongoing: pv.ongoing, signedTurn: s.turn
     };
     es.deals.push(deal);
@@ -2799,9 +2803,9 @@
     item.lastTurn = s.turn; item.lastKind = kind;
     item.relation = clamp(round1(item.relation + (def.sector === 'soe' ? 4 : 5)), 0, 100);
     item.willing = clamp(round1(item.willing - 4), 8, 96);
-    es.history.unshift({ turn: s.turn, entId: entId, entName: def.name, sector: def.sector, sectorName: sectorDef.name, kind: kind, kindName: dt.name, total: pv.total, signing: pv.signing, perStage: pv.perStage, text: def.name + '与足协签署「' + dt.name + '」协议，合作总额 ' + pv.total + ' 亿元', tone: 'pos', type: 'sign' });
+    es.history.unshift({ turn: s.turn, entId: entId, entName: def.name, sector: def.sector, sectorName: sectorDef.name, kind: kind, kindName: dt.name, total: pv.total, signing: pv.signing, perStage: pv.perStage, text: def.name + '与足协签署「' + dt.name + '」' + (dt.exclusive ? '（独家权益）' : '') + '协议，合作总额 ' + pv.total + ' 亿元', tone: 'pos', type: 'sign' });
     if (es.history.length > 30) es.history.length = 30;
-    addNews(s, { source: (kind === 'youth' || kind === 'overseas') ? 'official' : 'pro', title: def.name + '签约「' + dt.name + '」：合作总额 ' + pv.total + ' 亿元', summary: def.name + '（' + sectorDef.name + ' · ' + def.scaleLabel + '）与足协达成合作，首期到账 ' + pv.signing + ' 亿元，合同期 ' + dt.stages + ' 个阶段，每阶段计入足协收入 ' + pv.perStage + ' 亿元。企业关注：' + def.demand + '。', tone: 'pos', tag: '企业投资' });
+    addNews(s, { source: (kind === 'youth' || kind === 'overseas') ? 'official' : 'pro', title: def.name + '签约「' + dt.name + '」' + (dt.exclusive ? '（独家权益）' : '') + '：合作总额 ' + pv.total + ' 亿元', summary: def.name + '（' + sectorDef.name + ' · ' + def.scaleLabel + '）与足协达成合作，首期到账 ' + pv.signing + ' 亿元，合同期 ' + dt.stages + ' 个阶段，每阶段计入足协收入 ' + pv.perStage + ' 亿元。企业关注：' + def.demand + '。' + (dt.exclusive ? ' 该合作属于独家权益，合同期内其他企业不能再签约同类冠名赞助。' : ' 该方向为非独家合作，其他企业仍可分别洽谈。'), tone: 'pos', tag: '企业投资' });
     const backlash = triggerFactionBacklash(s, '「' + def.name + ' · ' + dt.name + '」签约', pv.immediate || {}, { enterprise: def.id });
     const posts = generateInfluencerPosts(s, { kind: 'enterprise', entName: def.name, dealName: dt.name, sectorName: sectorDef.name });
     if (pv.soeLimited) {
@@ -2811,7 +2815,7 @@
     const newAch = checkAchievements(s);
     return {
       ok: true, deal: deal, tokens: tokens, newAchievements: newAch, backlash: backlash, posts: posts, apCost: done.apCost, combo: done.apCost === 0,
-      message: def.name + '签约「' + dt.name + '」：合作总额 ' + pv.total + ' 亿元，首期到账 ' + pv.signing + ' 亿元，每阶段收入 +' + pv.perStage + ' 亿元（共 ' + dt.stages + ' 阶段）' + (pv.soeLimited ? ' · 国企/央企投资审慎、体量有限，不涉及控制权安排' : '') + (done.apCost === 0 ? ' · 本板块顺势洽谈，不额外扣行动点' : ' · 行动点 -1')
+      message: def.name + '签约「' + dt.name + '」' + (dt.exclusive ? '（独家权益）' : '') + '：合作总额 ' + pv.total + ' 亿元，首期到账 ' + pv.signing + ' 亿元，每阶段收入 +' + pv.perStage + ' 亿元（共 ' + dt.stages + ' 阶段）' + (dt.exclusive ? ' · 该方向同时间仅限 1 家企业签约' : ' · 该方向可与多家企业同时合作') + (pv.soeLimited ? ' · 国企/央企投资审慎、体量有限，不涉及控制权安排' : '') + (done.apCost === 0 ? ' · 本板块顺势洽谈，不额外扣行动点' : ' · 行动点 -1')
     };
   }
   function getEnterpriseIncomeDetail(s) {
@@ -3010,13 +3014,14 @@
     const list = ENTERPRISES.map(function (def) {
       const item = es.items[def.id];
       const sectorDef = ENTERPRISE_SECTORS[def.sector] || { name: def.sector, color: '#666', soft: '#EEE', glyph: '企', desc: '', trait: '', risk: '' };
-      const activeDeal = es.deals.filter(function (d) { return d.entId === def.id; })[0] || null;
+      const activeDeals = es.deals.filter(function (d) { return d.entId === def.id; });
+      const activeDeal = activeDeals[0] || null;
       const deals = ENTERPRISE_DEAL_TYPES.map(function (dt) {
         const st = getEnterpriseDealState(s, def.id, dt.id);
-        return { type: dt, ok: st.ok, reason: st.reason, preview: st.preview };
+        return { type: dt, ok: st.ok, reason: st.reason, preview: st.preview, exclusive: !!dt.exclusive, activeDeal: st.activeDeal, exclusiveDeal: st.exclusiveDeal };
       });
       return {
-        def: def, sectorDef: sectorDef, item: item, activeDeal: activeDeal, deals: deals,
+        def: def, sectorDef: sectorDef, item: item, activeDeal: activeDeal, activeDeals: activeDeals, deals: deals,
         politics: getSectorPolitics(def), nonInterfere: def.sector === 'soe'
       };
     });
@@ -3026,8 +3031,8 @@
       const sd = sectorMap[def.sector]; if (!sd) return;
       const it = es.items[def.id];
       sd.count += 1; sd.relationSum += it.relation; sd.willingSum += it.willing; sd.invested += it.totalInvested || 0;
-      if (es.deals.some(function (d) { return d.entId === def.id; })) sd.active += 1;
     });
+    es.deals.forEach(function (d) { const sd = sectorMap[d.sector]; if (sd) sd.active += 1; });
     const sectors = Object.keys(sectorMap).map(function (k) {
       const x = sectorMap[k];
       return { id: x.id, def: x.def, count: x.count, active: x.active, invested: round1(x.invested), avgRelation: x.count ? round1(x.relationSum / x.count) : 0, avgWilling: x.count ? round1(x.willingSum / x.count) : 0 };
@@ -7289,6 +7294,12 @@
     if ((s.risk >= 55 || (s.flags && s.flags.investigationDue)) && !acts.length) {
       out.push({ title: '监督与制度是对权力的保护', text: '任内廉政风险一度偏高。纪检、审计、财务公开与举报人保护不是束缚，而是让改革者走得稳、走得远的护栏；把权力关进制度笼子，也是对干部本人最大的保护。' });
     }
+    const badAlumni = (s.retiredPlayers || []).filter(function (p) {
+      return p.career && ['fixing_organizer', 'corrupt_broker', 'laundering_host', 'vice_party_organizer', 'doping_supplier'].indexOf(p.career.path) >= 0 && !p.career.banned;
+    });
+    if (badAlumni.length) {
+      out.push({ title: '退役不是违法的挡箭牌', text: '任内仍有 ' + badAlumni.length + ' 名退役名宿涉入假球赌球、政商掮客、娱乐圈洗钱、色情派对或违禁药物等违法活动。球员时代的荣誉不能抵消后来的违法；赌球、洗钱、色情派对与毒品不仅毁掉个人，也在带坏下一代球员——足球人更应守住法律与道德底线。' });
+    }
     if (s.metrics && (s.metrics.integrity < 42 || s.metrics.leagueHealth < 42)) {
       out.push({ title: '足球没有捷径', text: '青训、联赛与国家队是一棵树的根、干与果。金元足球、行政命令与豪赌大赛都曾带来短暂热闹，却留下更长的账单。尊重规律、耐心把基础做好，才是足球改革唯一可靠的路。' });
     }
@@ -8301,8 +8312,14 @@
     const c = { path: path, name: def.name, glyph: def.glyph, color: def.color, soft: def.soft, tone: def.tone, desc: def.desc, impact: def.impact, org: '', role: def.name, entityId: null, followers: 0, banned: false, assignedTurn: s.turn, year: 2026 + Math.floor(s.turn / 2), note: '' };
     if (path === 'fa_official') {
       const roles = ['技术部官员', '青训部专员', '国家队管理部官员', '纪律委员会成员', '会员协会联络官'];
-      c.org = '中国足协'; c.role = roles[(hashStr(String(rec.id || rec.name)) + Math.floor(ovr)) % roles.length];
-      c.note = '进入' + c.org + '担任' + c.role + '，把球员时代的经验带入管理。';
+      const program = !!(s.alumni && s.alumni.program);
+      const faFactions = ['bureau', 'edu', 'local', 'media', 'players', 'grassroots'];
+      const alignedPlayer = (disc >= 58 || program) && ((hashStr(String(rec.id || rec.name) + 'faction') % 100) < (program ? 78 : 58));
+      const fid = alignedPlayer ? 'chairman' : faFactions[hashStr(String(rec.name) + 'faction2') % faFactions.length];
+      c.factionId = fid;
+      c.factionName = fid === 'chairman' ? '主席派（玩家阵营）' : ((D.FACTIONS && D.FACTIONS[fid]) ? D.FACTIONS[fid].name : fid);
+      c.org = '中国足协'; c.role = roles[(hashStr(String(rec.id || rec.name)) + Math.floor(ovr)) % roles.length] + ' · ' + c.factionName;
+      c.note = '进入' + c.org + '担任' + c.role + '，把球员时代的经验带入管理' + (fid === 'chairman' ? '；他公开站在主席改革派一边，成为你在足协内部的坚定支持者。' : '；他在足协内部归属于「' + c.factionName + '」，有自己的立场与人脉。');
     } else if (path === 'head_coach') {
       c.org = '主教练市场（青训梯队 / 国字号）'; c.role = '主教练'; c.note = '进入青训与国字号教练市场，主打「' + styleName(rec.style || 'possession') + '」，等待任命。';
     } else if (path === 'youth_coach') {
@@ -8328,6 +8345,25 @@
       const ag = alumniChooseAgency(s, p, rec);
       if (ag) { c.entityId = ag.id; c.org = ag.name; c.role = '经纪人公司代表'; c.note = '加入' + ag.name + '，担任球员/教练代理或公司管理职务。'; }
       else { c.org = '经纪公司'; c.role = '经纪人公司代表'; }
+    } else if (path === 'fixing_organizer') {
+      c.org = '地下赌球盘口与假球链条'; c.role = '假球赌球组织者';
+      c.note = '充当境外博彩庄家与地下掮客的中间人，用饭局、赞助与“顾问费”拉拢球员和裁判操纵比赛。';
+    } else if (path === 'corrupt_broker') {
+      c.org = '政商掮客网络'; c.role = '腐败掮客';
+      c.note = '以“顾问费”“中介费”名义撮合企业围猎足协与地方官员，干预审批、赞助与人事安排。';
+    } else if (path === 'laundering_host') {
+      const ents = (D.VICE_SOURCES && D.VICE_SOURCES.entertainment && D.VICE_SOURCES.entertainment.entities) || [];
+      const ent = ents[hashStr(rec.name + 'launder') % Math.max(1, ents.length)] || { id: 'ent', name: '某影视传媒公司' };
+      c.entityId = ent.id; c.org = ent.name + '（影视 / 娱乐资本）'; c.role = '娱乐圈洗钱操盘手';
+      c.note = '借影视投资、综艺制作与直播公司走账，为灰色资金与地下钱庄提供洗钱通道。';
+    } else if (path === 'vice_party_organizer') {
+      const ents = (D.VICE_SOURCES && D.VICE_SOURCES.nightlife && D.VICE_SOURCES.nightlife.entities) || [];
+      const ent = ents[hashStr(rec.name + 'party') % Math.max(1, ents.length)] || { id: 'night', name: '某夜店品牌' };
+      c.entityId = ent.id; c.org = ent.name + '（夜店 / 派对品牌）'; c.role = '色情派对组织者';
+      c.note = '以“高端派对”“商务局”名义组织网红陪侍与色情派对，把年轻球员拖进夜生活泥潭。';
+    } else if (path === 'doping_supplier') {
+      c.org = '地下药贩与违禁药物渠道'; c.role = '违禁药物供应者';
+      c.note = '向球员与教练兜售兴奋剂、违禁药物甚至毒品，用“恢复快、查不出”的话术带坏球员。';
     }
     return c;
   }
@@ -8409,6 +8445,28 @@
       }
       if (ag && (ag.shady || (p.discipline != null && p.discipline < 52))) applyRawEffects(s, { integrity: -0.3, mediaSelf: -0.25, commercial: 0.25 });
       else applyRawEffects(s, { commercial: 0.2, players: 0.35, integrity: 0.1 });
+    } else if (path === 'fa_official') {
+      if (c.factionId === 'chairman') {
+        s.political = clamp(round1((s.political || 0) + 0.4), 0, 100);
+        applyRawEffects(s, { players: 0.35, fanTrust: 0.15 });
+      } else if (c.factionId && s.factions && typeof s.factions[c.factionId] === 'number') {
+        s.factions[c.factionId] = clamp(round1(s.factions[c.factionId] + 0.6), 0, 100);
+      }
+    } else if (path === 'fixing_organizer') {
+      applyRawEffects(s, { integrity: -0.8, leagueHealth: -0.7, fanTrust: -0.45, mediaSelf: -0.3, players: -0.2 });
+      if (!s.flags) s.flags = {};
+      s.flags.alumniBettingRing = true;
+    } else if (path === 'corrupt_broker') {
+      applyRawEffects(s, { integrity: -0.65, mediaSelf: -0.25, capital: 0.15 });
+      s.risk = clamp(round1((s.risk || 0) + 1.5), 0, 100);
+    } else if (path === 'laundering_host') {
+      applyRawEffects(s, { commercial: 0.35, integrity: -0.7, mediaSelf: -0.45, fanTrust: -0.3 });
+    } else if (path === 'vice_party_organizer') {
+      applyRawEffects(s, { integrity: -0.65, players: -0.45, fanTrust: -0.5, mediaSelf: -0.35 });
+    } else if (path === 'doping_supplier') {
+      applyRawEffects(s, { integrity: -0.75, players: -0.5, fanTrust: -0.45, mediaOfficial: -0.2 });
+      if (!s.flags) s.flags = {};
+      s.flags.alumniDopingRing = true;
     }
   }
   function assignRetiredCareer(s, p, rec, opts) {
@@ -8424,6 +8482,12 @@
     if (p.agentId) agent = AGENCY_MAP[p.agentId] || null;
     const law = s.law ? ensureLawState(s) : null;
     const anti = policyLevel(s, 'anti_corruption');
+    const adState = s.antidoping || {};
+    const progMul = program ? 0.2 : 1;
+    const lawMul = (law && law.compliance && law.compliance.score >= 55) ? 0.4 : 1;
+    const antiMul = anti >= 2 ? 0.45 : 1;
+    const adMul = adState.program ? 0.45 : 1;
+    const discFactor = disc < 50 ? 1.7 : disc < 58 ? 1 : 0.25;
     const w = {
       fa_official: 6 + (disc >= 62 ? 7 : 0) + (ovr >= 68 ? 6 : 0) + (fame >= 45 ? 4 : 0) + (p.status === '留洋' ? 3 : 0) + (program ? 5 : 0),
       head_coach: 8 + (ovr >= 70 ? 7 : 0) + (disc >= 58 ? 5 : 0) + (age <= 38 ? 4 : 0) + (program ? 3 : 0),
@@ -8432,7 +8496,12 @@
       mcn_ambassador: 2 + (fame >= 35 ? 5 : 0) + (disc < 55 ? 8 : 0) + (program ? -0.6 : 2),
       gambling_ambassador: Math.max(0.8, 1 + (disc < 50 ? 10 : disc < 60 ? 4 : 0) + (fame >= 35 ? 3 : 0) - (law && law.compliance.score >= 55 ? 3 : 0) - anti * 1.5 - (program ? 3 : 0)),
       enterprise_rep: 7 + (fame >= 35 ? 5 : 0) + (disc >= 55 ? 4 : 0) + (agent ? 2 : 0) + (s.metrics && s.metrics.commercial >= 50 ? 3 : 0),
-      agency_rep: 8 + (p.agentId ? 6 : 0) + (disc < 55 ? 4 : 0) + (fame >= 30 ? 3 : 0) + (agent && agent.shady && disc < 55 ? 4 : 0) + (program ? -0.5 : 0)
+      agency_rep: 8 + (p.agentId ? 6 : 0) + (disc < 55 ? 4 : 0) + (fame >= 30 ? 3 : 0) + (agent && agent.shady && disc < 55 ? 4 : 0) + (program ? -0.5 : 0),
+      fixing_organizer: Math.max(0.2, 3.6 * discFactor * progMul * lawMul * antiMul + (fame >= 35 ? 0.8 : 0) + (agent && agent.shady ? 1.2 : 0)),
+      corrupt_broker: Math.max(0.2, 2.8 * discFactor * progMul * lawMul * (anti >= 1 ? 0.6 : 1) + (fame >= 40 ? 0.5 : 0)),
+      laundering_host: Math.max(0.2, 2.6 * discFactor * progMul * lawMul + (agent && (agent.entertainment || agent.shady) ? 1.3 : 0) + (fame >= 35 ? 0.6 : 0)),
+      vice_party_organizer: Math.max(0.2, 2.9 * discFactor * progMul * lawMul + (fame >= 32 ? 0.8 : 0)),
+      doping_supplier: Math.max(0.2, 2.4 * (disc < 48 ? 1.8 : disc < 58 ? 0.9 : 0.2) * progMul * adMul * (adState.education ? 0.6 : 1) + (agent && agent.shady ? 0.8 : 0))
     };
     if (rec.reason === 'injury') { w.youth_coach += 3; w.fa_official += 2; w.head_coach = Math.max(2, w.head_coach - 2); }
     if (program) { w.gambling_ambassador *= 0.3; w.mcn_ambassador *= 0.65; }
@@ -8444,13 +8513,20 @@
     const orgTxt = career.org ? '（' + career.org + '）' : '';
     const toneNews = career.tone === 'neg' ? 'neg' : career.tone === 'warn' ? 'neu' : 'pos';
     let title = '退役名宿' + rec.name + '转型' + career.name + orgTxt;
+    const illegalPath = ['fixing_organizer', 'corrupt_broker', 'laundering_host', 'vice_party_organizer', 'doping_supplier'].indexOf(path) >= 0;
     if (path === 'gambling_ambassador') title = '退役名宿' + rec.name + '代言境外博彩平台，引发舆论批评';
     else if (path === 'mcn_ambassador') title = '退役名宿' + rec.name + '签约 MCN，转型直播带货与商业代言';
     else if (path === 'fa_official') title = '退役名宿' + rec.name + '进入中国足协，担任' + career.role;
     else if (path === 'head_coach' || path === 'youth_coach') title = '退役名宿' + rec.name + '转型' + career.name + '，进入教练市场';
     else if (path === 'enterprise_rep') title = '退役名宿' + rec.name + '加盟' + (career.org || '企业') + '，担任企业代表';
     else if (path === 'agency_rep') title = '退役名宿' + rec.name + '加入' + (career.org || '经纪公司') + '，转型经纪人';
-    addNews(s, { source: path === 'gambling_ambassador' ? 'pro' : 'official', title: title, summary: career.note + (path === 'gambling_ambassador' ? ' 博彩代言不仅损害球员个人形象，也与中国足球反赌扫黑的底线背道而驰，若合规收紧还可能被调查、叫停代言并追责。' : ''), tone: toneNews, tag: '退役' });
+    else if (path === 'fixing_organizer') title = '退役名宿' + rec.name + '被曝沦为赌球庄家：拉拢球员裁判操纵比赛';
+    else if (path === 'corrupt_broker') title = '退役名宿' + rec.name + '充当政商掮客：替企业围猎足协官员';
+    else if (path === 'laundering_host') title = '退役名宿' + rec.name + '涉足娱乐圈洗钱：借影视与直播公司走账';
+    else if (path === 'vice_party_organizer') title = '退役名宿' + rec.name + '组织网红陪侍派对：带坏年轻球员';
+    else if (path === 'doping_supplier') title = '退役名宿' + rec.name + '向球员兜售违禁药物：反兴奋剂红线被踩破';
+    const illegalSummary = ' 这些行为已触碰法律与足球底线：赌球假球、洗钱、色情派对与违禁药物/毒品不仅毁掉个人，更在带坏下一代球员；专案收网后将被依法追责、终身禁足。';
+    addNews(s, { source: illegalPath ? 'pro' : (path === 'gambling_ambassador' ? 'pro' : 'official'), title: title, summary: career.note + (path === 'gambling_ambassador' ? ' 博彩代言不仅损害球员个人形象，也与中国足球反赌扫黑的底线背道而驰，若合规收紧还可能被调查、叫停代言并追责。' : '') + (illegalPath ? illegalSummary : ''), tone: toneNews, tag: '退役' });
     return career;
   }
   function convertAlumniCareer(s, rec, newPath) {
@@ -8471,6 +8547,7 @@
     Object.keys(D.RETIRE_CAREERS || {}).forEach(function (k) { counts[k] = 0; });
     const warnings = [];
     let gamblingN = 0, mcnN = 0, enterpriseN = 0, agencyGood = 0, agencyBad = 0, officialsN = 0, conversions = 0;
+    let fixingN = 0, brokerN = 0, launderN = 0, partyN = 0, dopingN = 0, playerFactionN = 0, otherFactionN = 0, crackedN = 0;
     s.retiredPlayers.forEach(function (rec) {
       const c = rec.career; if (!c) return;
       counts[c.path] = (counts[c.path] || 0) + 1;
@@ -8478,10 +8555,40 @@
       if (c.path === 'mcn_ambassador') mcnN++;
       if (c.path === 'enterprise_rep') enterpriseN++;
       if (c.path === 'agency_rep') { const ag = c.entityId ? AGENCIES.filter(function (a) { return a.id === c.entityId; })[0] : null; if (ag && ag.shady) agencyBad++; else agencyGood++; }
-      if (c.path === 'fa_official') officialsN++;
+      if (c.path === 'fa_official') {
+        officialsN++;
+        if (!c.banned) { if (c.factionId === 'chairman') playerFactionN++; else otherFactionN++; }
+      }
+      if (c.path === 'fixing_organizer' && !c.banned) fixingN++;
+      if (c.path === 'corrupt_broker' && !c.banned) brokerN++;
+      if (c.path === 'laundering_host' && !c.banned) launderN++;
+      if (c.path === 'vice_party_organizer' && !c.banned) partyN++;
+      if (c.path === 'doping_supplier' && !c.banned) dopingN++;
     });
+    const firstBadName = function (paths) {
+      const rec = s.retiredPlayers.filter(function (x) { return x.career && paths.indexOf(x.career.path) >= 0 && !x.career.banned; })[0];
+      return rec ? rec.name : '某退役名宿';
+    };
+    const banBad = function (paths, reason) {
+      let n = 0;
+      s.retiredPlayers.forEach(function (rec) {
+        if (rec.career && paths.indexOf(rec.career.path) >= 0 && !rec.career.banned) {
+          rec.career.banned = true; rec.career.bannedTurn = s.turn; rec.career.bannedReason = reason; n++;
+        }
+      });
+      return n;
+    };
     if (yearEnd) {
       if (officialsN > 0) applyRawEffects(s, { integrity: round2(Math.min(0.35, officialsN * 0.04)), youthQuality: round2(Math.min(0.25, officialsN * 0.03)), coachQuality: round2(Math.min(0.2, officialsN * 0.025)) });
+      if (playerFactionN > 0) s.political = clamp(round1((s.political || 0) + Math.min(0.4, 0.12 * playerFactionN)), 0, 100);
+      if (otherFactionN > 0) {
+        s.retiredPlayers.forEach(function (rec) {
+          const c = rec.career;
+          if (c && c.path === 'fa_official' && !c.banned && c.factionId && c.factionId !== 'chairman' && s.factions && typeof s.factions[c.factionId] === 'number') {
+            s.factions[c.factionId] = clamp(round1(s.factions[c.factionId] + 0.25), 0, 100);
+          }
+        });
+      }
       if (enterpriseN > 0) {
         s.retiredPlayers.forEach(function (rec) { const c = rec.career; if (!c || c.path !== 'enterprise_rep' || !c.entityId) return; const it = s.enterprises && s.enterprises.items ? s.enterprises.items[c.entityId] : null; if (it) { it.relation = clamp(round1((it.relation || 50) + 0.5), 0, 100); it.willing = clamp(round1((it.willing || 50) + 0.4), 8, 96); } });
       }
@@ -8506,9 +8613,77 @@
         }
       }
       if (gamblingN > 0 && !chance(s, 0.5)) addNews(s, { source: 'self', title: '退役名宿代言博彩平台引争议：球迷呼吁“别把下一代理进赌局”', summary: '多名退役球员出现在境外博彩平台广告中，球迷与媒体批评其“把下一代球员往赌局里带”，呼吁足协加强退役球员职业引导。', tone: 'neg', tag: '退役' });
-      // 转型帮扶：把误入博彩/灰色代言的退役球员拉回正轨
+      // 违法失范路径：假球赌球、腐败掮客、娱乐圈洗钱、色情派对、违禁药物/毒品
+      const lawNow = ensureLawState(s);
+      const compliance = (lawNow.compliance && lawNow.compliance.score) || 0;
+      const adNow = s.antidoping || {};
+      const enforce = compliance >= 55 || policyLevel(s, 'anti_corruption') >= 2;
+      if (fixingN > 0) {
+        applyRawEffects(s, { integrity: round2(-Math.min(1.3, 0.45 + fixingN * 0.15)), leagueHealth: round2(-Math.min(1.2, 0.4 + fixingN * 0.15)), fanTrust: round2(-Math.min(1.0, 0.35 + fixingN * 0.12)), mediaSelf: round2(-Math.min(0.8, 0.3 + fixingN * 0.08)) });
+        if ((enforce || policyLevel(s, 'referee_reform') >= 2) && chance(s, 0.45 + Math.min(0.25, compliance / 400))) {
+          const nm = firstBadName(['fixing_organizer']); const n = banBad(['fixing_organizer'], '专案查处'); crackedN += n;
+          applyRawEffects(s, { integrity: 1.2, leagueHealth: 0.9, fanTrust: 0.8, mediaSelf: 0.6 });
+          addNews(s, { source: 'official', title: '公安专案收网：退役名宿' + nm + '等' + n + '人因组织假球赌球被采取强制措施', summary: '足协纪检配合公安对假球赌球链条收网，退役球员' + nm + '等人涉嫌操纵比赛、开设赌球盘口被采取强制措施，相关假球线索倒查多个赛季，涉事俱乐部与球员将被追加纪律处罚。', tone: 'pos', tag: '退役' });
+        } else if (chance(s, 0.65)) {
+          const nm = firstBadName(['fixing_organizer']);
+          addNews(s, { source: 'self', title: '退役名宿' + nm + '被曝与地下庄家往来：假球疑云笼罩联赛', summary: '调查报道称，退役球员' + nm + '频繁出入境外博彩平台与地下盘口，并牵线球员、裁判“配合比赛”。足协尚未表态，球迷与俱乐部要求彻查。', tone: 'neg', tag: '退役' });
+        }
+        warnings.push('退役名宿涉假球赌球：' + fixingN + ' 人仍在组织或参与操纵比赛');
+      }
+      if (brokerN > 0) {
+        applyRawEffects(s, { integrity: round2(-Math.min(1.1, 0.35 + brokerN * 0.14)), political: round2(-Math.min(0.3, brokerN * 0.06)), mediaSelf: round2(-Math.min(0.7, 0.25 + brokerN * 0.07)) });
+        if (enforce && chance(s, 0.4 + Math.min(0.25, compliance / 400))) {
+          const nm = firstBadName(['corrupt_broker']); const n = banBad(['corrupt_broker'], '专案查处'); crackedN += n;
+          applyRawEffects(s, { integrity: 1.0, political: 0.3, mediaSelf: 0.5 });
+          addNews(s, { source: 'official', title: '政商掮客案收网：退役名宿' + nm + '等' + n + '人涉嫌介绍贿赂被移送', summary: '纪检监察与公安联合通报，退役球员' + nm + '长期以“顾问费”“中介费”名义替企业牵线围猎足协官员，涉嫌介绍贿赂被移送审查起诉。', tone: 'pos', tag: '退役' });
+        } else if (chance(s, 0.55)) {
+          const nm = firstBadName(['corrupt_broker']);
+          addNews(s, { source: 'pro', title: '退役名宿' + nm + '被曝充当政商掮客：饭局牵线审批与赞助', summary: '知情人士称，退役球员' + nm + '经常组局撮合企业与足协官员，以“顾问费”名义收取中介费用，外界质疑足协审批与赞助决策被围猎。', tone: 'neg', tag: '退役' });
+        }
+        warnings.push('退役名宿充当腐败掮客：' + brokerN + ' 人撮合企业围猎与利益输送');
+      }
+      if (launderN > 0) {
+        applyRawEffects(s, { commercial: round2(Math.min(0.25, 0.08 * launderN)), integrity: round2(-Math.min(1.1, 0.4 + launderN * 0.14)), mediaSelf: round2(-Math.min(0.8, 0.3 + launderN * 0.08)), fanTrust: round2(-Math.min(0.6, 0.2 + launderN * 0.06)) });
+        if ((compliance >= 60 || policyLevel(s, 'anti_corruption') >= 2) && chance(s, 0.45 + Math.min(0.2, compliance / 500))) {
+          const nm = firstBadName(['laundering_host']); const n = banBad(['laundering_host'], '联合查处'); crackedN += n;
+          applyRawEffects(s, { integrity: 1.2, mediaSelf: 0.7, fanTrust: 0.5 });
+          addNews(s, { source: 'official', title: '税务与公安联合查处娱乐资本洗钱案：退役名宿' + nm + '等' + n + '人涉案', summary: '税务、公安与金融监管部门联合通报，某影视与直播公司通过虚假投资、刷量合同为灰色资金洗钱，退役球员' + nm + '等涉案人员被采取强制措施，相关资金被冻结追缴。', tone: 'pos', tag: '退役' });
+        } else if (chance(s, 0.55)) {
+          const nm = firstBadName(['laundering_host']);
+          addNews(s, { source: 'self', title: '退役名宿' + nm + '被曝借娱乐圈洗钱：影视与直播公司成通道', summary: '调查报道称，退役球员' + nm + '入股影视与直播公司，通过虚假投资与天价代言为灰色资金走账，部分资金流向与足协合作项目存在交集。', tone: 'neg', tag: '退役' });
+        }
+        warnings.push('退役名宿涉娱乐圈洗钱：' + launderN + ' 人借影视/直播公司走账');
+      }
+      if (partyN > 0) {
+        applyRawEffects(s, { integrity: round2(-Math.min(1.2, 0.4 + partyN * 0.15)), players: round2(-Math.min(0.8, 0.3 + partyN * 0.1)), fanTrust: round2(-Math.min(0.9, 0.35 + partyN * 0.1)), mediaSelf: round2(-Math.min(0.8, 0.3 + partyN * 0.08)) });
+        if ((compliance >= 55 || policyLevel(s, 'youth_protection') >= 1) && chance(s, 0.45 + Math.min(0.2, compliance / 500))) {
+          const nm = firstBadName(['vice_party_organizer']); const n = banBad(['vice_party_organizer'], '公安查处'); crackedN += n;
+          applyRawEffects(s, { integrity: 1.1, players: 0.7, fanTrust: 0.8, mediaSelf: 0.7 });
+          addNews(s, { source: 'official', title: '公安突击夜店：退役名宿' + nm + '等' + n + '人组织色情派对、带坏年轻球员被查处', summary: '公安对涉事会所与派对组织者采取行动，退役球员' + nm + '等因组织陪侍与色情派对被依法行政拘留并移交进一步调查，多名被带坏的年轻球员进入保护性教育程序。', tone: 'pos', tag: '退役' });
+        } else if (chance(s, 0.55)) {
+          const nm = firstBadName(['vice_party_organizer']);
+          addNews(s, { source: 'self', title: '退役名宿' + nm + '被曝组织“网红派对”：年轻球员被带进夜店', summary: '暗访报道称，退役球员' + nm + '以“商务局”名义组织网红陪侍派对，多名年轻球员被带去喝酒、玩通宵并被拍下视频，家长与青训教练愤怒不已。', tone: 'neg', tag: '退役' });
+        }
+        warnings.push('退役名宿组织色情派对：' + partyN + ' 人正在带坏年轻球员');
+      }
+      if (dopingN > 0) {
+        applyRawEffects(s, { integrity: round2(-Math.min(1.2, 0.4 + dopingN * 0.15)), players: round2(-Math.min(0.8, 0.3 + dopingN * 0.1)), fanTrust: round2(-Math.min(0.8, 0.3 + dopingN * 0.1)), mediaOfficial: round2(-Math.min(0.4, dopingN * 0.08)) });
+        if ((adNow.program || policyLevel(s, 'youth_protection') >= 1) && chance(s, 0.45 + Math.min(0.2, compliance / 500))) {
+          const nm = firstBadName(['doping_supplier']); const n = banBad(['doping_supplier'], '禁毒联合查处'); crackedN += n;
+          applyRawEffects(s, { integrity: 1.2, players: 0.7, fanTrust: 0.7, mediaSelf: 0.6 });
+          addNews(s, { source: 'official', title: '禁毒与反兴奋剂联合行动：退役名宿' + nm + '等' + n + '人向球员提供违禁药物被查', summary: '公安禁毒部门与反兴奋剂机构联合行动，查获一批兴奋剂与违禁药物，退役球员' + nm + '等涉嫌向年轻球员兜售违禁药物甚至毒品被采取强制措施，涉案球员接受检测与教育。', tone: 'pos', tag: '退役' });
+        } else if (chance(s, 0.55)) {
+          const nm = firstBadName(['doping_supplier']);
+          addNews(s, { source: 'self', title: '退役名宿' + nm + '被曝向球员提供违禁药物：反兴奋剂防线告急', summary: '多名球员向媒体透露，退役球员' + nm + '以“恢复针”“进口营养剂”名义兜售违禁药物甚至毒品，有人已出现成瘾症状。反兴奋剂机构呼吁彻查地下渠道。', tone: 'neg', tag: '退役' });
+        }
+        warnings.push('退役名宿供应违禁药物：' + dopingN + ' 人正在向球员兜售兴奋剂/毒品');
+      }
+      // 转型帮扶：把误入博彩/灰色代言甚至违法失范的退役球员拉回正轨
       if (al.program) {
-        const negs = s.retiredPlayers.filter(function (rec) { return rec.career && (rec.career.path === 'gambling_ambassador' || rec.career.path === 'mcn_ambassador') && !rec.career.banned; });
+        const negs = s.retiredPlayers.filter(function (rec) {
+          const c = rec.career; if (!c || c.banned) return false;
+          return ['gambling_ambassador', 'mcn_ambassador', 'fixing_organizer', 'corrupt_broker', 'laundering_host', 'vice_party_organizer', 'doping_supplier'].indexOf(c.path) >= 0;
+        });
         if (negs.length && chance(s, 0.45)) {
           const rec = negs[0];
           const oldLabel = rec.career.name;
@@ -8521,7 +8696,7 @@
       }
       refreshLawState(s);
     }
-    const rep = { counts: counts, gambling: gamblingN, mcn: mcnN, officials: officialsN, conversions: conversions, warnings: warnings, program: !!al.program };
+    const rep = { counts: counts, gambling: gamblingN, mcn: mcnN, officials: officialsN, playerFaction: playerFactionN, otherFaction: otherFactionN, conversions: conversions, warnings: warnings, program: !!al.program, fixing: fixingN, broker: brokerN, laundering: launderN, party: partyN, doping: dopingN, cracked: crackedN };
     al.lastReport = rep;
     return rep;
   }
@@ -9100,12 +9275,13 @@
     ensurePlayerStatus(s);
     const res = { testsThis: 0, positives: 0, newBans: [], note: '' };
     const pool = (s.players || []).concat((s.overseas && s.overseas.legion) || []).filter(function (p) { return (p.dopingBan || 0) <= 0; });
+    const dopingRing = (s.retiredPlayers || []).some(function (rec) { return rec.career && rec.career.path === 'doping_supplier' && !rec.career.banned; });
     if (ad.program) {
       ad.whereaboutsOk = true;
       const tests = randInt(s, 8, 16) + (ad.education ? 2 : 0);
       ad.tests += tests;
       res.testsThis = tests;
-      const pChance = clamp(0.07 - (ad.education ? 0.025 : 0) - (ad.passport ? 0.015 : 0) - policyLevel(s, 'anti_corruption') * 0.006 + (s.risk > 60 ? 0.02 : 0), 0.004, 0.12);
+      const pChance = clamp(0.07 - (ad.education ? 0.025 : 0) - (ad.passport ? 0.015 : 0) - policyLevel(s, 'anti_corruption') * 0.006 + (s.risk > 60 ? 0.02 : 0) + (dopingRing ? 0.035 : 0), 0.004, 0.16);
       if (pool.length && chance(s, pChance)) {
         const target = pool.slice().sort(function (a, b) { return (b.ovr || 60) - (a.ovr || 60); })[randInt(s, 0, Math.min(pool.length - 1, 8))] || pool[0];
         const stages = randInt(s, 4, 8);
@@ -9117,7 +9293,7 @@
         if (ad.banned.length > 12) ad.banned.length = 12;
         res.positives = 1; res.newBans.push({ name: target.name, stages: stages, substance: substance });
         applyRawEffects(s, { integrity: -0.4, fanTrust: -0.45, mediaSelf: -0.5, mediaOfficial: -0.3 });
-        addNews(s, { source: 'official', title: '反兴奋剂检查通报：' + target.name + '兴奋剂检测呈阳性，被禁赛 ' + stages + ' 个阶段', summary: '中国反兴奋剂中心通报，' + (target.club || '海外俱乐部') + '球员' + target.name + '在赛外检查中被查出' + substance + '阳性，依据反兴奋剂规则被禁赛 ' + stages + ' 个阶段并取消相关比赛成绩。', tone: 'neg', tag: '反兴奋剂' });
+        addNews(s, { source: 'official', title: '反兴奋剂检查通报：' + target.name + '兴奋剂检测呈阳性，被禁赛 ' + stages + ' 个阶段', summary: '中国反兴奋剂中心通报，' + (target.club || '海外俱乐部') + '球员' + target.name + '在赛外检查中被查出' + substance + '阳性，依据反兴奋剂规则被禁赛 ' + stages + ' 个阶段并取消相关比赛成绩。' + (dopingRing ? ' 调查还发现，该球员近期与退役人员经营的地下药贩渠道有接触，反兴奋剂机构与公安已顺线追查。' : ''), tone: 'neg', tag: '反兴奋剂' });
         res.note = target.name + '兴奋剂阳性，禁赛 ' + stages + ' 阶段';
       }
     } else {
