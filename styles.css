@@ -2925,3 +2925,15 @@ em { font-style: normal; }
 @media (max-width: 900px) {
   .ov-promise-grid { grid-template-columns: 1fr; }
 }
+
+/* 社会资源合作：公开合作 vs 隐晦的“额外安排” */
+.coop-extra-entry { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #F7F3EA; border: 1px dashed #D9CBB0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+.coop-extra-entry > div { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; }
+.coop-extra-entry strong { font-size: 12px; font-weight: 800; color: #4A3B22; }
+.coop-extra-entry span { font-size: 11px; color: #7A6C55; line-height: 1.62; }
+.temptation-box { display: flex; align-items: flex-start; gap: 8px; background: #F7EEF3; border: 1px solid #DEC3D2; border-radius: 10px; padding: 10px 12px; margin: 8px 0 10px; color: #5B3349; font-size: 11.5px; line-height: 1.72; }
+.temptation-box .ico { flex: none; margin-top: 2px; color: #8A3D70; }
+.temptation-box p { margin: 0; }
+.cc-gains em { display: block; font-style: normal; font-size: 9.5px; color: #8A6B62; margin-top: 2px; line-height: 1.45; }
+.btn-temptation { background: #F5E7EF; color: #7A3558; border: 1px solid #DEC3D2; font-weight: 700; }
+.btn-temptation:hover { background: #EFD9E6; border-color: #C9A3B9; }

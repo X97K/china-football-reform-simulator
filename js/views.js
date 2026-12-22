@@ -1437,14 +1437,16 @@
       const st = E.getCorruptionActState(s, def.id);
       const cov = E.getCorruptionCover(def);
       const used = s.flags.corruptionUsage && s.flags.corruptionUsage[def.id];
+      const cleanGain = def.cleanGain != null ? def.cleanGain : Math.round(def.gain * 5) / 10;
+      const benefitTexts = E.getBenefitTexts(Object.assign({ funds: cleanGain }, def.publicEffects || {}));
       let foot = '';
       if (st.ok) foot = '<button type="button" class="btn btn-sm btn-dark" data-action="corrupt" data-kind="' + def.id + '">了解合作 · 接受支持 ' + icon('arrowRight', 13) + '</button>';
-      else foot = '<button type="button" class="btn btn-sm btn-disabled" disabled>' + (used ? '本季度已合作' : '暂不可用') + '</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>';
+      else foot = '<button type="button" class="btn btn-sm btn-disabled" disabled>' + (st.cleanDone ? '已建立公开合作' : used ? '本季度已合作' : '暂不可用') + '</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>';
       return '<article class="corrupt-card ' + (st.ok ? '' : 'is-locked') + '" style="--cc:' + def.color + '">' +
-        '<div class="corrupt-card-head"><span class="corrupt-glyph">' + esc(def.glyph) + '</span><div class="corrupt-name"><h4>' + esc(cov.name) + '</h4><span>社会资源合作 · 支持资金 <b>+' + def.gain + ' 亿</b></span></div></div>' +
+        '<div class="corrupt-card-head"><span class="corrupt-glyph">' + esc(def.glyph) + '</span><div class="corrupt-name"><h4>' + esc(cov.name) + '</h4><span>社会资源合作 · 公开支持资金 <b>+' + num(cleanGain, 1) + ' 亿</b></span></div></div>' +
         (st.source ? '<div class="corrupt-source">' + icon('user', 12) + ' <span>合作方：<b>' + esc(st.source) + '</b></span></div>' : '') +
         '<p class="corrupt-desc">' + esc(cov.desc || '社会资源方提出的合作与支持方案，用于补充足协与社会足球项目资金。') + '</p>' +
-        '<div class="benefit-line"><span class="benefit-label">合作好处</span><span class="benefit-item">获得资金支持</span><span class="benefit-item">促进相关项目落地</span></div>' +
+        '<div class="benefit-line"><span class="benefit-label">合作好处</span>' + benefitTexts.map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') + '</div>' +
         '<div class="corrupt-foot">' + foot + '</div></article>';
     }).join('');
   }
@@ -1482,7 +1484,7 @@
     html += pageHead('FINANCE & BUDGET', '财务与预算', '以现实足协的收入结构为参照：联赛转播与版权、赞助商与商业授权、企业投资与产业合作、比赛日门票、国家体育总局年度拨款、国家财政专项资金、留洋分成、足球城税收反哺与粉丝经济；<br>同时公开支出预算、治理监督与社会合作——资金从哪来、怎么花、如何花得透明高效，都需要你来权衡。',
       '<div class="head-stat"><span>足协账户资金</span><strong>' + num(s.funds, 1) + ' <small>亿</small></strong></div>' +
       '<div class="head-stat"><span>本阶段净结余</span><strong class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + num(net, 1) + ' <small>亿</small></strong></div>' +
-      '<div class="head-stat"><span>社会合作支持</span><strong>+' + num(cr.totalGain, 1) + ' <small>亿</small></strong></div>');
+      '<div class="head-stat"><span>社会合作支持</span><strong>+' + num(cr.totalGain + (cr.publicGainTotal || 0), 1) + ' <small>亿</small></strong></div>');
 
     html += '<div class="stat-strip six fin-strip">' +
       '<div class="stat-tile"><span>阶段总收入</span><strong>' + num(fin.total, 1) + '<small>亿</small></strong><div class="fin-tile-sub">共 ' + fin.streams.filter(function (x) { return x.amount > 0; }).length + ' 条收入渠道</div></div>' +
@@ -1490,7 +1492,7 @@
       '<div class="stat-tile"><span>阶段净结余</span><strong class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + num(net, 1) + '<small>亿</small></strong><div class="fin-tile-sub">' + (net >= 0 ? '可结转用于政策与青训投入' : '需要压缩开支或扩大收入') + '</div></div>' +
       '<div class="stat-tile"><span>财政拨款占收入</span><strong>' + num(fin.extra.govShare, 1) + '<small>%</small></strong><div class="bar mid"><i style="width:' + clampPct(fin.extra.govShare) + '%;background:#0E7490"></i></div><div class="fin-tile-sub">合计 ' + num(fin.extra.govTotal, 1) + ' 亿（总局拨款＋财政专款）</div></div>' +
       '<div class="stat-tile"><span>市场化收入占比</span><strong>' + num(ownShare, 1) + '<small>%</small></strong><div class="bar good"><i style="width:' + clampPct(ownShare) + '%;background:#A8792B"></i></div><div class="fin-tile-sub">转播·赞助·门票·留洋·粉丝等 ' + num(ownTotal, 1) + ' 亿</div></div>' +
-      '<div class="stat-tile"><span>已达成社会合作</span><strong>' + cr.acts.length + '<small> 项</small></strong><div class="fin-tile-sub">累计支持资金 +' + num(cr.totalGain, 1) + ' 亿</div></div>' +
+      '<div class="stat-tile"><span>已达成社会合作</span><strong>' + (cr.acts.length + (cr.cleanPacts || []).length) + '<small> 项</small></strong><div class="fin-tile-sub">公开合作 ' + (cr.cleanPacts || []).length + ' 项 · 累计支持资金 +' + num(cr.totalGain + (cr.publicGainTotal || 0), 1) + ' 亿</div></div>' +
       '</div>';
 
     /* ---------- 收入结构 + 支出预算 / 政策增收 ---------- */
@@ -1582,9 +1584,14 @@
 
     /* ---------- 社会资源合作与资源对接 ---------- */
     html += '<section class="panel corrupt-panel">';
-    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('briefcase', 22) + '</span><div><div class="eyebrow" style="color:#8A6D1F">RESOURCE COOPERATION · 社会资源合作</div><h3>社会合作与资源对接</h3><p>除了财政拨款与公开赞助，足协也可以承接企业、机构提出的项目共建、资源对接等合作邀约。界面只展示合作内容与支持资金；警示教育将在任期结算与结局中集中呈现。</p></div></div></div>';
-    if (cr.acts.length) html += '<div class="coop-record-panel"><div class="panel-head"><div><h3>已达成合作</h3><p>合作方与支持资金记录</p></div><span class="faint-tag">共 ' + cr.acts.length + ' 项 · 累计 +' + num(cr.totalGain, 1) + ' 亿</span></div><div class="corrupt-record-list">' + cr.acts.map(function (a) {
-      return '<div class="corrupt-record"><span class="cr-turn">' + esc(U.timeLabel(a.turn, a.quarter)) + '</span><div class="cr-main"><strong>' + esc(a.source || '社会资源方') + ' · 项目合作</strong></div><em>+' + num(a.gain, 1) + ' 亿</em></div>';
+    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('briefcase', 22) + '</span><div><div class="eyebrow" style="color:#8A6D1F">RESOURCE COOPERATION · 社会资源合作</div><h3>社会合作与资源对接</h3><p>除了财政拨款与公开赞助，足协也可以承接企业、机构提出的项目共建、资源对接等合作邀约。公开合作按制度签约、支持资金进入足协账户并接受监督；如果对方私下提出“额外安排”，是否接受由你决定。</p></div></div></div>';
+    const coopRecords = (cr.cleanPacts || []).map(function (a) {
+      return { turn: a.turn, source: a.source, label: '公开合作', gain: a.gain };
+    }).concat(cr.acts.map(function (a) {
+      return { turn: a.turn, source: a.source, label: '项目合作', gain: a.gain };
+    })).sort(function (a, b) { return b.turn - a.turn; });
+    if (coopRecords.length) html += '<div class="coop-record-panel"><div class="panel-head"><div><h3>已达成合作</h3><p>合作方与支持资金记录</p></div><span class="faint-tag">共 ' + coopRecords.length + ' 项 · 累计 +' + num(cr.totalGain + (cr.publicGainTotal || 0), 1) + ' 亿</span></div><div class="corrupt-record-list">' + coopRecords.map(function (a) {
+      return '<div class="corrupt-record"><span class="cr-turn">' + esc(U.timeLabel(a.turn)) + '</span><div class="cr-main"><strong>' + esc(a.source || '社会资源方') + ' · ' + esc(a.label) + '</strong></div><em>+' + num(a.gain, 1) + ' 亿</em></div>';
     }).join('') + '</div></div>';
     html += '<div class="corrupt-grid">' + corruptionCardsHtml(s, 'finance') + '</div>';
     html += '<div class="corrupt-more">' + icon('info', 13) + ' <span>更多社会资源合作：<button type="button" class="link-btn" data-action="switch-tab" data-tab="enterprises">企业与投资</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="agents">经纪与市场</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="fans">球迷与场外 · 文体跨界</button>。</span></div>';

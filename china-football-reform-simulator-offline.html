@@ -2936,8 +2936,20 @@ em { font-style: normal; }
 @media (max-width: 900px) {
   .ov-promise-grid { grid-template-columns: 1fr; }
 }
+
+/* 社会资源合作：公开合作 vs 隐晦的“额外安排” */
+.coop-extra-entry { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #F7F3EA; border: 1px dashed #D9CBB0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+.coop-extra-entry > div { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; }
+.coop-extra-entry strong { font-size: 12px; font-weight: 800; color: #4A3B22; }
+.coop-extra-entry span { font-size: 11px; color: #7A6C55; line-height: 1.62; }
+.temptation-box { display: flex; align-items: flex-start; gap: 8px; background: #F7EEF3; border: 1px solid #DEC3D2; border-radius: 10px; padding: 10px 12px; margin: 8px 0 10px; color: #5B3349; font-size: 11.5px; line-height: 1.72; }
+.temptation-box .ico { flex: none; margin-top: 2px; color: #8A3D70; }
+.temptation-box p { margin: 0; }
+.cc-gains em { display: block; font-style: normal; font-size: 9.5px; color: #8A6B62; margin-top: 2px; line-height: 1.45; }
+.btn-temptation { background: #F5E7EF; color: #7A3558; border: 1px solid #DEC3D2; font-weight: 700; }
+.btn-temptation:hover { background: #EFD9E6; border-color: #C9A3B9; }
 </style>
-  <!-- offline build: 2026-12-22T09:28:04.722Z -->
+  <!-- offline build: 2026-12-22T09:52:19.687Z -->
 </head>
 <body>
   <div id="landing" class="landing"></div>
@@ -8792,10 +8804,55 @@ em { font-style: normal; }
     mcn_sex_trade: { coverName: '官方新媒体 · 流量运营合作', coverDesc: 'MCN 机构希望成为足协官方新媒体合作伙伴，提供流量运营、赛事直播与带货分成方案，并邀请你出席商务活动与内容共创。', coverTag: '新媒体合作' },
     nightclub_sex_trade: { coverName: '城市夜经济 · 文体活动合作', coverDesc: '夜店与演出品牌希望参与城市夜经济与文体活动运营，愿提供贵宾接待与少量合作股份作为诚意，希望在演出审批与球员活动上得到关照。', coverTag: '商业合作' }
   };
+  /* 公开合作本身能给中国足球带来的正向收益：不把合作一棍子打成“只有坏处” */
+  const COOPERATION_PUBLIC_EFFECTS = {
+    kickback: { commercial: 0.8, mediaSelf: 0.3, fanTrust: 0.2 },
+    special_fund: { youthQuality: 0.7, coachQuality: 0.5, youthPop: 0.08 },
+    referee_deal: { leagueHealth: 0.9, mediaSelf: 0.2 },
+    sex_trade: { commercial: 0.6, fanTrust: 0.2 },
+    project_cut: { cityQuality: 0.6, cityBrand: 0.4 },
+    match_fixing: { commercial: 0.8, fanTrust: 0.3 },
+    betting_take: { commercial: 0.5, mediaOfficial: 0.3 },
+    enterprise_equity: { commercial: 0.8, mediaSelf: 0.3 },
+    enterprise_land: { cityBrand: 0.5, cityQuality: 0.5 },
+    enterprise_procurement: { cityQuality: 0.5, youthQuality: 0.4, coachQuality: 0.3 },
+    enterprise_sex: { commercial: 0.6, fanTrust: 0.2 },
+    agency_bribe: { youthQuality: 0.4, commercial: 0.4 },
+    agency_sex: { commercial: 0.5, mediaSelf: 0.3 },
+    agency_transfer: { youthQuality: 0.5, commercial: 0.4 },
+    ent_sex_trade: { commercial: 1.0, mediaSelf: 0.4, fanTrust: 0.3 },
+    mcn_sex_trade: { commercial: 0.9, mediaSelf: 0.4, fanTrust: 0.2 },
+    nightclub_sex_trade: { commercial: 0.8, cityBrand: 0.4, mediaSelf: 0.2 }
+  };
+  /* “额外安排”的隐晦描述：不点名具体违法行为，把是否越线的判断留给玩家 */
+  const COOPERATION_TEMPTATIONS = {
+    kickback: '赞助方负责人还半开玩笑地说，合同之外另有一份“顾问心意”，由他信得过的人直接和你对接，不必写进公开文件。',
+    special_fund: '对方补充说，青训基地的外包报价可以按“行业惯例”稍微做得宽裕一些，多出来的部分由他们代为“统筹”，账面会做成正常的工程与服务支出。',
+    referee_deal: '俱乐部代表还提到，除了公开的联赛支持，关键场次前后的“沟通”可以更灵活一些，相关安排由他们私下对接。',
+    sex_trade: '对方还特意说明，晚宴之后有一场“不对外的交流”，同行的人与行程都由他们安排，不会出现在公开记录里。',
+    project_cut: '施工方私下表示，工程合同可以按“行规”再留出一部分，作为项目统筹的“辛苦费”，不走公开招标的明账。',
+    match_fixing: '对方还说，如果愿意在关键场次的“数据节奏”上多给些指导，回报可以另算，由专人按阶段结算，不会体现在公开合同里。',
+    betting_take: '对方还提出，除了公开的数据服务，若能在赛前“及时同步”一些队内动态，可以按月另付一笔不公开的“信息顾问费”。',
+    enterprise_equity: '企业负责人私下提到，除了公开顾问合作，还可以给你留一份“不公开的长期权益”，等公司融资或上市后兑现。',
+    enterprise_land: '对方还暗示，土地与规划的事如果肯“协调”，除了台面上的顾问费，后续项目开发也会给你留一份“心意”。',
+    enterprise_procurement: '企业方面还提到，设备报价可以把参数“做宽一些”，多出来的部分他们负责安排，不会留下明显痕迹。',
+    enterprise_sex: '企业负责人还邀请你参加一场“小范围”的会后活动，说会有圈内朋友一起交流，全程由他们负责，不会出现在公开行程里。',
+    agency_bribe: '经纪公司负责人还表示，行业整治前若能提前“通个气”，后续顾问费可以按更高标准长期支付，不必签公开协议。',
+    agency_sex: '对方还提出，签约庆功之后可以安排一次“放松”的境外考察，同行的人与行程都由他们安排，不在公开邀请名单上。',
+    agency_transfer: '对方还暗示，转会与青训补偿的数字可以“灵活处理”，多出的部分按行业惯例留给你，不走公开账目。',
+    ent_sex_trade: '影视公司负责人还提到，合作晚宴之后另有“圈内”小聚与特别安排，参与的演员与行程都不会写进公开活动。',
+    mcn_sex_trade: 'MCN 负责人还说，除了公开合作，还可以安排旗下头部达人的“私下商务合作”与额外分成，不会体现在公开合同里。',
+    nightclub_sex_trade: '夜店老板私下表示，除了公开合作，还可以给你留一份不公开的长期分红与专属包厢礼遇，不会写进公开合同。'
+  };
   CORRUPTION_ACTS.forEach(function (a) {
     Object.assign(a, CORRUPTION_COVERS[a.id] || { coverName: a.name, coverDesc: a.desc });
     // 国企/央企不参与这些“围猎式”合作：它们投资审慎，也不靠安插人脉获利
     if (a.eligibleSectors) a.eligibleSectors = a.eligibleSectors.filter(function (x) { return x !== 'soe'; });
+    // 公开合作收益：资金只取一半，另一半属于“额外安排”的诱惑；公开合作本身也会给足球带来正向改变
+    a.publicEffects = COOPERATION_PUBLIC_EFFECTS[a.id] || { commercial: 0.4 };
+    a.cleanGain = round1(a.gain * 0.5);
+    a.extraGain = round1(a.gain - a.cleanGain);
+    a.temptation = COOPERATION_TEMPTATIONS[a.id] || '合作方负责人私下表示，除了公开合同，还可以再安排一些“更灵活”的支持，由专人直接对接。';
   });
   const CORRUPTION_MAP = {}; CORRUPTION_ACTS.forEach(function (a) { CORRUPTION_MAP[a.id] = a; });
   function getCorruptionCover(def) {
@@ -8803,12 +8860,14 @@ em { font-style: normal; }
     return { name: def.coverName || def.name, desc: def.coverDesc || def.desc, tag: def.coverTag || '合作项目', glyph: def.glyph, color: def.color, id: def.id };
   }
   function ensureCorruptionState(s) {
-    if (!s.corruption) s.corruption = { acts: [], score: 0, evidence: [], totalGain: 0, caught: false };
+    if (!s.corruption) s.corruption = { acts: [], cleanPacts: [], score: 0, evidence: [], totalGain: 0, publicGainTotal: 0, caught: false };
     const c = s.corruption;
     if (!Array.isArray(c.acts)) c.acts = [];
+    if (!Array.isArray(c.cleanPacts)) c.cleanPacts = [];
     if (!Array.isArray(c.evidence)) c.evidence = [];
     if (typeof c.score !== 'number') c.score = 0;
     if (typeof c.totalGain !== 'number') c.totalGain = 0;
+    if (typeof c.publicGainTotal !== 'number') c.publicGainTotal = 0;
     if (typeof c.caught !== 'boolean') c.caught = false;
     if (!s.finance) s.finance = { lastGrant: null };
     return c;
@@ -8835,7 +8894,8 @@ em { font-style: normal; }
       chance: p, chancePct: Math.round(p * 100), risk: round1(s.risk), score: round1(c.score),
       complianceScore: s.law && s.law.compliance ? s.law.compliance.score : 0,
       compliance: s.law && s.law.compliance ? clone(s.law.compliance) : null,
-      acts: c.acts, evidence: c.evidence, totalGain: round1(c.totalGain), caught: !!c.caught,
+      acts: c.acts, cleanPacts: c.cleanPacts, evidence: c.evidence, totalGain: round1(c.totalGain),
+      publicGainTotal: round1(c.publicGainTotal || 0), caught: !!c.caught,
       watchlist: (s.watchlist || []).filter(function (w) { return w.key && w.key.indexOf('corrupt_') === 0; })
     };
   }
@@ -8902,21 +8962,26 @@ em { font-style: normal; }
     if (!def) return { ok: false, reason: '未知操作' };
     const c = ensureCorruptionState(s);
     const prev = c.acts.filter(function (a) { return a.kind === actId; }).length;
+    const cleanPact = c.cleanPacts.filter(function (p) { return p.kind === actId; })[0] || null;
     const reasons = [];
     if (s.gameOver) reasons.push('任期已经结束');
     if (s.events.pending && s.events.pending.length) reasons.push('请先处理待办事件');
     if ((s.ap || 0) < 1) reasons.push('行动点不足（需要 1 点行动点）');
-    if (s.flags.corruptionUsage && s.flags.corruptionUsage[actId]) reasons.push('本季度已安排过这项合作，下季度再议');
+    if (cleanPact) reasons.push('已按公开透明原则建立合作');
+    else if (s.flags.corruptionUsage && s.flags.corruptionUsage[actId]) reasons.push('本季度已安排过这项合作，下季度再议');
     const scope = def.scope || 'finance';
     if (scope === 'finance' && def.reqKind === 'city' && !(hasCityPhase(s, 1) || policyLevel(s, 'key_cities') > 0)) reasons.push('需先启动足球城项目或重点城市政策，才有相关工程与采购合作空间');
     const ctx = resolveCorruptionContext(s, def, prev);
     if (!ctx.ok) reasons.push(ctx.reason);
+    const cleanGain = def.cleanGain != null ? def.cleanGain : round1(def.gain * 0.5);
     return {
       ok: reasons.length === 0, reason: reasons.join('；'), def: def, scope: scope,
       source: ctx.label || '', entityId: ctx.entityId || null, entityName: ctx.entityName || '',
       evidence: renderCorruptionText(def.evidence, ctx), watchText: renderCorruptionText(def.watchText, ctx),
       prev: prev, riskGain: round1(def.risk + prev * 2),
-      cover: getCorruptionCover(def)
+      cover: getCorruptionCover(def),
+      cleanDone: !!cleanPact, publicGain: cleanGain, extraGain: round1(def.gain - cleanGain),
+      publicEffects: clone(def.publicEffects || {}), temptation: def.temptation || ''
     };
   }
   function commitCorruption(s, actId) {
@@ -8929,13 +8994,17 @@ em { font-style: normal; }
     s.ap = Math.max(0, (s.ap || 0) - 1);
     if (!s.flags.corruptionUsage) s.flags.corruptionUsage = {};
     s.flags.corruptionUsage[actId] = true;
-    // 光是好看的那一面先兑现；不好看的那一面记在暗账里，等后面再翻出来
+    // 公开合作本身的好处照常兑现（资金 + 对足球的正向影响）；不好看的那一面记在暗账里，等后面再翻出来
     const visible = { funds: def.gain };
+    Object.keys(def.publicEffects || {}).forEach(function (k) {
+      const v = def.publicEffects[k];
+      if (typeof v === 'number' && v > 0) visible[k] = (visible[k] || 0) + v;
+    });
     const deferred = {};
     Object.keys(def.effects || {}).forEach(function (k) {
       const v = def.effects[k];
       if (typeof v !== 'number' || !v) return;
-      if (v > 0) visible[k] = v; else deferred[k] = v;
+      if (v > 0) visible[k] = (visible[k] || 0) + v; else deferred[k] = v;
     });
     const tokens = applyRawEffects(s, visible);
     // 隐藏的监督风险仍然照常累积（玩家看不到数字）
@@ -8970,9 +9039,47 @@ em { font-style: normal; }
       const it = s.enterprises.items[st.entityId];
       it.loyalty = clamp(round1((it.loyalty || 50) + 4), 0, 100);
     }
+    const goodTexts = getBenefitTexts(def.publicEffects || {});
     return {
       ok: true, tone: 'pos', def: def, tokens: tokens, source: st.source || '', evidence: evidence,
-      message: '已接受「' + (def.coverName || def.name) + '」合作支持：资金 +' + def.gain + ' 亿元已到账' + (st.source ? '（合作方：' + st.source + '）' : '') + '；合作记录已归档，将在任期结束时计入历史评价。'
+      message: '已接受「' + (def.coverName || def.name) + '」合作支持：资金 +' + def.gain + ' 亿元已到账' + (st.source ? '（合作方：' + st.source + '）' : '') + (goodTexts.length ? '；合作也将带来' + goodTexts.join('、') : '') + '；合作记录已归档，将在任期结束时计入历史评价。'
+    };
+  }
+  // 只签公开合作：拿到公开支持资金 + 对足球的正向收益，不进暗账、不承担额外安排
+  function commitCleanCooperation(s, actId) {
+    const def = CORRUPTION_MAP[actId];
+    if (!def) return { ok: false, reason: '未知合作' };
+    const st = getCorruptionActState(s, actId);
+    if (!st.ok) return { ok: false, reason: st.reason };
+    const c = ensureCorruptionState(s);
+    const gain = st.publicGain;
+    s.ap = Math.max(0, (s.ap || 0) - 1);
+    const visible = Object.assign({ funds: gain }, def.publicEffects || {});
+    const tokens = applyRawEffects(s, visible);
+    c.cleanPacts.push({
+      turn: s.turn, kind: def.id, name: def.name, coverName: def.coverName || def.name,
+      coverDesc: def.coverDesc || def.desc, source: st.source || '', scope: st.scope,
+      gain: gain, effects: clone(def.publicEffects || {})
+    });
+    c.publicGainTotal = round1((c.publicGainTotal || 0) + gain);
+    if (def.scope === 'enterprise' && st.entityId && ENTERPRISE_MAP[st.entityId]) {
+      const it = s.enterprises && s.enterprises.items ? s.enterprises.items[st.entityId] : null;
+      if (it) {
+        it.relation = clamp(round1(it.relation + (def.entRelationGain || 3)), 0, 100);
+        it.willing = clamp(round1(it.willing + (def.entWillingGain || 2)), 8, 96);
+      }
+    }
+    clampAll(s);
+    const goodTexts = getBenefitTexts(def.publicEffects || {});
+    addNews(s, {
+      source: (st.scope === 'vice' || st.scope === 'enterprise') ? 'pro' : 'official',
+      title: (st.entityName || '合作方') + '与足协签署「' + (def.coverName || def.name) + '」公开合作协议',
+      summary: (def.coverDesc || def.desc) + ' 双方按公开、透明、合规的原则签约：支持资金 ' + gain + ' 亿元进入足协账户，用于足球发展与项目落地，合作过程接受审计与社会监督。',
+      tone: 'pos', tag: '合作'
+    });
+    return {
+      ok: true, tone: 'pos', clean: true, def: def, tokens: tokens, source: st.source || '',
+      message: '已与' + (st.entityName || '合作方') + '签署「' + (def.coverName || def.name) + '」公开合作：支持资金 +' + gain + ' 亿元已到账' + (goodTexts.length ? '；' + goodTexts.join('、') : '') + '。合作公开透明，资金接受审计监督。'
     };
   }
   // 任期后段 / 离任 / 离任审计：把当初只展示了“好的一面”的合作逐笔翻出来
@@ -16302,7 +16409,7 @@ em { font-style: normal; }
     getDimensionScores: getDimensionScores, evaluateTenure: evaluateTenure, checkAchievements: checkAchievements,
     // 财务、预算与腐败警示
     getFinanceBreakdown: getFinanceBreakdown, getUpkeepBreakdown: getUpkeepBreakdown, calcBudgetGrant: calcBudgetGrant,
-    getCorruptionRisk: getCorruptionRisk, getCorruptionActState: getCorruptionActState, commitCorruption: commitCorruption,
+    getCorruptionRisk: getCorruptionRisk, getCorruptionActState: getCorruptionActState, commitCorruption: commitCorruption, commitCleanCooperation: commitCleanCooperation,
     CORRUPTION_ACTS: CORRUPTION_ACTS, triggerCorruptionEnding: triggerCorruptionEnding, getCorruptionCover: getCorruptionCover, processOldDeals: processOldDeals,
     getTeamPerformance: getTeamPerformance, getFactionResistance: getFactionResistance, getSectorPolitics: getSectorPolitics,
     SECTOR_POLITICS: SECTOR_POLITICS, DIFFICULTY_RESIST: DIFFICULTY_RESIST,
@@ -18052,14 +18159,16 @@ em { font-style: normal; }
       const st = E.getCorruptionActState(s, def.id);
       const cov = E.getCorruptionCover(def);
       const used = s.flags.corruptionUsage && s.flags.corruptionUsage[def.id];
+      const cleanGain = def.cleanGain != null ? def.cleanGain : Math.round(def.gain * 5) / 10;
+      const benefitTexts = E.getBenefitTexts(Object.assign({ funds: cleanGain }, def.publicEffects || {}));
       let foot = '';
       if (st.ok) foot = '<button type="button" class="btn btn-sm btn-dark" data-action="corrupt" data-kind="' + def.id + '">了解合作 · 接受支持 ' + icon('arrowRight', 13) + '</button>';
-      else foot = '<button type="button" class="btn btn-sm btn-disabled" disabled>' + (used ? '本季度已合作' : '暂不可用') + '</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>';
+      else foot = '<button type="button" class="btn btn-sm btn-disabled" disabled>' + (st.cleanDone ? '已建立公开合作' : used ? '本季度已合作' : '暂不可用') + '</button><div class="lock-reason">' + icon('lock', 12) + ' ' + esc(st.reason) + '</div>';
       return '<article class="corrupt-card ' + (st.ok ? '' : 'is-locked') + '" style="--cc:' + def.color + '">' +
-        '<div class="corrupt-card-head"><span class="corrupt-glyph">' + esc(def.glyph) + '</span><div class="corrupt-name"><h4>' + esc(cov.name) + '</h4><span>社会资源合作 · 支持资金 <b>+' + def.gain + ' 亿</b></span></div></div>' +
+        '<div class="corrupt-card-head"><span class="corrupt-glyph">' + esc(def.glyph) + '</span><div class="corrupt-name"><h4>' + esc(cov.name) + '</h4><span>社会资源合作 · 公开支持资金 <b>+' + num(cleanGain, 1) + ' 亿</b></span></div></div>' +
         (st.source ? '<div class="corrupt-source">' + icon('user', 12) + ' <span>合作方：<b>' + esc(st.source) + '</b></span></div>' : '') +
         '<p class="corrupt-desc">' + esc(cov.desc || '社会资源方提出的合作与支持方案，用于补充足协与社会足球项目资金。') + '</p>' +
-        '<div class="benefit-line"><span class="benefit-label">合作好处</span><span class="benefit-item">获得资金支持</span><span class="benefit-item">促进相关项目落地</span></div>' +
+        '<div class="benefit-line"><span class="benefit-label">合作好处</span>' + benefitTexts.map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') + '</div>' +
         '<div class="corrupt-foot">' + foot + '</div></article>';
     }).join('');
   }
@@ -18097,7 +18206,7 @@ em { font-style: normal; }
     html += pageHead('FINANCE & BUDGET', '财务与预算', '以现实足协的收入结构为参照：联赛转播与版权、赞助商与商业授权、企业投资与产业合作、比赛日门票、国家体育总局年度拨款、国家财政专项资金、留洋分成、足球城税收反哺与粉丝经济；<br>同时公开支出预算、治理监督与社会合作——资金从哪来、怎么花、如何花得透明高效，都需要你来权衡。',
       '<div class="head-stat"><span>足协账户资金</span><strong>' + num(s.funds, 1) + ' <small>亿</small></strong></div>' +
       '<div class="head-stat"><span>本阶段净结余</span><strong class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + num(net, 1) + ' <small>亿</small></strong></div>' +
-      '<div class="head-stat"><span>社会合作支持</span><strong>+' + num(cr.totalGain, 1) + ' <small>亿</small></strong></div>');
+      '<div class="head-stat"><span>社会合作支持</span><strong>+' + num(cr.totalGain + (cr.publicGainTotal || 0), 1) + ' <small>亿</small></strong></div>');
 
     html += '<div class="stat-strip six fin-strip">' +
       '<div class="stat-tile"><span>阶段总收入</span><strong>' + num(fin.total, 1) + '<small>亿</small></strong><div class="fin-tile-sub">共 ' + fin.streams.filter(function (x) { return x.amount > 0; }).length + ' 条收入渠道</div></div>' +
@@ -18105,7 +18214,7 @@ em { font-style: normal; }
       '<div class="stat-tile"><span>阶段净结余</span><strong class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + num(net, 1) + '<small>亿</small></strong><div class="fin-tile-sub">' + (net >= 0 ? '可结转用于政策与青训投入' : '需要压缩开支或扩大收入') + '</div></div>' +
       '<div class="stat-tile"><span>财政拨款占收入</span><strong>' + num(fin.extra.govShare, 1) + '<small>%</small></strong><div class="bar mid"><i style="width:' + clampPct(fin.extra.govShare) + '%;background:#0E7490"></i></div><div class="fin-tile-sub">合计 ' + num(fin.extra.govTotal, 1) + ' 亿（总局拨款＋财政专款）</div></div>' +
       '<div class="stat-tile"><span>市场化收入占比</span><strong>' + num(ownShare, 1) + '<small>%</small></strong><div class="bar good"><i style="width:' + clampPct(ownShare) + '%;background:#A8792B"></i></div><div class="fin-tile-sub">转播·赞助·门票·留洋·粉丝等 ' + num(ownTotal, 1) + ' 亿</div></div>' +
-      '<div class="stat-tile"><span>已达成社会合作</span><strong>' + cr.acts.length + '<small> 项</small></strong><div class="fin-tile-sub">累计支持资金 +' + num(cr.totalGain, 1) + ' 亿</div></div>' +
+      '<div class="stat-tile"><span>已达成社会合作</span><strong>' + (cr.acts.length + (cr.cleanPacts || []).length) + '<small> 项</small></strong><div class="fin-tile-sub">公开合作 ' + (cr.cleanPacts || []).length + ' 项 · 累计支持资金 +' + num(cr.totalGain + (cr.publicGainTotal || 0), 1) + ' 亿</div></div>' +
       '</div>';
 
     /* ---------- 收入结构 + 支出预算 / 政策增收 ---------- */
@@ -18197,9 +18306,14 @@ em { font-style: normal; }
 
     /* ---------- 社会资源合作与资源对接 ---------- */
     html += '<section class="panel corrupt-panel">';
-    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('briefcase', 22) + '</span><div><div class="eyebrow" style="color:#8A6D1F">RESOURCE COOPERATION · 社会资源合作</div><h3>社会合作与资源对接</h3><p>除了财政拨款与公开赞助，足协也可以承接企业、机构提出的项目共建、资源对接等合作邀约。界面只展示合作内容与支持资金；警示教育将在任期结算与结局中集中呈现。</p></div></div></div>';
-    if (cr.acts.length) html += '<div class="coop-record-panel"><div class="panel-head"><div><h3>已达成合作</h3><p>合作方与支持资金记录</p></div><span class="faint-tag">共 ' + cr.acts.length + ' 项 · 累计 +' + num(cr.totalGain, 1) + ' 亿</span></div><div class="corrupt-record-list">' + cr.acts.map(function (a) {
-      return '<div class="corrupt-record"><span class="cr-turn">' + esc(U.timeLabel(a.turn, a.quarter)) + '</span><div class="cr-main"><strong>' + esc(a.source || '社会资源方') + ' · 项目合作</strong></div><em>+' + num(a.gain, 1) + ' 亿</em></div>';
+    html += '<div class="corrupt-head"><div class="corrupt-title-block"><span class="corrupt-seal">' + icon('briefcase', 22) + '</span><div><div class="eyebrow" style="color:#8A6D1F">RESOURCE COOPERATION · 社会资源合作</div><h3>社会合作与资源对接</h3><p>除了财政拨款与公开赞助，足协也可以承接企业、机构提出的项目共建、资源对接等合作邀约。公开合作按制度签约、支持资金进入足协账户并接受监督；如果对方私下提出“额外安排”，是否接受由你决定。</p></div></div></div>';
+    const coopRecords = (cr.cleanPacts || []).map(function (a) {
+      return { turn: a.turn, source: a.source, label: '公开合作', gain: a.gain };
+    }).concat(cr.acts.map(function (a) {
+      return { turn: a.turn, source: a.source, label: '项目合作', gain: a.gain };
+    })).sort(function (a, b) { return b.turn - a.turn; });
+    if (coopRecords.length) html += '<div class="coop-record-panel"><div class="panel-head"><div><h3>已达成合作</h3><p>合作方与支持资金记录</p></div><span class="faint-tag">共 ' + coopRecords.length + ' 项 · 累计 +' + num(cr.totalGain + (cr.publicGainTotal || 0), 1) + ' 亿</span></div><div class="corrupt-record-list">' + coopRecords.map(function (a) {
+      return '<div class="corrupt-record"><span class="cr-turn">' + esc(U.timeLabel(a.turn)) + '</span><div class="cr-main"><strong>' + esc(a.source || '社会资源方') + ' · ' + esc(a.label) + '</strong></div><em>+' + num(a.gain, 1) + ' 亿</em></div>';
     }).join('') + '</div></div>';
     html += '<div class="corrupt-grid">' + corruptionCardsHtml(s, 'finance') + '</div>';
     html += '<div class="corrupt-more">' + icon('info', 13) + ' <span>更多社会资源合作：<button type="button" class="link-btn" data-action="switch-tab" data-tab="enterprises">企业与投资</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="agents">经纪与市场</button><button type="button" class="link-btn" data-action="switch-tab" data-tab="fans">球迷与场外 · 文体跨界</button>。</span></div>';
@@ -19248,13 +19362,27 @@ em { font-style: normal; }
     if (!def || !state) return '';
     const st = E.getCorruptionActState(state, m.kind);
     const cov = E.getCorruptionCover(def);
-    const benefitTexts = E.getBenefitTexts({ funds: def.gain });
-    return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#8A6D1F">COOPERATION · 合作确认</div><h2 class="modal-title">' + esc(cov.name) + '</h2><p class="modal-sub">' + esc(cov.desc || '社会资源方提出的合作与支持方案。') + '</p></div>' +
+    const cleanGain = def.cleanGain != null ? def.cleanGain : Math.round(def.gain * 5) / 10;
+    const extraGain = def.extraGain != null ? def.extraGain : Math.max(0, Math.round((def.gain - cleanGain) * 100) / 100);
+    const publicBenefitTexts = E.getBenefitTexts(Object.assign({ funds: cleanGain }, def.publicEffects || {}));
+    const benefitLine = publicBenefitTexts.length ? publicBenefitTexts.map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') : '<span class="benefit-item">获得资金支持</span>';
+    // 第二步：对方把“额外安排”说出一些，是否接受由玩家自己决定
+    if (m.stage === 'temptation') {
+      return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#8A3D70">COOPERATION · 补充说明</div><h2 class="modal-title">「' + esc(cov.name) + '」之外的“补充安排”</h2><p class="modal-sub">合作方负责人把话挑明了一点：这份安排不写进公开合同，是否接受，由你决定。</p></div>' +
+        '<div class="corrupt-confirm">' + (st.source ? '<div class="cc-source">' + icon('user', 14) + ' <span>合作方：<b>' + esc(st.source) + '</b></span></div>' : '') +
+        '<div class="temptation-box">' + icon('info', 15) + ' <p>' + esc(def.temptation || '对方表示，公开合同之外还可以再安排一些“更灵活”的支持，由专人直接对接。') + '</p></div>' +
+        '<div class="cc-gains"><div><span>公开合作支持</span><strong>+' + num(cleanGain, 1) + '<small> 亿</small></strong><em>进入足协账户 · 公开透明</em></div><div><span>额外安排</span><strong>+' + num(extraGain, 1) + '<small> 亿</small></strong><em>由对方直接与你对接</em></div><div><span>合计支持</span><strong>+' + num(def.gain, 1) + '<small> 亿</small></strong><em>公开部分照常入账</em></div></div>' +
+        '<div class="alert-line info">' + icon('info', 15) + ' <span>无论是否接受额外安排，公开合作部分的资金与足球发展支持都会照常兑现；区别只在于你要不要收下对方“合同之外”的那份心意。</span></div></div>' +
+        '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 是否接受额外安排由你决定</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">再想想</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-corrupt-clean" data-kind="' + def.id + '">婉拒额外安排 · 只签公开合作 ' + icon('arrowRight', 15) + '</button><button type="button" class="btn btn-temptation" data-action="confirm-corrupt" data-kind="' + def.id + '">接受这份额外安排</button></div></div>', { closable: true, cls: 'modal-wide' });
+    }
+    // 第一步：先讲清楚公开合作能给中国足球带来的真实好处
+    return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#8A6D1F">COOPERATION · 合作洽谈</div><h2 class="modal-title">' + esc(cov.name) + '</h2><p class="modal-sub">' + esc(cov.desc || '社会资源方提出的合作与支持方案。') + '</p></div>' +
       '<div class="corrupt-confirm">' + (st.source ? '<div class="cc-source">' + icon('user', 14) + ' <span>合作方：<b>' + esc(st.source) + '</b></span></div>' : '') +
-      '<div class="cc-gains"><div><span>支持资金</span><strong>+' + def.gain + '<small> 亿</small></strong></div><div><span>合作方式</span><strong>项目合作</strong></div><div><span>支持方向</span><strong>足球发展</strong></div></div>' +
-      '<div class="cc-gains cover-eff"><div class="benefit-line"><span class="benefit-label">合作好处</span>' + (benefitTexts.length ? benefitTexts.map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') : '<span class="benefit-item">获得资金支持</span>') + '</div></div>' +
-      '<div class="alert-line info">' + icon('info', 15) + ' <span>支持资金将进入足协账户，用于足球发展与项目合作；合作记录会保留在足协档案中，并计入任期结束时的历史评价。</span></div></div>' +
-      '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 每阶段同一合作只能接受一次</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">再想想</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-corrupt" data-kind="' + def.id + '">确认合作 ' + icon('arrowRight', 15) + '</button></div></div>', { closable: true, cls: 'modal-wide' });
+      '<div class="cc-gains"><div><span>公开支持资金</span><strong>+' + num(cleanGain, 1) + '<small> 亿</small></strong></div><div><span>合作方式</span><strong>公开合作</strong></div><div><span>资金去向</span><strong>足球发展</strong></div></div>' +
+      '<div class="cc-gains cover-eff"><div class="benefit-line"><span class="benefit-label">合作好处</span>' + benefitLine + '</div></div>' +
+      '<div class="alert-line info">' + icon('info', 15) + ' <span>公开合作按足协财务与采购制度签约：支持资金进入足协账户，用于青训、联赛、国家队与项目落地；合作记录公开透明，接受审计与社会监督，也会为足球发展带来上面这些实际好处。</span></div>' +
+      '<div class="coop-extra-entry"><div><strong>对方似乎还有别的想法</strong><span>签约前，合作方负责人私下提了一句：除了公开合同，双方在“其他层面”也可以有更深入的往来，具体可以见面再谈。</span></div><button type="button" class="btn btn-outline btn-sm" data-action="corrupt-temptation" data-kind="' + def.id + '">听听对方怎么说 ' + icon('arrowRight', 13) + '</button></div></div>' +
+      '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 公开合作按规矩签约；是否接受额外安排由你决定</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">再想想</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-corrupt-clean" data-kind="' + def.id + '">按规矩签公开合作 ' + icon('arrowRight', 15) + '</button></div></div>', { closable: true, cls: 'modal-wide' });
   }
 
   function renderConfirmEnterpriseDealModal() {
@@ -19753,6 +19881,19 @@ em { font-style: normal; }
         const st = E.getCorruptionActState(state, kind);
         if (!st.ok) { showToast(st.reason || '当前无法这样做', 'error'); return; }
         ui.modal = { type: 'confirmCorrupt', kind: kind }; renderModal(); break;
+      }
+      case 'corrupt-temptation': {
+        const kind = el.dataset.kind || (ui.modal && ui.modal.kind);
+        ui.modal = { type: 'confirmCorrupt', kind: kind, stage: 'temptation' }; renderModal(); break;
+      }
+      case 'confirm-corrupt-clean': {
+        const kind = el.dataset.kind || (ui.modal && ui.modal.kind);
+        const res = E.commitCleanCooperation(state, kind);
+        if (!res.ok) { showToast(res.reason || '无法执行该操作', 'error'); return; }
+        ui.modal = null; renderModal();
+        afterStateChange({ keepScroll: true });
+        showToast(res.message || '已签署公开合作协议', 'success', 6200);
+        break;
       }
       case 'confirm-corrupt': {
         const kind = el.dataset.kind || (ui.modal && ui.modal.kind);

@@ -582,13 +582,27 @@
     if (!def || !state) return '';
     const st = E.getCorruptionActState(state, m.kind);
     const cov = E.getCorruptionCover(def);
-    const benefitTexts = E.getBenefitTexts({ funds: def.gain });
-    return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#8A6D1F">COOPERATION · 合作确认</div><h2 class="modal-title">' + esc(cov.name) + '</h2><p class="modal-sub">' + esc(cov.desc || '社会资源方提出的合作与支持方案。') + '</p></div>' +
+    const cleanGain = def.cleanGain != null ? def.cleanGain : Math.round(def.gain * 5) / 10;
+    const extraGain = def.extraGain != null ? def.extraGain : Math.max(0, Math.round((def.gain - cleanGain) * 100) / 100);
+    const publicBenefitTexts = E.getBenefitTexts(Object.assign({ funds: cleanGain }, def.publicEffects || {}));
+    const benefitLine = publicBenefitTexts.length ? publicBenefitTexts.map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') : '<span class="benefit-item">获得资金支持</span>';
+    // 第二步：对方把“额外安排”说出一些，是否接受由玩家自己决定
+    if (m.stage === 'temptation') {
+      return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#8A3D70">COOPERATION · 补充说明</div><h2 class="modal-title">「' + esc(cov.name) + '」之外的“补充安排”</h2><p class="modal-sub">合作方负责人把话挑明了一点：这份安排不写进公开合同，是否接受，由你决定。</p></div>' +
+        '<div class="corrupt-confirm">' + (st.source ? '<div class="cc-source">' + icon('user', 14) + ' <span>合作方：<b>' + esc(st.source) + '</b></span></div>' : '') +
+        '<div class="temptation-box">' + icon('info', 15) + ' <p>' + esc(def.temptation || '对方表示，公开合同之外还可以再安排一些“更灵活”的支持，由专人直接对接。') + '</p></div>' +
+        '<div class="cc-gains"><div><span>公开合作支持</span><strong>+' + num(cleanGain, 1) + '<small> 亿</small></strong><em>进入足协账户 · 公开透明</em></div><div><span>额外安排</span><strong>+' + num(extraGain, 1) + '<small> 亿</small></strong><em>由对方直接与你对接</em></div><div><span>合计支持</span><strong>+' + num(def.gain, 1) + '<small> 亿</small></strong><em>公开部分照常入账</em></div></div>' +
+        '<div class="alert-line info">' + icon('info', 15) + ' <span>无论是否接受额外安排，公开合作部分的资金与足球发展支持都会照常兑现；区别只在于你要不要收下对方“合同之外”的那份心意。</span></div></div>' +
+        '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 是否接受额外安排由你决定</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">再想想</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-corrupt-clean" data-kind="' + def.id + '">婉拒额外安排 · 只签公开合作 ' + icon('arrowRight', 15) + '</button><button type="button" class="btn btn-temptation" data-action="confirm-corrupt" data-kind="' + def.id + '">接受这份额外安排</button></div></div>', { closable: true, cls: 'modal-wide' });
+    }
+    // 第一步：先讲清楚公开合作能给中国足球带来的真实好处
+    return modalShell('confirmCorrupt', '<div class="eval-head"><div class="eyebrow" style="color:#8A6D1F">COOPERATION · 合作洽谈</div><h2 class="modal-title">' + esc(cov.name) + '</h2><p class="modal-sub">' + esc(cov.desc || '社会资源方提出的合作与支持方案。') + '</p></div>' +
       '<div class="corrupt-confirm">' + (st.source ? '<div class="cc-source">' + icon('user', 14) + ' <span>合作方：<b>' + esc(st.source) + '</b></span></div>' : '') +
-      '<div class="cc-gains"><div><span>支持资金</span><strong>+' + def.gain + '<small> 亿</small></strong></div><div><span>合作方式</span><strong>项目合作</strong></div><div><span>支持方向</span><strong>足球发展</strong></div></div>' +
-      '<div class="cc-gains cover-eff"><div class="benefit-line"><span class="benefit-label">合作好处</span>' + (benefitTexts.length ? benefitTexts.map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') : '<span class="benefit-item">获得资金支持</span>') + '</div></div>' +
-      '<div class="alert-line info">' + icon('info', 15) + ' <span>支持资金将进入足协账户，用于足球发展与项目合作；合作记录会保留在足协档案中，并计入任期结束时的历史评价。</span></div></div>' +
-      '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 每阶段同一合作只能接受一次</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">再想想</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-corrupt" data-kind="' + def.id + '">确认合作 ' + icon('arrowRight', 15) + '</button></div></div>', { closable: true, cls: 'modal-wide' });
+      '<div class="cc-gains"><div><span>公开支持资金</span><strong>+' + num(cleanGain, 1) + '<small> 亿</small></strong></div><div><span>合作方式</span><strong>公开合作</strong></div><div><span>资金去向</span><strong>足球发展</strong></div></div>' +
+      '<div class="cc-gains cover-eff"><div class="benefit-line"><span class="benefit-label">合作好处</span>' + benefitLine + '</div></div>' +
+      '<div class="alert-line info">' + icon('info', 15) + ' <span>公开合作按足协财务与采购制度签约：支持资金进入足协账户，用于青训、联赛、国家队与项目落地；合作记录公开透明，接受审计与社会监督，也会为足球发展带来上面这些实际好处。</span></div>' +
+      '<div class="coop-extra-entry"><div><strong>对方似乎还有别的想法</strong><span>签约前，合作方负责人私下提了一句：除了公开合同，双方在“其他层面”也可以有更深入的往来，具体可以见面再谈。</span></div><button type="button" class="btn btn-outline btn-sm" data-action="corrupt-temptation" data-kind="' + def.id + '">听听对方怎么说 ' + icon('arrowRight', 13) + '</button></div></div>' +
+      '<div class="modal-actions split"><span class="foot-note">行动点 -1 · 公开合作按规矩签约；是否接受额外安排由你决定</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">再想想</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-corrupt-clean" data-kind="' + def.id + '">按规矩签公开合作 ' + icon('arrowRight', 15) + '</button></div></div>', { closable: true, cls: 'modal-wide' });
   }
 
   function renderConfirmEnterpriseDealModal() {
@@ -1087,6 +1101,19 @@
         const st = E.getCorruptionActState(state, kind);
         if (!st.ok) { showToast(st.reason || '当前无法这样做', 'error'); return; }
         ui.modal = { type: 'confirmCorrupt', kind: kind }; renderModal(); break;
+      }
+      case 'corrupt-temptation': {
+        const kind = el.dataset.kind || (ui.modal && ui.modal.kind);
+        ui.modal = { type: 'confirmCorrupt', kind: kind, stage: 'temptation' }; renderModal(); break;
+      }
+      case 'confirm-corrupt-clean': {
+        const kind = el.dataset.kind || (ui.modal && ui.modal.kind);
+        const res = E.commitCleanCooperation(state, kind);
+        if (!res.ok) { showToast(res.reason || '无法执行该操作', 'error'); return; }
+        ui.modal = null; renderModal();
+        afterStateChange({ keepScroll: true });
+        showToast(res.message || '已签署公开合作协议', 'success', 6200);
+        break;
       }
       case 'confirm-corrupt': {
         const kind = el.dataset.kind || (ui.modal && ui.modal.kind);
