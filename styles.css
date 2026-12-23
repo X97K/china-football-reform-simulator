@@ -3147,6 +3147,53 @@ em { font-style: normal; }
 .la-status { font-size: 9.5px; color: #8A6B3A; line-height: 1.5; background: #FBF4E7; border-radius: 6px; padding: 3px 6px; }
 .la-card.is-on .la-status { color: #1F6B52; background: #E7F4EC; }
 .la-card .link-btn { font-size: 10px; align-self: flex-start; padding: 0; }
+/* ============================================================
+   青训资源保障（教练 / 基地 / 体育场）与政策卡片资源提示
+   ============================================================ */
+.ps-line.is-on { color: #1F6B52; font-weight: 600; }
+.youth-req-box { border-color: #D6E4DA; background: #F8FCF9; }
+.youth-req-box.is-unmet { border-color: #E7C9A8; background: #FFFBF5; }
+.youth-req-box .plan-line em { color: #1F6B52; }
+.youth-req-box.is-unmet .plan-line em { color: #A65A16; }
+.yreq-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+.yreq-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; border-radius: 999px; padding: 2px 7px; background: #EEF5F0; color: #4E5A52; white-space: nowrap; }
+.yreq-chip b { font-weight: 800; }
+.yreq-chip.is-ok { background: #E7F4EC; color: #1F6B52; }
+.yreq-chip.is-miss { background: #FBEFE0; color: #A65A16; }
+.yreq-panel { margin-bottom: 16px; border-color: #D3E0E7; background: linear-gradient(150deg, #FFFFFF 0%, #F7FAFC 70%, #EEF5F8 100%); }
+.yreq-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.yreq-stats > div { background: #fff; border: 1px solid #D7E3EA; border-radius: 10px; padding: 8px 10px; line-height: 1.35; min-width: 0; }
+.yreq-stats span { display: block; font-size: 9.5px; color: var(--muted); }
+.yreq-stats strong { display: block; margin-top: 2px; font-size: 16px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.yreq-stats strong small { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+.yreq-stats em { display: block; font-style: normal; font-size: 9px; color: var(--faint); margin-top: 2px; line-height: 1.45; }
+.yreq-table { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.yreq-row { display: grid; grid-template-columns: 92px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; background: #fff; border: 1px solid #DCE6EC; border-radius: 9px; padding: 7px 9px; font-size: 10px; }
+.yreq-row.yreq-head { background: transparent; border-color: transparent; padding: 0 9px; color: var(--faint); font-size: 9.5px; }
+.yreq-row.yreq-head .yreq-cell span { color: var(--faint); }
+.yreq-row.is-met { border-color: #B9D7C6; background: #F8FCF9; }
+.yreq-tier strong { display: block; font-size: 11px; color: var(--ink); }
+.yreq-tier em { display: block; font-style: normal; font-size: 9px; font-weight: 700; color: #A65A16; }
+.yreq-row.is-met .yreq-tier em { color: #1F6B52; }
+.yreq-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.yreq-cell > span { font-size: 9px; color: var(--muted); }
+.yreq-val { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 10px; white-space: nowrap; }
+.yreq-val.is-ok { color: #1F6B52; }
+.yreq-val.is-miss { color: #A65A16; }
+.yreq-sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.yreq-src { display: flex; gap: 8px; align-items: flex-start; background: #fff; border: 1px solid #D7E3EA; border-radius: 10px; padding: 9px 10px; min-width: 0; }
+.yreq-src-glyph { width: 26px; height: 26px; border-radius: 7px; background: #255C8A; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 12px; font-weight: 800; flex: none; }
+.yreq-src strong { display: block; font-size: 10.5px; color: var(--ink); line-height: 1.45; margin-bottom: 2px; }
+.yreq-src p { margin: 0; font-size: 9.5px; color: var(--muted); line-height: 1.6; }
+.yreq-src .link-btn { font-size: 9.5px; padding: 0; }
+@media (max-width: 980px) {
+  .yreq-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yreq-sources { grid-template-columns: 1fr; }
+  .yreq-row { grid-template-columns: 70px repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .yreq-row, .yreq-row.yreq-head { grid-template-columns: 70px repeat(2, minmax(0, 1fr)); }
+}
 .youth-two-policy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 @media (max-width: 760px) {
   .la-summary { grid-template-columns: 1fr; }

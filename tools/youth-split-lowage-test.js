@@ -1,4 +1,4 @@
-/* 青训与体教拆分：职业青训 / 体育教育；低龄技术优先（英格兰/西班牙/法国/阿巴经验）与 12 岁不断档 */
+/* 青训与体教拆分：职业青训 / 体育教育；青训希望方策 / 青苗成长方策；资源门槛、舆情加成与中性文案 */
 const path = require('path');
 const fs = require('fs');
 const root = path.join(__dirname, '..');
@@ -29,23 +29,26 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
     const p = D.POLICIES.filter(function (x) { return x.id === id; })[0];
     assert(p && p.levels.length === 3 && p.levels.every(function (lv) { return lv.name && lv.cost > 0 && lv.ap >= 1 && lv.upkeep >= 1 && lv.effects && lv.factions; }), 'new policy complete: ' + id);
   });
-  assert(D.POLICIES.filter(function (p) { return p.id === 'low_age_tech'; })[0].levels[0].name.indexOf('U11') >= 0, 'low-age policy Lv.1 is U11 no-ranking');
-  assert(D.POLICIES.filter(function (p) { return p.id === 'keep_kids_path'; })[0].name.indexOf('12 岁') >= 0, 'keep-kids policy names the 12-year dropout problem');
+  const pLow = D.POLICIES.filter(function (p) { return p.id === 'low_age_tech'; })[0];
+  const pKeep = D.POLICIES.filter(function (p) { return p.id === 'keep_kids_path'; })[0];
+  assert(pLow.name === '青训希望方策' && pLow.levels[0].name.indexOf('U11') >= 0, 'low-age policy renamed 青训希望方策 and Lv.1 is U11 no-ranking');
+  assert(pKeep.name === '青苗成长方策' && /12 岁/.test(pKeep.desc), 'keep-kids policy renamed 青苗成长方策 and desc keeps the 12-year link');
 }
 
 // 2) 政策页两个板块可分别筛选，互不串场
 {
   const s = fresh();
   const proHtml = V.policies(s, { policyDomain: 'pro_youth' });
-  ['职业青训', '低龄技术优先与竞赛改革', '教练员培养体系', '精英青训学院计划', '全国青少年联赛'].forEach(function (t) { assert(proHtml.indexOf(t) >= 0, 'pro_youth policy page shows: ' + t); });
+  ['职业青训', '青训希望方策', '教练员培养体系', '精英青训学院计划', '全国青少年联赛', '青训资源保障'].forEach(function (t) { assert(proHtml.indexOf(t) >= 0, 'pro_youth policy page shows: ' + t); });
   const proCount = D.POLICIES.filter(function (p) { return p.domain === 'pro_youth'; }).length;
   const eduCount = D.POLICIES.filter(function (p) { return p.domain === 'sports_edu'; }).length;
   assert((proHtml.match(/<article class="policy-card/g) || []).length === proCount, 'pro_youth filter renders exactly pro_youth policy cards');
   assert(proHtml.indexOf('<h3>校园足球扩面</h3>') < 0, 'pro_youth filter excludes sports_edu policy cards');
   const eduHtml = V.policies(s, { policyDomain: 'sports_edu' });
-  ['体育教育', '校园足球扩面', '校园体育师资与场地计划', '12 岁不断档：留人与平台衔接计划', '女足青训与校园女足计划'].forEach(function (t) { assert(eduHtml.indexOf(t) >= 0, 'sports_edu policy page shows: ' + t); });
+  ['体育教育', '校园足球扩面', '校园体育师资与场地计划', '青苗成长方策', '女足青训与校园女足计划'].forEach(function (t) { assert(eduHtml.indexOf(t) >= 0, 'sports_edu policy page shows: ' + t); });
   assert((eduHtml.match(/<article class="policy-card/g) || []).length === eduCount, 'sports_edu filter renders exactly sports_edu policy cards');
-  assert(eduHtml.indexOf('<h3>低龄技术优先与竞赛改革</h3>') < 0, 'sports_edu filter excludes pro_youth policy cards');
+  assert(eduHtml.indexOf('<h3>青训希望方策</h3>') < 0, 'sports_edu filter excludes pro_youth policy cards');
+  assert(proHtml.indexOf('不会被阻断') < 0 && eduHtml.indexOf('不会被阻断') < 0, 'policy cards no longer promise guaranteed implementation');
   // 新政策可正常部署与升级
   s.ap = 5; s.funds = 100;
   const info = E.getPolicyAttemptInfo(s, 'low_age_tech');
@@ -54,14 +57,21 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
   assert(info2 && info2.level === 1 && info2.planName.indexOf('专项计划') >= 0, 'keep-kids policy deploy info works');
 }
 
-// 3) 青训页面：低龄青训导向面板（五项原则）+ 职业青训/体育教育双政策栏
+// 3) 青训页面：青训希望方策面板（五项原则）+ 青训资源保障 + 职业青训/体育教育双政策栏
 {
   const s = fresh();
   const html = V.youth(s, {});
-  ['14 岁前练什么：低龄青训导向', '英格兰：U11 以下不比比分', '西班牙：统一技术语言、U13 前不固定位置', '法国：80% 训练在对抗与比赛情境中',
-    '阿根廷/巴西：保留街头创造力', '12 岁不断档：留人比早拿冠军重要', '低龄青训健康度', '待推进',
-    '职业青训政策', '体育教育政策', 'data-domain="pro_youth"', 'data-domain="sports_edu"', 'lowage-section'].forEach(function (t) {
+  ['青训希望方策：低龄培养方向', '英格兰：U11 以下不比比分', '西班牙：统一技术语言、U13 前不固定位置', '法国：80% 训练在对抗与比赛情境中',
+    '阿根廷/巴西：保留街头创造力', '12 岁衔接：让想踢球的孩子留在体系里', '低龄培养成熟度', '待推进',
+    '青训资源保障：教练 · 基地 · 体育场', '青训教练培养体系', '企业与投资', '社会与区域',
+    '社会青训赛事观察：「追风少年足球」', '基层民间青训团体观察',
+    '职业青训政策', '体育教育政策', 'data-domain="pro_youth"', 'data-domain="sports_edu"', 'lowage-section', 'youth-resource-section'].forEach(function (t) {
     assert(html.indexOf(t) >= 0, 'youth view shows low-age content: ' + t);
+  });
+  // 三块区域改为客观中性描述：不刻意说好/坏，也不再用旧标题与旧评价词
+  ['14 岁前练什么', '低龄青训导向', '低龄青训健康度', '青训赛事流量生态', '好的民间青训团体', '默默托底',
+    '虚荣与自律侵蚀', '吹捧', '神童', '走弯路', '侵蚀', '危害', '不会阻断', '不会被阻断', '流量派', '托底'].forEach(function (t) {
+    assert(html.indexOf(t) < 0, 'youth view copy keeps neutral and objective, should not contain: ' + t);
   });
   assert(V.policies(s, { policyDomain: 'all' }).indexOf('职业青训') >= 0 && V.policies(s, { policyDomain: 'all' }).indexOf('体育教育') >= 0, 'policy page lists both new domain pills');
 }
@@ -83,7 +93,7 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
   s.policies.keep_kids_path = 2;
   const ov4 = E.getLowAgeDevelopmentOverview(s);
   assert(ov4.principles.every(function (x) { return x.status === true; }) && ov4.index > ov3.index, 'keep-kids policy lands fifth principle and raises index');
-  assert(/技术打底|留人扩面/.test(ov4.summary), 'summary reflects mature low-age system: ' + ov4.summary);
+  assert(/技术培养与 12 岁衔接|青训路径趋于完整/.test(ov4.summary), 'summary reflects mature low-age system: ' + ov4.summary);
   const htmlOn = V.youth(s, {});
   assert(htmlOn.indexOf('已落地') >= 0, 'youth panel shows landed principles');
 }
@@ -107,27 +117,72 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
   assert(gainB > gainA + 0.05, 'low-age tech + keep-kids policies boost U13 growth: ' + gainA.toFixed(2) + ' -> ' + gainB.toFixed(2));
 }
 
-// 6) 低龄改革阻力：追风少年与赞助商反对但不会阻断；效果按 55%；国家队/U系列/国奥达标后转为支持并恢复 100%
+// 6) 低龄改革推进环境：按正常成功率推进（不保证 100%），舆情三项≥75 +12%，阻力期效果约 55%，达标后支持并恢复 100%
 {
   const s = fresh();
   const res0 = E.getLowAgeResistanceInfo(s);
-  assert(res0.active === true && res0.factor === 0.55 && res0.blocked === false, 'resistance active and cannot block at start');
+  assert(res0.active === true && res0.factor === 0.55 && res0.blocked === false, 'resistance active at start');
   assert(E.getNationalExpectationStatus(s).met === false, 'no national expectation met at start');
   const infoLow = E.getPolicyAttemptInfo(s, 'low_age_tech');
-  assert(infoLow.chancePct === 100 && infoLow.assured === true && infoLow.resistanceGuard && infoLow.resistanceGuard.active, 'low-age policy is assured 100% despite resistance: ' + infoLow.chancePct);
+  assert(infoLow.assured !== true && infoLow.chancePct >= 12 && infoLow.chancePct < 100 && infoLow.resistanceGuard && infoLow.resistanceGuard.active, 'low-age policy uses normal success chance (no guaranteed 100%): ' + infoLow.chancePct);
   const infoKeep = E.getPolicyAttemptInfo(s, 'keep_kids_path');
-  assert(infoKeep.chancePct === 100 && infoKeep.assured === true && infoKeep.resistanceGuard.active === true, 'keep-kids policy is assured too');
-  // 即使随机种子极差也一定落地；关联赞助企业关系下降、新闻与网红反对发声
-  const yh = E.ensureYouthHype(s); yh.partners = ['yunjin'];
-  const es = E.ensureEnterprisesState(s); es.items.yunjin.relation = 80; es.items.yunjin.willing = 80;
-  s.ap = 5; s.funds = 100; s.rngState = 1; s.policies = {}; s.policyPlans = {};
-  const buy = E.buyPolicy(s, 'low_age_tech');
-  assert(buy.ok && s.policies.low_age_tech === 1, 'policy still lands under resistance: ' + JSON.stringify(buy.reason || buy.message));
-  assert(es.items.yunjin.relation < 80 && es.items.yunjin.willing < 80, 'related sponsor enterprise cools down when low-age reform launches');
-  assert(s.news.some(function (n) { return n.title.indexOf('青训改革遇赞助商观望') >= 0; }), 'news explains sponsor resistance');
-  assert(s.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng' && p.tone === 'neg' && /U11|不排名/.test(p.text); }), 'hype influencer attacks low-age reform');
-  const proHtml = V.policies(s, { policyDomain: 'pro_youth' });
-  assert(proHtml.indexOf('青训改革阻力') >= 0 && proHtml.indexOf('不会被阻断') >= 0 && proHtml.indexOf('55%') >= 0, 'policy card shows resistance + assured + 55% effect');
+  assert(infoKeep.assured !== true && infoKeep.chancePct >= 12 && infoKeep.chancePct < 100 && infoKeep.resistanceGuard.active === true, 'keep-kids policy uses normal success chance too');
+  // 舆情监督三项（官媒评价、自媒体口碑、球迷信任）均 ≥75：成功率 +12%；任意一项低于 75 不触发
+  const sBase = fresh();
+  const sPub = fresh(); sPub.metrics.mediaOfficial = 80; sPub.metrics.mediaSelf = 80; sPub.metrics.fanTrust = 80;
+  const sPubMiss = fresh(); sPubMiss.metrics.mediaOfficial = 80; sPubMiss.metrics.mediaSelf = 80; sPubMiss.metrics.fanTrust = 74;
+  const cBase = E.getPolicyAttemptInfo(sBase, 'low_age_tech');
+  const cPub = E.getPolicyAttemptInfo(sPub, 'low_age_tech');
+  const cPubMiss = E.getPolicyAttemptInfo(sPubMiss, 'low_age_tech');
+  assert(cBase.publicSupport === false && cPub.publicSupport === true && cPub.publicSupportBoost === 12, 'public support flag reflects all three metrics >= 75');
+  assert(Math.abs((cPub.chance - cBase.chance) - 0.12) < 0.011, 'public supervision +12% success chance: ' + cBase.chancePct + '% -> ' + cPub.chancePct + '%');
+  assert(cPubMiss.publicSupport === false && cPubMiss.chancePct <= cBase.chancePct + 1, 'any one metric under 75 gives no public-support bonus');
+  // 资源门槛：Lv.1 初始满足；Lv.2 教练数量/质量、基地、体育场不足时被 canBuyPolicy 拒绝；通过教练培养体系与企业/社会来源补齐后解锁
+  const r0 = E.getYouthResourceOverview(s);
+  assert(r0.tiers.length === 3 && r0.tiers[0].met === true && r0.tiers[1].met === false && r0.tiers[2].met === false, 'initial youth resources meet Lv.1 only: ' + JSON.stringify(r0.tiers.map(function (t) { return t.met; })));
+  assert(E.canBuyPolicy(s, 'low_age_tech').ok === true, 'Lv.1 youth policy is available with initial resources');
+  s.policies.low_age_tech = 1;
+  const blocked = E.canBuyPolicy(s, 'low_age_tech');
+  assert(blocked.ok === false && /青训教练数量不足/.test(blocked.reason) && /青训教练质量不足/.test(blocked.reason) && /青训基地不足/.test(blocked.reason) && /青训体育场\/场地不足/.test(blocked.reason), 'Lv.2 blocked by youth resource requirements: ' + blocked.reason);
+  const attemptLv2 = E.getPolicyAttemptInfo(s, 'low_age_tech');
+  assert(attemptLv2.youthReq && attemptLv2.youthReq.label === 'Lv.2' && attemptLv2.youthReq.met === false, 'policy attempt info exposes youth resource requirement');
+  // 企业合作 + 社会设施分别增加基地/场地
+  const fac0 = E.getYouthFacilityStats(s);
+  const eid = D.ENTERPRISES[0].id;
+  const esT = E.ensureEnterprisesState(s); esT.deals = (esT.deals || []).concat([{ entId: eid, kind: 'youth' }, { entId: eid, kind: 'youth' }, { entId: eid, kind: 'city' }]);
+  const facEnt = E.getYouthFacilityStats(s);
+  assert(facEnt.bases === fac0.bases + 5 && facEnt.stadiums === fac0.stadiums + 4, 'enterprise youth/city deals add bases and stadiums: ' + JSON.stringify([fac0.bases, fac0.stadiums, facEnt.bases, facEnt.stadiums]));
+  s.society = Object.assign({}, s.society, { facilities: 60, stadiumAsset: 60, countyCoverage: 40 });
+  const facSoc = E.getYouthFacilityStats(s);
+  assert(facSoc.bases > facEnt.bases && facSoc.stadiums > facEnt.stadiums, 'society facilities/assets add bases and stadiums');
+  // 教练培养体系提升数量与质量后 Lv.2 解锁
+  s.youth.coachSystem.total = 18000; s.metrics.coachQuality = 45;
+  const r1 = E.getYouthResourceOverview(s);
+  assert(r1.tiers[1].met === true && r1.tiers[2].met === false, 'coach system + enterprise/society resources unlock Lv.2 but not Lv.3');
+  assert(E.canBuyPolicy(s, 'low_age_tech').ok === true, 'Lv.2 youth policy unlocks once resources are met');
+  // 政策并非必定成功：存在失败种子，也存在成功种子；成功时关联赞助企业关系下降、新闻与网红发声
+  let sawFail = false;
+  for (let seed = 1; seed <= 120 && !sawFail; seed++) {
+    const t = fresh(); t.policies = {}; t.policyPlans = {}; t.ap = 5; t.funds = 100; t.rngState = seed;
+    const rr = E.buyPolicy(t, 'low_age_tech');
+    if (rr.attempted && rr.failed && !rr.ok) sawFail = true;
+  }
+  assert(sawFail, 'low-age policy is not guaranteed: some random seeds fail and need redeployment');
+  let sBuy = null, buy = null;
+  for (let seed = 1; seed <= 120 && !buy; seed++) {
+    const t = fresh(); t.policies = {}; t.policyPlans = {}; t.ap = 5; t.funds = 100; t.rngState = seed;
+    const yhT = E.ensureYouthHype(t); yhT.partners = ['yunjin'];
+    const esT2 = E.ensureEnterprisesState(t); esT2.items.yunjin.relation = 80; esT2.items.yunjin.willing = 80;
+    const rr = E.buyPolicy(t, 'low_age_tech');
+    if (rr.ok) { buy = rr; sBuy = t; }
+  }
+  assert(buy && sBuy.policies.low_age_tech === 1, 'low-age policy succeeds on a favorable seed: ' + JSON.stringify(buy && (buy.reason || buy.message)));
+  const esBuy = E.ensureEnterprisesState(sBuy);
+  assert(esBuy.items.yunjin.relation < 80 && esBuy.items.yunjin.willing < 80, 'related sponsor enterprise cools down when low-age reform launches');
+  assert(sBuy.news.some(function (n) { return n.title.indexOf('青训改革推进') >= 0; }), 'news explains sponsor concern neutrally');
+  assert(sBuy.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng' && p.tone === 'neg' && /U11|不排名/.test(p.text); }), 'hype influencer voices opposition to low-age reform');
+  const proHtml = V.policies(sBuy, { policyDomain: 'pro_youth' });
+  assert(proHtml.indexOf('青训改革推进环境') >= 0 && proHtml.indexOf('生效效果约 55%') >= 0 && proHtml.indexOf('不会被阻断') < 0 && proHtml.indexOf('舆情监督') >= 0 && proHtml.indexOf('青训资源保障') >= 0, 'policy card shows normal chance + public-support hint + resources + 55% environment');
   // 效果打折：相同政策等级下，有阻力时 aggregate 效果约为达标时的 55%
   const sAct = fresh(); const sMet = fresh();
   [sAct, sMet].forEach(function (x) { x.policies.low_age_tech = 2; x.policies.keep_kids_path = 1; });
@@ -154,8 +209,8 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
   assert(resSup.active === false && resSup.factor === 1 && /支持/.test(resSup.summary), 'support status after expectation met');
   assert(E.getYouthHypePolicyDrag(sSup) === 0, 'general youth-policy lobbying drag also disappears once expectations met');
   const infoSup = E.getPolicyAttemptInfo(sSup, 'low_age_tech');
-  assert(infoSup.assured === false && infoSup.chancePct < 100, 'no forced 100% after resistance lifted');
-  const postsSup = E.generateInfluencerPosts(sSup, { kind: 'policy', name: '低龄技术优先与竞赛改革', domain: 'pro_youth', tone: 'pos', policyId: 'low_age_tech' });
+  assert(infoSup.assured !== true && infoSup.chancePct < 100, 'no forced 100% after resistance lifted');
+  const postsSup = E.generateInfluencerPosts(sSup, { kind: 'policy', name: '青训希望方策', domain: 'pro_youth', tone: 'pos', policyId: 'low_age_tech' });
   assert(postsSup.some(function (p) { return p.infId === 'inf_zhuifeng' && p.tone === 'pos' && /支持/.test(p.text); }), 'hype influencer praises low-age reform once national results meet expectations');
   sSup.turn = 2; sSup.half = 0;
   E.updateYouthHypeAtEndTurn(sSup, true);
@@ -165,7 +220,7 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
   const uHtmlSup = V.youth(sSup, {});
   assert(uHtmlSup.indexOf('已获支持') >= 0, 'youth panel shows support status');
   const uHtmlAct = V.youth(sAct, {});
-  assert(uHtmlAct.indexOf('改革阻力') >= 0 && uHtmlAct.indexOf('55%') >= 0, 'youth panel shows resistance status');
+  assert(uHtmlAct.indexOf('政策推进环境') >= 0 && uHtmlAct.indexOf('55%') >= 0, 'youth panel shows policy environment status');
   // 成长加成同样按 55% 生效：同一批小球员，达标后成长高于阻力期
   const gBase = fresh(); gBase.half = 0; gBase.rngState = 555;
   const gAct = JSON.parse(JSON.stringify(gBase)), gMet = JSON.parse(JSON.stringify(gBase));

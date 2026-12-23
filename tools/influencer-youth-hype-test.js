@@ -29,7 +29,8 @@ assert(proFa.some(function (x) { return x.platform === '鲸视体育'; }) && pro
 const hypeInf = roster.filter(function (x) { return x.id === 'inf_zhuifeng'; })[0];
 assert(hypeInf && hypeInf.stance === 'hype' && /追风少年足球/.test(hypeInf.desc), 'youth-hype influencer exists');
 REAL_NAMES.forEach(function (w) { assert((hypeInf.name + hypeInf.platform + hypeInf.type + hypeInf.desc).indexOf(w) < 0, 'hype influencer avoids real name/platform: ' + w); });
-assert(/低龄|邀请赛/.test(hypeInf.desc) && /吹|神童|自媒体/.test(hypeInf.desc), 'hype influencer desc reflects low-age tournaments + media hype');
+assert(/低龄|邀请赛/.test(hypeInf.desc) && /曝光|商业|训练/.test(hypeInf.desc), 'hype influencer desc objectively reflects low-age tournaments and training/exposure impact');
+assert(!/虚荣|侵蚀|吹捧|神童|走弯路/.test(hypeInf.desc), 'hype influencer desc avoids biased good/bad wording');
 assert(!/直播|带货/.test(hypeInf.desc), 'hype influencer desc does not involve kids livestreaming/selling');
 const grassroots = roster.filter(function (x) { return x.stance === 'grassroots'; });
 assert(grassroots.length >= 2, 'at least 2 good grassroots youth influencer groups: ' + grassroots.length);
@@ -103,15 +104,15 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
     const p = s.youth.players.filter(function (x) { return x.name === nm; })[0];
     return p && p.hypeKid === true && p.discipline < before[p.id].disc && p.fame > before[p.id].fame;
   }), 'featured kids are marked, gain fame and lose discipline');
-  assert(info.notes.some(function (n) { return n.indexOf('顶尖苗子') >= 0 || n.indexOf('青训质量') >= 0; }), 'top talent / youth quality notes present');
+  assert(info.notes.some(function (n) { return /顶尖苗子|系统训练|曝光/.test(n); }), 'objective notes about training time / top talent present: ' + info.notes.join(' / '));
   assert(s.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng'; }), 'hype influencer posts trophy video');
-  assert(yh.history.length >= 1 && yh.history.some(function (h) { return h.text.indexOf('奖杯') >= 0; }), 'history records trophy/hype event');
+  assert(yh.history.length >= 1 && yh.history.some(function (h) { return /冠军|奖杯/.test(h.text); }), 'history records trophy event');
   assert(yh.achievements.some(function (a) { return /追风少年足球夺得.*冠军/.test(a.text) && /U\d+|国际|杯|邀请赛|大会/.test(a.text); }), 'trophy creates a specific tournament achievement: ' + JSON.stringify(yh.achievements.map(function (a) { return a.text; })));
   // 第二次（turn=2）再拿奖杯 + 第二家企业加入 + 企业联盟向足协施压
   s.turn = 2;
   const info2 = E.updateYouthHypeAtEndTurn(s, true);
   assert(info2.partners === 2, 'second related enterprise joins: ' + info2.partners);
-  assert(info2.notes.some(function (n) { return n.indexOf('企业联盟向足协施压') >= 0; }), 'enterprise alliance pressures FA reform: ' + info2.notes.join(' / '));
+  assert(info2.notes.some(function (n) { return n.indexOf('企业联盟向足协提交建议') >= 0; }), 'enterprise alliance submits suggestions affecting FA reform: ' + info2.notes.join(' / '));
   assert(E.getYouthHypePolicyDrag(s) > 0, 'alliance creates youth policy drag: ' + E.getYouthHypePolicyDrag(s));
   // 规范整改后阻力消失、热度受影响
   yh.regulatedUntil = s.turn + 4;
@@ -206,11 +207,15 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
 {
   const s = fresh();
   const yHtml = V.youth(s, {});
-  ['追风少年足球', '低龄邀请赛', '虚荣与自律侵蚀', '企业联盟', '走出职业球员', '规范青训自媒体炒作与赛事收费',
-    '好的民间青训团体', '山娃青训日记', '青苗公益青训', '累计推荐/输送苗子', '不让孩子出镜卖货'].forEach(function (t) {
+  ['社会青训赛事观察：「追风少年足球」', '低龄邀请赛', '赛事曝光对少儿球员的影响', '合作企业网络', '走出职业球员', '青训赛事与传播规范指引',
+    '基层民间青训团体观察', '山娃青训日记', '青苗公益青训', '累计推荐/输送苗子', '基层反馈'].forEach(function (t) {
     assert(yHtml.indexOf(t) >= 0, 'youth view shows youth ecosystem panels: ' + t);
   });
   assert(!/孩子直播|少儿直播|直播带货/.test(yHtml), 'youth view never implies kids livestream/sell');
+  // 三块区域与政策卡片改为客观中性描述，旧标题/评价词和“不会被阻断”不再出现
+  ['低龄青训导向', '14 岁前练什么', '青训赛事流量生态', '好的民间青训团体', '默默托底', '虚荣与自律侵蚀', '吹捧', '神童', '走弯路', '侵蚀', '流量派', '不会被阻断'].forEach(function (t) {
+    assert(yHtml.indexOf(t) < 0, 'youth view copy should be neutral, should not contain: ' + t);
+  });
   const mHtml = V.media(s, {});
   ['解说老海', '鲸视体育', '林指导说球', '云看台', '追风老李', '山娃青训日记', '青苗公益青训', '民间青训'].forEach(function (t) {
     assert(mHtml.indexOf(t) >= 0, 'media view shows new influencers: ' + t);

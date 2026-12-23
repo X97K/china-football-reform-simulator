@@ -438,17 +438,34 @@
       if (attempt && !attempt.maxed) {
         const dirDef = attempt.dirAff && attempt.dirAff.direction && D.DIRECTION_MAP ? D.DIRECTION_MAP[attempt.dirAff.direction] : null;
         const dirTxt = attempt.dirAff && attempt.dirAff.primary ? '契合主倾向「' + (dirDef ? dirDef.name : '') + '」 · 成功率 +12%' : attempt.dirAff && attempt.dirAff.secondary ? '契合次倾向「' + (dirDef ? dirDef.name : '') + '」 · 成功率 +6%' : '与你的发展倾向不直接相关';
+        const mm = s.metrics;
+        const psOn = !!(attempt.publicSupport || (mm.mediaOfficial >= 75 && mm.mediaSelf >= 75 && mm.fanTrust >= 75));
+        const psTxt = '舆情监督：官媒评价 ' + Math.round(mm.mediaOfficial) + ' · 自媒体口碑 ' + Math.round(mm.mediaSelf) + ' · 球迷信任 ' + Math.round(mm.fanTrust) + (psOn ? '（三项均 ≥75，实施成功率 +12%）' : '（三项均 ≥75 时实施成功率 +12%）');
         html += '<div class="plan-box ' + ((attempt.failures || 0) > 0 ? 'has-fail' : '') + '">' +
-          '<div class="plan-line"><span>当前部署计划</span><strong>' + esc(attempt.planName) + '</strong><em>预计成功率 ' + attempt.chancePct + '%' + (attempt.assured ? ' · 不会被阻断' : '') + '</em></div>' +
-          '<div class="plan-sub"><span>' + icon('target', 12) + ' ' + esc(dirTxt) + '</span>' + ((attempt.failures || 0) > 0 ? '<span class="plan-fail">' + icon('alert', 11) + ' 上次受阻：' + esc(attempt.lastReason) + '（已尝试 ' + attempt.attempts + ' 次，推进动能 +' + Math.round((attempt.momentum || 0) * 100) + '%）</span>' : '') + '</div>' +
+          '<div class="plan-line"><span>当前部署计划</span><strong>' + esc(attempt.planName) + '</strong><em>预计成功率 ' + attempt.chancePct + '%</em></div>' +
+          '<div class="plan-sub"><span>' + icon('target', 12) + ' ' + esc(dirTxt) + '</span><span class="ps-line ' + (psOn ? 'is-on' : '') + '">' + icon(psOn ? 'check' : 'info', 11) + ' ' + esc(psTxt) + '</span>' + ((attempt.failures || 0) > 0 ? '<span class="plan-fail">' + icon('alert', 11) + ' 上次受阻：' + esc(attempt.lastReason) + '（已尝试 ' + attempt.attempts + ' 次，推进动能 +' + Math.round((attempt.momentum || 0) * 100) + '%）</span>' : '') + '</div>' +
           ((attempt.failures || 0) > 0 ? '<div class="plan-next">点击「重新部署」将以当前修订方案继续推进；若再次受阻，将自动切换下一套备选方案：<b>' + esc(attempt.nextPlanName) + '</b></div>' : '') +
           '<div class="plan-warn">' + icon('info', 11) + ' <span>改革不可能一次成功：可能因派系阻挠、市场遇冷、舆论与家长质疑、行政协调或预算程序而失败。失败仍消耗 ' + next.ap + ' 行动点并损耗约 ' + attempt.failCost + ' 亿前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%），可重新点击继续部署下一套方案。</span></div>' +
           '</div>';
       }
+      if (attempt && attempt.youthReq) {
+        const rq = attempt.youthReq;
+        const reqChip = function (label, have, need, isQuality) {
+          const ok = have >= need;
+          const fh = isQuality ? Math.round(have) : Number(have).toLocaleString('en-US');
+          const fn = isQuality ? need : Number(need).toLocaleString('en-US');
+          return '<span class="yreq-chip ' + (ok ? 'is-ok' : 'is-miss') + '">' + icon(ok ? 'check' : 'alert', 11) + ' ' + label + ' <b>' + fh + '</b> / ' + fn + '</span>';
+        };
+        html += '<div class="plan-box youth-req-box ' + (rq.met ? 'is-met' : 'is-unmet') + '">' +
+          '<div class="plan-line"><span>青训资源保障（目标 ' + rq.label + '）</span><em>' + (rq.met ? '资源已满足' : '资源不足 · 暂不可实施') + '</em></div>' +
+          '<div class="yreq-chips">' + reqChip('教练数量', rq.have.coaches, rq.coaches, false) + reqChip('教练质量', rq.have.quality, rq.quality, true) + reqChip('青训基地', rq.have.bases, rq.bases, false) + reqChip('体育场/场地', rq.have.stadiums, rq.stadiums, false) + '</div>' +
+          '<div class="plan-next">教练数量与质量通过「青训教练培养体系」提升；青训基地与体育场通过「企业与投资」的合作项目或「社会与区域」的公共设施、县域覆盖与足球城增加。<button type="button" class="link-btn" data-action="switch-tab" data-tab="youth">查看青训资源保障 ' + icon('arrowRight', 11) + '</button></div>' +
+          '</div>';
+      }
       if (attempt && attempt.resistanceGuard && attempt.resistanceGuard.active) {
-        html += '<div class="plan-box resistance-box"><div class="plan-line"><span>青训改革阻力</span><em>仍会落地 · 效果暂按 ' + Math.round(attempt.resistanceGuard.factor * 100) + '% 生效</em></div><div class="plan-sub"><span>' + icon('alert', 11) + ' ' + esc(attempt.resistanceGuard.summary) + '</span></div></div>';
+        html += '<div class="plan-box resistance-box"><div class="plan-line"><span>青训改革推进环境</span><em>按正常成功率推进 · 生效效果约 ' + Math.round(attempt.resistanceGuard.factor * 100) + '%</em></div><div class="plan-sub"><span>' + icon('info', 11) + ' ' + esc(attempt.resistanceGuard.summary) + '</span></div></div>';
       } else if (attempt && attempt.resistanceGuard && !attempt.resistanceGuard.active) {
-        html += '<div class="plan-box resistance-box is-support"><div class="plan-line"><span>青训改革阻力</span><em>已获追风少年支持 · 效果 100%</em></div><div class="plan-sub"><span>' + icon('check', 11) + ' ' + esc(attempt.resistanceGuard.summary) + '</span></div></div>';
+        html += '<div class="plan-box resistance-box is-support"><div class="plan-line"><span>青训改革推进环境</span><em>已获追风少年公开支持 · 效果 100%</em></div><div class="plan-sub"><span>' + icon('check', 11) + ' ' + esc(attempt.resistanceGuard.summary) + '</span></div></div>';
       }
       html += '<div class="policy-meta"><span>' + icon('coin', 13) + ' 资金 <b>' + cost + ' 亿</b></span><span>' + icon('target', 13) + ' 行动点 <b>' + next.ap + '</b></span><span>' + icon('trend', 13) + ' 维护 <b>' + up + ' 亿/阶段</b></span>' + (next.income ? '<span class="income">收入 +' + next.income + ' 亿/阶段</span>' : '') + '</div>';
       html += '<div class="policy-cta">';
@@ -507,32 +524,32 @@
   function youthHypePanel(s) {
     const yh = E.getYouthHypeOverview(s);
     const statusCls = yh.regulated ? 'is-regulated' : yh.endorsed ? 'is-endorsed' : 'is-active';
-    const statusText = yh.regulated ? ('规范整改中 · 剩余 ' + yh.regulatedLeft + ' 个阶段') : yh.endorsed ? '已获足协官方背书' : '未纳入规范管理';
+    const statusText = yh.regulated ? ('备案沟通中 · 剩余 ' + yh.regulatedLeft + ' 个阶段') : yh.endorsed ? '已获足协合作认定' : '常规运营中';
     const pct = Math.max(0, Math.min(100, Math.round(yh.vanity)));
     const partnerHtml = yh.partners.length
       ? yh.partners.map(function (e) { return '<span class="yh-partner"><b>' + esc(e.glyph || '企') + '</b>' + esc(e.name) + '<em>' + esc(e.sectorName) + '</em></span>'; }).join('')
-      : '<span class="faint">暂无企业公开站台；随着热度和影响力上升，电商、民企、科技等企业可能加入它的“青训赛事联盟”。</span>';
+      : '<span class="faint">暂无企业公开合作；随着赛事规模与内容传播扩大，相关企业可能加入其青训赛事合作网络。</span>';
     const feed = yh.history.length
       ? '<div class="yh-feed">' + yh.history.slice(0, 4).map(function (h) { return '<div class="yh-feed-row ' + (h.tone === 'pos' ? 'pos' : h.tone === 'neg' ? 'neg' : '') + '"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
-      : '<div class="empty-block small"><p>暂时还没有记录。推进阶段后，追风少年的奖杯、自媒体吹捧与企业联盟动态会显示在这里。</p></div>';
+      : '<div class="empty-block small"><p>暂时还没有记录。推进阶段后，追风少年的赛事、合作与青训动态会显示在这里。</p></div>';
     let html = '<section class="panel yh-panel">';
-    html += '<div class="panel-head"><div><h3>青训赛事流量生态：「' + esc(yh.brand) + '」</h3><p>「' + esc(yh.brand) + '」代表的是民间青训里的“流量派”：不重长期系统训练，专挑 U9—U12 孩子组队出国打低龄邀请赛，自媒体把奖杯和个别孩子吹成“神童”“未来之星”，靠赛事报名、夏令营、赞助与流量变现。它确实给孩子比赛机会，也走出过少数踢上职业甚至成名的顶尖苗子；但大部分孩子容易在吹捧中虚荣膨胀、自律下降、走弯路，它还会联合电商、民企等利益相关企业游说足协、影响青训改革。</p></div><span class="yh-status ' + statusCls + '">' + esc(statusText) + '</span></div>';
+    html += '<div class="panel-head"><div><h3>社会青训赛事观察：「' + esc(yh.brand) + '」</h3><p>「' + esc(yh.brand) + '」是一家以低龄邀请赛、赛事报名、夏令营与短视频内容为主的社会青训机构：通过组织 U9—U12 孩子参加海外邀请赛，让孩子获得更多比赛机会与展示平台，也走出过少数进入职业梯队的球员；另一方面，赛事成绩与内容传播导向会让孩子较早面对胜负与外界关注，占用一部分系统训练时间，对训练节奏、心态与基本功积累带来影响；机构也会联合合作企业，就青训赛事审批与商业开发向足协表达意见，对青训政策推进形成一定影响。</p></div><span class="yh-status ' + statusCls + '">' + esc(statusText) + '</span></div>';
     html += '<div class="yh-top">' +
-      '<div class="yh-brand-card"><span class="yh-brand-glyph">追</span><div><strong>' + esc(yh.brand) + ' <em>创始人：' + esc(yh.owner) + '</em></strong><p>低龄邀请赛奖杯 + 自媒体吹捧 + 赛事/夏令营/赞助收入三件套：孩子被夸成“神童”，系统训练和基本功却被放在一边。热度越高，越容易裹挟家长、赞助商和舆论；天赋最出众的苗子仍可能踢出来，但更多孩子会走弯路。</p></div></div>' +
+      '<div class="yh-brand-card"><span class="yh-brand-glyph">追</span><div><strong>' + esc(yh.brand) + ' <em>创始人：' + esc(yh.owner) + '</em></strong><p>以低龄邀请赛奖杯、赛事报名、夏令营与内容传播为主要业务：给孩子提供比赛与展示平台，同时需要平衡赛事曝光、商业活动与日常训练；天赋突出的苗子仍有机会进入职业梯队，多数孩子则需要在比赛、曝光与基础训练之间找到合适节奏。</p></div></div>' +
       '<div class="yh-stats">' +
         '<div><span>热度 / 影响力</span><strong>' + Math.round(yh.heat) + ' <small>/ 100</small></strong></div>' +
         '<div><span>低龄邀请赛奖杯</span><strong>' + yh.trophies + ' <small>座</small></strong></div>' +
         '<div><span>赛事 / 商业收入</span><strong>' + num(yh.commercial, 1) + ' <small>亿</small></strong></div>' +
         '<div><span>参与少儿</span><strong>' + yh.kids + ' <small>人</small></strong></div>' +
         '<div><span>走出职业球员</span><strong>' + (yh.proPlayers || 0) + ' <small>人</small></strong></div>' +
-        '<div><span>对青训改革游说阻力</span><strong>' + Math.round((yh.policyDrag || 0) * 100) + ' <small>%</small></strong></div>' +
+        '<div><span>对青训政策推进的影响</span><strong>' + Math.round((yh.policyDrag || 0) * 100) + ' <small>%</small></strong></div>' +
       '</div></div>';
     html += '<div class="yh-mid">' +
-      '<div class="yh-vanity"><div class="yh-vanity-top"><span>孩子虚荣与自律侵蚀</span><strong>' + Math.round(yh.vanity) + ' / 100</strong></div><div class="bar ' + U.barTone(100 - Math.round(yh.vanity)) + '"><i style="width:' + pct + '%"></i></div><p>' + esc(yh.riskLabel) + ' · 侵蚀越高，少儿球员越容易沉迷点赞与“神童”称号、自律变差、基本功受损；不过顶尖天赋的苗子底子够厚，仍可能踢上职业。</p></div>' +
-      '<div class="yh-partners"><span class="yh-sub">利益相关企业联盟（' + yh.partners.length + '）</span><div class="yh-partner-list">' + partnerHtml + '</div></div>' +
+      '<div class="yh-vanity"><div class="yh-vanity-top"><span>赛事曝光对少儿球员的影响</span><strong>' + Math.round(yh.vanity) + ' / 100</strong></div><div class="bar ' + U.barTone(100 - Math.round(yh.vanity)) + '"><i style="width:' + pct + '%"></i></div><p>' + esc(yh.riskLabel) + ' · 曝光、奖杯与商业活动增多时，少儿球员的训练专注度、自律与基本功积累会受到一定影响；天赋突出的球员仍具备进入职业梯队的潜力。</p></div>' +
+      '<div class="yh-partners"><span class="yh-sub">合作企业网络（' + yh.partners.length + '）</span><div class="yh-partner-list">' + partnerHtml + '</div></div>' +
       '</div>';
     html += feed;
-    html += '<div class="yh-action-row">' + actionCard(s, 'youth_hype_regulate') + '<div class="yh-action-note">' + icon('info', 13) + ' <span>规范整改可短期压制热度与游说阻力，但会得罪流量与关联企业；若选择授予官方背书或默许，则会换来短期商业曝光，代价是孩子心态与青训质量被持续侵蚀。相关抉择也会在阶段推进中以事件出现。</span><button type="button" class="link-btn" data-action="switch-tab" data-tab="media">去舆情监督看网红发声 ' + icon('arrowRight', 12) + '</button></div></div>';
+    html += '<div class="yh-action-row">' + actionCard(s, 'youth_hype_regulate') + '<div class="yh-action-note">' + icon('info', 13) + ' <span>发布规范指引可与追风少年开展备案沟通，短期降低热度与政策推进阻力，但会影响部分流量与关联企业合作；若授予足协合作认定或保持常规运营，则会带来商业曝光与赛事热度，同时对孩子训练心态与青训质量的影响会持续存在。相关抉择也会在阶段推进中以事件出现。</span><button type="button" class="link-btn" data-action="switch-tab" data-tab="media">去舆情监督看网红发声 ' + icon('arrowRight', 12) + '</button></div></div>';
     html += '</section>';
     return html;
   }
@@ -543,10 +560,10 @@
       return '<article class="gy-card"><div class="gy-card-head"><span class="gy-glyph">' + esc(g.glyph || '青') + '</span><div><strong>' + esc(g.name) + ' <em>' + esc(g.platform) + '</em></strong><span>' + esc(g.region || '基层与社区') + ' · ' + esc(g.focus || '公益青训') + '</span></div></div><p>' + esc(g.desc || '') + '</p></article>';
     }).join('');
     const feed = gy.history.length
-      ? '<div class="yh-feed gy-feed">' + gy.history.slice(0, 3).map(function (h) { return '<div class="yh-feed-row pos"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
-      : '<div class="empty-block small"><p>推进阶段后，民间青训团体推荐苗子的动态会记录在这里。</p></div>';
+      ? '<div class="yh-feed gy-feed">' + gy.history.slice(0, 3).map(function (h) { return '<div class="yh-feed-row"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
+      : '<div class="empty-block small"><p>推进阶段后，民间青训团体培养与推荐苗子的动态会记录在这里。</p></div>';
     let html = '<section class="panel gy-panel">';
-    html += '<div class="panel-head"><div><h3>好的民间青训团体：默默托底的中国青训</h3><p>同样是民间青训团体，他们不炒作孩子、不让孩子出镜卖货，也不靠吹捧“神童”博流量：靠义务教练、低收费与少量赞助，在山区、县城与社区教孩子基本功、文化课和做人，一步一步为职业梯队和校园足球提供选材。不能否认民间青训对中国足球的贡献——他们的努力会持续补充青训人口、校园覆盖与青训质量，每年还会向职业梯队推荐孩子。</p></div><span class="gy-status">口碑 ' + Math.round(gy.trust) + ' / 100</span></div>';
+    html += '<div class="panel-head"><div><h3>基层民间青训团体观察</h3><p>山娃青训日记、青苗公益青训等民间团体以义务或低收费训练为主，在山区、县城与社区教孩子基本功、文化课与团队合作，为基层孩子保留持续踢球的平台。它们每年会向职业梯队与校园足球推荐苗子，持续补充青训人口、校园覆盖与青训质量，与赛事曝光型机构、职业梯队共同构成青少年足球的选材基础。</p></div><span class="gy-status">基层反馈 ' + Math.round(gy.trust) + ' / 100</span></div>';
     html += '<div class="gy-grid">' + groupsHtml + '</div>';
     html += '<div class="gy-stats">' +
       '<div><span>累计推荐/输送苗子</span><strong>' + gy.offered + ' <small>人</small></strong></div>' +
@@ -555,7 +572,7 @@
       '<div><span>每年贡献</span><strong>+青训人口 / 覆盖 / 质量</strong></div>' +
       '</div>';
     html += feed;
-    html += '<div class="table-note">' + icon('info', 13) + ' 这些民间青训团体与流量派「追风少年足球」形成对照：同样是青训团体，他们可能没有奖杯和热搜，却在为中国足球托底。前往 <button type="button" class="link-btn" data-action="switch-tab" data-tab="policies">政策改革</button> 继续支持县域足球、校园足球与球探网络，或到 <button type="button" class="link-btn" data-action="switch-tab" data-tab="media">舆情监督</button> 关注他们的日常。</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 不同类型的青训机构各有侧重：赛事曝光型机构提供比赛与展示平台，基层公益团体侧重普及与基础训练。可前往 <button type="button" class="link-btn" data-action="switch-tab" data-tab="policies">政策改革</button> 推进县域足球、校园足球与球探网络，或到 <button type="button" class="link-btn" data-action="switch-tab" data-tab="media">舆情监督</button> 了解基层青训动态。</div>';
     html += '</section>';
     return html;
   }
@@ -569,11 +586,48 @@
         '<p>' + esc(it.principle) + '</p><span class="la-status">' + esc(it.note) + '</span>' +
         '<button type="button" class="link-btn" data-action="goto-domain" data-domain="' + it.domain + '">推进「' + esc(it.policyName) + '」 ' + icon('arrowRight', 11) + '</button></article>';
     }).join('');
-    let html = '<section class="panel lowage-panel" id="lowage-section"><div class="panel-head"><div><h3>14 岁前练什么：低龄青训导向</h3><p>英格兰、西班牙、法国、阿根廷/巴西的经验共同指向一件事：14 岁以前别急着用比分和开大脚定型，先把球感、技术、决策与创造力练出来；同时用校园、社区与县区平台把 12 岁以后的孩子留下来，扩大选材基数。下面是五项原则的落地情况。</p></div><div class="la-index"><span>低龄青训健康度（实际生效）</span><strong>' + Math.round(ov.effectiveIndex != null ? ov.effectiveIndex : ov.index) + ' <small>/ 100</small></strong>' + (res.active ? '<em class="la-index-sub">名义 ' + Math.round(ov.index) + ' · 阻力期按 ' + Math.round(res.factor * 100) + '% 生效</em>' : '') + '</div></div>';
-    html += '<div class="la-resistance ' + (res.active ? 'is-resisting' : 'is-support') + '">' + icon(res.active ? 'alert' : 'check', 14) + ' <span>' + (res.active ? '改革阻力：' : '已获支持：') + esc(res.summary || '') + '</span></div>';
-    html += '<div class="la-summary"><div><span>低龄技术优先与竞赛改革</span><strong>Lv.' + ov.lowTech + ' / 3</strong></div><div><span>12 岁不断档计划</span><strong>Lv.' + ov.keepKids + ' / 3</strong></div><div><span>当前成材导向</span><strong>' + esc(ov.summary) + '</strong></div></div>';
+    let html = '<section class="panel lowage-panel" id="lowage-section"><div class="panel-head"><div><h3>青训希望方策：低龄培养方向</h3><p>英格兰、西班牙、法国、阿根廷/巴西等青训体系的共同做法：14 岁以前以球感、技术、决策与创造力培养为主，不急于用比分和固定位置定型；同时通过校园、社区与县区平台保留 12 岁后的踢球通道，扩大青训选材面。下面是五项原则的落地情况。</p></div><div class="la-index"><span>低龄培养成熟度（实际生效）</span><strong>' + Math.round(ov.effectiveIndex != null ? ov.effectiveIndex : ov.index) + ' <small>/ 100</small></strong>' + (res.active ? '<em class="la-index-sub">名义 ' + Math.round(ov.index) + ' · 当前生效系数 ' + Math.round(res.factor * 100) + '%</em>' : '') + '</div></div>';
+    html += '<div class="la-resistance ' + (res.active ? 'is-resisting' : 'is-support') + '">' + icon(res.active ? 'info' : 'check', 14) + ' <span>' + (res.active ? '政策推进环境：' : '已获支持：') + esc(res.summary || '') + '</span></div>';
+    html += '<div class="la-summary"><div><span>青训希望方策</span><strong>Lv.' + ov.lowTech + ' / 3</strong></div><div><span>青苗成长方策</span><strong>Lv.' + ov.keepKids + ' / 3</strong></div><div><span>当前培养阶段</span><strong>' + esc(ov.summary) + '</strong></div></div>';
     html += '<div class="la-grid">' + cards + '</div>';
-    html += '<div class="table-note">' + icon('info', 13) + ' 低龄技术计划 Lv.1—3 会逐级提升 U9—U15 球员的成长收益（U13 以下收益更高）；12 岁不断档计划侧重扩大青训人口与校园覆盖。两项分别属于「职业青训」与「体育教育」政策板块，可在政策改革中单独推进。</div></section>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 青训希望方策 Lv.1—3 会逐级提升 U9—U15 球员的成长收益（U13 以下收益更高）；青苗成长方策侧重扩大青训人口与校园覆盖。两项分别属于「职业青训」与「体育教育」政策板块，可在政策改革中单独推进；实施前需要满足对应等级的教练数量、教练质量、青训基地与体育场要求（见上方青训资源保障）。</div></section>';
+    return html;
+  }
+
+  function youthResourcePanel(s) {
+    const r = E.getYouthResourceOverview(s);
+    const fmtInt = function (v) { return Number(v || 0).toLocaleString('en-US'); };
+    const reqCell = function (have, need) {
+      const ok = have >= need;
+      return '<span class="yreq-val ' + (ok ? 'is-ok' : 'is-miss') + '">' + icon(ok ? 'check' : 'alert', 10) + ' ' + esc(String(have)) + ' / ' + esc(String(need)) + '</span>';
+    };
+    const tierRows = r.tiers.map(function (t) {
+      return '<div class="yreq-row ' + (t.met ? 'is-met' : '') + '"><div class="yreq-tier"><strong>' + esc(t.label) + '</strong><em>' + (t.met ? '已满足' : '未满足') + '</em></div>' +
+        '<div class="yreq-cell"><span>教练数量</span>' + reqCell(fmtInt(r.coaches), fmtInt(t.coaches)) + '</div>' +
+        '<div class="yreq-cell"><span>教练质量</span>' + reqCell(Math.round(r.coachQuality), t.quality) + '</div>' +
+        '<div class="yreq-cell"><span>青训基地</span>' + reqCell(r.bases, t.bases) + '</div>' +
+        '<div class="yreq-cell"><span>体育场/场地</span>' + reqCell(r.stadiums, t.stadiums) + '</div></div>';
+    }).join('');
+    const src = r.facilitySources || {};
+    const ent = src.enterprise || { youth: 0, city: 0, bases: 0, stadiums: 0 };
+    const soc = src.society || { facilities: 0, stadiumAsset: 0, countyCoverage: 0, bases: 0, stadiums: 0 };
+    const cities = src.cities || { operational: 0, bases: 0, stadiums: 0 };
+    const csLv = E.policyLevel(s, 'coach_pipeline');
+    const metCount = r.tiers.filter(function (t) { return t.met; }).length;
+    let html = '<section class="panel yreq-panel" id="youth-resource-section"><div class="panel-head"><div><h3>青训资源保障：教练 · 基地 · 体育场</h3><p>开展「职业青训」与「体育教育」政策需要相应的青训资源支撑：每一级政策对青训教练数量、教练质量、青训基地与体育场都有门槛，资源达标后对应政策才会解锁实施或升级。教练数量与质量主要来自「青训教练培养体系」；青训基地与体育场主要来自「企业与投资」的合作项目，以及「社会与区域」的公共设施、县域覆盖与已运营的足球城。</p></div><div class="la-index"><span>青训资源满足度</span><strong>' + metCount + ' <small>/ ' + r.tiers.length + ' 级</small></strong></div></div>';
+    html += '<div class="yreq-stats">' +
+      '<div><span>在册青训教练</span><strong>' + fmtInt(r.coaches) + ' <small>人</small></strong><em>教练员培养体系 Lv.' + csLv + '</em></div>' +
+      '<div><span>教练质量</span><strong>' + Math.round(r.coachQuality) + ' <small>/ 100</small></strong><em>由培养体系、研修与青训政策提升</em></div>' +
+      '<div><span>青训基地</span><strong>' + r.bases + ' <small>个</small></strong><em>企业与投资 / 社会与区域 / 足球城</em></div>' +
+      '<div><span>体育场与场地</span><strong>' + r.stadiums + ' <small>个</small></strong><em>企业与投资 / 社会与区域 / 足球城</em></div>' +
+      '</div>';
+    html += '<div class="yreq-table"><div class="yreq-row yreq-head"><div class="yreq-tier"><strong>政策等级</strong><em>当前 / 需要</em></div><div class="yreq-cell"><span>教练数量</span></div><div class="yreq-cell"><span>教练质量</span></div><div class="yreq-cell"><span>青训基地</span></div><div class="yreq-cell"><span>体育场/场地</span></div></div>' + tierRows + '</div>';
+    html += '<div class="yreq-sources">' +
+      '<div class="yreq-src"><span class="yreq-src-glyph">教</span><div><strong>教练数量与质量：青训教练培养体系</strong><p>在册青训教练 ' + fmtInt(r.coaches) + ' 人、教练质量 ' + Math.round(r.coachQuality) + '。推进「教练员培养体系」「校园足球扩面」及教练研修、外派取经，可增加教练数量并提升质量。<a class="link-btn" href="#coach-sys-section">前往青训教练培养体系 ' + icon('arrowRight', 11) + '</a></p></div></div>' +
+      '<div class="yreq-src"><span class="yreq-src-glyph">企</span><div><strong>基地与体育场：企业与投资</strong><p>已签约青训合作 ' + ent.youth + ' 项、城市合作 ' + ent.city + ' 项，累计提供青训基地 +' + ent.bases + '、体育场/场地 +' + ent.stadiums + '。<button type="button" class="link-btn" data-action="switch-tab" data-tab="enterprises">前往企业与投资 ' + icon('arrowRight', 11) + '</button></p></div></div>' +
+      '<div class="yreq-src"><span class="yreq-src-glyph">社</span><div><strong>基地与体育场：社会与区域</strong><p>公共设施 ' + Math.round(soc.facilities || 0) + '、县域覆盖 ' + Math.round(soc.countyCoverage || 0) + '、球场资产 ' + Math.round(soc.stadiumAsset || 0) + '，已运营足球城 ' + (cities.operational || 0) + ' 座，累计提供青训基地 +' + ((soc.bases || 0) + (cities.bases || 0)) + '、体育场/场地 +' + ((soc.stadiums || 0) + (cities.stadiums || 0)) + '。<button type="button" class="link-btn" data-action="switch-tab" data-tab="society">前往社会与区域 ' + icon('arrowRight', 11) + '</button></p></div></div>' +
+      '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 资源不足时，政策卡片会列出具体缺口与提升途径；资源达标后即可正常部署实施（仍按正常成功率判定，可能因派系、舆论或行政协调而失败并可重新部署）。</div></section>';
     return html;
   }
 
@@ -601,7 +655,7 @@
     html += pageHead('YOUTH & EDUCATION', '青训与体教', '青训人口决定十年后的国家队，体教融合决定青训人口能否持续。<br>校园足球、俱乐部梯队、教练培养、留洋与青少年联赛，是同一套系统的五个齿轮。', '<div class="head-stat"><span>留洋球员</span><strong>' + overseas + ' <small>人</small></strong></div><div class="head-stat"><span>青年队实力</span><strong>' + Math.round(m.youthStrength) + ' <small>/ 100</small></strong></div>');
 
     // 顶部快捷导航：梯队主帅任免与战术在页面最上方，不再埋在教练培养体系下面
-    html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#lowage-section">' + icon('target', 14) + ' 低龄青训导向</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 职业青训 / 体育教育政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
+    html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#youth-resource-section">' + icon('building', 14) + ' 青训资源保障</a><a class="yqn-item" href="#lowage-section">' + icon('target', 14) + ' 青训希望方策</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 职业青训 / 体育教育政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
 
     // 年龄段梯队、教练与战术风格（放在页面最前，进入青训页即可看到）
     const philKey = s.youth.philosophy || 'possession';
@@ -617,6 +671,7 @@
       '<div class="pipeline-note" style="margin-top:12px">' + icon('info', 14) + ' 每个年龄段面板右上角都有“更换主帅”，也可点上方“梯队教练市场”为任意年龄段选帅；正式主帅在职时足协不能硬改他的战术，解雇后由代理教练组按足协理念临时带队。教练五项能力（战术／育才／沟通／体能／门将）与流派熟练度会随“教练员培养体系”“校园足球扩面”“技术路线与青训大纲”提升；U9—U13 更受益于校园与启蒙投入，U15—U19 更受益于技术路线与精英教练。每个年龄段优先补足 6 人，青训人口越高补充名额越多；U19 中能力达标者会在半年结算时升入一线队并进入国家队考察名单。 </div>' +
       '</section>';
 
+    html += youthResourcePanel(s);
     html += lowAgePanel(s);
 
     html += '<div class="split-row">' +
@@ -650,7 +705,7 @@
       '<div class="stat-tile"><span>体教融合度</span><strong>' + Math.round(m.balance) + '</strong><div class="bar ' + U.barTone(m.balance) + '"><i style="width:' + clampPct(m.balance) + '%"></i></div></div>' +
       '</div>';
 
-    // 民间青训团体：流量派「追风少年足球」 + 好的民间青训团体
+    // 社会青训机构观察：赛事曝光型「追风少年足球」 + 基层民间青训团体
     html += youthHypePanel(s);
     html += grassrootsYouthPanel(s);
 
