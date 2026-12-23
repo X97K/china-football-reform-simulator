@@ -367,7 +367,11 @@
     }
     if (report.youthHype) {
       const yhr = report.youthHype;
-      html += '<div class="report-league ' + ((yhr.vanity || 0) >= 50 ? 'neg' : '') + '">' + icon('users', 15) + ' <span>青训赛事网红「追风少年足球」：热度 ' + Math.round(yhr.heat) + '/100、影响力 ' + Math.round(yhr.influence) + '，累计低龄邀请赛奖杯 ' + yhr.trophies + ' 座、带货/商业收入 ' + num(yhr.commercial, 1) + ' 亿、参与少儿约 ' + yhr.kids + ' 人；孩子虚荣/自律侵蚀 ' + Math.round(yhr.vanity) + '/100' + (yhr.partnerNames && yhr.partnerNames.length ? '；企业联盟：' + esc(yhr.partnerNames.join('、')) : '') + (yhr.regulated ? '（规范整改中，剩余 ' + yhr.regulatedLeft + ' 个阶段）' : yhr.endorsed ? '（已获官方背书）' : '') + '。</span></div>';
+      html += '<div class="report-league ' + ((yhr.vanity || 0) >= 50 ? 'neg' : '') + '">' + icon('users', 15) + ' <span>青训赛事网红「追风少年足球」：热度 ' + Math.round(yhr.heat) + '/100、影响力 ' + Math.round(yhr.influence) + '，累计低龄邀请赛奖杯 ' + yhr.trophies + ' 座、赛事/商业收入 ' + num(yhr.commercial, 1) + ' 亿、参与少儿约 ' + yhr.kids + ' 人、走出职业球员 ' + (yhr.proPlayers || 0) + ' 人；孩子虚荣/自律侵蚀 ' + Math.round(yhr.vanity) + '/100' + (yhr.partnerNames && yhr.partnerNames.length ? '；企业联盟：' + esc(yhr.partnerNames.join('、')) : '') + (yhr.regulated ? '（规范整改中，剩余 ' + yhr.regulatedLeft + ' 个阶段）' : yhr.endorsed ? '（已获官方背书）' : '') + '。</span></div>';
+    }
+    if (report.grassrootsYouth) {
+      const gyr = report.grassrootsYouth;
+      html += '<div class="report-league">' + icon('youth', 15) + ' <span>好的民间青训团体：累计向职业梯队/校园足球推荐 ' + gyr.offered + ' 名孩子，覆盖约 ' + gyr.kids + ' 名少儿、' + gyr.coaches + ' 名基层教练，口碑 ' + Math.round(gyr.trust) + '/100；他们的努力正持续补充青训人口、校园覆盖与青训质量。</span></div>';
     }
     if (report.mediaPressure && report.mediaPressure.active) {
       html += '<div class="report-league neg">' + icon('alert', 15) + ' <span>派系媒体施压：' + report.mediaPressure.active + ' 起仍在发酵，可前往“舆情监督”查看并用新闻发布会等行动化解。</span></div>';

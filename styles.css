@@ -3045,7 +3045,27 @@ em { font-style: normal; }
 .inf-stance { font-style: normal; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 999px; margin-left: 2px; vertical-align: middle; white-space: nowrap; }
 .inf-stance.pro-fa { background: #E7F1EB; color: #1F6B52; border: 1px solid #BFD9CC; }
 .inf-stance.hype { background: #FBEFE0; color: #A65A16; border: 1px solid #E7CFB0; }
+.inf-stance.grassroots { background: #E7F1EB; color: #1F6B52; border: 1px solid #BFD9CC; }
+.yh-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* 好的民间青训团体 */
+.gy-panel { margin-bottom: 16px; border-color: #CFE2D4; background: linear-gradient(150deg, #FFFFFF 0%, #F7FCF8 70%, #EEF8F1 100%); }
+.gy-status { flex: none; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; background: #E7F4EC; color: #1F6B52; border: 1px solid #B9D7C6; }
+.gy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.gy-card { background: #fff; border: 1px solid #D9E7DC; border-radius: 10px; padding: 10px 12px; }
+.gy-card-head { display: flex; gap: 8px; align-items: center; margin-bottom: 5px; }
+.gy-glyph { width: 28px; height: 28px; border-radius: 8px; background: #2F7D5B; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 800; font-size: 13px; flex: none; }
+.gy-card-head strong { display: block; font-size: 12.5px; color: var(--ink); }
+.gy-card-head strong em { font-style: normal; font-size: 10px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.gy-card-head span { font-size: 10px; color: var(--muted); }
+.gy-card p { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.62; }
+.gy-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.gy-stats > div { background: #fff; border: 1px solid #D9E7DC; border-radius: 10px; padding: 8px 10px; line-height: 1.35; min-width: 0; }
+.gy-stats span { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gy-stats strong { display: block; margin-top: 2px; font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gy-stats strong small { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+.gy-feed { margin-bottom: 6px; }
 @media (max-width: 980px) {
   .yh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .yh-mid, .yh-action-row { grid-template-columns: 1fr; }
+  .yh-mid, .yh-action-row, .gy-grid { grid-template-columns: 1fr; }
+  .gy-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

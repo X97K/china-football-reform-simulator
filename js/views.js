@@ -505,24 +505,48 @@
       : '<span class="faint">暂无企业公开站台；随着热度和影响力上升，电商、民企、科技等企业可能加入它的“青训赛事联盟”。</span>';
     const feed = yh.history.length
       ? '<div class="yh-feed">' + yh.history.slice(0, 4).map(function (h) { return '<div class="yh-feed-row ' + (h.tone === 'pos' ? 'pos' : h.tone === 'neg' ? 'neg' : '') + '"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
-      : '<div class="empty-block small"><p>暂时还没有记录。推进阶段后，追风少年的奖杯、带货与企业联盟动态会显示在这里。</p></div>';
+      : '<div class="empty-block small"><p>暂时还没有记录。推进阶段后，追风少年的奖杯、自媒体吹捧与企业联盟动态会显示在这里。</p></div>';
     let html = '<section class="panel yh-panel">';
-    html += '<div class="panel-head"><div><h3>青训赛事流量生态：「' + esc(yh.brand) + '」</h3><p>并不是所有青训赛事都坏，但「' + esc(yh.brand) + '」走的是另一条路：不建长期梯队，专挑 U9—U12 孩子组队出国打低龄邀请赛，用奖杯短视频、直播带货和招商加盟变现。它确实给孩子比赛机会、也带来流量与商业曝光；但长期“赢赢赢 + 卖货”会让孩子虚荣膨胀、自律下降，挤占系统训练时间，还会联合电商、民企等利益相关企业游说足协、影响青训改革。</p></div><span class="yh-status ' + statusCls + '">' + esc(statusText) + '</span></div>';
+    html += '<div class="panel-head"><div><h3>青训赛事流量生态：「' + esc(yh.brand) + '」</h3><p>「' + esc(yh.brand) + '」代表的是民间青训里的“流量派”：不重长期系统训练，专挑 U9—U12 孩子组队出国打低龄邀请赛，自媒体把奖杯和个别孩子吹成“神童”“未来之星”，靠赛事报名、夏令营、赞助与流量变现。它确实给孩子比赛机会，也走出过少数踢上职业甚至成名的顶尖苗子；但大部分孩子容易在吹捧中虚荣膨胀、自律下降、走弯路，它还会联合电商、民企等利益相关企业游说足协、影响青训改革。</p></div><span class="yh-status ' + statusCls + '">' + esc(statusText) + '</span></div>';
     html += '<div class="yh-top">' +
-      '<div class="yh-brand-card"><span class="yh-brand-glyph">追</span><div><strong>' + esc(yh.brand) + ' <em>创始人：' + esc(yh.owner) + '</em></strong><p>低龄邀请赛奖杯 + 直播带货 + 品牌加盟三件套：镜头里孩子喊口号、拿奖杯、卖课程，镜头外系统训练和基本功被放在一边。热度越高，越容易裹挟家长、赞助商和舆论。</p></div></div>' +
+      '<div class="yh-brand-card"><span class="yh-brand-glyph">追</span><div><strong>' + esc(yh.brand) + ' <em>创始人：' + esc(yh.owner) + '</em></strong><p>低龄邀请赛奖杯 + 自媒体吹捧 + 赛事/夏令营/赞助收入三件套：孩子被夸成“神童”，系统训练和基本功却被放在一边。热度越高，越容易裹挟家长、赞助商和舆论；天赋最出众的苗子仍可能踢出来，但更多孩子会走弯路。</p></div></div>' +
       '<div class="yh-stats">' +
         '<div><span>热度 / 影响力</span><strong>' + Math.round(yh.heat) + ' <small>/ 100</small></strong></div>' +
         '<div><span>低龄邀请赛奖杯</span><strong>' + yh.trophies + ' <small>座</small></strong></div>' +
-        '<div><span>带货 / 商业收入</span><strong>' + num(yh.commercial, 1) + ' <small>亿</small></strong></div>' +
+        '<div><span>赛事 / 商业收入</span><strong>' + num(yh.commercial, 1) + ' <small>亿</small></strong></div>' +
         '<div><span>参与少儿</span><strong>' + yh.kids + ' <small>人</small></strong></div>' +
+        '<div><span>走出职业球员</span><strong>' + (yh.proPlayers || 0) + ' <small>人</small></strong></div>' +
         '<div><span>对青训改革游说阻力</span><strong>' + Math.round((yh.policyDrag || 0) * 100) + ' <small>%</small></strong></div>' +
       '</div></div>';
     html += '<div class="yh-mid">' +
-      '<div class="yh-vanity"><div class="yh-vanity-top"><span>孩子虚荣与自律侵蚀</span><strong>' + Math.round(yh.vanity) + ' / 100</strong></div><div class="bar ' + U.barTone(100 - Math.round(yh.vanity)) + '"><i style="width:' + pct + '%"></i></div><p>' + esc(yh.riskLabel) + ' · 侵蚀越高，少儿球员越容易沉迷镜头与胜负、自律变差，长期成长受损。</p></div>' +
+      '<div class="yh-vanity"><div class="yh-vanity-top"><span>孩子虚荣与自律侵蚀</span><strong>' + Math.round(yh.vanity) + ' / 100</strong></div><div class="bar ' + U.barTone(100 - Math.round(yh.vanity)) + '"><i style="width:' + pct + '%"></i></div><p>' + esc(yh.riskLabel) + ' · 侵蚀越高，少儿球员越容易沉迷点赞与“神童”称号、自律变差、基本功受损；不过顶尖天赋的苗子底子够厚，仍可能踢上职业。</p></div>' +
       '<div class="yh-partners"><span class="yh-sub">利益相关企业联盟（' + yh.partners.length + '）</span><div class="yh-partner-list">' + partnerHtml + '</div></div>' +
       '</div>';
     html += feed;
     html += '<div class="yh-action-row">' + actionCard(s, 'youth_hype_regulate') + '<div class="yh-action-note">' + icon('info', 13) + ' <span>规范整改可短期压制热度与游说阻力，但会得罪流量与关联企业；若选择授予官方背书或默许，则会换来短期商业曝光，代价是孩子心态与青训质量被持续侵蚀。相关抉择也会在阶段推进中以事件出现。</span><button type="button" class="link-btn" data-action="switch-tab" data-tab="media">去舆情监督看网红发声 ' + icon('arrowRight', 12) + '</button></div></div>';
+    html += '</section>';
+    return html;
+  }
+
+  function grassrootsYouthPanel(s) {
+    const gy = E.getGrassrootsYouthOverview(s);
+    const groupsHtml = (gy.groups || []).map(function (g) {
+      return '<article class="gy-card"><div class="gy-card-head"><span class="gy-glyph">' + esc(g.glyph || '青') + '</span><div><strong>' + esc(g.name) + ' <em>' + esc(g.platform) + '</em></strong><span>' + esc(g.region || '基层与社区') + ' · ' + esc(g.focus || '公益青训') + '</span></div></div><p>' + esc(g.desc || '') + '</p></article>';
+    }).join('');
+    const feed = gy.history.length
+      ? '<div class="yh-feed gy-feed">' + gy.history.slice(0, 3).map(function (h) { return '<div class="yh-feed-row pos"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
+      : '<div class="empty-block small"><p>推进阶段后，民间青训团体推荐苗子的动态会记录在这里。</p></div>';
+    let html = '<section class="panel gy-panel">';
+    html += '<div class="panel-head"><div><h3>好的民间青训团体：默默托底的中国青训</h3><p>同样是民间青训团体，他们不炒作孩子、不让孩子出镜卖货，也不靠吹捧“神童”博流量：靠义务教练、低收费与少量赞助，在山区、县城与社区教孩子基本功、文化课和做人，一步一步为职业梯队和校园足球提供选材。不能否认民间青训对中国足球的贡献——他们的努力会持续补充青训人口、校园覆盖与青训质量，每年还会向职业梯队推荐孩子。</p></div><span class="gy-status">口碑 ' + Math.round(gy.trust) + ' / 100</span></div>';
+    html += '<div class="gy-grid">' + groupsHtml + '</div>';
+    html += '<div class="gy-stats">' +
+      '<div><span>累计推荐/输送苗子</span><strong>' + gy.offered + ' <small>人</small></strong></div>' +
+      '<div><span>覆盖孩子</span><strong>' + gy.kids + ' <small>人</small></strong></div>' +
+      '<div><span>基层教练</span><strong>' + gy.coaches + ' <small>人</small></strong></div>' +
+      '<div><span>每年贡献</span><strong>+青训人口 / 覆盖 / 质量</strong></div>' +
+      '</div>';
+    html += feed;
+    html += '<div class="table-note">' + icon('info', 13) + ' 这些民间青训团体与流量派「追风少年足球」形成对照：同样是青训团体，他们可能没有奖杯和热搜，却在为中国足球托底。前往 <button type="button" class="link-btn" data-action="switch-tab" data-tab="policies">政策改革</button> 继续支持县域足球、校园足球与球探网络，或到 <button type="button" class="link-btn" data-action="switch-tab" data-tab="media">舆情监督</button> 关注他们的日常。</div>';
     html += '</section>';
     return html;
   }
@@ -598,8 +622,9 @@
       '<div class="stat-tile"><span>体教融合度</span><strong>' + Math.round(m.balance) + '</strong><div class="bar ' + U.barTone(m.balance) + '"><i style="width:' + clampPct(m.balance) + '%"></i></div></div>' +
       '</div>';
 
-    // 青训赛事流量生态：「追风少年足球」
+    // 民间青训团体：流量派「追风少年足球」 + 好的民间青训团体
     html += youthHypePanel(s);
+    html += grassrootsYouthPanel(s);
 
     // 青训教练培养体系
     html += coachSystemPanel(s);
@@ -1151,9 +1176,9 @@
 
     // 足球网红与意见领袖
     const infOv = E.getInfluencerOverview(s);
-    html += '<section class="panel influencer-panel"><div class="panel-head"><div><h3>足球网红与意见领袖</h3><p>他们不是“敌人”：大多真心爱国足、希望中国足球进步，只是表达方式不同——战术科普、青训探营、球迷情怀、娱乐整活、监督打假。这里还有两类特殊生态：一类是退役球员、解说员转型的「亲足协」自媒体（鲸视体育、云看台等虚构平台），无论足协由谁主政都坚定支持中国足协与国字号；另一类是以「追风少年足球」为代表的青训赛事流量机构，靠低龄邀请赛奖杯与直播带货吸粉，并联合关联企业游说足协、影响青训改革。</p></div><div class="inf-stats"><span>全网热度 <b>' + Math.round(infOv.heat) + '</b>/100</span><span>覆盖粉丝 <b>' + num(infOv.totalFollowers, 0) + '</b> 万</span><span>已发声 <b>' + infOv.totalPosts + '</b> 条</span></div></div>' +
+    html += '<section class="panel influencer-panel"><div class="panel-head"><div><h3>足球网红与意见领袖</h3><p>他们不是“敌人”：大多真心爱国足、希望中国足球进步，只是表达方式不同——战术科普、青训探营、球迷情怀、娱乐整活、监督打假。这里还有三类特殊生态：退役球员、解说员转型的「亲足协」自媒体（鲸视体育、云看台等虚构平台），无论谁主政都坚定支持中国足协；以「追风少年足球」为代表的青训赛事流量机构，靠低龄邀请赛奖杯与自媒体吹捧吸粉，并联合关联企业游说足协；以及山娃青训日记、青苗公益青训等好的民间青训团体——不炒作孩子、不让孩子出镜卖货，默默为职业青训输送苗子。</p></div><div class="inf-stats"><span>全网热度 <b>' + Math.round(infOv.heat) + '</b>/100</span><span>覆盖粉丝 <b>' + num(infOv.totalFollowers, 0) + '</b> 万</span><span>已发声 <b>' + infOv.totalPosts + '</b> 条</span></div></div>' +
       '<div class="inf-roster">' + infOv.roster.map(function (x) {
-        const stTag = x.stance === 'pro_fa' ? '<em class="inf-stance pro-fa">支持足协</em>' : x.stance === 'hype' ? '<em class="inf-stance hype">青训流量</em>' : '';
+        const stTag = x.stance === 'pro_fa' ? '<em class="inf-stance pro-fa">支持足协</em>' : x.stance === 'hype' ? '<em class="inf-stance hype">青训流量</em>' : x.stance === 'grassroots' ? '<em class="inf-stance grassroots">民间青训</em>' : '';
         return '<div class="inf-chip" style="--ic:' + x.color + ';--ics:' + x.soft + '" title="' + esc(x.desc) + '"><span class="inf-glyph">' + esc(x.glyph) + '</span><div><strong>' + esc(x.name) + stTag + '</strong><span>' + esc(x.platform) + ' · ' + x.followers + ' 万 · ' + esc(x.type) + '</span></div></div>';
       }).join('') + '</div>' +
       (infOv.posts.length ? '<div class="inf-feed">' + infOv.posts.slice(0, 8).map(function (p) {

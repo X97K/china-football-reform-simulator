@@ -29,7 +29,16 @@ assert(proFa.some(function (x) { return x.platform === '鲸视体育'; }) && pro
 const hypeInf = roster.filter(function (x) { return x.id === 'inf_zhuifeng'; })[0];
 assert(hypeInf && hypeInf.stance === 'hype' && /追风少年足球/.test(hypeInf.desc), 'youth-hype influencer exists');
 REAL_NAMES.forEach(function (w) { assert((hypeInf.name + hypeInf.platform + hypeInf.type + hypeInf.desc).indexOf(w) < 0, 'hype influencer avoids real name/platform: ' + w); });
-assert(/低龄|邀请赛|带货/.test(hypeInf.desc), 'hype influencer desc reflects low-age tournaments + commerce');
+assert(/低龄|邀请赛/.test(hypeInf.desc) && /吹|神童|自媒体/.test(hypeInf.desc), 'hype influencer desc reflects low-age tournaments + media hype');
+assert(!/直播|带货/.test(hypeInf.desc), 'hype influencer desc does not involve kids livestreaming/selling');
+const grassroots = roster.filter(function (x) { return x.stance === 'grassroots'; });
+assert(grassroots.length >= 2, 'at least 2 good grassroots youth influencer groups: ' + grassroots.length);
+grassroots.forEach(function (x) {
+  assert(x.name && x.platform && x.type && /民间青训/.test(x.type) && x.desc, 'grassroots group complete: ' + x.id);
+  assert(!/直播|带货/.test(x.desc), 'grassroots group does not sell/stream kids: ' + x.id);
+  REAL_NAMES.forEach(function (w) { assert((x.name + x.platform + x.type + x.desc).indexOf(w) < 0, x.id + ' avoids real name/platform: ' + w); });
+});
+assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassroots.some(function (x) { return x.id === 'inf_qingmiao'; }), 'good grassroots groups are fictional and identifiable');
 
 // 2) 亲足协解说：在各种场景下都稳定发声支持足协（包括其他派系主政/蛰伏期）
 {
@@ -92,8 +101,9 @@ assert(/低龄|邀请赛|带货/.test(hypeInf.desc), 'hype influencer desc refle
   assert(info.affectedKids.length >= 1, 'affected young kids recorded');
   assert(info.affectedKids.some(function (nm) {
     const p = s.youth.players.filter(function (x) { return x.name === nm; })[0];
-    return p && p.discipline < before[p.id].disc && p.fame > before[p.id].fame;
-  }), 'featured kids gain fame and lose discipline');
+    return p && p.hypeKid === true && p.discipline < before[p.id].disc && p.fame > before[p.id].fame;
+  }), 'featured kids are marked, gain fame and lose discipline');
+  assert(info.notes.some(function (n) { return n.indexOf('顶尖苗子') >= 0 || n.indexOf('青训质量') >= 0; }), 'top talent / youth quality notes present');
   assert(s.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng'; }), 'hype influencer posts trophy video');
   assert(yh.history.length >= 1 && yh.history.some(function (h) { return h.text.indexOf('奖杯') >= 0; }), 'history records trophy/hype event');
   // 第二次（turn=2）再拿奖杯 + 第二家企业加入 + 企业联盟向足协施压
@@ -128,6 +138,13 @@ assert(/低龄|邀请赛|带货/.test(hypeInf.desc), 'hype influencer desc refle
   const evA = E.EVENT_MAP['youth_hype_alliance'];
   const evS = E.EVENT_MAP['youth_hype_scandal'];
   assert(evE && evA && evS, 'three youth-hype events registered');
+  // 文案正确：不让孩子直播/带货，强调的是自媒体吹捧与走弯路；并承认仍可能走出职业球员
+  [evE, evA, evS].forEach(function (ev) {
+    const sTxt = fresh(); sTxt.turn = 4; E.ensureYouthHype(sTxt);
+    const blob = [ev.title, typeof ev.intro === 'function' ? ev.intro(sTxt) : ''].concat(ev.choices.map(function (c) { return [c.label, c.detail, typeof c.outcome === 'function' ? c.outcome(sTxt) : (c.outcome || ''), typeof c.news === 'function' ? JSON.stringify(c.news(sTxt)) : ''].join(' '); })).join(' ');
+    assert(!/直播|带货/.test(blob), ev.id + ' copy no longer mentions kids livestreaming/selling');
+  });
+  assert(/职业|踢出来|球星/.test(evE.choices[0].outcome + evS.choices[0].outcome + evS.choices[1].outcome), 'event copy acknowledges some top talents can still turn pro');
   assert(evE.when(fresh()) === false, 'endorse event waits until turn 2 and attention');
   const sE = fresh(); sE.turn = 4;
   assert(evE.when(sE) === true, 'endorse event triggers with heat >= 42');
@@ -188,11 +205,13 @@ assert(/低龄|邀请赛|带货/.test(hypeInf.desc), 'hype influencer desc refle
 {
   const s = fresh();
   const yHtml = V.youth(s, {});
-  ['追风少年足球', '低龄邀请赛', '虚荣与自律侵蚀', '企业联盟', '规范青训商业赛事与少儿带货'].forEach(function (t) {
-    assert(yHtml.indexOf(t) >= 0, 'youth view shows youth-hype panel: ' + t);
+  ['追风少年足球', '低龄邀请赛', '虚荣与自律侵蚀', '企业联盟', '走出职业球员', '规范青训自媒体炒作与赛事收费',
+    '好的民间青训团体', '山娃青训日记', '青苗公益青训', '累计推荐/输送苗子', '不让孩子出镜卖货'].forEach(function (t) {
+    assert(yHtml.indexOf(t) >= 0, 'youth view shows youth ecosystem panels: ' + t);
   });
+  assert(!/孩子直播|少儿直播|直播带货/.test(yHtml), 'youth view never implies kids livestream/sell');
   const mHtml = V.media(s, {});
-  ['解说老海', '鲸视体育', '林指导说球', '云看台', '追风老李', '支持足协', '青训流量'].forEach(function (t) {
+  ['解说老海', '鲸视体育', '林指导说球', '云看台', '追风老李', '支持足协', '青训流量', '山娃青训日记', '青苗公益青训', '民间青训'].forEach(function (t) {
     assert(mHtml.indexOf(t) >= 0, 'media view shows new influencer/stance: ' + t);
   });
   // 旧存档缺少 youthHype / influencers 时也能正常补齐渲染
@@ -203,6 +222,48 @@ assert(/低龄|邀请赛|带货/.test(hypeInf.desc), 'hype influencer desc refle
   assert(V.youth(old, {}).indexOf('追风少年足球') >= 0, 'old save renders youth-hype panel');
   const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
   assert(appSrc.indexOf('report.youthHype') >= 0 && appSrc.indexOf('孩子虚荣/自律侵蚀') >= 0, 'half-year report mentions youth-hype status');
+  assert(appSrc.indexOf('report.grassrootsYouth') >= 0 && appSrc.indexOf('好的民间青训团体') >= 0, 'half-year report mentions good grassroots groups');
+}
+
+// 8) 好的民间青训团体：年年送苗子、反哺青训指标，与青训页面联动
+{
+  const s = fresh();
+  s.turn = 0;
+  const gy0 = E.getGrassrootsYouthOverview(s);
+  assert(gy0.groups.length >= 2 && gy0.kids > 0 && gy0.coaches > 0 && gy0.trust > 0, 'grassroots overview complete');
+  const q0 = s.metrics.youthQuality, campus0 = s.metrics.campusCoverage, pop0 = s.metrics.youthPop;
+  const info = E.updateGrassrootsYouthAtEndTurn(s, true);
+  const gy1 = E.getGrassrootsYouthOverview(s);
+  assert(info.newOffer >= 1 && gy1.offered > gy0.offered, 'grassroots groups recommend young prospects yearly: ' + gy1.offered);
+  assert(gy1.kids > gy0.kids && gy1.coaches > gy0.coaches && gy1.trust > gy0.trust, 'grassroots groups grow kids/coaches/trust');
+  assert(s.metrics.youthQuality > q0 && s.metrics.campusCoverage > campus0 && s.metrics.youthPop > pop0, 'grassroots groups contribute to youth metrics');
+  assert(gy1.history.some(function (h) { return /推荐/.test(h.text); }), 'grassroots history records contribution');
+  assert(s.influencers.posts.some(function (p) { return p.stance === 'grassroots' && p.tone === 'pos'; }), 'grassroots influencer posts positive youth message');
+  assert(s.news.some(function (n) { return n.title.indexOf('民间青训观察') >= 0 && n.tone === 'pos'; }), 'news acknowledges grassroots contribution');
+  // 规范行动同步鼓舞正规民间青训
+  const sReg = fresh();
+  const trustBefore = E.getGrassrootsYouthOverview(sReg).trust;
+  E.performAction(sReg, 'youth_hype_regulate');
+  assert(E.getGrassrootsYouthOverview(sReg).trust > trustBefore, 'regulation action supports good grassroots groups');
+  // 好的民间青训会出现在青训政策/行动的网红声量里
+  const sPost = fresh();
+  const posts = E.generateInfluencerPosts(sPost, { kind: 'policy', name: '校园足球 · 扩面', domain: 'youth', tone: 'pos' });
+  assert(posts.some(function (p) { return p.stance === 'grassroots' && p.tone === 'pos'; }), 'grassroots groups voice support on youth policy');
+}
+
+// 9) 追风少年并非出不了职业球员：被吹捧的顶尖苗子仍可能升入一线队，并计入“走出职业球员”
+{
+  const s = fresh();
+  const yh = E.ensureYouthHype(s);
+  const cand = s.youth.players.filter(function (p) { return p.age >= 19; })[0];
+  assert(cand, 'youth candidate exists');
+  cand.age = 19; cand.ovr = 82; cand.potential = 86; cand.hypeKid = true;
+  const info = E.updateYouthAtEndTurn(s);
+  assert(info.promoted.indexOf(cand.name) >= 0, 'hype-marked top talent can still be promoted: ' + info.promoted.join(','));
+  assert(yh.proPlayers >= 1, 'proPlayers counts promoted hype kids: ' + yh.proPlayers);
+  assert(yh.history.some(function (h) { return /升入一线队/.test(h.text); }), 'history records top talent breaking through');
+  assert(s.news.some(function (n) { return n.title.indexOf('追风少年出品的') >= 0; }), 'news records top talent breaking through');
+  assert(E.getYouthHypeOverview(s).proPlayers >= 1, 'overview exposes proPlayers');
 }
 
 console.log('ALL INFLUENCER & YOUTH-HYPE TESTS PASSED');

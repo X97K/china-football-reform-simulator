@@ -4574,9 +4574,10 @@
       const targetFame = clamp((p.potential - 58) * 0.8 + (p.age >= 16 ? 5 : 0) + mediaPull * 8 + commPull * 6 + (p.ovr >= 68 ? 6 : 0) + s.turn * 0.35 + (imp ? imp.commercial : 0), 2, 92);
       const yhF = (s.youthHype && p.age <= 14) ? ensureYouthHype(s) : null;
       const hypeVanity = yhF ? (yhF.vanity || 0) / 100 * (isYouthHypeRegulated(s) ? 0.35 : 1) : 0;
-      p.fame = clamp(round1(p.fame + (targetFame - p.fame) * 0.12 * ageFactor + hypeVanity * 0.5), 0, 100);
+      const topHypeTalent = (p.potential || 0) >= 78;
+      p.fame = clamp(round1(p.fame + (targetFame - p.fame) * 0.12 * ageFactor + hypeVanity * (topHypeTalent ? 0.65 : 0.5)), 0, 100);
       const targetDisc = clamp(44 + m.youthQuality * 0.25 + m.balance * 0.10 + m.coachQuality * 0.18 + dual * 4 + (fans && fans.guard > 0 ? 6 : 0) + (imp ? imp.discipline : 0), 20, 96);
-      p.discipline = clamp(round1(p.discipline + (targetDisc - p.discipline) * 0.12 + randInt(s, -1, 1) - hypeVanity * 1.2), 15, 100);
+      p.discipline = clamp(round1(p.discipline + (targetDisc - p.discipline) * 0.12 + randInt(s, -1, 1) - hypeVanity * (topHypeTalent ? 0.55 : 1.2)), 15, 100);
     });
     const seniorTargetDisc = clamp(46 + m.leagueHealth * 0.14 + m.mediaSelf * 0.10 + m.coachQuality * 0.08 + dual * 3 + (fans && fans.guard > 0 ? 5 : 0), 28, 94);
     (s.players || []).forEach(function (p) {
@@ -6354,7 +6355,10 @@
       let growth = (p.potential - p.ovr) * 0.05 + (coach.quality - 45) * 0.006 + ((coach.attrs.youthDev || 45) - 45) * 0.01 + (s.metrics.youthQuality - 48) * 0.009;
       if (s.youthHype && p.age <= 14) {
         const yhG = ensureYouthHype(s);
-        if ((yhG.vanity || 0) > 25) growth -= ((yhG.vanity || 0) / 100) * (isYouthHypeRegulated(s) ? 0.03 : 0.10);
+        if ((yhG.vanity || 0) > 25) {
+          const topT = (p.potential || 0) >= 78;
+          growth -= ((yhG.vanity || 0) / 100) * (isYouthHypeRegulated(s) ? 0.03 : (topT ? 0.03 : 0.10));
+        }
       }
       if (p.agentId) growth += getAgentImpact(s, p, 'youth').dev;
       if (p.style === chosen) growth += 0.16;
@@ -6380,6 +6384,12 @@
       };
       s.players.push(np); y.promoted++; info.promoted.push(np.name);
       addNews(s, { source: 'pro', title: '青训成果：' + p.name + '升入一线队，进入国家队考察名单', summary: '这名 ' + p.age + ' 岁' + p.pos + '出自' + (club ? club.name + '青训学院' : '青训体系') + '，本赛季在梯队表现突出，已成为国字号与俱乐部关注的新星。', tone: 'pos', tag: '青训' });
+      if (p.hypeKid && s.youthHype) {
+        const yhP = ensureYouthHype(s);
+        yhP.proPlayers = (yhP.proPlayers || 0) + 1;
+        pushYouthHypeHistory(s, '「追风少年足球」出品的' + p.name + '升入一线队进入职业视野：大部分孩子走了弯路，但顶尖天赋仍然可能踢出来', 'neu');
+        addNews(s, { source: 'pro', title: '追风少年出品的' + p.name + '升入一线队：流量之外，天赋与基本功仍是硬通货', summary: '这名年轻球员曾在低龄邀请赛和短视频里被反复吹捧，也一度因心态和纪律问题被质疑。如今他靠出众的天赋与后来的调整踢上职业，但这条弯路并不是每个孩子都走得通。', tone: 'neu', tag: '青训' });
+      }
     });
     y.players = y.players.filter(function (p) { return p.age <= 22; });
     // 5) 新苗补充：优先补满六个年龄段（每段至少 6 人），青训人口越高名额越多
@@ -6988,6 +6998,7 @@
     if (typeof inf.negative !== 'number') inf.negative = 0;
     if (!Array.isArray(inf.dynamic)) inf.dynamic = [];
     ensureYouthHype(s);
+    ensureGrassrootsYouth(s);
     return inf;
   }
   function randomInfluencer(s, filter) {
@@ -7150,6 +7161,17 @@
         else if (ctx.action === 'endorse') push(hypeInf, '感谢足协认可！追风少年会继续带孩子们出国争光，把中国青训的名字打出去！', 'pos', '青训');
       }
     }
+    // 好的民间青训团体：不炒作、不卖货，只在青训话题里默默替基层和孩子说话
+    const grInf = INFLUENCER_MAP.inf_shanwa || INFLUENCER_MAP.inf_qingmiao;
+    if (grInf) {
+      if (k === 'policy' && ctx.domain === 'youth') {
+        push(grInf, '足协推进「' + (ctx.name || '青训政策') + '」，我们基层最关心的是场地、教练待遇和孩子的文化课别落下。只要政策能落到县里和社区，我们愿意一直陪孩子们练下去。', 'pos', '青训');
+      } else if (k === 'action' && ['character_class', 'edu_meeting', 'coach_seminar', 'coach_abroad'].indexOf(ctx.actionId) >= 0) {
+        push(grInf, '足协这些青训实事我们看在眼里。基层没有豪华基地，但只要把基本功、文化课和做人教好，普通孩子也能一步步走进职业梯队。', 'pos', '青训');
+      } else if (k === 'youth_hype' && ctx.action === 'regulate') {
+        push(grInf, '支持足协规范青训流量乱象！做青训不是把孩子吹成“神童”、收高价报名费，而是日复一日把基本功和文化课教好。', 'pos', '青训');
+      }
+    }
     // 亲足协解说与退役球员自媒体：无论谁主政，都坚定支持中国足协与国字号
     const proFaPool = INFLUENCERS.filter(function (x) { return x.stance === 'pro_fa'; });
     if (proFaPool.length) {
@@ -7210,7 +7232,8 @@
 
   /* ============================================================
    * 青训赛事流量生态：「追风少年足球」
-   * 低龄邀请赛奖杯 + 直播带货 + 企业联盟 → 侵蚀少儿心态、影响青训改革
+   * 低龄邀请赛奖杯 + 自媒体吹捧包装 + 企业联盟 → 让多数孩子走弯路、影响青训改革
+   * （并非出不了职业球员甚至球星，但这条路让大部分孩子付出额外代价）
    * ============================================================ */
   function ensureYouthHype(s) {
     const init = (D.YOUTH_HYPE && D.YOUTH_HYPE.init) || {};
@@ -7222,6 +7245,7 @@
     if (typeof yh.trophies !== 'number') yh.trophies = init.trophies || 0;
     if (typeof yh.commercial !== 'number') yh.commercial = init.commercial || 0;
     if (typeof yh.kids !== 'number') yh.kids = init.kids || 32;
+    if (typeof yh.proPlayers !== 'number') yh.proPlayers = init.proPlayers || 0;
     if (!Array.isArray(yh.partners)) yh.partners = [];
     if (!Array.isArray(yh.history)) yh.history = [];
     if (typeof yh.regulatedUntil !== 'number') yh.regulatedUntil = -1;
@@ -7265,7 +7289,7 @@
       brand: def.brand || '追风少年足球', owner: def.owner || '追风老李', company: def.company || '追风少年体育文化公司',
       influencerId: def.influencerId || 'inf_zhuifeng',
       heat: round1(yh.heat), influence: round1(yh.influence), vanity: vanity, riskLabel: riskLabel,
-      trophies: yh.trophies || 0, commercial: round1(yh.commercial || 0), kids: yh.kids || 0,
+      trophies: yh.trophies || 0, commercial: round1(yh.commercial || 0), kids: yh.kids || 0, proPlayers: yh.proPlayers || 0,
       partners: partnerDefs.map(function (e) { return { id: e.id, name: e.name, sector: e.sector, sectorName: (ENTERPRISE_SECTORS[e.sector] || {}).name || e.sector, short: e.short, glyph: e.glyph }; }),
       partnerIds: (yh.partners || []).slice(),
       regulated: regulated, regulatedLeft: regulated ? Math.max(0, yh.regulatedUntil - (s.turn || 0)) : 0,
@@ -7281,8 +7305,8 @@
     yh.influence = clamp(round1((yh.influence || 0) + 6), 0, 100);
     yh.heat = clamp(round1((yh.heat || 0) + 3), 0, 100);
     const sd = ENTERPRISE_SECTORS[def.sector] || { name: def.sector };
-    pushYouthHypeHistory(s, (def.name || '某企业') + '（' + sd.name + '）与追风少年达成青少年赛事与直播带货合作，加入其企业联盟', 'neg');
-    addNews(s, { source: 'pro', title: (def.name || '企业') + '与「追风少年足球」达成战略合作：少儿赛事+直播带货', summary: '双方宣布将在低龄海外邀请赛、青训装备与直播带货上深度合作。业内人士担忧：当流量与卖货绑在一起，孩子的训练和心态很容易被放在后面。', tone: 'neu', tag: '青训' });
+    pushYouthHypeHistory(s, (def.name || '某企业') + '（' + sd.name + '）与追风少年达成青少年赛事与品牌合作，加入其企业联盟', 'neg');
+    addNews(s, { source: 'pro', title: (def.name || '企业') + '与「追风少年足球」达成战略合作：少儿赛事+青少年内容', summary: '双方宣布将在低龄海外邀请赛、青训装备与青少年体育内容上深度合作。业内人士担忧：当流量和吹捧绑在一起，孩子的训练和心态很容易被放在后面。', tone: 'neu', tag: '青训' });
     return true;
   }
   function runYouthHypeAction(s, actionId) {
@@ -7299,9 +7323,14 @@
       it.relation = clamp(round1((it.relation || 50) - 2), 0, 100);
       it.willing = clamp(round1((it.willing || 50) - 1.5), 8, 96);
     });
-    pushYouthHypeHistory(s, '足协约谈「' + ((D.YOUTH_HYPE && D.YOUTH_HYPE.brand) || '追风少年足球') + '」并要求规范整改：赛事与商业活动备案、限制未成年人代言与带货', 'pos');
+    pushYouthHypeHistory(s, '足协约谈「' + ((D.YOUTH_HYPE && D.YOUTH_HYPE.brand) || '追风少年足球') + '」并要求规范整改：赛事与收费备案、限制对未成年人的过度包装与自媒体炒作', 'pos');
+    // 同时表态支持好的民间青训团体，形成正向引导
+    const gy = ensureGrassrootsYouth(s);
+    gy.trust = clamp(round1((gy.trust || 60) + 2), 0, 100);
+    gy.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协在规范流量乱象的同时公开支持正规民间青训团体，基层教练与公益青训受到鼓舞', tone: 'pos' });
+    if (gy.history.length > 10) gy.history.length = 10;
     const posts = generateInfluencerPosts(s, { kind: 'youth_hype', action: 'regulate' });
-    return '已规范青训商业赛事与少儿带货：追风少年进入 4 个阶段整改期，影响力与虚荣侵蚀暂缓；关联企业短期降温' + (posts && posts.length ? '（网红圈已发声）' : '');
+    return '已规范青训自媒体炒作与赛事收费：追风少年进入 4 个阶段整改期，影响力与虚荣侵蚀暂缓；关联企业短期降温，正规民间青训团体受到鼓舞' + (posts && posts.length ? '（网红圈已发声）' : '');
   }
   function updateYouthHypeAtEndTurn(s, isHalfEnd) {
     const yh = ensureYouthHype(s);
@@ -7310,7 +7339,7 @@
     const partnerDefs = getYouthHypePartnerDefs(s);
     const info = {
       heat: round1(yh.heat), influence: round1(yh.influence), vanity: round1(yh.vanity),
-      trophies: yh.trophies || 0, commercial: round1(yh.commercial || 0), kids: yh.kids || 0,
+      trophies: yh.trophies || 0, commercial: round1(yh.commercial || 0), kids: yh.kids || 0, proPlayers: yh.proPlayers || 0,
       partnerNames: partnerDefs.map(function (e) { return e.name; }), partners: yh.partners.length,
       regulated: regulated, regulatedLeft: regulated ? Math.max(0, yh.regulatedUntil - s.turn) : 0,
       endorsed: !!yh.endorsed, newTrophy: false, newPartner: null, affectedKids: [], notes: []
@@ -7323,7 +7352,7 @@
       return info;
     }
     const hypeInf = INFLUENCER_MAP.inf_zhuifeng || null;
-    // 1) 低龄邀请赛与奖杯：按赛季节奏定期拿低龄邀请赛奖杯，短视频刷屏，带动带货与热度
+    // 1) 低龄邀请赛与奖杯：按赛季节奏定期拿低龄邀请赛奖杯，自媒体吹捧刷屏，带动热度与赛事/夏令营/赞助收入
     const trophyDue = (!regulated && ((s.turn || 0) % 2 === 0) && yh.heat >= 32) || (regulated && ((s.turn || 0) % 4 === 0));
     if (trophyDue) {
       yh.trophies = (yh.trophies || 0) + 1;
@@ -7333,20 +7362,20 @@
       yh.kids = clamp((yh.kids || 32) + 2 + (((s.turn || 0) + yh.trophies) % 4), 10, 300);
       info.newTrophy = true;
       info.commercial = yh.commercial; info.heat = round1(yh.heat); info.kids = yh.kids;
-      // 短期热度与商业好处：这是它吸引家长和社会力量的一面
+      // 短期热度与商业好处：这是它吸引家长和社会力量的一面（注意：不涉及让孩子直播卖货）
       applyRawEffects(s, { commercial: round2(0.08 + (yh.endorsed ? 0.06 : 0) + (regulated ? 0.02 : 0.05)), fanTrust: round2(regulated ? 0.02 : 0.06), mediaSelf: round2(regulated ? 0.02 : 0.06) });
-      const trophyText = '「追风少年足球」又晒出海外低龄邀请赛奖杯：小球员捧杯视频刷屏，直播间球衣与夏令营课程同步开卖';
+      const trophyText = '「追风少年足球」又晒出海外低龄邀请赛奖杯：自媒体把小球员吹成“神童”，夏令营与赛事报名咨询量暴涨';
       pushYouthHypeHistory(s, trophyText, 'neg');
       if (hypeInf) {
-        const post = makeInfluencerPost(s, hypeInf, '又一座海外邀请赛奖杯！追风少年 U10 队全胜夺冠，孩子们就是中国足球的未来！想来的家长评论区扣 1～', 'pos', '青训');
+        const post = makeInfluencerPost(s, hypeInf, '又一座海外邀请赛奖杯！追风少年 U10 队全胜夺冠，这批孩子里说不定就有未来的国脚！想来的家长评论区扣 1～', 'pos', '青训');
         postToNews(s, post, '网红');
       }
-      addNews(s, { source: 'self', title: '追风少年再夺海外低龄邀请赛奖杯：短视频刷屏，带货链接同步上线', summary: '奖杯视频获得大量点赞，也让更多家长把孩子送进“追风少年”选拔营。不过也有教练提醒：低龄邀请赛的含金量与系统训练不是一回事，别让孩子只学会赢邀请赛和面对镜头。', tone: 'neu', tag: '青训' });
+      addNews(s, { source: 'self', title: '追风少年再夺海外低龄邀请赛奖杯：自媒体吹捧刷屏，夏令营报名火爆', summary: '奖杯视频获得大量点赞，也让更多家长把孩子送进“追风少年”选拔营。有教练提醒：低龄邀请赛的含金量与系统训练不是一回事，别让孩子只学会赢邀请赛和被吹捧；不过也有少数顶尖苗子底子够硬，后来仍可能踢上职业。', tone: 'neu', tag: '青训' });
     }
-    // 2) 虚荣与自律侵蚀：长期“赢赢赢 + 带货”让孩子心态失衡
+    // 2) 虚荣与自律侵蚀：自媒体把奖杯和个别孩子吹成“神童”，大部分孩子容易心态失衡；顶尖苗子受影响相对小
     const vanityGain = round1((regulated ? 0.6 : 2.0) + (yh.heat / 100) * 1.4 + (yh.endorsed ? 1.0 : 0) + (info.newTrophy ? 1.4 : 0));
     yh.vanity = clamp(round1((yh.vanity || 0) + vanityGain), 0, 100);
-    // 3) 对青训质量与少儿球员的伤害：高曝光 + 赢球带货 → 浮躁、自律变差
+    // 3) 对青训质量与少儿球员的影响：高曝光 + 吹捧 + 赢球包装 → 多数孩子浮躁、自律变差；顶尖天赋仍可能成长
     const harm = round2((regulated ? 0.06 : 0.14) + ((yh.vanity || 0) / 100) * (regulated ? 0.10 : 0.20));
     applyRawEffects(s, { youthQuality: -harm });
     info.notes.push('青训质量持续受流量化少儿赛事侵蚀');
@@ -7354,11 +7383,17 @@
     if (kids.length && (yh.vanity || 0) > 18) {
       const pool = kids.slice().sort(function (a, b) { return (b.potential || 0) - (a.potential || 0); }).slice(0, Math.min(3, kids.length));
       pool.forEach(function (p) {
-        const fGain = round1((regulated ? 0.3 : 0.7) + (yh.vanity / 100) * 0.8);
-        const dLoss = round1((regulated ? 0.2 : 0.5) + (yh.vanity / 100) * 0.8);
+        const topTalent = (p.potential || 0) >= 78;
+        const fGain = round1(((regulated ? 0.3 : 0.7) + (yh.vanity / 100) * 0.8) * (topTalent ? 1.2 : 1));
+        const dLoss = round1(((regulated ? 0.2 : 0.5) + (yh.vanity / 100) * 0.8) * (topTalent ? 0.45 : 1));
         p.fame = clamp(round1((p.fame || 0) + fGain), 0, 100);
         p.discipline = clamp(round1((p.discipline != null ? p.discipline : 55) - dLoss), 15, 100);
+        p.hypeKid = true;
         info.affectedKids.push(p.name);
+      });
+      info.affectedKids.forEach(function (nm) {
+        const pp = kids.filter(function (x) { return x.name === nm; })[0];
+        if (pp && (pp.potential || 0) >= 78) info.notes.push('顶尖苗子' + nm + '仍被职业梯队关注：天赋够硬，但也在走弯路');
       });
     }
     // 4) 关联企业联盟：与电商、民企、科技等利益相关企业联合，影响足协改革
@@ -7401,14 +7436,14 @@
         const text = '「追风少年足球」联合' + names.join('、') + '向足协递交“青少年赛事市场化建议”：要求放宽审批与集训征调，否则将联合更多赞助商和流量账号质疑改革';
         pushYouthHypeHistory(s, text, 'neg');
         info.notes.push('企业联盟向足协施压，试图影响青训改革');
-        addNews(s, { source: 'pro', title: '追风少年联合多家企业游说足协：要求放宽青训赛事与商业开发审批', summary: text + '。有执委担心：如果让流量和卖货主导青训，真正吃亏的是孩子的系统训练与基层教练。', tone: 'neu', tag: '青训' });
+        addNews(s, { source: 'pro', title: '追风少年联合多家企业游说足协：要求放宽青训赛事与商业开发审批', summary: text + '。有执委担心：如果让流量和吹捧主导青训，真正吃亏的是孩子的系统训练与基层教练。', tone: 'neu', tag: '青训' });
         applyRawEffects(s, { political: -0.15, mediaSelf: -0.1 });
       }
     }
     // 5) 官方背书与规范整改的持续后果
     if (yh.endorsed) {
       applyRawEffects(s, { commercial: 0.16, fanTrust: 0.08, mediaSelf: 0.06, youthQuality: -0.08 });
-      info.notes.push('官方背书持续放大其流量与带货，青训导向继续被稀释');
+      info.notes.push('官方背书持续放大其流量与商业变现，青训导向继续被稀释');
     }
     if (regulated) {
       applyRawEffects(s, { youthQuality: 0.06, mediaSelf: -0.1 });
@@ -7418,6 +7453,78 @@
     info.trophies = yh.trophies || 0; info.commercial = round1(yh.commercial || 0); info.kids = yh.kids || 0;
     info.partnerNames = getYouthHypePartnerDefs(s).map(function (e) { return e.name; });
     info.partners = yh.partners.length;
+    info.proPlayers = yh.proPlayers || 0;
+    return info;
+  }
+
+  /* ============================================================
+   * 好的民间青训团体：山娃青训日记、青苗公益青训
+   * 不炒作孩子、不让孩子出镜卖货，默默为职业青训输送选材
+   * ============================================================ */
+  function ensureGrassrootsYouth(s) {
+    const init = (D.GRASSROOTS_YOUTH && D.GRASSROOTS_YOUTH.init) || {};
+    if (!s.grassrootsYouth) s.grassrootsYouth = {};
+    const gy = s.grassrootsYouth;
+    if (typeof gy.offered !== 'number') gy.offered = init.offered || 0;
+    if (typeof gy.kids !== 'number') gy.kids = init.kids != null ? init.kids : 60;
+    if (typeof gy.coaches !== 'number') gy.coaches = init.coaches != null ? init.coaches : 14;
+    if (typeof gy.trust !== 'number') gy.trust = init.trust != null ? init.trust : 62;
+    if (!Array.isArray(gy.history)) gy.history = [];
+    if (typeof gy.lastTurn !== 'number') gy.lastTurn = -99;
+    return gy;
+  }
+  function getGrassrootsYouthOverview(s) {
+    const gy = ensureGrassrootsYouth(s);
+    const def = D.GRASSROOTS_YOUTH || {};
+    const groups = (def.groups || []).map(function (g) {
+      const inf = INFLUENCER_MAP[g.influencerId] || {};
+      return {
+        id: g.id, name: g.name, glyph: g.glyph || inf.glyph || '青', platform: g.platform || inf.platform || '',
+        region: g.region || '', focus: g.focus || '', influencerId: g.influencerId || '',
+        followers: inf.followers || 0, desc: inf.desc || ''
+      };
+    });
+    return {
+      groups: groups, offered: gy.offered || 0, kids: gy.kids || 0, coaches: gy.coaches || 0,
+      trust: round1(gy.trust || 0), history: (gy.history || []).slice(0, 5)
+    };
+  }
+  function updateGrassrootsYouthAtEndTurn(s, isHalfEnd) {
+    const gy = ensureGrassrootsYouth(s);
+    const def = D.GRASSROOTS_YOUTH || {};
+    const groups = def.groups || [];
+    const info = { offered: gy.offered, kids: gy.kids, coaches: gy.coaches, trust: round1(gy.trust), newOffer: 0, groupCount: groups.length };
+    if (!isHalfEnd) return info;
+    const names = groups.map(function (g) { return g.name; }).join('、');
+    if ((s.turn || 0) % 2 === 0) {
+      const add = groups.length > 1 ? 2 : 1;
+      gy.offered = (gy.offered || 0) + add;
+      gy.kids = (gy.kids || 0) + 3 + groups.length * 2;
+      gy.coaches = (gy.coaches || 0) + 1;
+      gy.trust = clamp(round1((gy.trust || 60) + 1.2), 0, 100);
+      info.newOffer = add;
+      const text = (names || '民间青训团体') + '又向职业梯队与校园足球推荐 ' + add + ' 名孩子：不炒作、不让孩子出镜卖货，靠义务教练与低收费训练默默为中国青训托底';
+      gy.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: text, tone: 'pos' });
+      if (gy.history.length > 10) gy.history.length = 10;
+      addNews(s, { source: 'pro', title: '民间青训观察：' + (names || '公益青训团体') + '推荐 ' + add + ' 名苗子进入职业梯队视野', summary: '这些民间青训团体没有豪华基地，也不靠炒作孩子博流量，却一直在基层教孩子基本功、文化课与做人，稳步为职业青训提供选材来源。', tone: 'pos', tag: '青训' });
+      const grInf = INFLUENCER_MAP.inf_shanwa || INFLUENCER_MAP.inf_qingmiao;
+      if (grInf) {
+        const post = makeInfluencerPost(s, grInf, '今年又有 ' + add + ' 个孩子被职业梯队看中了。我们没别的本事，就是把基本功、文化课和做人一点点教好。', 'pos', '青训');
+        postToNews(s, post, '网红');
+      }
+    } else {
+      gy.kids = (gy.kids || 0) + 1 + groups.length;
+      gy.trust = clamp(round1((gy.trust || 60) + 0.4), 0, 100);
+    }
+    // 细水长流：对青训人口、校园覆盖与青训质量形成长期正向补充（民间青训对中国足球的贡献）
+    applyRawEffects(s, {
+      youthPop: round2(0.04 + groups.length * 0.015),
+      campusCoverage: round2(0.05 + groups.length * 0.02),
+      youthQuality: round2(0.04 + groups.length * 0.015),
+      fanTrust: 0.03
+    });
+    gy.lastTurn = s.turn;
+    info.offered = gy.offered; info.kids = gy.kids; info.coaches = gy.coaches; info.trust = round1(gy.trust);
     return info;
   }
 
@@ -7545,8 +7652,10 @@
 
     // 3.5 足球网红热度变化（每季度）
     report.influencers = updateInfluencersAtQuarter(s);
-    // 3.6 青训赛事流量生态：「追风少年足球」奖杯、带货、虚荣侵蚀与企业联盟
+    // 3.6 青训赛事流量生态：「追风少年足球」奖杯、自媒体吹捧、虚荣侵蚀与企业联盟
     report.youthHype = updateYouthHypeAtEndTurn(s, isHalfEnd);
+    // 3.7 好的民间青训团体：默默输送苗子，对青训形成细水长流的正向贡献
+    report.grassrootsYouth = updateGrassrootsYouthAtEndTurn(s, isHalfEnd);
 
     // 4. 足球城：运营收益每季度累计，阶段推进只在半年节点
     const cityInfo = updateCityAtEndTurn(s, isHalfEnd);
@@ -10533,6 +10642,7 @@
     // 派系媒体施压与足球网红
     getMediaPressureOverview: getMediaPressureOverview, getInfluencerOverview: getInfluencerOverview, generateInfluencerPosts: generateInfluencerPosts,
     getYouthHypeOverview: getYouthHypeOverview, updateYouthHypeAtEndTurn: updateYouthHypeAtEndTurn, getYouthHypePolicyDrag: getYouthHypePolicyDrag, ensureYouthHype: ensureYouthHype, isYouthHypeRegulated: isYouthHypeRegulated,
+    getGrassrootsYouthOverview: getGrassrootsYouthOverview, updateGrassrootsYouthAtEndTurn: updateGrassrootsYouthAtEndTurn, ensureGrassrootsYouth: ensureGrassrootsYouth, updateYouthAtEndTurn: updateYouthAtEndTurn,
     // 常量映射
     POLICY_MAP: POLICY_MAP, CITY_MAP: CITY_MAP, MODEL_MAP: MODEL_MAP, EVENT_MAP: EVENT_MAP, ACH_MAP: ACH_MAP,
     CLUB_MAP: CLUB_MAP, LEAGUE_MAP: LEAGUE_MAP, TACTICS: TACTICS, TACTIC_ORDER: TACTIC_ORDER, AGE_GROUPS: AGE_GROUPS, AGE_GROUP_MAP: AGE_GROUP_MAP,
