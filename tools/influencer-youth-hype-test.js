@@ -1,0 +1,208 @@
+/* 足球网红扩展：亲足协解说/退役球员自媒体 + 青训赛事流量生态「追风少年足球」 */
+const path = require('path');
+const fs = require('fs');
+const root = path.join(__dirname, '..');
+global.window = global;
+require(path.join(root, 'js/data.js'));
+require(path.join(root, 'js/data-ext.js'));
+const E = require(path.join(root, 'js/engine.js'));
+const D = global.CFR_DATA;
+global.CFR_ENGINE = E;
+require(path.join(root, 'js/ui-kit.js'));
+require(path.join(root, 'js/views.js'));
+const V = global.CFR_VIEWS;
+function assert(c, m) { if (!c) throw new Error('ASSERT FAIL: ' + m); }
+function clear(s) { let g = 0; while (s.events.pending.length && g++ < 40) { const r = E.resolveEventChoice(s, 0); if (!r.ok) s.events.pending.shift(); } }
+function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 5; s.funds = 100; s.events.pending = []; return s; }
+
+// 1) 新增网红：亲足协解说（退役球员/解说员，虚构平台与名字）+ 青训赛事流量派
+const roster = D.INFLUENCERS || [];
+const proFa = roster.filter(function (x) { return x.stance === 'pro_fa'; });
+assert(proFa.length >= 3, 'at least 3 pro-FA commentators: ' + proFa.length);
+const REAL_NAMES = ['董路', '足球小将', '咪咕', '抖音', '快手', 'B站', '小红书', '微博'];
+proFa.forEach(function (x) {
+  assert(x.name && x.platform && x.type && x.followers > 0 && x.desc, 'pro-FA influencer complete: ' + x.id);
+  assert(/解说|评论/.test(x.type) || /退役/.test(x.type), 'pro-FA is commentator/retired player: ' + x.type);
+  REAL_NAMES.forEach(function (w) { assert((x.name + x.platform + x.type + x.desc).indexOf(w) < 0, x.id + ' avoids real name/platform: ' + w); });
+});
+assert(proFa.some(function (x) { return x.platform === '鲸视体育'; }) && proFa.some(function (x) { return x.platform === '云看台'; }), 'pro-FA uses fictional sports platforms');
+const hypeInf = roster.filter(function (x) { return x.id === 'inf_zhuifeng'; })[0];
+assert(hypeInf && hypeInf.stance === 'hype' && /追风少年足球/.test(hypeInf.desc), 'youth-hype influencer exists');
+REAL_NAMES.forEach(function (w) { assert((hypeInf.name + hypeInf.platform + hypeInf.type + hypeInf.desc).indexOf(w) < 0, 'hype influencer avoids real name/platform: ' + w); });
+assert(/低龄|邀请赛|带货/.test(hypeInf.desc), 'hype influencer desc reflects low-age tournaments + commerce');
+
+// 2) 亲足协解说：在各种场景下都稳定发声支持足协（包括其他派系主政/蛰伏期）
+{
+  const s = fresh();
+  const contexts = [
+    { kind: 'action', actionId: 'character_class', name: '新星德育与心理课堂' },
+    { kind: 'policy', name: '校园足球 · 扩面', domain: 'youth', tone: 'pos' },
+    { kind: 'pressure', label: '测试改革' },
+    { kind: 'handover', actorName: '代理主席', repealed: 2 },
+    { kind: 'match', headline: '国足战平', tone: 'neu' },
+    { kind: 'coach', action: 'appoint', group: 'u17', coachName: '测试教练', style: 'press', fit: 60, bonus: 1, aligned: true },
+    { kind: 'ntcoach', action: 'dismiss', teamName: '男足国家队', coachName: '测试主帅' },
+    { kind: 'enterprise', entName: '测试企业', dealName: '冠名与赞助' },
+    { kind: 'city', action: 'start', cityName: '测试市', modelName: '校园足球型' },
+    { kind: 'overseas', playerName: '测试球员', leagueName: '荷甲', style: 'possession' },
+    { kind: 'retire', playerName: '测试老将', age: 36, reason: 'age' }
+  ];
+  contexts.forEach(function (ctx) {
+    const posts = E.generateInfluencerPosts(s, ctx);
+    assert(posts.some(function (p) { return p.stance === 'pro_fa' && p.tone === 'pos'; }), 'pro-FA supportive post in context: ' + ctx.kind);
+  });
+  // 其他派系主政（玩家蛰伏期）依然支持足协
+  s.career.status = 'department'; s.career.departmentId = 'youth';
+  const depPosts = E.generateInfluencerPosts(s, { kind: 'action', actionId: 'character_class', name: '新星德育与心理课堂' });
+  assert(depPosts.some(function (p) { return p.stance === 'pro_fa' && p.tone === 'pos'; }), 'pro-FA still supports FA during other faction rule');
+  // 亲足协发声会小幅提升官媒评价
+  const s2 = fresh();
+  const beforeOfficial = s2.metrics.mediaOfficial;
+  const posts2 = E.generateInfluencerPosts(s2, { kind: 'policy', name: '测试政策', domain: 'national', tone: 'pos' });
+  assert(posts2.some(function (p) { return p.stance === 'pro_fa'; }) && s2.metrics.mediaOfficial > beforeOfficial, 'pro-FA voice slightly lifts official media score');
+}
+
+// 3)  initialState 自带追风少年状态；概览字段完整
+{
+  const s = fresh();
+  assert(s.youthHype && typeof s.youthHype.heat === 'number', 'initial state includes youthHype');
+  const yh = E.getYouthHypeOverview(s);
+  ['brand', 'heat', 'influence', 'vanity', 'trophies', 'commercial', 'kids', 'partners', 'regulated', 'policyDrag', 'history'].forEach(function (k) {
+    assert(k in yh, 'youthHype overview field: ' + k);
+  });
+  assert(yh.brand === '追风少年足球' && yh.owner === '追风老李', 'brand/owner fictional and readable');
+}
+
+// 4) 低龄邀请赛奖杯、带货、虚荣侵蚀、青训伤害与企业联盟（每半年结算）
+{
+  const s = fresh();
+  const yh = E.ensureYouthHype(s);
+  Object.assign(yh, { heat: 70, influence: 30, vanity: 20, trophies: 1, commercial: 0.5, kids: 40, partners: [], regulatedUntil: -1, endorsed: false, lastPartnerTurn: -99, lastAllianceTurn: -99 });
+  s.turn = 0;
+  const q0 = s.metrics.youthQuality;
+  const kids0 = s.youth.players.filter(function (p) { return p.age <= 14; });
+  const before = {};
+  kids0.forEach(function (p) { before[p.id] = { disc: p.discipline, fame: p.fame }; });
+  const info = E.updateYouthHypeAtEndTurn(s, true);
+  assert(info.newTrophy === true && info.trophies === 2, 'low-age invitational trophy gained: ' + info.trophies);
+  assert(info.commercial > 0.5, 'trophy + livestream selling grows commercial income: ' + info.commercial);
+  assert(info.vanity > 20, 'vanity/discipline erosion grows: ' + info.vanity);
+  assert(info.partnerNames.length === 1 && info.newPartner, 'first related enterprise joins alliance: ' + info.newPartner);
+  assert(s.metrics.youthQuality < q0, 'youth quality takes damage: ' + q0 + ' -> ' + s.metrics.youthQuality);
+  assert(info.affectedKids.length >= 1, 'affected young kids recorded');
+  assert(info.affectedKids.some(function (nm) {
+    const p = s.youth.players.filter(function (x) { return x.name === nm; })[0];
+    return p && p.discipline < before[p.id].disc && p.fame > before[p.id].fame;
+  }), 'featured kids gain fame and lose discipline');
+  assert(s.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng'; }), 'hype influencer posts trophy video');
+  assert(yh.history.length >= 1 && yh.history.some(function (h) { return h.text.indexOf('奖杯') >= 0; }), 'history records trophy/hype event');
+  // 第二次（turn=2）再拿奖杯 + 第二家企业加入 + 企业联盟向足协施压
+  s.turn = 2;
+  const info2 = E.updateYouthHypeAtEndTurn(s, true);
+  assert(info2.partners === 2, 'second related enterprise joins: ' + info2.partners);
+  assert(info2.notes.some(function (n) { return n.indexOf('企业联盟向足协施压') >= 0; }), 'enterprise alliance pressures FA reform: ' + info2.notes.join(' / '));
+  assert(E.getYouthHypePolicyDrag(s) > 0, 'alliance creates youth policy drag: ' + E.getYouthHypePolicyDrag(s));
+  // 规范整改后阻力消失、热度受影响
+  yh.regulatedUntil = s.turn + 4;
+  assert(E.getYouthHypePolicyDrag(s) === 0, 'regulation removes policy drag');
+  const ov = E.getYouthHypeOverview(s);
+  assert(ov.regulated === true && ov.regulatedLeft > 0 && ov.policyDrag === 0, 'overview reflects regulation');
+}
+
+// 5) 玩家行动 & 事件：规范整改可执行；三类事件可触发且选项影响明确
+{
+  const s = fresh();
+  const st = E.getActionState(s, 'youth_hype_regulate');
+  assert(st.ok, 'youth_hype_regulate action available: ' + st.reason);
+  const beforeInf = E.ensureYouthHype(s).influence;
+  const res = E.performAction(s, 'youth_hype_regulate');
+  assert(res.ok, 'perform youth_hype_regulate ok: ' + res.reason);
+  const yh = E.ensureYouthHype(s);
+  assert(yh.regulatedUntil > s.turn && yh.influence < beforeInf, 'regulation sets 4-stage window and lowers influence');
+  const st2 = E.getActionState(s, 'youth_hype_regulate');
+  assert(!st2.ok && /规范整改/.test(st2.reason), 'action locked while regulation active: ' + st2.reason);
+  assert(s.influencers.posts.some(function (p) { return p.stance === 'pro_fa' && p.tone === 'pos'; }), 'pro-FA commentators support regulation');
+  assert(s.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng'; }), 'hype influencer reacts to regulation');
+  // 事件注册与条件
+  const evE = E.EVENT_MAP['youth_hype_endorse'];
+  const evA = E.EVENT_MAP['youth_hype_alliance'];
+  const evS = E.EVENT_MAP['youth_hype_scandal'];
+  assert(evE && evA && evS, 'three youth-hype events registered');
+  assert(evE.when(fresh()) === false, 'endorse event waits until turn 2 and attention');
+  const sE = fresh(); sE.turn = 4;
+  assert(evE.when(sE) === true, 'endorse event triggers with heat >= 42');
+  // 事件：接受官方背书 → 拿钱与短期曝光，但虚荣与影响力上涨、青训承压
+  const sEnd = fresh(); sEnd.turn = 4; sEnd.events.pending = ['youth_hype_endorse'];
+  const funds0 = sEnd.funds, yhEnd = E.ensureYouthHype(sEnd);
+  const rEnd = E.resolveEventChoice(sEnd, 0);
+  assert(rEnd.ok && yhEnd.endorsed === true && sEnd.funds > funds0, 'endorse choice applies: funds + official endorsement');
+  assert(yhEnd.vanity > 16 && yhEnd.influence > 18, 'endorsement raises vanity and influence');
+  assert(evE.when(sEnd) === false, 'endorsed path no longer asks for endorsement again');
+  // 事件：规范管理 → 进入整改
+  const sReg = fresh(); sReg.turn = 4; sReg.events.pending = ['youth_hype_endorse'];
+  const rReg = E.resolveEventChoice(sReg, 1);
+  assert(rReg.ok && E.isYouthHypeRegulated(sReg) === true, 'regulate choice starts regulation window');
+  // 事件二：联盟施压 → 坚持监管
+  const sAll = fresh(); sAll.turn = 4; sAll.events.pending = ['youth_hype_alliance'];
+  const yhAll = E.ensureYouthHype(sAll); yhAll.partners = ['yunjin']; yhAll.heat = 55;
+  assert(evA.when(sAll) === true, 'alliance event triggers with partner enterprise');
+  const rAll = E.resolveEventChoice(sAll, 1);
+  assert(rAll.ok && E.isYouthHypeRegulated(sAll) === true && yhAll.influence < 40, 'holding regulatory line pushes back alliance');
+  // 事件三：虚荣与带货风波 → 保护孩子
+  const sSc = fresh(); sSc.turn = 4; sSc.events.pending = ['youth_hype_scandal'];
+  const yhSc = E.ensureYouthHype(sSc); yhSc.vanity = 50; yhSc.trophies = 3;
+  assert(evS.when(sSc) === true, 'scandal event triggers at high vanity/trophies');
+  const rSc = E.resolveEventChoice(sSc, 0);
+  assert(rSc.ok && yhSc.vanity < 50 && E.isYouthHypeRegulated(sSc), 'protect-kids choice lowers vanity and regulates');
+}
+
+// 6) 政策阻力：联盟会拖慢青训政策成功率；规范后阻力消失
+{
+  const s = fresh();
+  const yh = E.ensureYouthHype(s);
+  yh.partners = ['yunjin', 'qingfeng']; yh.influence = 60; yh.regulatedUntil = -1; yh.endorsed = false;
+  assert(E.getPolicyAttemptInfo(s, 'campus_football') && E.getPolicyAttemptInfo(s, 'campus_football').chancePct >= 12, 'policy attempt info still valid');
+  const drag = E.getYouthHypePolicyDrag(s);
+  assert(drag > 0.05, 'policy drag from alliance: ' + drag);
+  const reasonTitles = [];
+  const origRand = s.rngState;
+  // 用大量随机种子看失败原因中是否会出现流量联盟带节奏的说明（保持原有 failTitle 不变）
+  let foundMention = false;
+  for (let i = 0; i < 80 && !foundMention; i++) {
+    const t = fresh();
+    const yht = E.ensureYouthHype(t);
+    yht.partners = ['yunjin', 'qingfeng']; yht.influence = 60;
+    t.metrics.mediaSelf = 40; t.metrics.fanTrust = 45; t.political = 40; t.funds = 100; t.ap = 5;
+    t.rngState = i * 7919 + 13;
+    t.policies = {};
+    t.policyPlans = {};
+    const rr = E.buyPolicy(t, 'campus_football');
+    if (rr && rr.failed && rr.failText.indexOf('追风少年') >= 0) foundMention = true;
+  }
+  assert(foundMention, 'youth policy failure text can mention the hype alliance');
+  yh.regulatedUntil = s.turn + 4;
+  assert(E.getYouthHypePolicyDrag(s) === 0, 'regulation removes policy drag');
+}
+
+// 7) 界面展示：青训页生态面板、媒体页网红阵容与立场标签、战报摘要字段
+{
+  const s = fresh();
+  const yHtml = V.youth(s, {});
+  ['追风少年足球', '低龄邀请赛', '虚荣与自律侵蚀', '企业联盟', '规范青训商业赛事与少儿带货'].forEach(function (t) {
+    assert(yHtml.indexOf(t) >= 0, 'youth view shows youth-hype panel: ' + t);
+  });
+  const mHtml = V.media(s, {});
+  ['解说老海', '鲸视体育', '林指导说球', '云看台', '追风老李', '支持足协', '青训流量'].forEach(function (t) {
+    assert(mHtml.indexOf(t) >= 0, 'media view shows new influencer/stance: ' + t);
+  });
+  // 旧存档缺少 youthHype / influencers 时也能正常补齐渲染
+  const old = fresh();
+  delete old.youthHype; delete old.influencers;
+  const ov = E.getInfluencerOverview(old);
+  assert(ov.roster.some(function (x) { return x.id === 'inf_haige'; }) && old.youthHype && typeof old.youthHype.heat === 'number', 'old save migrates youthHype + new roster');
+  assert(V.youth(old, {}).indexOf('追风少年足球') >= 0, 'old save renders youth-hype panel');
+  const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  assert(appSrc.indexOf('report.youthHype') >= 0 && appSrc.indexOf('孩子虚荣/自律侵蚀') >= 0, 'half-year report mentions youth-hype status');
+}
+
+console.log('ALL INFLUENCER & YOUTH-HYPE TESTS PASSED');

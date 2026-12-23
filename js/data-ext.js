@@ -1469,12 +1469,229 @@
   ];
   NEW_POLICIES.forEach(function (p) { if (!D.POLICIES.some(function (x) { return x.id === p.id; })) D.POLICIES.push(p); });
 
+  /* ============================================================
+   * 12. 足球网红扩展：亲足协解说 / 退役球员自媒体 + 青训赛事流量生态
+   *   a) 亲足协派：退役球员与解说员，在虚构平台做解说/自媒体，
+   *      无论谁主政都坚定支持中国足协与国字号；
+   *   b) 青训赛事流量派：「追风少年足球」——不建长期梯队，专挑低龄孩子
+   *      出国打邀请赛拿奖杯，以青训之名直播带货、招商加盟，并联合
+   *      利益相关企业游说足协，可能干扰正常青训与改革。
+   * ============================================================ */
+  const EXTRA_INFLUENCERS = [
+    { id: 'inf_haige', name: '解说老海', short: '老海', platform: '鲸视体育', followers: 365, type: '足球解说', glyph: '海', color: '#1F6B52', soft: '#E7F1EB', stance: 'pro_fa', desc: '退役球员转型专业解说，在「鲸视体育」解说国家队与联赛。立场稳重，始终支持足协推进改革：具体业务可以讨论，但不拆台、不传谣，强调稳定与耐心。' },
+    { id: 'inf_linyu', name: '林指导说球', short: '林指导', platform: '云看台', followers: 286, type: '退役球员解说', glyph: '林', color: '#255C8A', soft: '#E7EFF6', stance: 'pro_fa', desc: '退役后做短视频战术解说与青训观察，和足协青训部门保持沟通，常替基层教练与足协改革解释政策，被球迷称为“官方友好的技术流”。' },
+    { id: 'inf_zhoulao', name: '周老师侃球', short: '周老师', platform: '鲸视体育', followers: 312, type: '资深解说', glyph: '周', color: '#5D478B', soft: '#EEEAF5', stance: 'pro_fa', desc: '资深足球解说员，长期跟队报道国家队；无论足协由谁主政，都坚持“支持中国足协、支持国家队”的口风，在解说与直播里为改革稳定鼓与呼。' },
+    { id: 'inf_zhuifeng', name: '追风老李', short: '追风老李', platform: '云看台', followers: 620, type: '青训赛事网红', glyph: '追', color: '#C06A1E', soft: '#FBEFE0', stance: 'hype', desc: '「追风少年足球」创始人。专挑 U9—U12 孩子组队出国打低龄邀请赛，靠奖杯短视频、直播带货与品牌加盟吸粉变现；不建长期梯队与系统训练，却总以“为国争光”占据热搜，被质疑以青训之名圈钱、带坏孩子心态。' }
+  ];
+  if (D.INFLUENCERS) {
+    EXTRA_INFLUENCERS.forEach(function (x) {
+      if (!D.INFLUENCERS.some(function (y) { return y.id === x.id; })) D.INFLUENCERS.push(x);
+    });
+  }
+
+  if (!D.YOUTH_HYPE) {
+    D.YOUTH_HYPE = {
+      brand: '追风少年足球', owner: '追风老李', company: '追风少年体育文化公司', influencerId: 'inf_zhuifeng',
+      partnerSectors: ['ecommerce', 'private', 'tech'], partnerLimit: 3,
+      init: { heat: 48, influence: 18, vanity: 16, trophies: 0, commercial: 0, kids: 32 }
+    };
+  }
+
+  if (D.ACTIONS && !D.ACTIONS.youth_hype_regulate) {
+    D.ACTIONS.youth_hype_regulate = {
+      id: 'youth_hype_regulate', name: '规范青训商业赛事与少儿带货', ap: 1, cost: 0.5, section: 'youth', glyph: '规', special: 'youth_hype',
+      desc: '约谈「追风少年足球」等青训流量机构：赛事、收费与商业活动备案，限制未成年人代言与直播带货，保障文化课与系统训练时间；同时扶持正规青训内容传播。',
+      effects: { youthQuality: 0.5, integrity: 0.8, mediaOfficial: 0.6, grassroots: 1.5, edu: 1, mediaSelf: -0.3, capital: -0.5 },
+      news: { source: 'official', title: '足协规范青训商业赛事：未成年人代言与低龄海外邀请赛纳入备案', summary: '足协要求相关机构提交赛事、收费与商业活动清单，保障小球员文化课与系统训练时间；对以青训为名违规敛财、诱导未成年人带货的行为将严肃处理。', tone: 'pos', tag: '青训' }
+    };
+  }
+
+  const _yhClamp = function (v) { return Math.max(0, Math.min(100, Math.round(v * 10) / 10)); };
+  const _yhEnsure = function (s) {
+    const init = (D.YOUTH_HYPE && D.YOUTH_HYPE.init) || {};
+    if (!s.youthHype) s.youthHype = {};
+    const yh = s.youthHype;
+    if (typeof yh.heat !== 'number') yh.heat = init.heat != null ? init.heat : 48;
+    if (typeof yh.influence !== 'number') yh.influence = init.influence != null ? init.influence : 18;
+    if (typeof yh.vanity !== 'number') yh.vanity = init.vanity != null ? init.vanity : 16;
+    if (typeof yh.trophies !== 'number') yh.trophies = init.trophies || 0;
+    if (typeof yh.commercial !== 'number') yh.commercial = init.commercial || 0;
+    if (typeof yh.kids !== 'number') yh.kids = init.kids || 32;
+    if (!Array.isArray(yh.partners)) yh.partners = [];
+    if (!Array.isArray(yh.history)) yh.history = [];
+    if (typeof yh.regulatedUntil !== 'number') yh.regulatedUntil = -1;
+    if (typeof yh.endorsed !== 'boolean') yh.endorsed = false;
+    if (typeof yh.lastPartnerTurn !== 'number') yh.lastPartnerTurn = -99;
+    if (typeof yh.lastAllianceTurn !== 'number') yh.lastAllianceTurn = -99;
+    return yh;
+  };
+  const _yhPartnerNames = function (s) {
+    const yh = _yhEnsure(s);
+    return (yh.partners || []).map(function (id) {
+      const e = (D.ENTERPRISES || []).filter(function (x) { return x.id === id; })[0];
+      return e ? e.name : id;
+    });
+  };
+  const _yhTunePartners = function (s, relDelta, willDelta) {
+    const yh = _yhEnsure(s);
+    if (!s.enterprises || !s.enterprises.items) return;
+    (yh.partners || []).forEach(function (id) {
+      const it = s.enterprises.items[id];
+      if (!it) return;
+      if (relDelta) it.relation = _yhClamp((it.relation || 50) + relDelta);
+      if (willDelta) it.willing = Math.max(8, Math.min(96, (it.willing || 50) + willDelta));
+    });
+  };
+
+  // 事件一：追风少年想要“官方背书”，附带商业合作与放宽监管的诉求
+  if (!D.EVENTS.some(function (e) { return e.id === 'youth_hype_endorse'; })) {
+    D.EVENTS.push({
+      id: 'youth_hype_endorse', title: '「追风少年足球」想挂上足协的牌子', source: '自媒体与青训圈', category: '青训', glyph: '追', cooldown: 6, weight: 1.9,
+      when: function (s) {
+        const yh = s.youthHype;
+        if (!yh || yh.endorsed) return false;
+        if ((s.turn || 0) < 2) return false;
+        if ((s.turn || 0) < (yh.regulatedUntil || -1)) return false;
+        return (yh.heat || 0) >= 42;
+      },
+      intro: function (s) {
+        const names = _yhPartnerNames(s);
+        return '短视频账号「追风少年足球」又刷屏了：创始人「追风老李」带着一群 U9—U12 的孩子，在海外低龄邀请赛上连拿几座奖杯，剪辑成“赢赢赢”的短视频，直播间里球衣、课程和“追风少年夏令营”卖得火热。\n\n' + (names.length ? '和它走得很近的' + names.join('、') + '等企业，也在背后提供赞助与流量支持。' : '几家电商和消费品牌也在背后提供赞助与流量支持。') + '现在，对方希望足协授予「追风少年足球」“青少年足球推广伙伴”称号，请足协领导出席商业赛和直播活动，并暗示只要“规则上灵活一点”，每年可以给足协一笔可观的合作费与曝光资源。\n\n对方还提出：低龄海外邀请赛审批能不能放宽、少儿商业代言和直播带货能不能少些限制——理由是“社会力量办赛不容易，得让市场说话”。';
+      },
+      choices: [
+        {
+          label: '授予官方推广伙伴称号，接受赞助与流量合作', detail: '有钱、有热度、有奖杯，何乐而不为？',
+          effects: function (s) {
+            const yh = _yhEnsure(s);
+            yh.endorsed = true; yh.heat = _yhClamp(yh.heat + 8); yh.influence = _yhClamp(yh.influence + 12); yh.vanity = _yhClamp(yh.vanity + 8);
+            _yhTunePartners(s, 3, 2);
+            return { funds: 1.5, commercial: 1.1, fanTrust: 0.5, mediaSelf: 0.4, capital: 1.5, media: 1, youthQuality: -0.6 };
+          },
+          news: function (s) { return { source: 'pro', title: '足协授予「追风少年足球」青少年足球推广伙伴称号', summary: '签约仪式上，双方宣布将围绕青少年赛事、足球综艺与直播带货展开合作。足协获得一笔合作费与流量资源，对方则拿到官方背书，直播间人气与招商报价水涨船高。', tone: 'pos', tag: '青训' }; },
+          outcome: '合作费到账，追风少年的视频里又多了几座奖杯和几场直播。孩子们在镜头前越来越熟练地说着广告词，训练课却越排越少；一些基层教练私下摇头：“这不是在培养球员，是在培养小网红。”'
+        },
+        {
+          label: '规范管理：纳入注册备案，限制少儿商业活动与低龄海外赛事', detail: '社会力量办赛可以支持，但不能拿孩子换流量。',
+          effects: function (s) {
+            const yh = _yhEnsure(s);
+            yh.regulatedUntil = (s.turn || 0) + 4; yh.heat = _yhClamp(yh.heat - 5); yh.influence = _yhClamp(yh.influence - 6); yh.vanity = _yhClamp(yh.vanity - 4);
+            return { integrity: 1.1, youthQuality: 0.6, grassroots: 2, edu: 1.5, mediaSelf: -0.5, capital: -0.8, media: -0.5 };
+          },
+          news: function (s) { return { source: 'official', title: '足协规范青训商业赛事与少儿代言：「追风少年」被约谈整改', summary: '足协要求相关机构提交赛事备案、收费明细与商业活动清单，限制未成年人出镜带货，保障文化课与系统训练时间；对以青训为名违规敛财、诱导家长付费的行为将严肃处理。', tone: 'pos', tag: '青训' }; },
+          outcome: '追风老李在直播里阴阳怪气：“足协不让孩子们出去比赛，是怕我们赢吗？”但训练场上的时间回来了，家长们也开始重新审视那些“交钱就能拿奖杯”的海外邀请赛。'
+        },
+        {
+          label: '暂不表态，保持观望', detail: '先看看舆论风向，不急着站队。',
+          effects: function (s) { const yh = _yhEnsure(s); yh.heat = _yhClamp(yh.heat + 2); yh.influence = _yhClamp(yh.influence + 3); return { mediaSelf: 0.15, commercial: 0.15 }; },
+          news: function (s) { return { source: 'self', title: '足协未回应「追风少年」合作邀请，网友吵成两派', summary: '支持者说“孩子赢球为国争光”，质疑者反问“除了奖杯和带货，孩子们练到了什么？”足协的沉默被解读为默许，追风少年的招商合作继续推进。', tone: 'neu', tag: '青训' }; },
+          outcome: '没有态度，也是一种态度。追风少年继续办赛、拍视频、卖课程，热度与影响力继续上涨。'
+        }
+      ]
+    });
+  }
+
+  // 事件二：追风少年联合利益相关企业，向足协改革施压
+  if (!D.EVENTS.some(function (e) { return e.id === 'youth_hype_alliance'; })) {
+    D.EVENTS.push({
+      id: 'youth_hype_alliance', title: '追风少年联合电商与民企：要求放宽青训赛事审批', source: '财经与体育调查', category: '青训', glyph: '盟', cooldown: 6, weight: 1.8,
+      when: function (s) {
+        const yh = s.youthHype;
+        if (!yh) return false;
+        if ((s.turn || 0) < 3) return false;
+        if (!Array.isArray(yh.partners) || !yh.partners.length) return false;
+        return (yh.heat || 0) >= 46;
+      },
+      intro: function (s) {
+        const names = _yhPartnerNames(s);
+        return (names.length ? names.join('、') : '多家电商与民营企业') + '和「追风少年足球」一起开了一场“青少年足球产业发布会”：一边展示海外低龄邀请赛奖杯，一边宣布要投资少儿赛事、青训装备和直播基地。\n\n发布会上，企业代表和「追风老李」一唱一和：希望足协放宽青少年赛事与商业开发的审批，少一些集训征调和注册限制，让“社会力量”自己办赛、自己招商；话里话外还暗示，如果足协继续收紧，他们会联合更多赞助商与流量账号，在舆论场上质疑足协的改革方向。\n\n执委会里有人担心得罪资本和流量，也有人提醒：如果规则被流量和电商绑架，真正吃亏的是孩子的训练和基层教练。';
+      },
+      choices: [
+        {
+          label: '顺着企业诉求，设立社会力量青训赛事“绿色通道”', detail: '资本愿意投青训是好事，先把钱和热度引进来。',
+          effects: function (s) {
+            const yh = _yhEnsure(s);
+            yh.influence = _yhClamp(yh.influence + 8); yh.heat = _yhClamp(yh.heat + 4); yh.vanity = _yhClamp(yh.vanity + 5); yh.lastAllianceTurn = s.turn || 0;
+            _yhTunePartners(s, 4, 3);
+            return { funds: 1.2, commercial: 1.0, fanTrust: 0.4, capital: 1.5, local: 0.5, youthQuality: -0.8, integrity: -0.4 };
+          },
+          news: function (s) { return { source: 'pro', title: '足协设立社会力量青训赛事绿色通道：追风少年与关联企业获首批支持', summary: '新通道将简化社会机构办赛与商业开发审批，鼓励企业投少儿赛事与青训内容。追风少年宣布将在多个城市复制“海外邀请赛+直播带货”模式，赞助商数量迅速增加。', tone: 'pos', tag: '青训' }; },
+          outcome: '发布会掌声不断，企业的赞助和直播合作接连落地。但很快有基层教练发现：孩子们被拉去拍视频、带货、打邀请赛，系统训练的时间被切得支离破碎。'
+        },
+        {
+          label: '坚持监管底线，公开青训赛事与商业活动准入清单', detail: '足球改革不能被流量和资本绑架。',
+          effects: function (s) {
+            const yh = _yhEnsure(s);
+            yh.regulatedUntil = (s.turn || 0) + 4; yh.influence = _yhClamp(yh.influence - 7); yh.heat = _yhClamp(yh.heat - 4); yh.vanity = _yhClamp(yh.vanity - 3); yh.lastAllianceTurn = s.turn || 0;
+            _yhTunePartners(s, -3, -2);
+            return { integrity: 1.2, youthQuality: 0.8, grassroots: 2, edu: 1.5, capital: -1.5, mediaSelf: -0.5 };
+          },
+          news: function (s) { return { source: 'official', title: '足协拒绝为流量开绿灯：青训赛事与商业活动实行清单管理', summary: '足协明确：青少年赛事、收费与商业活动须公开透明、备案审查，未成年人不得被过度商业包装。部分赞助商宣布“重新评估合作”，流量账号则连续发文指责足协“打压社会力量”。', tone: 'neu', tag: '青训' }; },
+          outcome: '几家赞助商果然开始观望，追风老李在直播里连骂了三天。但坚持规则让基层教练和家长松了口气：至少孩子们不用在镜头前“赢赢赢”，却没人教他们怎么踢球。'
+        },
+        {
+          label: '只谈合作、不松规则：商业活动与训练分离', detail: '可以提供支持，但训练归训练、带货归带货。',
+          effects: function (s) {
+            const yh = _yhEnsure(s);
+            yh.influence = _yhClamp(yh.influence + 2); yh.vanity = _yhClamp(yh.vanity + 2); yh.lastAllianceTurn = s.turn || 0;
+            _yhTunePartners(s, 1, 0);
+            return { commercial: 0.5, mediaSelf: 0.2, integrity: 0.3, youthQuality: 0.2, capital: 0.5 };
+          },
+          news: function (s) { return { source: 'pro', title: '足协与青训赛事企业达成“训练与商业分离”共识', summary: '双方约定：商业活动不得占用文化课与训练时间，未成年人出镜须监护人同意并限定时长。不过，部分“海外邀请赛+直播带货”项目仍在继续。', tone: 'neu', tag: '青训' }; },
+          outcome: '纸面共识签了，边界还需要长期盯防。追风少年暂时收敛了少儿带货，但它的企业盟友仍在寻找下一个可以“灵活处理”的口子。'
+        }
+      ]
+    });
+  }
+
+  // 事件三：赢赢赢+带货的代价——少儿球员心态失衡与舆情风波
+  if (!D.EVENTS.some(function (e) { return e.id === 'youth_hype_scandal'; })) {
+    D.EVENTS.push({
+      id: 'youth_hype_scandal', title: '追风少年小球员直播到深夜：赢了奖杯，丢了什么？', source: '自媒体与家长爆料', category: '青训', glyph: '虚', cooldown: 6, weight: 1.7,
+      when: function (s) {
+        const yh = s.youthHype;
+        if (!yh) return false;
+        if ((s.turn || 0) < 2) return false;
+        if ((yh.vanity || 0) < 40) return false;
+        return (yh.trophies || 0) >= 2 || yh.endorsed || (yh.heat || 0) >= 60;
+      },
+      intro: function (s) {
+        const yh = _yhEnsure(s);
+        return '一段视频在家长群里疯传：追风少年足球队的几名 U10—U12 小球员，白天打邀请赛，晚上被安排进直播间带货到十点多；第二天训练课上，有孩子注意力涣散、动作变形，还在输球后被部分网友做成表情包嘲讽。\n\n有家长说，孩子现在开口闭口都是“我们又拿冠军了”“直播有多少点赞”，训练吃苦的意愿明显下降；也有教练反映，个别孩子开始嫌弃本地梯队“没有镜头、不能涨粉”。目前追风少年累计已有 ' + (yh.trophies || 0) + ' 座低龄邀请赛奖杯、带货与商业收入约 ' + (Math.round((yh.commercial || 0) * 10) / 10) + ' 亿元，虚荣与自律侵蚀指数已升至 ' + Math.round(yh.vanity || 0) + ' / 100。\n\n舆论等着足协表态。';
+      },
+      choices: [
+        {
+          label: '立即叫停未成年人商业活动，安排心理与训练辅导', detail: '先保护孩子，奖杯和流量都得往后排。',
+          effects: function (s) {
+            const yh = _yhEnsure(s);
+            yh.regulatedUntil = (s.turn || 0) + 4; yh.vanity = _yhClamp(yh.vanity - 8); yh.influence = _yhClamp(yh.influence - 4); yh.heat = _yhClamp(yh.heat - 3);
+            return { youthQuality: 0.6, integrity: 0.5, mediaSelf: 0.4, fanTrust: 0.4, commercial: -0.4, edu: 1 };
+          },
+          news: function (s) { return { source: 'official', title: '足协叫停追风少年未成年人商业活动：先让孩子回到课堂与训练场', summary: '足协要求相关机构暂停未成年人出镜带货，为受影响小球员安排心理辅导与系统训练；同时提醒家长警惕“交钱拿奖杯”的海外邀请赛生意。', tone: 'pos', tag: '青训' }; },
+          outcome: '直播停了，流量掉了，但孩子们终于能按时睡觉、按计划训练。追风老李抱怨“足协毁了孩子的梦想”，可更多家长开始明白：奖杯不是成长的唯一答案。'
+        },
+        {
+          label: '借热度继续包装成“励志少年”', detail: '舆论来得快去得也快，先把流量接住。',
+          effects: function (s) { const yh = _yhEnsure(s); yh.vanity = _yhClamp(yh.vanity + 8); yh.heat = _yhClamp(yh.heat + 6); yh.commercial = Math.round(((yh.commercial || 0) + 0.5) * 10) / 10; return { commercial: 0.7, mediaSelf: 0.3, fanTrust: -0.4, youthQuality: -0.6 }; },
+          news: function (s) { return { source: 'self', title: '追风少年发布“励志”回应视频：输球也是成长，感谢大家关注', summary: '视频里小球员被安排齐声感谢粉丝与赞助商，评论区点赞与质疑齐飞。有家长愤怒留言：“孩子不是道具，别再把镜头怼到他们脸上。”', tone: 'neg', tag: '青训' }; },
+          outcome: '视频又爆了，带货数据更好看了。可训练场上，孩子们越来越在意镜头和点赞，越来越少有人愿意为一次基础传球反复练习。'
+        },
+        {
+          label: '低调处理，让对方自己解决', detail: '不下场站队，等热度过去。',
+          effects: function (s) { const yh = _yhEnsure(s); yh.vanity = _yhClamp(yh.vanity + 3); return { mediaSelf: -0.4, fanTrust: -0.3 }; },
+          news: function (s) { return { source: 'self', title: '足协对追风少年风波保持沉默，家长群不买账', summary: '多位家长在社交平台追问：以青训之名让孩子直播到深夜，到底归谁管？足协的沉默让质疑持续发酵。', tone: 'neg', tag: '青训' }; },
+          outcome: '风波慢慢被新的热搜盖过，但孩子心里的那杆秤已经被拨动：赢球、流量、代言，比训练和队友更重要吗？'
+        }
+      ]
+    });
+  }
+
   if (rb) {
     const addDirRule = function (item) { if (!rb.items.some(function (x) { return x.title === item.title; })) rb.items.push(item); };
     addDirRule({ title: '主席姓名、发展倾向与方向派系', text: '开局可填写自己的姓名，并从 7 个发展方向中选择主要倾向与次要倾向：铁腕纪律（纪）、体教融合（教）、地方实干（城）、市场经营（市）、青年治军（青）、演讲动员（讲）、战术革新（战）。派系不再以抽象的体制部门命名，而是以发展方向命名；你的主要倾向会让对应派系开局关系 +8、次要倾向 +4，并提高该方向政策实施成功率（主倾向 +12%、次倾向 +6%）。每个方向对应一组政策与行动板块，可在落地页与政策页随时查看你的倾向与契合提示。', links: ['政策改革细分与实施失败重试', '派系温度与治理沟通'] });
     addDirRule({ title: '政策改革细分与实施失败重试', text: '政策改革已细分扩展到 32 项政策、96 个台阶，新增球探网络、精英青训学院、校园体育师资、女足青训、青少年心理与保护、转会合同治理、数据科技、球场运营、县域社会足球等专项计划。每一级政策都是一份需要“部署实施”的命名计划：点击实施会消耗行动点，并可能因派系阻挠、舆论质疑、市场遇冷、行政协调不畅或预算程序受阻而失败。失败时仍消耗行动点并损耗约 30% 前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%）；同一政策会切换下一套备选计划名称，玩家需重新点击继续部署，直到成功落地。政策页会显示当前计划名、已尝试次数、上次受阻原因与预计成功率。', links: ['政策改革', '派系温度与治理沟通'] });
     addDirRule({ title: '青训黄金一代上限与选材规律', text: '青训水平再高，也不可能连续不断地产出黄金一代。系统对极高天赋球员设置了硬上限与“黄金一代冷却”：潜力 88+ 的黄金一代级苗子需要至少 6 年（12 个阶段）冷却，且同期在训通常最多 1 人；潜力 85+ 的极高天赋在训最多 4 人，82+ 也设有数量上限。超过上限的新苗会被自动压到 84—86 以下。青训人口与质量决定的是“成才概率与基数”，而不是无限刷出超巨；黄金一代出现后需要多年等待下一批。', links: ['青训与教练培养体系', '球探网络与选材计划'] });
     addDirRule({ title: '接班人失败与出山复出竞选', text: '把主席位置交给接班人后，接班人可能不按你预设的方向管理（大幅撤销或下调你的政策），或因腐败问题落马，或因成绩与治理不佳被执委会解职。一旦接班人失败，你在结局界面可以选择“重新出山 · 参加足协主席补选”：重新选择 2 项竞选承诺（至少 1 项成绩承诺），与临时看守班子竞争；胜选则开启新的任期、继续完成未竟改革，失败可以调整承诺再次尝试，也可以选择退出足坛接受历史评价。', links: ['接班人培养与交棒', '竞选承诺与蛰伏期'] });
+    addDirRule({ title: '足球网红：亲足协解说与青训赛事流量生态', text: '足球自媒体分成不同生态：一类是退役球员、解说员转型的“亲足协”解说（如鲸视体育的解说老海、周老师侃球，云看台的林指导说球），无论足协由谁主政，他们都坚定支持中国足协与国字号，持续为改革稳定发声，并小幅提升官媒评价；另一类是以「追风少年足球」为代表的青训赛事流量机构：不建长期梯队，专挑 U9—U12 孩子出国打低龄邀请赛拿奖杯，用奖杯短视频、直播带货与招商加盟变现，并以青训之名联合电商、民企等关联企业游说足协、影响青训政策推进。孩子长期处在“赢赢赢+带货”环境里，虚荣与自律侵蚀会上升、训练成长受损。你可以在青训页约谈规范此类机构，也会遇到“授予官方推广伙伴称号 / 联合企业施压 / 小球员直播风波”等事件；选择规范管理会短期得罪流量与资本，但有利于青训长期质量。', links: ['青训与教练培养体系', '足球网红与意见领袖'] });
   }
 
   global.CFR_DATA = D;

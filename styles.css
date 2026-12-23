@@ -2999,3 +2999,53 @@ em { font-style: normal; }
   .dir-grid { grid-template-columns: 1fr; }
   .profile-banner, .policy-profile-banner { align-items: flex-start; }
 }
+
+/* ============================================================
+   青训赛事流量生态：「追风少年足球」 + 网红立场标签
+   ============================================================ */
+.yh-panel { margin-bottom: 16px; border-color: #E8D3BC; background: linear-gradient(150deg, #FFFFFF 0%, #FDF9F3 70%, #FBF3E8 100%); }
+.yh-status { flex: none; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+.yh-status.is-active { background: #FBEFE0; color: #A65A16; border: 1px solid #E7CFB0; }
+.yh-status.is-regulated { background: #E7F4EC; color: #1F6B52; border: 1px solid #B9D7C6; }
+.yh-status.is-endorsed { background: #F1EAF5; color: #5D3E78; border: 1px solid #D8C6E6; }
+.yh-top { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.yh-brand-card { flex: 1 1 360px; display: flex; gap: 10px; background: #fff; border: 1px solid #EADFCE; border-radius: 12px; padding: 11px 13px; min-width: 0; }
+.yh-brand-glyph { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(140deg, #C97832, #A65418); color: #FFF7EE; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 18px; font-weight: 800; flex: none; }
+.yh-brand-card > div { min-width: 0; }
+.yh-brand-card strong { display: block; font-family: var(--serif); font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.4; }
+.yh-brand-card strong em { font-style: normal; font-family: inherit; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.yh-brand-card p { margin: 4px 0 0; font-size: 11px; color: var(--muted); line-height: 1.65; }
+.yh-stats { flex: 1 1 500px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.yh-stats > div { background: #fff; border: 1px solid #EADFCE; border-radius: 10px; padding: 8px 10px; line-height: 1.35; min-width: 0; }
+.yh-stats span { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yh-stats strong { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.yh-stats strong small { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+.yh-mid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; margin-bottom: 10px; }
+.yh-vanity, .yh-partners { background: #fff; border: 1px solid #EADFCE; border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.yh-vanity-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11.5px; color: var(--ink-2); font-weight: 700; }
+.yh-vanity-top strong { font-size: 13px; color: #9A3B2F; font-variant-numeric: tabular-nums; }
+.yh-vanity .bar { margin: 6px 0; height: 6px; }
+.yh-vanity p { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.6; }
+.yh-sub { display: block; font-size: 10.5px; font-weight: 700; color: var(--faint); margin-bottom: 6px; }
+.yh-partner-list { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; line-height: 1.5; }
+.yh-partner { display: inline-flex; align-items: center; gap: 5px; background: #FBF4E9; border: 1px solid #E7D5B8; border-radius: 999px; padding: 3px 9px 3px 4px; color: #5E4A2E; }
+.yh-partner b { width: 20px; height: 20px; border-radius: 50%; background: #C06A1E; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; flex: none; }
+.yh-partner em { font-style: normal; font-size: 9.5px; color: #9A8163; }
+.yh-feed { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.yh-feed-row { display: flex; gap: 8px; align-items: baseline; font-size: 11px; color: var(--muted); background: #FBF8F2; border: 1px solid #EEE5D5; border-radius: 8px; padding: 6px 9px; }
+.yh-feed-row span { flex: none; font-size: 10px; font-weight: 700; color: var(--faint); }
+.yh-feed-row p { margin: 0; line-height: 1.55; }
+.yh-feed-row.neg p { color: #8A4A3E; }
+.yh-feed-row.pos p { color: #1F6B52; }
+.yh-action-row { display: grid; grid-template-columns: minmax(250px, 340px) 1fr; gap: 12px; align-items: stretch; }
+.yh-action-row .action-card { margin: 0; }
+.yh-action-note { display: flex; flex-direction: column; gap: 6px; justify-content: center; font-size: 11px; color: var(--muted); line-height: 1.7; background: #FBF8F2; border: 1px dashed #E4D7C0; border-radius: 10px; padding: 10px 12px; }
+.yh-action-note .link-btn { align-self: flex-start; font-size: 11px; }
+.inf-chip strong { display: inline-flex; align-items: center; gap: 4px; }
+.inf-stance { font-style: normal; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 999px; margin-left: 2px; vertical-align: middle; white-space: nowrap; }
+.inf-stance.pro-fa { background: #E7F1EB; color: #1F6B52; border: 1px solid #BFD9CC; }
+.inf-stance.hype { background: #FBEFE0; color: #A65A16; border: 1px solid #E7CFB0; }
+@media (max-width: 980px) {
+  .yh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yh-mid, .yh-action-row { grid-template-columns: 1fr; }
+}
