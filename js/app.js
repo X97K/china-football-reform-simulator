@@ -365,13 +365,10 @@
     if (report.influencerPosts && report.influencerPosts.length) {
       html += '<div class="report-league">' + icon('media', 15) + ' <span>网红热议：' + esc(report.influencerPosts.slice(0, 2).map(function (p) { return p.name + '「' + p.text.slice(0, 26) + '…」'; }).join('；')) + '（全网热度 ' + Math.round(report.influencers ? report.influencers.heat : (state.influencers ? state.influencers.heat : 0)) + '）</span></div>';
     }
-    if (report.youthHype) {
-      const yhr = report.youthHype;
-      html += '<div class="report-league ' + ((yhr.vanity || 0) >= 50 ? 'neg' : '') + '">' + icon('users', 15) + ' <span>青训赛事网红「追风少年足球」：热度 ' + Math.round(yhr.heat) + '/100、影响力 ' + Math.round(yhr.influence) + '，累计低龄邀请赛奖杯 ' + yhr.trophies + ' 座、赛事/商业收入 ' + num(yhr.commercial, 1) + ' 亿、参与少儿约 ' + yhr.kids + ' 人、走出职业球员 ' + (yhr.proPlayers || 0) + ' 人；孩子虚荣/自律侵蚀 ' + Math.round(yhr.vanity) + '/100' + (yhr.partnerNames && yhr.partnerNames.length ? '；企业联盟：' + esc(yhr.partnerNames.join('、')) : '') + (yhr.regulated ? '（规范整改中，剩余 ' + yhr.regulatedLeft + ' 个阶段）' : yhr.endorsed ? '（已获官方背书）' : '') + '。</span></div>';
-    }
-    if (report.grassrootsYouth) {
-      const gyr = report.grassrootsYouth;
-      html += '<div class="report-league">' + icon('youth', 15) + ' <span>好的民间青训团体：累计向职业梯队/校园足球推荐 ' + gyr.offered + ' 名孩子，覆盖约 ' + gyr.kids + ' 名少儿、' + gyr.coaches + ' 名基层教练，口碑 ' + Math.round(gyr.trust) + '/100；他们的努力正持续补充青训人口、校园覆盖与青训质量。</span></div>';
+    if (report.youthAchievements && report.youthAchievements.length) {
+      report.youthAchievements.forEach(function (a) {
+        html += '<div class="report-league">' + icon('star', 15) + ' <span>青训好消息：' + esc(a.text) + '。</span></div>';
+      });
     }
     if (report.mediaPressure && report.mediaPressure.active) {
       html += '<div class="report-league neg">' + icon('alert', 15) + ' <span>派系媒体施压：' + report.mediaPressure.active + ' 起仍在发酵，可前往“舆情监督”查看并用新闻发布会等行动化解。</span></div>';
@@ -422,8 +419,13 @@
       const cp = report.cups;
       html += '<div class="report-league">' + icon('star', 15) + ' <span>杯赛与亚冠：' + esc(cp.cupWinner) + '夺得足协杯冠军' + (cp.superCupWinner ? '，' + esc(cp.superCupWinner) + '夺得超级杯' : '') + '；亚冠 ' + cp.asia.wins + ' 胜 ' + cp.asia.draws + ' 平 ' + cp.asia.losses + ' 负，技术积分 ' + cp.asia.pointsEarned + ' 分，亚足联系数 ' + num(cp.asia.coefficient, 1) + '（东亚第 ' + cp.asia.rank + '）。</span></div>';
     }
-    if (report.nationalSquad && ((report.nationalSquad.conflicts && report.nationalSquad.conflicts.length) || report.nationalSquad.size < 20)) {
-      html += '<div class="report-league ' + (report.nationalSquad.conflicts && report.nationalSquad.conflicts.length ? 'neg' : '') + '">' + icon('users', 15) + ' <span>国家队名单：' + report.nationalSquad.size + ' 人，平均能力 ' + report.nationalSquad.avgOvr + '，队长 ' + esc(report.nationalSquad.captain || '—') + (report.nationalSquad.conflicts && report.nationalSquad.conflicts.length ? '；俱乐部拒放/召回：' + esc(report.nationalSquad.conflicts.slice(0, 3).map(function (x) { return x.name; }).join('、')) : '') + '。</span></div>';
+    if (report.nationalSquad && ((report.nationalSquad.conflicts && report.nationalSquad.conflicts.length) || report.nationalSquad.size < 20 || (report.nationalSquad.releaseTilt || 0) !== 0)) {
+      const ns = report.nationalSquad;
+      let nsTxt = '国家队名单：' + ns.size + ' 人，平均能力 ' + ns.avgOvr + '，队长 ' + esc(ns.captain || '—');
+      if (ns.conflicts && ns.conflicts.length) nsTxt += '；俱乐部拒放/召回：' + esc(ns.conflicts.slice(0, 3).map(function (x) { return x.name; }).join('、'));
+      if (ns.releaseTilt) nsTxt += '；当前放人平衡「' + esc(ns.releaseLabel || '') + '」，下期国家队战力修正 ' + ((ns.strengthMod || 0) > 0 ? '+' : '') + (ns.strengthMod || 0);
+      else if (ns.conflicts && ns.conflicts.length) nsTxt += '；下期国家队战力修正 ' + ((ns.strengthMod || 0) > 0 ? '+' : '') + (ns.strengthMod || 0);
+      html += '<div class="report-league ' + (ns.conflicts && ns.conflicts.length ? 'neg' : '') + '">' + icon('users', 15) + ' <span>' + nsTxt + '。</span></div>';
     }
     if (report.playerStatus && (report.playerStatus.awards || (report.playerStatus.injuries && report.playerStatus.injuries.length))) {
       const ps = report.playerStatus;
@@ -1045,6 +1047,12 @@
         const res = E.setYouthPhilosophy(state, el.dataset.style);
         if (!res.ok) { showToast(res.reason || '无法调整青训理念', 'error'); return; }
         showToast(res.message, res.changed ? 'success' : 'info', 4600);
+        afterStateChange({ keepScroll: true }); break;
+      }
+      case 'set-release-tilt': {
+        const res = E.setNationalReleaseTilt(state, parseInt(el.dataset.tilt, 10) || 0);
+        if (!res.ok) { showToast(res.reason || '无法调整国家队与俱乐部放人平衡', 'error'); break; }
+        showToast(res.message, res.unchanged ? 'info' : 'success', 5200);
         afterStateChange({ keepScroll: true }); break;
       }
       case 'open-national-coach-market': {

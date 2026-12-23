@@ -106,6 +106,7 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
   assert(info.notes.some(function (n) { return n.indexOf('顶尖苗子') >= 0 || n.indexOf('青训质量') >= 0; }), 'top talent / youth quality notes present');
   assert(s.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng'; }), 'hype influencer posts trophy video');
   assert(yh.history.length >= 1 && yh.history.some(function (h) { return h.text.indexOf('奖杯') >= 0; }), 'history records trophy/hype event');
+  assert(yh.achievements.some(function (a) { return /追风少年足球夺得.*冠军/.test(a.text) && /U\d+|国际|杯|邀请赛|大会/.test(a.text); }), 'trophy creates a specific tournament achievement: ' + JSON.stringify(yh.achievements.map(function (a) { return a.text; })));
   // 第二次（turn=2）再拿奖杯 + 第二家企业加入 + 企业联盟向足协施压
   s.turn = 2;
   const info2 = E.updateYouthHypeAtEndTurn(s, true);
@@ -229,8 +230,8 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
   assert(ov.roster.some(function (x) { return x.id === 'inf_haige'; }) && old.youthHype && typeof old.youthHype.heat === 'number', 'old save migrates youthHype + new roster');
   assert(V.youth(old, {}).indexOf('追风少年足球') >= 0, 'old save renders youth-hype panel');
   const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-  assert(appSrc.indexOf('report.youthHype') >= 0 && appSrc.indexOf('孩子虚荣/自律侵蚀') >= 0, 'half-year report mentions youth-hype status');
-  assert(appSrc.indexOf('report.grassrootsYouth') >= 0 && appSrc.indexOf('好的民间青训团体') >= 0, 'half-year report mentions good grassroots groups');
+  assert(appSrc.indexOf('report.youthAchievements') >= 0 && appSrc.indexOf('青训好消息') >= 0, 'half-year report only reports youth good news/achievements');
+  assert(appSrc.indexOf('孩子虚荣/自律侵蚀') < 0 && appSrc.indexOf('企业联盟：') < 0 && appSrc.indexOf('累计向职业梯队/校园足球推荐') < 0, 'half-year report hides youth-hype stats and reminders');
 }
 
 // 8) 好的民间青训团体：年年送苗子、反哺青训指标，与青训页面联动
@@ -246,8 +247,9 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
   assert(gy1.kids > gy0.kids && gy1.coaches > gy0.coaches && gy1.trust > gy0.trust, 'grassroots groups grow kids/coaches/trust');
   assert(s.metrics.youthQuality > q0 && s.metrics.campusCoverage > campus0 && s.metrics.youthPop > pop0, 'grassroots groups contribute to youth metrics');
   assert(gy1.history.some(function (h) { return /推荐/.test(h.text); }), 'grassroots history records contribution');
+  assert(s.youthHype.achievements.some(function (a) { return /培养\/推荐/.test(a.text); }), 'grassroots yearly offer creates a good-news achievement');
   assert(s.influencers.posts.some(function (p) { return p.stance === 'grassroots' && p.tone === 'pos'; }), 'grassroots influencer posts positive youth message');
-  assert(s.news.some(function (n) { return n.title.indexOf('民间青训观察') >= 0 && n.tone === 'pos'; }), 'news acknowledges grassroots contribution');
+  assert(s.news.some(function (n) { return /民间青训/.test(n.title) && /培养\/推荐|推荐/.test(n.title) && n.tone === 'pos'; }), 'news acknowledges grassroots contribution');
   // 规范行动同步鼓舞正规民间青训
   const sReg = fresh();
   const trustBefore = E.getGrassrootsYouthOverview(sReg).trust;
@@ -270,6 +272,7 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
   assert(info.promoted.indexOf(cand.name) >= 0, 'hype-marked top talent can still be promoted: ' + info.promoted.join(','));
   assert(yh.proPlayers >= 1, 'proPlayers counts promoted hype kids: ' + yh.proPlayers);
   assert(yh.history.some(function (h) { return /升入一线队/.test(h.text); }), 'history records top talent breaking through');
+  assert(yh.achievements.some(function (a) { return /培养出青训球员/.test(a.text); }), 'achievement logs developed player good news');
   assert(s.news.some(function (n) { return n.title.indexOf('追风少年出品的') >= 0; }), 'news records top talent breaking through');
   assert(E.getYouthHypeOverview(s).proPlayers >= 1, 'overview exposes proPlayers');
 }

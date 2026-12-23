@@ -1833,7 +1833,7 @@
       league: { season: 2026, history: [], scorers: {} },
       events: { pending: [], scheduled: [], seen: {}, log: [] },
       news: [], newsSeq: 0, watchlist: [],
-      national: { results: [], lastResults: [], wcq: createEmptyWcq(), overseasCount: 8, youthPending: { u17_wc: false, u20_wc: false }, coaches: createInitialNationalCoaches(), coachMarket: [], coachHistory: [], coachSeq: 0 },
+      national: { results: [], lastResults: [], wcq: createEmptyWcq(), overseasCount: 8, youthPending: { u17_wc: false, u20_wc: false }, coaches: createInitialNationalCoaches(), coachMarket: [], coachHistory: [], coachSeq: 0, releaseTilt: 0, releaseHistory: [] },
       achievements: [], flags: {
         actionUsage: {}, actionsDone: {}, corruptionUsage: {}, categoryUsage: {}, categoryApUsed: {},
         wcQualified: {}, asianCupBest: 0, youthWorldCount: 0, womenWorldCupBest: 0, womenAsiaBest: 0,
@@ -3360,6 +3360,200 @@
     return clamp(11 + Math.floor((53 - x) / 2), 11, 20);
   }
 
+  /* ============================================================
+   * 国家队征召与俱乐部放人：平衡调节（保国家队 ↔ 保联赛俱乐部/海外）
+   * 与国家队保障、技术路线、联赛治理、转会、留洋与青少年联赛政策联动
+   * ============================================================ */
+  function ensureNationalReleaseBalance(s) {
+    if (!s.national) s.national = {};
+    if (typeof s.national.releaseTilt !== 'number' || !isFinite(s.national.releaseTilt)) s.national.releaseTilt = 0;
+    s.national.releaseTilt = clamp(Math.round(s.national.releaseTilt), -2, 2);
+    if (!Array.isArray(s.national.releaseHistory)) s.national.releaseHistory = [];
+    return s.national.releaseTilt;
+  }
+  function getNationalReleaseTiltDef(tilt) {
+    const list = D.NATIONAL_RELEASE_TILTS || [];
+    const v = Math.round(Number(tilt) || 0);
+    return list.filter(function (x) { return x.value === v; })[0] || { value: v, label: v === 0 ? '均衡协商' : (v > 0 ? '偏向国家队' : '偏向联赛俱乐部'), short: '', side: v > 0 ? 'national' : v < 0 ? 'club' : 'balance', brief: '', desc: '' };
+  }
+  function getNationalReleasePolicyLevels(s) {
+    return {
+      national: policyLevel(s, 'national_team'),
+      technical: policyLevel(s, 'technical_style'),
+      league: policyLevel(s, 'club_governance') + policyLevel(s, 'tv_rights') + policyLevel(s, 'transfer_system'),
+      study: policyLevel(s, 'study_abroad'),
+      youthLeague: policyLevel(s, 'youth_league')
+    };
+  }
+  function getNationalReleaseConflictMult(s, tiltOverride) {
+    const tilt = tiltOverride != null ? tiltOverride : ensureNationalReleaseBalance(s);
+    const baseMap = { '-2': 1.85, '-1': 1.35, '0': 1, '1': 0.58, '2': 0.26 };
+    const tiltBase = baseMap[String(tilt)] != null ? baseMap[String(tilt)] : 1;
+    const pol = getNationalReleasePolicyLevels(s);
+    const pad = clamp(pol.league * 0.012, 0, 0.12);
+    const mult = tiltBase * (1 - pol.national * 0.055) * (1 - pol.study * 0.04) * (1 - pad);
+    return clamp(round2(mult), 0.08, 2);
+  }
+  function getNationalReleaseStrengthModifier(s, team, tiltOverride) {
+    const tilt = tiltOverride != null ? tiltOverride : (s && s.national && typeof s.national.releaseTilt === 'number' ? s.national.releaseTilt : 0);
+    if (!team) return 0;
+    const isSenior = team === 'senior';
+    const isYouth = ['u23', 'u22', 'u20', 'u19', 'u17', 'u15', 'youth'].indexOf(team) >= 0;
+    if (!isSenior && !isYouth) return 0;
+    const pol = getNationalReleasePolicyLevels(s);
+    let mod = 0;
+    if (tilt > 0) {
+      mod = tilt * (isYouth
+        ? (0.55 + pol.national * 0.07 + pol.technical * 0.055 + pol.youthLeague * 0.025)
+        : (1.0 + pol.national * 0.14 + pol.technical * 0.04));
+    } else if (tilt < 0) {
+      const abs = Math.abs(tilt);
+      mod = -abs * (isYouth ? 0.55 : 1.0);
+      mod += abs * (pol.national * 0.035 + pol.study * 0.02 + (isYouth ? pol.youthLeague * 0.03 : 0));
+    }
+    if (tiltOverride == null) {
+      const conf = s && s.national && s.national.squadMeta && Array.isArray(s.national.squadMeta.conflicts) ? s.national.squadMeta.conflicts.length : 0;
+      if (conf > 0) mod -= Math.min(1.8, conf * 0.30) * (isSenior ? 1 : 0.35);
+    }
+    return round2(mod);
+  }
+  function nationalReleaseCostModel(s, tiltOverride) {
+    const tilt = tiltOverride != null ? tiltOverride : ensureNationalReleaseBalance(s);
+    const pol = getNationalReleasePolicyLevels(s);
+    const cushion = clamp(pol.league / 9, 0, 1);
+    const natCushion = clamp(pol.national / 3, 0, 1);
+    const studyCushion = clamp(pol.study / 3, 0, 1);
+    const youthCushion = clamp(pol.youthLeague / 3, 0, 1);
+    if (tilt > 0) {
+      const t = tilt;
+      return {
+        side: 'national',
+        leagueCost: round2(Math.max(0, t * 0.10 * (1 - cushion * 0.45 - natCushion * 0.12))),
+        commercialCost: round2(Math.max(0, t * 0.05 * (1 - cushion * 0.5 - natCushion * 0.1))),
+        clubHit: round1(Math.max(0, t * 0.45 * (1 - cushion * 0.35))),
+        overseasFatigue: round1(Math.max(0, t * 0.45 * (1 - studyCushion * 0.25))),
+        relationHit: round1(Math.max(0, t * 0.5 * (1 - studyCushion * 0.3))),
+        callFatigue: round1(Math.max(0, t * 0.35 * (1 - natCushion * 0.2))),
+        capitalCost: round2(Math.max(0, t * 0.16 * (1 - cushion * 0.4 - natCushion * 0.15))),
+        localCost: round2(Math.max(0, t * 0.10 * (1 - cushion * 0.35))),
+        seniorGain: round2(t * 0.03 * (1 + natCushion * 0.2)),
+        youthGain: round2(t * 0.015 * (1 + cushion * 0.2))
+      };
+    }
+    if (tilt < 0) {
+      const t = Math.abs(tilt);
+      return {
+        side: 'club',
+        leagueGain: round2(t * 0.06 * (1 + cushion * 0.35)),
+        commercialGain: round2(t * 0.03 * (1 + cushion * 0.25 + studyCushion * 0.15)),
+        clubGain: round1(t * 0.35 * (1 + cushion * 0.3)),
+        overseasForm: round1(t * 0.35 * (1 + studyCushion * 0.2)),
+        relationGain: round1(t * 0.5 * (1 + studyCushion * 0.3)),
+        youthQualityGain: round2(t * 0.025 * (1 + youthCushion * 0.25)),
+        youthStrengthGain: round2(t * 0.015 * (1 + youthCushion * 0.2)),
+        capitalGain: round2(t * 0.10 * (1 + cushion * 0.3)),
+        localGain: round2(t * 0.06 * (1 + cushion * 0.2))
+      };
+    }
+    return { side: 'balance' };
+  }
+  function applyNationalReleaseBalanceAtEndTurn(s, chosen) {
+    const tilt = ensureNationalReleaseBalance(s);
+    if (!tilt) return nationalReleaseCostModel(s, 0);
+    const m = nationalReleaseCostModel(s, tilt);
+    if (m.side === 'national') {
+      applyRawEffects(s, { leagueHealth: -m.leagueCost, commercial: -m.commercialCost, capital: -m.capitalCost, local: -m.localCost, seniorStrength: m.seniorGain, youthStrength: m.youthGain });
+      if (m.clubHit > 0) getAllProClubs(s).forEach(function (c) { c.health = clamp(round1((c.health || 60) - m.clubHit), 0, 100); });
+      if (m.overseasFatigue > 0) {
+        (s.overseas && s.overseas.legion ? s.overseas.legion : []).forEach(function (p) {
+          p.form = clamp(round1((p.form || 60) - m.overseasFatigue), 30, 98);
+          if (typeof p.fitness === 'number') p.fitness = clamp(round1(p.fitness - m.overseasFatigue * 0.5), 45, 99);
+        });
+      }
+      if (m.relationHit > 0 && s.overseas && s.overseas.leagues) {
+        Object.keys(s.overseas.leagues).forEach(function (lid) { const lg = s.overseas.leagues[lid]; if (lg) lg.relation = clamp(round1((lg.relation || 40) - m.relationHit), 0, 100); });
+      }
+      if (m.callFatigue > 0) (chosen || []).forEach(function (x) { if (x && x.at === 'domestic' && x.p) x.p.form = clamp(round1((x.p.form || 60) - m.callFatigue), 30, 98); });
+    } else {
+      applyRawEffects(s, { leagueHealth: m.leagueGain, commercial: m.commercialGain, capital: m.capitalGain, local: m.localGain, youthQuality: m.youthQualityGain, youthStrength: m.youthStrengthGain });
+      if (m.clubGain > 0) getAllProClubs(s).forEach(function (c) { c.health = clamp(round1((c.health || 60) + m.clubGain), 0, 100); });
+      if (m.overseasForm > 0) (s.overseas && s.overseas.legion ? s.overseas.legion : []).forEach(function (p) { p.form = clamp(round1((p.form || 60) + m.overseasForm), 30, 98); });
+      if (m.relationGain > 0 && s.overseas && s.overseas.leagues) {
+        Object.keys(s.overseas.leagues).forEach(function (lid) { const lg = s.overseas.leagues[lid]; if (lg) lg.relation = clamp(round1((lg.relation || 40) + m.relationGain), 0, 100); });
+      }
+    }
+    return m;
+  }
+  function getNationalReleaseBalanceOverview(s) {
+    const tilt = ensureNationalReleaseBalance(s);
+    const pol = getNationalReleasePolicyLevels(s);
+    const defs = D.NATIONAL_RELEASE_TILTS || [];
+    const levels = defs.map(function (d) {
+      return {
+        value: d.value, label: d.label, short: d.short || d.label, brief: d.brief || '', desc: d.desc || '', side: d.side,
+        active: d.value === tilt,
+        conflictMult: getNationalReleaseConflictMult(s, d.value),
+        seniorMod: getNationalReleaseStrengthModifier(s, 'senior', d.value),
+        youthMod: getNationalReleaseStrengthModifier(s, 'u17', d.value)
+      };
+    });
+    const current = defs.filter(function (d) { return d.value === tilt; })[0] || getNationalReleaseTiltDef(tilt);
+    const conflictMult = getNationalReleaseConflictMult(s);
+    const seniorMod = getNationalReleaseStrengthModifier(s, 'senior');
+    const youthMod = getNationalReleaseStrengthModifier(s, 'u17');
+    const costs = nationalReleaseCostModel(s, tilt);
+    const sign = function (v) { return (v > 0 ? '+' : '') + v; };
+    const conflictText = conflictMult < 1
+      ? '俱乐部拒放/召回概率 ×' + conflictMult + '（约降低 ' + Math.round((1 - conflictMult) * 100) + '%）'
+      : conflictMult > 1
+        ? '俱乐部拒放/召回概率 ×' + conflictMult + '（约升高 ' + Math.round((conflictMult - 1) * 100) + '%）'
+        : '俱乐部拒放/召回按正常概率发生（×1）';
+    let nationalText = '男足国家队战力修正 ' + sign(seniorMod) + ' · U 系列战力修正 ' + sign(youthMod);
+    if (tilt === 0 && (s.national && s.national.squadMeta && s.national.squadMeta.conflicts && s.national.squadMeta.conflicts.length)) nationalText += '（含上期拒放冲突影响）';
+    nationalText += '；直接作用于世预赛、亚洲杯与 U 系列赛事结果';
+    let leagueText, playerText;
+    if (costs.side === 'national') {
+      leagueText = '每阶段联赛健康 -' + costs.leagueCost + '、商业价值 -' + costs.commercialCost + '，俱乐部健康 -' + costs.clubHit + '；资本关系 -' + costs.capitalCost + '、地方关系 -' + costs.localCost;
+      playerText = '国脚与海外球员状态承压（海外球员状态 -' + costs.overseasFatigue + '、海外联赛关系 -' + costs.relationHit + '）；国内年轻球员成长略受影响';
+    } else if (costs.side === 'club') {
+      leagueText = '每阶段联赛健康 +' + costs.leagueGain + '、商业价值 +' + costs.commercialGain + '，俱乐部健康 +' + costs.clubGain + '；资本关系 +' + costs.capitalGain + '、地方关系 +' + costs.localGain;
+      playerText = '海外球员状态 +' + costs.overseasForm + '、海外联赛关系 +' + costs.relationGain + '，俱乐部年轻球员成长更稳定；青训质量/青年队实力小幅提升';
+    } else {
+      leagueText = '不额外获得或承担联赛、俱乐部与海外球队损益';
+      playerText = '按常规节奏发展；拒放冲突仍会通过下期国家队战力修正产生影响';
+    }
+    const listed = [
+      { id: 'national_team', name: '国家队保障体系', domain: 'national', level: pol.national, max: 3, note: '提升保国家队成效，缓冲俱乐部成本与拒放冲突' },
+      { id: 'technical_style', name: '技术路线与青训大纲', domain: 'national', level: pol.technical, max: 3, note: '提升 U 系列征调收益与风格统一' },
+      { id: 'club_governance', name: '俱乐部治理与准入', domain: 'league', level: policyLevel(s, 'club_governance'), max: 3, note: '增强俱乐部承受力，缓冲联赛与俱乐部损耗' },
+      { id: 'tv_rights', name: '转播权与商业开发', domain: 'league', level: policyLevel(s, 'tv_rights'), max: 3, note: '提升俱乐部收入韧性，放大保联赛收益' },
+      { id: 'transfer_system', name: '转会窗与合同治理', domain: 'league', level: policyLevel(s, 'transfer_system'), max: 3, note: '规范放人补偿与赛历协调，缓冲拒放冲突' },
+      { id: 'study_abroad', name: '留洋与海外青训', domain: 'youth', level: pol.study, max: 3, note: '缓解海外球员征调疲劳与关系损耗，放大留洋发展收益' },
+      { id: 'youth_league', name: '全国青少年联赛', domain: 'youth', level: pol.youthLeague, max: 3, note: '缓冲 U 系列抽调对青训比赛的冲击' }
+    ];
+    return {
+      tilt: tilt, current: current, levels: levels,
+      conflictMult: conflictMult, seniorMod: seniorMod, youthMod: youthMod,
+      costs: costs, policy: Object.assign({ listed: listed }, pol),
+      history: (s.national.releaseHistory || []).slice(0, 4),
+      effects: { conflictText: conflictText, nationalText: nationalText, leagueText: leagueText, playerText: playerText }
+    };
+  }
+  function setNationalReleaseTilt(s, tilt) {
+    if (!s || s.gameOver) return { ok: false, reason: '任期已经结束' };
+    const val = Math.round(Number(tilt));
+    if (!isFinite(val) || val < -2 || val > 2) return { ok: false, reason: '未知的平衡档位' };
+    const old = ensureNationalReleaseBalance(s);
+    const def = getNationalReleaseTiltDef(val);
+    if (old === val) return { ok: true, unchanged: true, tilt: val, def: def, message: '当前已是「' + def.label + '」，无需调整', overview: getNationalReleaseBalanceOverview(s) };
+    s.national.releaseTilt = val;
+    s.national.releaseChangedTurn = s.turn || 0;
+    s.national.releaseHistory.unshift({ turn: s.turn || 0, year: 2026 + Math.floor((s.turn || 0) / 2), tilt: val, label: def.label });
+    if (s.national.releaseHistory.length > 8) s.national.releaseHistory.length = 8;
+    addNews(s, { source: 'official', title: '足协调整国家队与俱乐部放人平衡：' + def.label, summary: '国家队征召与俱乐部赛历政策转向「' + def.label + '」：' + def.desc + ' 联赛、俱乐部、海外球队与 U 系列将随之承受不同影响，相关政策等级会缓冲或放大效果。', tone: 'neu', tag: '国家队' });
+    return { ok: true, tilt: val, def: def, message: '已调整为「' + def.label + '」：' + def.desc, overview: getNationalReleaseBalanceOverview(s) };
+  }
+
   function getTeamStrength(s, team) {
     const m = s.metrics;
     let base = 50;
@@ -3378,6 +3572,9 @@
     else if (team === 'youth') base = 0.50 * m.youthStrength + 0.25 * m.youthQuality + 0.15 * m.campusCoverage + 0.10 * m.coachQuality;
     if (['senior', 'u23', 'u20', 'u17', 'u22', 'u19', 'u15'].indexOf(team) >= 0 && s.tactics && s.youth) {
       base += getTacticInfo(s, team).bonus * 0.6;
+    }
+    if (['senior', 'u23', 'u22', 'u20', 'u19', 'u17', 'u15', 'youth'].indexOf(team) >= 0) {
+      base += getNationalReleaseStrengthModifier(s, team);
     }
     return clamp(base, 20, 100);
   }
@@ -6388,6 +6585,7 @@
         const yhP = ensureYouthHype(s);
         yhP.proPlayers = (yhP.proPlayers || 0) + 1;
         pushYouthHypeHistory(s, '「追风少年足球」出品的' + p.name + '升入一线队进入职业视野：大部分孩子走了弯路，但顶尖天赋仍然可能踢出来', 'neu');
+        recordYouthAchievement(s, '追风少年足球培养出青训球员' + p.name + '，成功升入一线队', 'pro');
         addNews(s, { source: 'pro', title: '追风少年出品的' + p.name + '升入一线队：流量之外，天赋与基本功仍是硬通货', summary: '这名年轻球员曾在低龄邀请赛和短视频里被反复吹捧，也一度因心态和纪律问题被质疑。如今他靠出众的天赋与后来的调整踢上职业，但这条弯路并不是每个孩子都走得通。', tone: 'neu', tag: '青训' });
       }
     });
@@ -6637,7 +6835,14 @@
     const survivors = [];
     s.players.forEach(function (p) {
       const delta = seniorOvrDelta(s, p, 'senior');
-      p.ovr = round1(clamp(p.ovr + delta, 35, 96));
+      // 放人平衡对国内年轻球员成长的影响：保联赛/俱乐部更稳定，保国家队略有疲劳损耗
+      let releaseDelta = 0;
+      const relTilt = (s.national && typeof s.national.releaseTilt === 'number') ? s.national.releaseTilt : 0;
+      if ((p.age || 25) <= 26 && relTilt !== 0) {
+        if (relTilt < 0) releaseDelta = Math.abs(relTilt) * 0.025 * (1 + clamp(policyLevel(s, 'club_governance') * 0.03, 0, 0.15));
+        else releaseDelta = -relTilt * 0.01 * (1 - clamp(policyLevel(s, 'national_team') * 0.05, 0, 0.2));
+      }
+      p.ovr = round1(clamp(p.ovr + delta + releaseDelta, 35, 96));
       if (yearEnd) {
         const ret = seniorRetirementCheck(s, p, 'senior');
         if (ret) { const rec = recordRetirement(s, p, 'senior', ret.reason); info.retired.push(rec); return; }
@@ -6675,6 +6880,12 @@
       if (p.status === '梯队' && p.age <= 21) growth += 0.15;
       if (p.status === '核心') growth += 0.08;
       if (p.age <= 29 && p.agentId) growth += getAgentImpact(s, p, 'legion').overseas;
+      // 放人平衡：保联赛/海外让留洋球员成长更稳定，强保国家队则因征调与疲劳略受影响
+      const relTilt = (s.national && typeof s.national.releaseTilt === 'number') ? s.national.releaseTilt : 0;
+      if (relTilt !== 0 && p.age <= 29) {
+        if (relTilt < 0) growth += Math.abs(relTilt) * 0.035 * (1 + policyLevel(s, 'study_abroad') * 0.08);
+        else growth -= relTilt * 0.015 * (1 - policyLevel(s, 'study_abroad') * 0.06);
+      }
       p.ovr = round1(clamp(p.ovr + growth, 35, 96));
       if (yearEnd) {
         const ret = seniorRetirementCheck(s, p, 'legion');
@@ -7235,6 +7446,16 @@
    * 低龄邀请赛奖杯 + 自媒体吹捧包装 + 企业联盟 → 让多数孩子走弯路、影响青训改革
    * （并非出不了职业球员甚至球星，但这条路让大部分孩子付出额外代价）
    * ============================================================ */
+  const YOUTH_HYPE_TROPHY_NAMES = [
+    '西班牙 U10 国际邀请赛', '意大利 U12 国际杯', '西班牙 U12 国际青少年杯', '意大利 U10 国际邀请赛',
+    '葡萄牙 U11 国际青少年邀请赛', '日本 U12 国际足球大会', '德国 U11 国际青少年杯', '法国 U13 国际邀请赛'
+  ];
+  function recordYouthAchievement(s, text, kind) {
+    const yh = ensureYouthHype(s);
+    if (!Array.isArray(yh.achievements)) yh.achievements = [];
+    yh.achievements.unshift({ turn: s.turn || 0, year: currentPeriod(s).year, text: text, kind: kind || 'hype' });
+    if (yh.achievements.length > 12) yh.achievements.length = 12;
+  }
   function ensureYouthHype(s) {
     const init = (D.YOUTH_HYPE && D.YOUTH_HYPE.init) || {};
     if (!s.youthHype) s.youthHype = {};
@@ -7248,6 +7469,7 @@
     if (typeof yh.proPlayers !== 'number') yh.proPlayers = init.proPlayers || 0;
     if (!Array.isArray(yh.partners)) yh.partners = [];
     if (!Array.isArray(yh.history)) yh.history = [];
+    if (!Array.isArray(yh.achievements)) yh.achievements = [];
     if (typeof yh.regulatedUntil !== 'number') yh.regulatedUntil = -1;
     if (typeof yh.endorsed !== 'boolean') yh.endorsed = false;
     if (typeof yh.lastPartnerTurn !== 'number') yh.lastPartnerTurn = -99;
@@ -7364,13 +7586,15 @@
       info.commercial = yh.commercial; info.heat = round1(yh.heat); info.kids = yh.kids;
       // 短期热度与商业好处：这是它吸引家长和社会力量的一面（注意：不涉及让孩子直播卖货）
       applyRawEffects(s, { commercial: round2(0.08 + (yh.endorsed ? 0.06 : 0) + (regulated ? 0.02 : 0.05)), fanTrust: round2(regulated ? 0.02 : 0.06), mediaSelf: round2(regulated ? 0.02 : 0.06) });
-      const trophyText = '「追风少年足球」又晒出海外低龄邀请赛奖杯：自媒体把小球员吹成“神童”，夏令营与赛事报名咨询量暴涨';
+      const cupName = YOUTH_HYPE_TROPHY_NAMES[(((s.turn || 0) + (yh.trophies || 0)) % YOUTH_HYPE_TROPHY_NAMES.length + YOUTH_HYPE_TROPHY_NAMES.length) % YOUTH_HYPE_TROPHY_NAMES.length];
+      const trophyText = '「追风少年足球」夺得' + cupName + '冠军：自媒体晒出奖杯与“未来之星”集锦，夏令营与赛事报名咨询量暴涨';
       pushYouthHypeHistory(s, trophyText, 'neg');
+      recordYouthAchievement(s, '追风少年足球夺得' + cupName + '冠军，小球员捧杯画面刷屏', 'hype');
       if (hypeInf) {
-        const post = makeInfluencerPost(s, hypeInf, '又一座海外邀请赛奖杯！追风少年 U10 队全胜夺冠，这批孩子里说不定就有未来的国脚！想来的家长评论区扣 1～', 'pos', '青训');
+        const post = makeInfluencerPost(s, hypeInf, '又一座国际杯冠军！追风少年在' + cupName + '夺冠，这批孩子里说不定就有未来的国脚！想来的家长评论区扣 1～', 'pos', '青训');
         postToNews(s, post, '网红');
       }
-      addNews(s, { source: 'self', title: '追风少年再夺海外低龄邀请赛奖杯：自媒体吹捧刷屏，夏令营报名火爆', summary: '奖杯视频获得大量点赞，也让更多家长把孩子送进“追风少年”选拔营。有教练提醒：低龄邀请赛的含金量与系统训练不是一回事，别让孩子只学会赢邀请赛和被吹捧；不过也有少数顶尖苗子底子够硬，后来仍可能踢上职业。', tone: 'neu', tag: '青训' });
+      addNews(s, { source: 'self', title: '追风少年夺得' + cupName + '冠军：自媒体吹捧刷屏，夏令营报名火爆', summary: '奖杯视频获得大量点赞，也让更多家长把孩子送进“追风少年”选拔营。有教练提醒：低龄邀请赛的含金量与系统训练不是一回事，别让孩子只学会赢邀请赛和被吹捧；不过也有少数顶尖苗子底子够硬，后来仍可能踢上职业。', tone: 'neu', tag: '青训' });
     }
     // 2) 虚荣与自律侵蚀：自媒体把奖杯和个别孩子吹成“神童”，大部分孩子容易心态失衡；顶尖苗子受影响相对小
     const vanityGain = round1((regulated ? 0.6 : 2.0) + (yh.heat / 100) * 1.4 + (yh.endorsed ? 1.0 : 0) + (info.newTrophy ? 1.4 : 0));
@@ -7503,10 +7727,11 @@
       gy.coaches = (gy.coaches || 0) + 1;
       gy.trust = clamp(round1((gy.trust || 60) + 1.2), 0, 100);
       info.newOffer = add;
-      const text = (names || '民间青训团体') + '又向职业梯队与校园足球推荐 ' + add + ' 名孩子：不炒作、不让孩子出镜卖货，靠义务教练与低收费训练默默为中国青训托底';
+      const text = (names || '民间青训团体') + '又培养/推荐 ' + add + ' 名青训球员进入职业梯队与校园足球视野：不炒作、不让孩子出镜卖货，靠义务教练与低收费训练默默为中国青训托底';
       gy.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: text, tone: 'pos' });
       if (gy.history.length > 10) gy.history.length = 10;
-      addNews(s, { source: 'pro', title: '民间青训观察：' + (names || '公益青训团体') + '推荐 ' + add + ' 名苗子进入职业梯队视野', summary: '这些民间青训团体没有豪华基地，也不靠炒作孩子博流量，却一直在基层教孩子基本功、文化课与做人，稳步为职业青训提供选材来源。', tone: 'pos', tag: '青训' });
+      recordYouthAchievement(s, (names || '民间青训团体') + '培养/推荐 ' + add + ' 名青训球员，进入职业梯队与校园足球视野', 'grassroots');
+      addNews(s, { source: 'pro', title: '民间青训好消息：' + (names || '公益青训团体') + '培养/推荐 ' + add + ' 名青训球员进入职业梯队视野', summary: '这些民间青训团体没有豪华基地，也不靠炒作孩子博流量，却一直在基层教孩子基本功、文化课与做人，稳步为职业青训提供选材来源。', tone: 'pos', tag: '青训' });
       const grInf = INFLUENCER_MAP.inf_shanwa || INFLUENCER_MAP.inf_qingmiao;
       if (grInf) {
         const post = makeInfluencerPost(s, grInf, '今年又有 ' + add + ' 个孩子被职业梯队看中了。我们没别的本事，就是把基本功、文化课和做人一点点教好。', 'pos', '青训');
@@ -7815,6 +8040,7 @@
     s.history.push(makeSnapshot(s, pInfo.short, fromTurn, fromQuarter));
 
     // 14. 简报数据
+    report.youthAchievements = ((s.youthHype && s.youthHype.achievements) || []).filter(function (a) { return a.turn === fromTurn; });
     report.changes = buildChanges(before, s);
     report.income = income; report.upkeep = upkeep; report.net = round2(income - upkeep); report.fundsAfter = round2(s.funds);
     report.from = pInfo;
@@ -9424,6 +9650,7 @@
     if (s.national) {
       if (!Array.isArray(s.national.squad)) s.national.squad = [];
       if (s.national.squadMeta == null) s.national.squadMeta = null;
+      ensureNationalReleaseBalance(s);
     }
   }
 
@@ -9541,15 +9768,18 @@
       });
     });
     pool.forEach(function (x) { if (picked.length < 23 && !pickedIds[x.p.id || x.p.name]) { picked.push(x); pickedIds[x.p.id || x.p.name] = 1; } });
-    // 俱乐部拒放 / 提前召回冲突
+    // 俱乐部拒放 / 提前召回冲突（受“国家队征召与俱乐部放人”平衡与相关政策影响）
     const conflicts = [];
     const calendar = !!(s.flags && s.flags.nationalCalendar);
+    const releaseTilt = ensureNationalReleaseBalance(s);
+    const conflictMult = getNationalReleaseConflictMult(s);
     const chosen = [];
     let replacements = pool.filter(function (x) { return !pickedIds[x.p.id || x.p.name]; });
     picked.forEach(function (x) {
       const p = x.p;
       const key = (p.ovr || 60) >= 69 || x.at === 'overseas';
-      const cProb = calendar ? (x.at === 'overseas' ? 0.025 : 0.015) : (x.at === 'overseas' ? 0.16 : key ? 0.09 : 0.035);
+      const baseProb = calendar ? (x.at === 'overseas' ? 0.025 : 0.015) : (x.at === 'overseas' ? 0.16 : key ? 0.09 : 0.035);
+      const cProb = clamp(baseProb * conflictMult, 0.002, 0.7);
       if (chance(s, cProb)) {
         conflicts.push({ name: p.name, club: p.club || '海外俱乐部', at: x.at === 'overseas' ? '海外俱乐部' : '国内俱乐部' });
         return;
@@ -9560,6 +9790,8 @@
       const nx = replacements.shift();
       if (!chosen.some(function (y) { return y === nx; })) chosen.push(nx);
     }
+    // 执行放人平衡的联赛、俱乐部、海外球员、国脚体能与青训影响
+    const balanceSummary = applyNationalReleaseBalanceAtEndTurn(s, chosen);
     const squad = [];
     chosen.forEach(function (x) {
       const p = x.p;
@@ -9573,18 +9805,18 @@
       squad.push({ id: p.id, name: p.name, pos: pos, age: p.age, ovr: round1(p.ovr), club: p.club || '海外俱乐部', at: x.at, caps: p.caps, goalsIntl: p.goalsIntl, form: Math.round(p.form || 60), fitness: Math.round(p.fitness || 80), seasonGoals: p.seasonGoals || 0, injury: p.injuryStages || 0, agentId: p.agentId || null });
     });
     squad.sort(function (a, b) { return (b.caps || 0) - (a.caps || 0) || (b.ovr || 0) - (a.ovr || 0); });
-    const meta = { turn: s.turn, season: 2026 + Math.floor(s.turn / 2), size: squad.length, conflicts: conflicts, injuredOut: injuredOut, updatedTurn: s.turn, captain: squad[0] ? squad[0].name : null, avgOvr: squad.length ? round1(squad.reduce(function (a, x) { return a + x.ovr; }, 0) / squad.length) : 0, avgForm: squad.length ? Math.round(squad.reduce(function (a, x) { return a + x.form; }, 0) / squad.length) : 0 };
+    const meta = { turn: s.turn, season: 2026 + Math.floor(s.turn / 2), size: squad.length, conflicts: conflicts, injuredOut: injuredOut, updatedTurn: s.turn, releaseTilt: releaseTilt, captain: squad[0] ? squad[0].name : null, avgOvr: squad.length ? round1(squad.reduce(function (a, x) { return a + x.ovr; }, 0) / squad.length) : 0, avgForm: squad.length ? Math.round(squad.reduce(function (a, x) { return a + x.form; }, 0) / squad.length) : 0 };
     nat.squad = squad;
     nat.squadMeta = meta;
     if (conflicts.length) {
       applyRawEffects(s, { fanTrust: round2(-Math.min(0.35, conflicts.length * 0.06)), mediaOfficial: round2(-Math.min(0.3, conflicts.length * 0.05)) });
-      addNews(s, { source: 'pro', title: '国家队征召遇阻：' + conflicts.slice(0, 3).map(function (x) { return x.name + '（' + x.club + '）'; }).join('、') + ' 未获放行', summary: '最新一期国家队集训名单公布，' + conflicts.slice(0, 3).map(function (x) { return x.name + '所在的' + x.club; }).join('、') + '以赛程密集为由拒绝放人或要求提前归队，主教练排兵布阵受到影响。', tone: 'neg', tag: '国家队' });
+      addNews(s, { source: 'pro', title: '国家队征召遇阻：' + conflicts.slice(0, 3).map(function (x) { return x.name + '（' + x.club + '）'; }).join('、') + ' 未获放行', summary: '最新一期国家队集训名单公布，' + conflicts.slice(0, 3).map(function (x) { return x.name + '所在的' + x.club; }).join('、') + '以赛程密集为由拒绝放人或要求提前归队，主教练排兵布阵受到影响，下一期国家队战力也将被削弱。当前放人平衡为「' + getNationalReleaseTiltDef(releaseTilt).label + '」，可在国家队页随时调整，或推进国家队保障、联赛治理、转会与留洋政策来缓冲。', tone: 'neg', tag: '国家队' });
     }
-    return { size: squad.length, conflicts: conflicts, injuredOut: injuredOut, avgOvr: meta.avgOvr, captain: meta.captain };
+    return { size: squad.length, conflicts: conflicts, injuredOut: injuredOut, avgOvr: meta.avgOvr, captain: meta.captain, releaseTilt: releaseTilt, releaseLabel: getNationalReleaseTiltDef(releaseTilt).label, strengthMod: getNationalReleaseStrengthModifier(s, 'senior'), balanceSummary: balanceSummary };
   }
   function getNationalSquadOverview(s) {
-    ensurePlayerStatus(s); ensureCupsState(s);
-    return { squad: (s.national && s.national.squad) || [], meta: (s.national && s.national.squadMeta) || null, awards: s.playerAwards || null, calendar: !!(s.flags && s.flags.nationalCalendar), players: (s.players || []).concat((s.overseas && s.overseas.legion) || []).map(function (p) { return { name: p.name, pos: p.pos, age: p.age, ovr: round1(p.ovr), club: p.club || '海外联赛', form: Math.round(p.form || 60), fitness: Math.round(p.fitness || 80), injury: p.injuryStages || 0, dopingBan: p.dopingBan || 0, seasonGoals: p.seasonGoals || 0, seasonAssists: p.seasonAssists || 0, caps: p.caps || 0, goalsIntl: p.goalsIntl || 0 }; }) };
+    ensurePlayerStatus(s); ensureCupsState(s); ensureNationalReleaseBalance(s);
+    return { squad: (s.national && s.national.squad) || [], meta: (s.national && s.national.squadMeta) || null, awards: s.playerAwards || null, calendar: !!(s.flags && s.flags.nationalCalendar), releaseBalance: getNationalReleaseBalanceOverview(s), players: (s.players || []).concat((s.overseas && s.overseas.legion) || []).map(function (p) { return { name: p.name, pos: p.pos, age: p.age, ovr: round1(p.ovr), club: p.club || '海外联赛', form: Math.round(p.form || 60), fitness: Math.round(p.fitness || 80), injury: p.injuryStages || 0, dopingBan: p.dopingBan || 0, seasonGoals: p.seasonGoals || 0, seasonAssists: p.seasonAssists || 0, caps: p.caps || 0, goalsIntl: p.goalsIntl || 0 }; }) };
   }
 
   function updateCupsAtEndTurn(s, isHalfEnd) {
@@ -10643,6 +10875,7 @@
     getMediaPressureOverview: getMediaPressureOverview, getInfluencerOverview: getInfluencerOverview, generateInfluencerPosts: generateInfluencerPosts,
     getYouthHypeOverview: getYouthHypeOverview, updateYouthHypeAtEndTurn: updateYouthHypeAtEndTurn, getYouthHypePolicyDrag: getYouthHypePolicyDrag, ensureYouthHype: ensureYouthHype, isYouthHypeRegulated: isYouthHypeRegulated,
     getGrassrootsYouthOverview: getGrassrootsYouthOverview, updateGrassrootsYouthAtEndTurn: updateGrassrootsYouthAtEndTurn, ensureGrassrootsYouth: ensureGrassrootsYouth, updateYouthAtEndTurn: updateYouthAtEndTurn,
+    updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn,
     // 常量映射
     POLICY_MAP: POLICY_MAP, CITY_MAP: CITY_MAP, MODEL_MAP: MODEL_MAP, EVENT_MAP: EVENT_MAP, ACH_MAP: ACH_MAP,
     CLUB_MAP: CLUB_MAP, LEAGUE_MAP: LEAGUE_MAP, TACTICS: TACTICS, TACTIC_ORDER: TACTIC_ORDER, AGE_GROUPS: AGE_GROUPS, AGE_GROUP_MAP: AGE_GROUP_MAP,
@@ -10658,6 +10891,9 @@
     getP0ActionState: getP0ActionState, runP0Action: runP0Action, RETIRE_CAREERS: D.RETIRE_CAREERS || {},
     // P1/P2 扩展：球员状态、国家队大名单、杯赛/亚冠、社会足球、区域、体教、反兴奋剂、外部冲击、纪律处罚
     ensureP1States: ensureP1States, getNationalSquadOverview: getNationalSquadOverview, getCupsOverview: getCupsOverview,
+    getNationalReleaseBalanceOverview: getNationalReleaseBalanceOverview, setNationalReleaseTilt: setNationalReleaseTilt,
+    getNationalReleaseConflictMult: getNationalReleaseConflictMult, getNationalReleaseStrengthModifier: getNationalReleaseStrengthModifier,
+    nationalReleaseCostModel: nationalReleaseCostModel, ensureNationalReleaseBalance: ensureNationalReleaseBalance,
     getSocietyOverview: getSocietyOverview, getRegionsOverview: getRegionsOverview, getEduReformOverview: getEduReformOverview,
     getAntidopingOverview: getAntidopingOverview, getExternalOverview: getExternalOverview, getSanctionsOverview: getSanctionsOverview,
     getP1ActionState: getP1ActionState, runP1Action: runP1Action, updateExternalAtEndTurn: updateExternalAtEndTurn, triggerExternalShock: triggerExternalShock, getExternalFinanceFactor: getExternalFinanceFactor,

@@ -469,6 +469,10 @@
     const _pd = D.DIRECTION_MAP ? D.DIRECTION_MAP[_prof.primary] : null;
     const _sd = _prof.secondary && D.DIRECTION_MAP ? D.DIRECTION_MAP[_prof.secondary] : null;
     html += '<div class="policy-profile-banner"><span class="pb-glyph">' + (_pd ? esc(_pd.glyph) : '主') + '</span><div><strong>' + esc(_prof.name) + ' 的发展倾向</strong><span>主倾向：<b>' + esc(_pd ? _pd.name + '（' + _pd.title + '）' : _prof.primary) + '</b>' + (_sd ? ' · 次倾向：<b>' + esc(_sd.name + '（' + _sd.title + '）') + '</b>' : '') + '。对应方向政策实施成功率 +12% / +6%，派系关系开局 +8 / +4；其他方向仍可推进，只是没有倾向加成。</span></div></div>';
+    const rbal = E.getNationalReleaseBalanceOverview ? E.getNationalReleaseBalanceOverview(s) : null;
+    if (rbal) {
+      html += '<div class="policy-release-banner"><span class="prb-glyph">衡</span><div><strong>国家队 vs 联赛俱乐部（含海外）放人平衡：' + esc(rbal.current.label) + '</strong><span>国家队保障体系、技术路线与青训大纲、俱乐部治理/转播/转会治理、留洋与海外青训、全国青少年联赛等政策会缓冲或放大该平衡的效果：当前男足战力修正 ' + ((rbal.seniorMod || 0) > 0 ? '+' : '') + (rbal.seniorMod || 0) + '、U 系列 ' + ((rbal.youthMod || 0) > 0 ? '+' : '') + (rbal.youthMod || 0) + '，拒放风险 ×' + rbal.conflictMult + '。<button type="button" class="link-btn" data-action="switch-tab" data-tab="national">前往国家队页随时调整 ' + icon('arrowRight', 12) + '</button></span></div></div>';
+    }
     const legacyList = E.getLegacyReformsOverview ? E.getLegacyReformsOverview(s) : [];
     if (legacyList.length) {
       const done = legacyList.filter(function (x) { return x.resolved; }).length;
@@ -885,6 +889,37 @@
     }).join('') + '</div></section>';
     return html;
   }
+  function nationalReleasePanel(s) {
+    const b = E.getNationalReleaseBalanceOverview(s);
+    const cur = b.current || { label: '均衡协商', side: 'balance', desc: '' };
+    const sideCls = cur.side === 'national' ? 'is-nat' : cur.side === 'club' ? 'is-club' : 'is-bal';
+    const fmt = function (v) { return (v > 0 ? '+' : '') + v; };
+    let html = '<section class="panel release-panel">';
+    html += '<div class="panel-head"><div><h3>国家队征召与俱乐部放人：平衡调节</h3><p>名单里的“俱乐部拒放/召回”不是小事：拒放会直接削弱下一期国家队与 U 系列战力，并影响球迷信任与官媒评价；强保国家队会让联赛、俱乐部、海外球队与国脚体能承压，强保联赛俱乐部则让联赛与留洋发展更稳、但国家队战力下降。没有一刀切的标准答案，可以随时调整，自己找合适的度；相关政策的等级会缓冲或放大效果。</p></div><span class="rb-current ' + sideCls + '">当前：' + esc(cur.label) + '</span></div>';
+    html += '<div class="rb-track">' + b.levels.map(function (d) {
+      return '<button type="button" class="rb-step side-' + d.side + (d.active ? ' is-active' : '') + '" data-action="set-release-tilt" data-tilt="' + d.value + '">' +
+        '<span class="rb-step-label">' + esc(d.label) + '</span>' +
+        '<span class="rb-step-brief">' + esc(d.brief) + '</span>' +
+        '<span class="rb-step-meta"><em>拒放风险 ×' + d.conflictMult + '</em><em>男足 ' + fmt(d.seniorMod) + ' · U系列 ' + fmt(d.youthMod) + '</em></span>' +
+        (d.active ? '<span class="rb-step-active">' + icon('check', 12) + ' 当前倾向</span>' : '') +
+        '</button>';
+    }).join('') + '</div>';
+    if (cur.desc) html += '<div class="rb-current-desc">' + icon('info', 13) + ' <span><b>' + esc(cur.label) + '：</b>' + esc(cur.desc) + '</span></div>';
+    html += '<div class="rb-impact-grid">' +
+      '<div><span>对国家队（含 U 系列）</span><strong>' + esc(b.effects.conflictText) + '</strong><p>' + esc(b.effects.nationalText) + '</p></div>' +
+      '<div><span>对联赛与俱乐部（含海外）</span><strong>' + (b.tilt > 0 ? '承压 · 需政策缓冲' : b.tilt < 0 ? '受益 · 发展更稳' : '维持现状') + '</strong><p>' + esc(b.effects.leagueText) + '</p></div>' +
+      '<div><span>对球员发展</span><strong>' + (b.tilt > 0 ? '国脚/留洋状态承压' : b.tilt < 0 ? '俱乐部与留洋成长受益' : '常规节奏') + '</strong><p>' + esc(b.effects.playerText) + '</p></div>' +
+      '</div>';
+    html += '<div class="rb-policy-box"><div class="rb-policy-head"><strong>关联政策</strong><span>等级越高，平衡效果越稳、副作用越小</span></div><div class="rb-policy-list">' + b.policy.listed.map(function (p) {
+      return '<button type="button" class="rb-policy" data-action="goto-domain" data-domain="' + p.domain + '"><strong>' + esc(p.name) + '</strong><em>Lv.' + p.level + ' / ' + p.max + '</em><span>' + esc(p.note) + '</span><i>' + icon('arrowRight', 11) + '</i></button>';
+    }).join('') + '</div></div>';
+    if (b.history && b.history.length) {
+      html += '<div class="rb-history"><span>调整记录：</span>' + b.history.slice(0, 3).map(function (h) { return '<em>' + esc(h.year || '') + ' · ' + esc(h.label) + '</em>'; }).join('') + '</div>';
+    }
+    html += '</section>';
+    return html;
+  }
+
   function viewNational(s) {
     const m = s.metrics, wcq = E.getWcqView(s), fifa = E.getFifaRank(s), asia = E.getAsiaRank(s);
     const teams = ['senior', 'women', 'u23', 'u22', 'u20', 'u19', 'u17', 'u15'];
@@ -963,14 +998,17 @@
       }).join('') + '</div>' : '<div class="empty-block small"><p>暂无历史记录。</p></div>') +
       '</section></div>';
 
+    // 国家队征召与俱乐部放人平衡（保国家队 ↔ 保联赛俱乐部/海外，可随时调整）
+    html += nationalReleasePanel(s);
+
     // 国家队 23 人大名单、征召与球员数据（P1/P2）
     const natOv = E.getNationalSquadOverview(s);
     const sq = natOv.squad || [];
     const sqMeta = natOv.meta;
-    html += '<section class="panel squad-callup-panel"><div class="panel-head"><div><h3>国家队 23 人大名单、征召与球员数据</h3><p>每个半年节点根据能力、状态、体能、年龄、位置与伤病，从国内与留洋球员中选拔 23 人；国脚累积出场次数与国家队进球，赛季中累积进球、助攻、红黄牌与伤病。海外或中超俱乐部可能因赛程冲突拒放球员，实施「国家队征召与俱乐部赛历协调」可明显减少冲突。</p></div><span class="faint-tag">' + (sqMeta ? sqMeta.season + ' 赛季 · 名单 ' + sq.length + ' 人 · 队长 ' + esc(sqMeta.captain || '—') + ' · 平均能力 ' + (sqMeta.avgOvr || '—') : '尚未公布名单') + '</span></div>';
+    html += '<section class="panel squad-callup-panel"><div class="panel-head"><div><h3>国家队 23 人大名单、征召与球员数据</h3><p>每个半年节点根据能力、状态、体能、年龄、位置与伤病，从国内与留洋球员中选拔 23 人；国脚累积出场次数与国家队进球，赛季中累积进球、助攻、红黄牌与伤病。海外或中超俱乐部可能因赛程冲突拒放球员：在上方「国家队征召与俱乐部放人：平衡调节」随时调整倾向，并推进「国家队征召与俱乐部赛历协调」及国家队、联赛、留洋相关政策，可减少冲突；拒放会削弱下一期国家队与 U 系列战力，也会影响球迷信任与官媒评价。</p></div><span class="faint-tag">' + (sqMeta ? sqMeta.season + ' 赛季 · 名单 ' + sq.length + ' 人 · 队长 ' + esc(sqMeta.captain || '—') + ' · 平均能力 ' + (sqMeta.avgOvr || '—') : '尚未公布名单') + '</span></div>';
     if (sq.length) {
       html += '<div class="squad-callup-stats"><div><span>平均状态</span><strong>' + (sqMeta ? sqMeta.avgForm : '—') + '</strong></div><div><span>伤停/禁赛缺席</span><strong>' + (sqMeta ? sqMeta.injuredOut : '—') + '</strong></div><div><span>俱乐部拒放/召回冲突</span><strong class="' + (sqMeta && sqMeta.conflicts && sqMeta.conflicts.length ? 'neg' : 'pos') + '">' + (sqMeta && sqMeta.conflicts ? sqMeta.conflicts.length : 0) + '</strong></div><div><span>名单人数</span><strong>' + sq.length + ' / 23</strong></div></div>';
-      if (sqMeta && sqMeta.conflicts && sqMeta.conflicts.length) html += '<div class="p0-warn-line">' + icon('alert', 14) + ' <span>俱乐部拒放/提前召回：' + esc(sqMeta.conflicts.map(function (x) { return x.name + '（' + x.club + '）'; }).join('、')) + '。国家队排兵布阵与集训完整性受到影响。</span></div>';
+      if (sqMeta && sqMeta.conflicts && sqMeta.conflicts.length) html += '<div class="p0-warn-line">' + icon('alert', 14) + ' <span>俱乐部拒放/提前召回：' + esc(sqMeta.conflicts.map(function (x) { return x.name + '（' + x.club + '）'; }).join('、')) + '。国家队排兵布阵受到影响，下一期国家队战力也会被削弱（可在上方调整放人平衡或推进相关协调政策）。</span></div>';
       html += '<div class="p0-table-wrap"><table class="p0-table"><thead><tr><th class="tl">球员</th><th>位置</th><th>年龄</th><th>能力</th><th class="tl">俱乐部</th><th>状态</th><th>体能</th><th>国家队出场</th><th>国家队进球</th><th>赛季进球</th></tr></thead><tbody>' + sq.map(function (p) {
         return '<tr><td class="tl"><strong>' + esc(p.name) + '</strong></td><td>' + esc(p.pos) + '</td><td>' + p.age + '</td><td>' + num(p.ovr, 1) + '</td><td class="tl">' + esc(p.club) + (p.at === 'overseas' ? ' <em class="p0-badge neu">留洋</em>' : '') + '</td><td>' + p.form + '</td><td>' + p.fitness + '</td><td>' + p.caps + '</td><td>' + p.goalsIntl + '</td><td>' + (p.seasonGoals || 0) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
