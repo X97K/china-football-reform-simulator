@@ -439,11 +439,16 @@
         const dirDef = attempt.dirAff && attempt.dirAff.direction && D.DIRECTION_MAP ? D.DIRECTION_MAP[attempt.dirAff.direction] : null;
         const dirTxt = attempt.dirAff && attempt.dirAff.primary ? '契合主倾向「' + (dirDef ? dirDef.name : '') + '」 · 成功率 +12%' : attempt.dirAff && attempt.dirAff.secondary ? '契合次倾向「' + (dirDef ? dirDef.name : '') + '」 · 成功率 +6%' : '与你的发展倾向不直接相关';
         html += '<div class="plan-box ' + ((attempt.failures || 0) > 0 ? 'has-fail' : '') + '">' +
-          '<div class="plan-line"><span>当前部署计划</span><strong>' + esc(attempt.planName) + '</strong><em>预计成功率 ' + attempt.chancePct + '%</em></div>' +
+          '<div class="plan-line"><span>当前部署计划</span><strong>' + esc(attempt.planName) + '</strong><em>预计成功率 ' + attempt.chancePct + '%' + (attempt.assured ? ' · 不会被阻断' : '') + '</em></div>' +
           '<div class="plan-sub"><span>' + icon('target', 12) + ' ' + esc(dirTxt) + '</span>' + ((attempt.failures || 0) > 0 ? '<span class="plan-fail">' + icon('alert', 11) + ' 上次受阻：' + esc(attempt.lastReason) + '（已尝试 ' + attempt.attempts + ' 次，推进动能 +' + Math.round((attempt.momentum || 0) * 100) + '%）</span>' : '') + '</div>' +
           ((attempt.failures || 0) > 0 ? '<div class="plan-next">点击「重新部署」将以当前修订方案继续推进；若再次受阻，将自动切换下一套备选方案：<b>' + esc(attempt.nextPlanName) + '</b></div>' : '') +
           '<div class="plan-warn">' + icon('info', 11) + ' <span>改革不可能一次成功：可能因派系阻挠、市场遇冷、舆论与家长质疑、行政协调或预算程序而失败。失败仍消耗 ' + next.ap + ' 行动点并损耗约 ' + attempt.failCost + ' 亿前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%），可重新点击继续部署下一套方案。</span></div>' +
           '</div>';
+      }
+      if (attempt && attempt.resistanceGuard && attempt.resistanceGuard.active) {
+        html += '<div class="plan-box resistance-box"><div class="plan-line"><span>青训改革阻力</span><em>仍会落地 · 效果暂按 ' + Math.round(attempt.resistanceGuard.factor * 100) + '% 生效</em></div><div class="plan-sub"><span>' + icon('alert', 11) + ' ' + esc(attempt.resistanceGuard.summary) + '</span></div></div>';
+      } else if (attempt && attempt.resistanceGuard && !attempt.resistanceGuard.active) {
+        html += '<div class="plan-box resistance-box is-support"><div class="plan-line"><span>青训改革阻力</span><em>已获追风少年支持 · 效果 100%</em></div><div class="plan-sub"><span>' + icon('check', 11) + ' ' + esc(attempt.resistanceGuard.summary) + '</span></div></div>';
       }
       html += '<div class="policy-meta"><span>' + icon('coin', 13) + ' 资金 <b>' + cost + ' 亿</b></span><span>' + icon('target', 13) + ' 行动点 <b>' + next.ap + '</b></span><span>' + icon('trend', 13) + ' 维护 <b>' + up + ' 亿/阶段</b></span>' + (next.income ? '<span class="income">收入 +' + next.income + ' 亿/阶段</span>' : '') + '</div>';
       html += '<div class="policy-cta">';
@@ -557,13 +562,15 @@
 
   function lowAgePanel(s) {
     const ov = E.getLowAgeDevelopmentOverview(s);
+    const res = ov.resistance || { active: false, factor: 1, summary: '' };
     const cards = ov.principles.map(function (it) {
       return '<article class="la-card ' + (it.status ? 'is-on' : '') + '">' +
         '<div class="la-head"><span class="la-glyph">' + esc(it.glyph) + '</span><div><strong>' + esc(it.title) + '</strong><em>' + (it.status ? '已落地' : '待推进') + '</em></div></div>' +
         '<p>' + esc(it.principle) + '</p><span class="la-status">' + esc(it.note) + '</span>' +
         '<button type="button" class="link-btn" data-action="goto-domain" data-domain="' + it.domain + '">推进「' + esc(it.policyName) + '」 ' + icon('arrowRight', 11) + '</button></article>';
     }).join('');
-    let html = '<section class="panel lowage-panel" id="lowage-section"><div class="panel-head"><div><h3>14 岁前练什么：低龄青训导向</h3><p>英格兰、西班牙、法国、阿根廷/巴西的经验共同指向一件事：14 岁以前别急着用比分和开大脚定型，先把球感、技术、决策与创造力练出来；同时用校园、社区与县区平台把 12 岁以后的孩子留下来，扩大选材基数。下面是五项原则的落地情况。</p></div><div class="la-index"><span>低龄青训健康度</span><strong>' + Math.round(ov.index) + ' <small>/ 100</small></strong></div></div>';
+    let html = '<section class="panel lowage-panel" id="lowage-section"><div class="panel-head"><div><h3>14 岁前练什么：低龄青训导向</h3><p>英格兰、西班牙、法国、阿根廷/巴西的经验共同指向一件事：14 岁以前别急着用比分和开大脚定型，先把球感、技术、决策与创造力练出来；同时用校园、社区与县区平台把 12 岁以后的孩子留下来，扩大选材基数。下面是五项原则的落地情况。</p></div><div class="la-index"><span>低龄青训健康度（实际生效）</span><strong>' + Math.round(ov.effectiveIndex != null ? ov.effectiveIndex : ov.index) + ' <small>/ 100</small></strong>' + (res.active ? '<em class="la-index-sub">名义 ' + Math.round(ov.index) + ' · 阻力期按 ' + Math.round(res.factor * 100) + '% 生效</em>' : '') + '</div></div>';
+    html += '<div class="la-resistance ' + (res.active ? 'is-resisting' : 'is-support') + '">' + icon(res.active ? 'alert' : 'check', 14) + ' <span>' + (res.active ? '改革阻力：' : '已获支持：') + esc(res.summary || '') + '</span></div>';
     html += '<div class="la-summary"><div><span>低龄技术优先与竞赛改革</span><strong>Lv.' + ov.lowTech + ' / 3</strong></div><div><span>12 岁不断档计划</span><strong>Lv.' + ov.keepKids + ' / 3</strong></div><div><span>当前成材导向</span><strong>' + esc(ov.summary) + '</strong></div></div>';
     html += '<div class="la-grid">' + cards + '</div>';
     html += '<div class="table-note">' + icon('info', 13) + ' 低龄技术计划 Lv.1—3 会逐级提升 U9—U15 球员的成长收益（U13 以下收益更高）；12 岁不断档计划侧重扩大青训人口与校园覆盖。两项分别属于「职业青训」与「体育教育」政策板块，可在政策改革中单独推进。</div></section>';

@@ -1907,12 +1907,15 @@
 
   function aggregatePolicyEffects(s) {
     const total = {};
+    const lowAgeMul = getLowAgeResistanceInfo(s).factor;
     D.POLICIES.forEach(function (p) {
       const lvl = policyLevel(s, p.id);
+      if (!lvl) return;
+      const mul = isLowAgeReformPolicy(p) ? lowAgeMul : 1;
       for (let i = 0; i < lvl; i++) {
         const eff = p.levels[i].effects || {};
         Object.keys(eff).forEach(function (k) {
-          if (typeof eff[k] === 'number') total[k] = (total[k] || 0) + eff[k] * (AGG_SCALE[k] == null ? 1 : AGG_SCALE[k]);
+          if (typeof eff[k] === 'number') total[k] = (total[k] || 0) + eff[k] * (AGG_SCALE[k] == null ? 1 : AGG_SCALE[k]) * mul;
         });
       }
     });
@@ -3266,9 +3269,22 @@
     if (ld.factions) applyRawEffects(s, ld.factions);
     if (ld.instant) applyRawEffects(s, ld.instant);
     if (ld.onBuy) runOnBuy(s, id, lvl);
+    // 低龄青训改革触碰到「追风少年」的低龄赛事/流量模式：一定会有阻力（部分赞助商观望、关联企业游说），但不会阻断落地，只在生效期间打折
+    const lowRes = isLowAgeReformPolicy(policy) ? getLowAgeResistanceInfo(s) : null;
+    if (lowRes && lowRes.active) {
+      const yhR = ensureYouthHype(s);
+      const esR = ensureEnterprisesState(s);
+      (yhR.partners || []).forEach(function (pid) {
+        const it = esR.items && esR.items[pid];
+        if (it) { it.relation = clamp(round1((it.relation || 50) - 3), 0, 100); it.willing = clamp(round1((it.willing || 50) - 2), 8, 96); }
+      });
+      applyRawEffects(s, { commercial: -0.2, capital: -0.5, mediaSelf: -0.2 });
+      pushYouthHypeHistory(s, '足协推进「' + policy.name + '」触动低龄赛事与流量模式，追风少年与关联企业公开反对、部分赞助商观望', 'neg');
+      addNews(s, { source: 'pro', title: '青训改革遇赞助商观望：「追风少年」与关联企业质疑「' + policy.name + '」', summary: '「追风少年足球」与部分赞助商担心低龄赛事与商业活动受限，公开质疑改革；政策仍按程序落地，不会被阻断，但生效效果暂按约 ' + Math.round(lowRes.factor * 100) + '% 计算，直到国家队、U系列或国奥成绩达到预期、追风少年转为支持后恢复 100%。', tone: 'neu', tag: '青训' });
+    }
     refreshLawState(s);
     const backlash = triggerFactionBacklash(s, '「' + policy.name + ' · ' + ld.name + '」改革', ld.factions || {}, { policy: id });
-    const posts = generateInfluencerPosts(s, { kind: 'policy', name: policy.name + ' · ' + ld.name, tone: 'pos', domain: policy.domain });
+    const posts = generateInfluencerPosts(s, { kind: 'policy', name: policy.name + ' · ' + ld.name, tone: 'pos', domain: policy.domain, policyId: policy.id });
     clampAll(s);
     addNews(s, { source: lvl >= 2 ? 'pro' : 'official', title: '「' + planName + '」落地：' + policy.name + '再进一步', summary: policy.name + '推进至 Lv.' + lvl + '「' + ld.name + '」：' + policy.desc + (priorFailures ? ' 该计划此前经历 ' + priorFailures + ' 次受阻，重新部署后最终落地。' : ''), tone: 'pos', tag: '政策' });
     const legacyResolved = checkLegacyReforms(s);
@@ -6545,6 +6561,7 @@
     updateCoachSystem(s, y);
     refreshCoachMarket(s);
     // 3) 梯队球员成长（受主帅育才/战术能力与流派匹配影响）
+    const lowAgeEffMul = getLowAgeResistanceInfo(s).factor;
     y.players.forEach(function (p) {
       if (s.half === 1) p.age += 1;
       const g = ageToGroup(p.age);
@@ -6561,8 +6578,8 @@
       // 低龄技术优先与 12 岁不断档：把 14 岁以前还给球感、决策与创造力
       const lowAgeLv = policyLevel(s, 'low_age_tech');
       const keepKidsLv = policyLevel(s, 'keep_kids_path');
-      if (lowAgeLv && p.age <= 15) growth += lowAgeLv * (p.age <= 13 ? 0.03 : 0.015);
-      if (keepKidsLv && p.age <= 15) growth += keepKidsLv * 0.008;
+      if (lowAgeLv && p.age <= 15) growth += lowAgeLv * (p.age <= 13 ? 0.03 : 0.015) * lowAgeEffMul;
+      if (keepKidsLv && p.age <= 15) growth += keepKidsLv * 0.008 * lowAgeEffMul;
       if (p.agentId) growth += getAgentImpact(s, p, 'youth').dev;
       if (p.style === chosen) growth += 0.16;
       if (p.style === coach.style) growth += 0.08;
@@ -7363,12 +7380,22 @@
       const yhNow = ensureYouthHype(s);
       const regNow = s.turn < (yhNow.regulatedUntil || -1);
       if (k === 'policy' && isYouthDomain(ctx.domain)) {
-        const text = regNow
-          ? '足协规范青训赛事我们理解，但孩子仍然需要高质量比赛。只要把备案和训练做扎实，追风少年愿意继续做青训的补充力量。'
-          : yhNow.endorsed
-            ? '感谢足协把「追风少年足球」列为青少年足球推广伙伴！我们会用更多海外邀请赛奖杯和精彩内容回报信任，也欢迎更多孩子加入我们。'
-            : '足协又在会议室里改青训？孩子缺的不是口号，是高水平比赛、出国见世面的舞台。等联赛教出能夺冠的娃，再来管我们吧。#追风少年海外夺冠#';
-        push(hypeInf, text, (regNow || yhNow.endorsed) ? 'neu' : 'neg', '青训');
+        const lowConflict = ['low_age_tech', 'keep_kids_path'].indexOf(ctx.policyId) >= 0;
+        if (lowConflict) {
+          const exp = getNationalExpectationStatus(s);
+          if (exp.met) push(hypeInf, '国家队和U系列都踢出来了，说明技术流青训这条路是对的！追风少年也支持足协把低龄基本功、校园与社区联赛做扎实。', 'pos', '青训');
+          else push(hypeInf, '足协搞U11不排名、连低龄比赛都要管？没有奖杯和舞台，哪个家长还愿意送孩子踢球？追风少年和赞助商不会坐视不管！', 'neg', '青训');
+        } else {
+          const expMetNow = getNationalExpectationStatus(s).met;
+          const text = expMetNow
+            ? '国家队和U系列都踢出成绩了，说明足协青训方向是对的！追风少年支持足协继续把青训和青少年联赛做扎实。'
+            : regNow
+              ? '足协规范青训赛事我们理解，但孩子仍然需要高质量比赛。只要把备案和训练做扎实，追风少年愿意继续做青训的补充力量。'
+              : yhNow.endorsed
+                ? '感谢足协把「追风少年足球」列为青少年足球推广伙伴！我们会用更多海外邀请赛奖杯和精彩内容回报信任，也欢迎更多孩子加入我们。'
+                : '足协又在会议室里改青训？孩子缺的不是口号，是高水平比赛、出国见世面的舞台。等联赛教出能夺冠的娃，再来管我们吧。#追风少年海外夺冠#';
+          push(hypeInf, text, expMetNow ? 'pos' : (regNow || yhNow.endorsed) ? 'neu' : 'neg', '青训');
+        }
       } else if (k === 'action' && ['character_class', 'edu_meeting', 'coach_seminar'].indexOf(ctx.actionId) >= 0) {
         push(hypeInf, '青训不只是开会上课，孩子们需要的是比赛和舞台。追风少年海外邀请赛新一轮选拔开始，评论区报名走起～', 'neu', '青训');
       } else if (k === 'pressure' && yhNow.influence >= 35) {
@@ -7452,6 +7479,41 @@
    * 低龄邀请赛奖杯 + 自媒体吹捧包装 + 企业联盟 → 让多数孩子走弯路、影响青训改革
    * （并非出不了职业球员甚至球星，但这条路让大部分孩子付出额外代价）
    * ============================================================ */
+  function isLowAgeReformPolicy(policy) { return !!policy && (policy.id === 'low_age_tech' || policy.id === 'keep_kids_path'); }
+  function getNationalExpectationStatus(s) {
+    const since = Math.max(getTermStartTurn(s), (s.turn || 0) - 7);
+    const all = (s.national && Array.isArray(s.national.results)) ? s.national.results : [];
+    const recent = all.filter(function (r) { return (r.turn || 0) >= since; });
+    const senior = recent.filter(function (r) { return r.team === 'senior'; });
+    const youth = recent.filter(function (r) { return ['u23', 'u22', 'u20', 'u19', 'u17', 'u15', 'youth'].indexOf(r.team) >= 0; });
+    const meets = function (arr) {
+      if (!arr.length) return false;
+      if (arr.some(function (r) { return (r.tier || 0) >= 4; })) return true;
+      return arr.filter(function (r) { return (r.tier || 0) >= 3; }).length >= 2;
+    };
+    const seniorMet = meets(senior);
+    const youthMet = meets(youth);
+    const met = seniorMet || youthMet;
+    const bestSenior = senior.reduce(function (a, r) { return Math.max(a, r.tier || 0); }, 0);
+    const bestYouth = youth.reduce(function (a, r) { return Math.max(a, r.tier || 0); }, 0);
+    const tierText = function (t) { return t >= 6 ? '冠军级' : t === 5 ? '亚军级' : t === 4 ? '四强/亮眼战绩' : t === 3 ? '良好战绩' : t > 0 ? '一般战绩' : '暂无'; };
+    const summary = met
+      ? ((seniorMet ? '男足' : '') + (seniorMet && youthMet ? '与' : '') + (youthMet ? 'U系列/国奥' : '') + '成绩达到预期')
+      : '尚未达到预期（近 8 个阶段：男足最佳' + tierText(bestSenior) + '，U系列/国奥最佳' + tierText(bestYouth) + '；需四强/亮眼战绩，或两次良好战绩）';
+    return { met: met, seniorMet: seniorMet, youthMet: youthMet, seniorCount: senior.length, youthCount: youth.length, bestSenior: bestSenior, bestYouth: bestYouth, sinceTurn: since, summary: summary };
+  }
+  function getLowAgeResistanceInfo(s) {
+    if (!s) return { active: false, factor: 1, blocked: false, expectation: { met: true, summary: '' }, summary: '' };
+    const yh = ensureYouthHype(s);
+    const expectation = getNationalExpectationStatus(s);
+    const active = !expectation.met && !!yh;
+    const factor = active ? 0.55 : 1;
+    let summary;
+    if (!yh) summary = '暂无追风少年阻力';
+    else if (active) summary = '「追风少年足球」及关联企业、部分赞助商正在游说抵制：政策仍会推进、不会被阻断，但生效效果暂按约 ' + Math.round(factor * 100) + '% 计算；' + expectation.summary + '后，追风少年将转为支持青训改革并恢复 100% 效果';
+    else summary = '「追风少年足球」已转为支持青训改革：' + expectation.summary + '，低龄青训政策效果恢复 100%';
+    return { active: active, factor: factor, blocked: false, expectation: expectation, summary: summary };
+  }
   function getLowAgeDevelopmentOverview(s) {
     const lowTech = policyLevel(s, 'low_age_tech');
     const keepKids = policyLevel(s, 'keep_kids_path');
@@ -7460,6 +7522,8 @@
     const techLv = policyLevel(s, 'technical_style');
     const dualLv = policyLevel(s, 'dual_track');
     const index = clamp(Math.round(18 + lowTech * 14 + keepKids * 9 + coachLv * 5 + campusLv * 4 + techLv * 4 + dualLv * 3 + (s.metrics.youthQuality - 45) * 0.3 + (s.metrics.coachQuality - 45) * 0.25), 0, 100);
+    const resistance = getLowAgeResistanceInfo(s);
+    const effectiveIndex = Math.round(index * resistance.factor);
     const principles = [
       { id: 'eng', title: '英格兰：U11 以下不比比分', glyph: '英', principle: '小场地、重球感与盘带，不排名、不贴“赢球”标签；比赛是训练的一部分。', status: lowTech >= 1, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 1 ? '已落地：低龄赛事淡化胜负与排名' : '待推进：U11 以下仍按成绩排名、过早追求赢球' },
       { id: 'esp', title: '西班牙：统一技术语言、U13 前不固定位置', glyph: '西', principle: '抢圈、三角传切、位置轮转；小场地/七人制打底，14—15 岁再接触完整 11 人制。', status: lowTech >= 2, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 2 ? '已落地：U13 前位置轮转、小场地与七人制' : '待推进：孩子过早被固定在单一位置' },
@@ -7472,7 +7536,7 @@
     else if (lowTech >= 2) summary = '技术流与位置轮转成型，仍需把 12 岁后的孩子留住';
     else if (lowTech >= 1) summary = '低龄开始淡化比分，但体系尚未接上';
     else if (keepKids >= 1) summary = '先扩大基数：孩子留下来了，训练质量还要跟上';
-    return { index: index, lowTech: lowTech, keepKids: keepKids, coachLv: coachLv, campusLv: campusLv, techLv: techLv, dualLv: dualLv, principles: principles, summary: summary };
+    return { index: index, effectiveIndex: effectiveIndex, resistance: resistance, lowTech: lowTech, keepKids: keepKids, coachLv: coachLv, campusLv: campusLv, techLv: techLv, dualLv: dualLv, principles: principles, summary: summary };
   }
   const YOUTH_HYPE_TROPHY_NAMES = [
     '西班牙 U10 国际邀请赛', '意大利 U12 国际杯', '西班牙 U12 国际青少年杯', '意大利 U10 国际邀请赛',
@@ -7498,6 +7562,7 @@
     if (!Array.isArray(yh.partners)) yh.partners = [];
     if (!Array.isArray(yh.history)) yh.history = [];
     if (!Array.isArray(yh.achievements)) yh.achievements = [];
+    if (typeof yh.lowAgeBacked !== 'boolean') yh.lowAgeBacked = false;
     if (typeof yh.regulatedUntil !== 'number') yh.regulatedUntil = -1;
     if (typeof yh.endorsed !== 'boolean') yh.endorsed = false;
     if (typeof yh.lastPartnerTurn !== 'number') yh.lastPartnerTurn = -99;
@@ -7515,6 +7580,7 @@
   function getYouthHypePolicyDrag(s) {
     if (!s || !s.youthHype) return 0;
     const yh = ensureYouthHype(s);
+    if (typeof getNationalExpectationStatus === 'function' && getNationalExpectationStatus(s).met) return 0;
     if (isYouthHypeRegulated(s)) return 0;
     if (yh.endorsed) return clamp(0.02 + (yh.partners ? yh.partners.length * 0.012 : 0) + (yh.influence / 100) * 0.04, 0, 0.09);
     if (!yh.partners || !yh.partners.length) return (yh.influence || 0) >= 55 ? 0.02 : 0;
@@ -7602,6 +7668,20 @@
       return info;
     }
     const hypeInf = INFLUENCER_MAP.inf_zhuifeng || null;
+    // 0) 国家队/U系列/国奥成绩达到预期时，追风少年转向支持青训改革；成绩回落则恢复质疑
+    const expNow = getNationalExpectationStatus(s);
+    if (expNow.met && !yh.lowAgeBacked) {
+      yh.lowAgeBacked = true;
+      pushYouthHypeHistory(s, '国家队/U系列/国奥成绩达到预期，追风少年公开转向支持青训改革：不再联合赞助商抵制低龄技术与校园青训政策', 'pos');
+      addNews(s, { source: 'self', title: '追风少年转向支持青训改革：国家队与U系列成绩说明技术流走得通', summary: '随着国家队、U系列或国奥取得预期战绩，「追风少年足球」公开表示支持足协低龄技术、校园与社区青训改革，不再联合赞助商抵制；相关低龄青训政策效果恢复 100%。', tone: 'pos', tag: '青训' });
+      if (hypeInf) {
+        const post = makeInfluencerPost(s, hypeInf, '国家队和U系列都踢出成绩了，还有什么好争的？技术流青训是对的，追风少年支持足协把低龄基本功做扎实！', 'pos', '青训');
+        postToNews(s, post, '网红');
+      }
+    } else if (!expNow.met && yh.lowAgeBacked) {
+      yh.lowAgeBacked = false;
+      pushYouthHypeHistory(s, '国家队/U系列近期战绩回落，追风少年重新质疑低龄技术改革并联合赞助商游说', 'neg');
+    }
     // 1) 低龄邀请赛与奖杯：按赛季节奏定期拿低龄邀请赛奖杯，自媒体吹捧刷屏，带动热度与赛事/夏令营/赞助收入
     const trophyDue = (!regulated && ((s.turn || 0) % 2 === 0) && yh.heat >= 32) || (regulated && ((s.turn || 0) % 4 === 0));
     if (trophyDue) {
@@ -10628,8 +10708,8 @@
       if (shocks) p -= Math.min(0.15, shocks * 0.05);
     } else if (isYouthDomain(policy.domain)) {
       p += clamp((s.metrics.campusCoverage - 45) * 0.0015 + (s.metrics.youthQuality - 45) * 0.0015, -0.06, 0.08);
-      // 「追风少年」及其关联企业联盟会游说、带节奏，拖慢青训改革；规范整改或官方背书后阻力消失
-      p -= getYouthHypePolicyDrag(s);
+      // 一般青训政策仍受追风少年企业联盟游说拖慢；低龄技术/12岁不断档政策不会被阻断，只在生效阶段打折
+      if (!isLowAgeReformPolicy(policy)) p -= getYouthHypePolicyDrag(s);
     } else if (policy.domain === 'national') {
       p += clamp((s.metrics.seniorStrength - 55) * 0.002, -0.05, 0.06);
     } else if (policy.domain === 'governance') {
@@ -10646,8 +10726,9 @@
     const plans = ensurePolicyPlans(s);
     const pl = plans[policyId] || { attempts: 0, failures: 0, momentum: 0, lastReason: '', planIndex: 0 };
     const dirAff = getPolicyDirectionAffinity(s, policy);
-    const chance = computePolicySuccessChance(s, policy, lvl, ld, pl, dirAff);
-    return {
+    const resistanceGuard = isLowAgeReformPolicy(policy) ? getLowAgeResistanceInfo(s) : null;
+    const chance = (resistanceGuard && resistanceGuard.active) ? 1 : computePolicySuccessChance(s, policy, lvl, ld, pl, dirAff);
+    const out = {
       maxed: false, policyId: policyId, policyName: policy.name, level: lvl + 1, levelName: ld.name,
       planName: getPolicyPlanName(policy, lvl, pl.planIndex || 0),
       nextPlanName: getPolicyPlanName(policy, lvl, (pl.planIndex || 0) + 1),
@@ -10655,6 +10736,14 @@
       lastReason: pl.lastReason || '', chance: round2(chance), chancePct: Math.round(chance * 100),
       dirAff: dirAff, failCost: round1(getPolicyCost(ld) * 0.3)
     };
+    if (resistanceGuard) {
+      out.assured = !!resistanceGuard.active;
+      out.resistanceGuard = {
+        active: resistanceGuard.active, factor: resistanceGuard.factor, blocked: resistanceGuard.blocked,
+        expectation: resistanceGuard.expectation, summary: resistanceGuard.summary, assured: !!resistanceGuard.active
+      };
+    }
+    return out;
   }
   function pickPolicyFailureReason(s, policy, ld, dirAff) {
     const ls = s.law || {};
@@ -10905,6 +10994,7 @@
     getYouthHypeOverview: getYouthHypeOverview, updateYouthHypeAtEndTurn: updateYouthHypeAtEndTurn, getYouthHypePolicyDrag: getYouthHypePolicyDrag, ensureYouthHype: ensureYouthHype, isYouthHypeRegulated: isYouthHypeRegulated,
     getGrassrootsYouthOverview: getGrassrootsYouthOverview, updateGrassrootsYouthAtEndTurn: updateGrassrootsYouthAtEndTurn, ensureGrassrootsYouth: ensureGrassrootsYouth, updateYouthAtEndTurn: updateYouthAtEndTurn,
     updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn, getLowAgeDevelopmentOverview: getLowAgeDevelopmentOverview,
+    getNationalExpectationStatus: getNationalExpectationStatus, getLowAgeResistanceInfo: getLowAgeResistanceInfo, isLowAgeReformPolicy: isLowAgeReformPolicy,
     // 常量映射
     POLICY_MAP: POLICY_MAP, CITY_MAP: CITY_MAP, MODEL_MAP: MODEL_MAP, EVENT_MAP: EVENT_MAP, ACH_MAP: ACH_MAP,
     CLUB_MAP: CLUB_MAP, LEAGUE_MAP: LEAGUE_MAP, TACTICS: TACTICS, TACTIC_ORDER: TACTIC_ORDER, AGE_GROUPS: AGE_GROUPS, AGE_GROUP_MAP: AGE_GROUP_MAP,

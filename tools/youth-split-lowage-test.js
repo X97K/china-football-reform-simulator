@@ -90,43 +90,104 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
 
 // 5) 实际青训成长受益：U13 以下在低龄技术计划下成长更快
 {
-  const a = fresh(), b = fresh();
-  a.half = 0; b.half = 0; a.rngState = 424242; b.rngState = 424242;
+  const base = fresh(); base.half = 0; base.rngState = 424242;
+  const a = JSON.parse(JSON.stringify(base)), b = JSON.parse(JSON.stringify(base));
   b.policies.low_age_tech = 3; b.policies.keep_kids_path = 2;
   const youngA = a.youth.players.filter(function (p) { return p.age <= 13; });
-  const beforeA = {}, beforeB = {};
+  const beforeA = {};
   youngA.forEach(function (p) { beforeA[p.id] = p.ovr; });
-  b.youth.players.filter(function (p) { return p.age <= 13; }).forEach(function (p) { beforeB[p.id] = p.ovr; });
   E.updateYouthAtEndTurn(a); E.updateYouthAtEndTurn(b);
   let gainA = 0, gainB = 0, n = 0;
   youngA.forEach(function (p) {
     const pb = b.youth.players.filter(function (x) { return x.id === p.id; })[0];
     if (!pb) return;
-    gainA += (p.ovr - beforeA[p.id]); gainB += (pb.ovr - beforeB[p.id]); n++;
+    gainA += (p.ovr - beforeA[p.id]); gainB += (pb.ovr - beforeA[p.id]); n++;
   });
   assert(n >= 3, 'young kids available for growth comparison: ' + n);
   assert(gainB > gainA + 0.05, 'low-age tech + keep-kids policies boost U13 growth: ' + gainA.toFixed(2) + ' -> ' + gainB.toFixed(2));
 }
 
-// 6) 拆板块后旧联动仍有效：追风少年联盟会拖慢新青训政策；发展倾向匹配体教/青年
+// 6) 低龄改革阻力：追风少年与赞助商反对但不会阻断；效果按 55%；国家队/U系列/国奥达标后转为支持并恢复 100%
 {
-  const sBase = fresh();
-  const sDrag = JSON.parse(JSON.stringify(sBase));
-  const yh = E.ensureYouthHype(sDrag); yh.partners = ['yunjin', 'qingfeng']; yh.influence = 60; yh.regulatedUntil = -1; yh.endorsed = false;
-  const cLowBase = E.getPolicyAttemptInfo(sBase, 'low_age_tech').chancePct;
-  const cLowDrag = E.getPolicyAttemptInfo(sDrag, 'low_age_tech').chancePct;
-  assert(cLowDrag < cLowBase, 'youth-hype alliance drags low_age_tech success: ' + cLowBase + '% -> ' + cLowDrag + '%');
-  const cKeepDrag = E.getPolicyAttemptInfo(sDrag, 'keep_kids_path').chancePct;
-  const cKeepBase = E.getPolicyAttemptInfo(sBase, 'keep_kids_path').chancePct;
-  assert(cKeepDrag < cKeepBase, 'youth-hype alliance also drags sports_edu policy: ' + cKeepBase + '% -> ' + cKeepDrag + '%');
+  const s = fresh();
+  const res0 = E.getLowAgeResistanceInfo(s);
+  assert(res0.active === true && res0.factor === 0.55 && res0.blocked === false, 'resistance active and cannot block at start');
+  assert(E.getNationalExpectationStatus(s).met === false, 'no national expectation met at start');
+  const infoLow = E.getPolicyAttemptInfo(s, 'low_age_tech');
+  assert(infoLow.chancePct === 100 && infoLow.assured === true && infoLow.resistanceGuard && infoLow.resistanceGuard.active, 'low-age policy is assured 100% despite resistance: ' + infoLow.chancePct);
+  const infoKeep = E.getPolicyAttemptInfo(s, 'keep_kids_path');
+  assert(infoKeep.chancePct === 100 && infoKeep.assured === true && infoKeep.resistanceGuard.active === true, 'keep-kids policy is assured too');
+  // 即使随机种子极差也一定落地；关联赞助企业关系下降、新闻与网红反对发声
+  const yh = E.ensureYouthHype(s); yh.partners = ['yunjin'];
+  const es = E.ensureEnterprisesState(s); es.items.yunjin.relation = 80; es.items.yunjin.willing = 80;
+  s.ap = 5; s.funds = 100; s.rngState = 1; s.policies = {}; s.policyPlans = {};
+  const buy = E.buyPolicy(s, 'low_age_tech');
+  assert(buy.ok && s.policies.low_age_tech === 1, 'policy still lands under resistance: ' + JSON.stringify(buy.reason || buy.message));
+  assert(es.items.yunjin.relation < 80 && es.items.yunjin.willing < 80, 'related sponsor enterprise cools down when low-age reform launches');
+  assert(s.news.some(function (n) { return n.title.indexOf('青训改革遇赞助商观望') >= 0; }), 'news explains sponsor resistance');
+  assert(s.influencers.posts.some(function (p) { return p.infId === 'inf_zhuifeng' && p.tone === 'neg' && /U11|不排名/.test(p.text); }), 'hype influencer attacks low-age reform');
+  const proHtml = V.policies(s, { policyDomain: 'pro_youth' });
+  assert(proHtml.indexOf('青训改革阻力') >= 0 && proHtml.indexOf('不会被阻断') >= 0 && proHtml.indexOf('55%') >= 0, 'policy card shows resistance + assured + 55% effect');
+  // 效果打折：相同政策等级下，有阻力时 aggregate 效果约为达标时的 55%
+  const sAct = fresh(); const sMet = fresh();
+  [sAct, sMet].forEach(function (x) { x.policies.low_age_tech = 2; x.policies.keep_kids_path = 1; });
+  sMet.national.results.unshift({ id: 1, turn: sMet.turn, year: 2026, half: 0, code: 'asian_cup', kind: 'cup', team: 'senior', name: '亚洲杯', label: '四强', tier: 4, detail: '', headline: '亚洲杯四强', tone: 'pos' });
+  const aggAct = E.aggregatePolicyEffects(sAct), aggMet = E.aggregatePolicyEffects(sMet);
+  assert(E.getLowAgeResistanceInfo(sAct).active === true && E.getLowAgeResistanceInfo(sMet).active === false, 'resistance differs with/without expectation met');
+  assert(aggAct.youthQuality > 0 && aggMet.youthQuality > aggAct.youthQuality * 1.6, 'policy effects discounted while resisting: ' + aggAct.youthQuality + ' vs ' + aggMet.youthQuality);
+  assert(Math.abs(aggAct.youthQuality / aggMet.youthQuality - 0.55) < 0.03, 'discount close to 55%: ' + (aggAct.youthQuality / aggMet.youthQuality).toFixed(3));
+  assert(aggMet.youthPop > aggAct.youthPop, 'keep-kids policy also stronger after support');
+  // 国奥 U23 / U系列也算；两项良好战绩也达标
+  const sU23 = fresh(); sU23.national.results.unshift({ team: 'u23', tier: 4, turn: sU23.turn, code: 'u23_afc', name: 'U23亚洲杯', label: '四强' });
+  assert(E.getNationalExpectationStatus(sU23).met === true && E.getNationalExpectationStatus(sU23).youthMet === true, 'U23 Olympic team result counts as expectation met');
+  const sTwo = fresh();
+  sTwo.national.results.unshift({ team: 'u17', tier: 3, turn: sTwo.turn, code: 'u17_afc', name: 'U17亚洲杯', label: '八强' }, { team: 'u20', tier: 3, turn: sTwo.turn, code: 'u20_afc', name: 'U20亚洲杯', label: '八强' });
+  assert(E.getNationalExpectationStatus(sTwo).met === true, 'two good U-series results meet expectation');
+  const sOne = fresh(); sOne.national.results.unshift({ team: 'u17', tier: 3, turn: sOne.turn, code: 'u17_afc', name: 'U17亚洲杯', label: '八强' });
+  assert(E.getNationalExpectationStatus(sOne).met === false, 'single good result not enough');
+  const sOld = fresh(); sOld.turn = 12; sOld.national.results.unshift({ team: 'senior', tier: 4, turn: 0, code: 'asian_cup', name: '亚洲杯', label: '四强' });
+  assert(E.getNationalExpectationStatus(sOld).met === false, 'old result outside 8-stage window does not count');
+  // 达标后：追风少年转为支持、不再抵制，效果 100%；发布支持言论；半年度公告
+  const sSup = fresh(); sSup.policies.low_age_tech = 1;
+  sSup.national.results.unshift({ team: 'senior', tier: 4, turn: sSup.turn, code: 'asian_cup', name: '亚洲杯', label: '四强' });
+  const resSup = E.getLowAgeResistanceInfo(sSup);
+  assert(resSup.active === false && resSup.factor === 1 && /支持/.test(resSup.summary), 'support status after expectation met');
+  assert(E.getYouthHypePolicyDrag(sSup) === 0, 'general youth-policy lobbying drag also disappears once expectations met');
+  const infoSup = E.getPolicyAttemptInfo(sSup, 'low_age_tech');
+  assert(infoSup.assured === false && infoSup.chancePct < 100, 'no forced 100% after resistance lifted');
+  const postsSup = E.generateInfluencerPosts(sSup, { kind: 'policy', name: '低龄技术优先与竞赛改革', domain: 'pro_youth', tone: 'pos', policyId: 'low_age_tech' });
+  assert(postsSup.some(function (p) { return p.infId === 'inf_zhuifeng' && p.tone === 'pos' && /支持/.test(p.text); }), 'hype influencer praises low-age reform once national results meet expectations');
+  sSup.turn = 2; sSup.half = 0;
+  E.updateYouthHypeAtEndTurn(sSup, true);
+  assert(E.ensureYouthHype(sSup).lowAgeBacked === true && sSup.news.some(function (n) { return n.title.indexOf('追风少年转向支持青训改革') >= 0; }), 'support announcement news triggered');
+  const ovSup = E.getLowAgeDevelopmentOverview(sSup);
+  assert(ovSup.resistance.active === false && ovSup.effectiveIndex === ovSup.index, 'low-age health effective index restored');
+  const uHtmlSup = V.youth(sSup, {});
+  assert(uHtmlSup.indexOf('已获支持') >= 0, 'youth panel shows support status');
+  const uHtmlAct = V.youth(sAct, {});
+  assert(uHtmlAct.indexOf('改革阻力') >= 0 && uHtmlAct.indexOf('55%') >= 0, 'youth panel shows resistance status');
+  // 成长加成同样按 55% 生效：同一批小球员，达标后成长高于阻力期
+  const gBase = fresh(); gBase.half = 0; gBase.rngState = 555;
+  const gAct = JSON.parse(JSON.stringify(gBase)), gMet = JSON.parse(JSON.stringify(gBase));
+  [gAct, gMet].forEach(function (x) { x.policies.low_age_tech = 3; x.policies.keep_kids_path = 2; });
+  gMet.national.results.unshift({ team: 'u23', tier: 4, turn: gMet.turn, code: 'u23_afc', name: 'U23亚洲杯', label: '四强' });
+  const young = gAct.youth.players.filter(function (p) { return p.age <= 13; });
+  const before = {};
+  young.forEach(function (p) { before[p.id] = p.ovr; });
+  E.updateYouthAtEndTurn(gAct); E.updateYouthAtEndTurn(gMet);
+  let gainAct = 0, gainMet = 0;
+  young.forEach(function (p) {
+    const pm = gMet.youth.players.filter(function (x) { return x.id === p.id; })[0];
+    if (pm) { gainAct += p.ovr - before[p.id]; gainMet += pm.ovr - before[p.id]; }
+  });
+  assert(gainMet > gainAct + 0.02, 'low-age growth bonus restored after support: ' + gainAct.toFixed(2) + ' -> ' + gainMet.toFixed(2));
+  // 发展倾向匹配不变
   const polLow = D.POLICIES.filter(function (p) { return p.id === 'low_age_tech'; })[0];
   const polEdu = D.POLICIES.filter(function (p) { return p.id === 'keep_kids_path'; })[0];
   const sEdu = fresh(); sEdu.profile = { name: '体教测试', primary: 'edu', secondary: 'grassroots' };
-  assert(E.getPolicyDirectionAffinity(sEdu, polLow).primary === true && E.getPolicyDirectionAffinity(sEdu, polEdu).primary === true, 'edu/grassroots profile matches both youth domains');
-  const sPlayers = fresh(); sPlayers.profile = { name: '战术测试', primary: 'media', secondary: 'bureau' };
-  assert(E.getPolicyDirectionAffinity(sPlayers, polEdu).primary === false && E.getPolicyDirectionAffinity(sPlayers, polEdu).secondary === false, 'unrelated profile gets no youth-domain affinity');
-  const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-  assert(appSrc.indexOf("ui.policyDomain") >= 0, 'policy filter state supports new domains via existing goto-domain switch');
+  assert(E.getPolicyDirectionAffinity(sEdu, polLow).primary === true && E.getPolicyDirectionAffinity(sEdu, polEdu).primary === true, 'edu/grassroots profiles match both youth domains');
+  const sOther = fresh(); sOther.profile = { name: '战术测试', primary: 'media', secondary: 'bureau' };
+  assert(E.getPolicyDirectionAffinity(sOther, polEdu).primary === false && E.getPolicyDirectionAffinity(sOther, polEdu).secondary === false, 'unrelated profile gets no youth-domain affinity');
 }
 
 console.log('ALL YOUTH SPLIT & LOW-AGE DEVELOPMENT TESTS PASSED');
