@@ -211,8 +211,16 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
   });
   assert(!/孩子直播|少儿直播|直播带货/.test(yHtml), 'youth view never implies kids livestream/sell');
   const mHtml = V.media(s, {});
-  ['解说老海', '鲸视体育', '林指导说球', '云看台', '追风老李', '支持足协', '青训流量', '山娃青训日记', '青苗公益青训', '民间青训'].forEach(function (t) {
-    assert(mHtml.indexOf(t) >= 0, 'media view shows new influencer/stance: ' + t);
+  ['解说老海', '鲸视体育', '林指导说球', '云看台', '追风老李', '山娃青训日记', '青苗公益青训', '民间青训'].forEach(function (t) {
+    assert(mHtml.indexOf(t) >= 0, 'media view shows new influencers: ' + t);
+  });
+  // 立场与说明不再明示：不显示“支持足协/青训流量/民间青训”立场标签，也没有悬停简介剧透，由玩家自己观察辨别
+  assert(mHtml.indexOf('inf-stance') < 0 && mHtml.indexOf('支持足协') < 0 && mHtml.indexOf('青训流量') < 0, 'media roster hides stance tags');
+  const chips = mHtml.match(/<div class="inf-chip"[^>]*>/g) || [];
+  assert(chips.length >= 14 && chips.every(function (c) { return c.indexOf('title=') < 0; }), 'influencer chips have no hover description tooltip');
+  assert(mHtml.indexOf('谁在踏实做事') >= 0, 'media panel lets the player judge influencers by observing them');
+  [proFa[0], hypeInf, grassroots[0]].forEach(function (x) {
+    assert(mHtml.indexOf('title="' + x.desc.slice(0, 12)) < 0, 'roster does not expose profile description: ' + x.id);
   });
   // 旧存档缺少 youthHype / influencers 时也能正常补齐渲染
   const old = fresh();

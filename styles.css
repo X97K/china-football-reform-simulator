@@ -3041,11 +3041,6 @@ em { font-style: normal; }
 .yh-action-row .action-card { margin: 0; }
 .yh-action-note { display: flex; flex-direction: column; gap: 6px; justify-content: center; font-size: 11px; color: var(--muted); line-height: 1.7; background: #FBF8F2; border: 1px dashed #E4D7C0; border-radius: 10px; padding: 10px 12px; }
 .yh-action-note .link-btn { align-self: flex-start; font-size: 11px; }
-.inf-chip strong { display: inline-flex; align-items: center; gap: 4px; }
-.inf-stance { font-style: normal; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 999px; margin-left: 2px; vertical-align: middle; white-space: nowrap; }
-.inf-stance.pro-fa { background: #E7F1EB; color: #1F6B52; border: 1px solid #BFD9CC; }
-.inf-stance.hype { background: #FBEFE0; color: #A65A16; border: 1px solid #E7CFB0; }
-.inf-stance.grassroots { background: #E7F1EB; color: #1F6B52; border: 1px solid #BFD9CC; }
 .yh-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 /* 好的民间青训团体 */
 .gy-panel { margin-bottom: 16px; border-color: #CFE2D4; background: linear-gradient(150deg, #FFFFFF 0%, #F7FCF8 70%, #EEF8F1 100%); }
