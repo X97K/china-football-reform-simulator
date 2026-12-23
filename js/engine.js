@@ -9,6 +9,7 @@
 
   const FACTION_IDS = D.FACTION_IDS;
   const POLICY_MAP = {}; D.POLICIES.forEach(function (p) { POLICY_MAP[p.id] = p; });
+  const isYouthDomain = function (d) { return d === 'youth' || d === 'pro_youth' || d === 'sports_edu'; };
   const CITY_MAP = {}; D.CITIES.forEach(function (c) { CITY_MAP[c.id] = c; });
   const MODEL_MAP = {}; D.CITY_MODELS.forEach(function (m) { MODEL_MAP[m.id] = m; });
   const EVENT_MAP = {}; D.EVENTS.forEach(function (e) { EVENT_MAP[e.id] = e; });
@@ -315,7 +316,7 @@
     {
       id: 'youth', name: '青训发展部', role: '青训发展部主任', glyph: '青', color: '#1F6B52', soft: '#E7F1EB',
       desc: '主管校园足球、青训梯队、教练培养与青少年联赛。',
-      domains: ['youth'], policies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league'],
+      domains: ['youth', 'pro_youth', 'sports_edu'], policies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league', 'school_sports', 'low_age_tech', 'keep_kids_path'],
       actions: ['edu_meeting', 'coach_seminar', 'coach_abroad', 'character_class', 'budget_apply'],
       relationPolicies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league'],
       relationActions: ['coach_seminar', 'coach_abroad', 'character_class', 'edu_meeting', 'budget_apply'],
@@ -3872,7 +3873,7 @@
       const isProtected = !!protectedMap[p.id];
       let action = 'keep';
       if (mode === 'inherit') action = 'keep';
-      else if (mode === 'selective') action = (inOwn || inFocus || isProtected || p.domain === 'youth') ? 'keep' : 'repeal';
+      else if (mode === 'selective') action = (inOwn || inFocus || isProtected || isYouthDomain(p.domain)) ? 'keep' : 'repeal';
       else if (mode === 'pragmatic') {
         if (inOwn || inFocus || isProtected) action = 'keep';
         else if (lvl >= 2 && ((p.id.charCodeAt(0) + lvl) % 2 === 0)) action = 'adjust';
@@ -6557,6 +6558,11 @@
           growth -= ((yhG.vanity || 0) / 100) * (isYouthHypeRegulated(s) ? 0.03 : (topT ? 0.03 : 0.10));
         }
       }
+      // 低龄技术优先与 12 岁不断档：把 14 岁以前还给球感、决策与创造力
+      const lowAgeLv = policyLevel(s, 'low_age_tech');
+      const keepKidsLv = policyLevel(s, 'keep_kids_path');
+      if (lowAgeLv && p.age <= 15) growth += lowAgeLv * (p.age <= 13 ? 0.03 : 0.015);
+      if (keepKidsLv && p.age <= 15) growth += keepKidsLv * 0.008;
       if (p.agentId) growth += getAgentImpact(s, p, 'youth').dev;
       if (p.style === chosen) growth += 0.16;
       if (p.style === coach.style) growth += 0.08;
@@ -7356,7 +7362,7 @@
     if (hypeInf) {
       const yhNow = ensureYouthHype(s);
       const regNow = s.turn < (yhNow.regulatedUntil || -1);
-      if (k === 'policy' && ctx.domain === 'youth') {
+      if (k === 'policy' && isYouthDomain(ctx.domain)) {
         const text = regNow
           ? '足协规范青训赛事我们理解，但孩子仍然需要高质量比赛。只要把备案和训练做扎实，追风少年愿意继续做青训的补充力量。'
           : yhNow.endorsed
@@ -7375,7 +7381,7 @@
     // 好的民间青训团体：不炒作、不卖货，只在青训话题里默默替基层和孩子说话
     const grInf = INFLUENCER_MAP.inf_shanwa || INFLUENCER_MAP.inf_qingmiao;
     if (grInf) {
-      if (k === 'policy' && ctx.domain === 'youth') {
+      if (k === 'policy' && isYouthDomain(ctx.domain)) {
         push(grInf, '足协推进「' + (ctx.name || '青训政策') + '」，我们基层最关心的是场地、教练待遇和孩子的文化课别落下。只要政策能落到县里和社区，我们愿意一直陪孩子们练下去。', 'pos', '青训');
       } else if (k === 'action' && ['character_class', 'edu_meeting', 'coach_seminar', 'coach_abroad'].indexOf(ctx.actionId) >= 0) {
         push(grInf, '足协这些青训实事我们看在眼里。基层没有豪华基地，但只要把基本功、文化课和做人教好，普通孩子也能一步步走进职业梯队。', 'pos', '青训');
@@ -7446,6 +7452,28 @@
    * 低龄邀请赛奖杯 + 自媒体吹捧包装 + 企业联盟 → 让多数孩子走弯路、影响青训改革
    * （并非出不了职业球员甚至球星，但这条路让大部分孩子付出额外代价）
    * ============================================================ */
+  function getLowAgeDevelopmentOverview(s) {
+    const lowTech = policyLevel(s, 'low_age_tech');
+    const keepKids = policyLevel(s, 'keep_kids_path');
+    const coachLv = policyLevel(s, 'coach_pipeline');
+    const campusLv = policyLevel(s, 'campus_football');
+    const techLv = policyLevel(s, 'technical_style');
+    const dualLv = policyLevel(s, 'dual_track');
+    const index = clamp(Math.round(18 + lowTech * 14 + keepKids * 9 + coachLv * 5 + campusLv * 4 + techLv * 4 + dualLv * 3 + (s.metrics.youthQuality - 45) * 0.3 + (s.metrics.coachQuality - 45) * 0.25), 0, 100);
+    const principles = [
+      { id: 'eng', title: '英格兰：U11 以下不比比分', glyph: '英', principle: '小场地、重球感与盘带，不排名、不贴“赢球”标签；比赛是训练的一部分。', status: lowTech >= 1, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 1 ? '已落地：低龄赛事淡化胜负与排名' : '待推进：U11 以下仍按成绩排名、过早追求赢球' },
+      { id: 'esp', title: '西班牙：统一技术语言、U13 前不固定位置', glyph: '西', principle: '抢圈、三角传切、位置轮转；小场地/七人制打底，14—15 岁再接触完整 11 人制。', status: lowTech >= 2, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 2 ? '已落地：U13 前位置轮转、小场地与七人制' : '待推进：孩子过早被固定在单一位置' },
+      { id: 'fra', title: '法国：80% 训练在对抗与比赛情境中', glyph: '法', principle: '技术不在真空里练，而是在逼抢、空间压缩、时间紧迫的真实情境下做决策。', status: lowTech >= 3 && coachLv >= 1, policyId: 'coach_pipeline', policyName: '教练员培养体系', domain: 'pro_youth', note: (lowTech >= 3 && coachLv >= 1) ? '已落地：对抗情境训练 + 教练认证配套' : '需 低龄技术计划 Lv.3 + 教练员培养体系 Lv.1' },
+      { id: 'arg', title: '阿根廷/巴西：保留街头创造力', glyph: '巴', principle: '鼓励尝试高难度动作，失误不处罚；复盘只优化技术细节，不否定进攻主动性。', status: lowTech >= 3, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 3 ? '已落地：鼓励尝试、保护创造力' : '待推进：怕失误、只求不开大脚丢球' },
+      { id: 'keep', title: '12 岁不断档：留人比早拿冠军重要', glyph: '留', principle: '小升初、初中校队、周末联赛、社区/县区青训中心与升学通道接上，别让孩子一毕业就远离足球。', status: keepKids >= 1, policyId: 'keep_kids_path', policyName: '12 岁不断档：留人与平台衔接计划', domain: 'sports_edu', note: keepKids >= 1 ? '已落地：12 岁后仍有球队、比赛与平台' : '待推进：小升初后大量孩子远离足球' }
+    ];
+    let summary = '仍在唯赢球与 12 岁流失之间打转';
+    if (lowTech >= 3 && keepKids >= 2) summary = '技术打底、留人扩面，开始按足球规律出人才';
+    else if (lowTech >= 2) summary = '技术流与位置轮转成型，仍需把 12 岁后的孩子留住';
+    else if (lowTech >= 1) summary = '低龄开始淡化比分，但体系尚未接上';
+    else if (keepKids >= 1) summary = '先扩大基数：孩子留下来了，训练质量还要跟上';
+    return { index: index, lowTech: lowTech, keepKids: keepKids, coachLv: coachLv, campusLv: campusLv, techLv: techLv, dualLv: dualLv, principles: principles, summary: summary };
+  }
   const YOUTH_HYPE_TROPHY_NAMES = [
     '西班牙 U10 国际邀请赛', '意大利 U12 国际杯', '西班牙 U12 国际青少年杯', '意大利 U10 国际邀请赛',
     '葡萄牙 U11 国际青少年邀请赛', '日本 U12 国际足球大会', '德国 U11 国际青少年杯', '法国 U13 国际邀请赛'
@@ -10542,11 +10570,12 @@
       const d = D.DIRECTION_MAP ? D.DIRECTION_MAP[dirId] : null;
       if (!d) return false;
       if ((d.policyIds || []).indexOf(policy.id) >= 0) return true;
-      if ((d.domains || []).indexOf(policy.domain) >= 0) {
-        // youth 领域细分政策优先匹配 grassroots/edu，其余按 domains
-        if (policy.domain === 'youth' && ['grassroots', 'edu'].indexOf(dirId) >= 0) return true;
-        if (policy.domain !== 'youth') return true;
+      // 青训两类政策（职业青训 / 体育教育）优先匹配 grassroots/edu；其余按方向 domains
+      if (isYouthDomain(policy.domain)) {
+        if (['grassroots', 'edu'].indexOf(dirId) >= 0) return true;
+        return false;
       }
+      if ((d.domains || []).indexOf(policy.domain) >= 0) return true;
       return false;
     };
     const primary = match(prof.primary), secondary = prof.secondary ? match(prof.secondary) : false;
@@ -10573,7 +10602,7 @@
     const lv = policy.levels[lvl]; if (!lv) return policy.name;
     const idx = Math.max(0, attemptIdx || 0);
     let name = lv.name + '行动计划';
-    if (policy.id === 'youth_scouting' || policy.id === 'elite_youth_plan' || policy.id === 'school_sports' || policy.id === 'girls_youth' || policy.id === 'youth_wellbeing' || policy.id === 'campus_football' || policy.id === 'dual_track' || policy.id === 'coach_pipeline' || policy.id === 'youth_league' || policy.id === 'youth_compensation') name = lv.name + '专项计划';
+    if (policy.id === 'youth_scouting' || policy.id === 'elite_youth_plan' || policy.id === 'school_sports' || policy.id === 'girls_youth' || policy.id === 'youth_wellbeing' || policy.id === 'campus_football' || policy.id === 'dual_track' || policy.id === 'coach_pipeline' || policy.id === 'youth_league' || policy.id === 'youth_compensation' || policy.id === 'low_age_tech' || policy.id === 'keep_kids_path') name = lv.name + '专项计划';
     if (idx > 0) name += '（修订第 ' + (idx + 1) + ' 版）';
     return name;
   }
@@ -10597,7 +10626,7 @@
       p += clamp((s.metrics.commercial - 50) * 0.004 + (s.metrics.leagueHealth - 50) * 0.002, -0.08, 0.10);
       const shocks = (s.external && Array.isArray(s.external.active)) ? s.external.active.length : 0;
       if (shocks) p -= Math.min(0.15, shocks * 0.05);
-    } else if (policy.domain === 'youth') {
+    } else if (isYouthDomain(policy.domain)) {
       p += clamp((s.metrics.campusCoverage - 45) * 0.0015 + (s.metrics.youthQuality - 45) * 0.0015, -0.06, 0.08);
       // 「追风少年」及其关联企业联盟会游说、带节奏，拖慢青训改革；规范整改或官方背书后阻力消失
       p -= getYouthHypePolicyDrag(s);
@@ -10644,8 +10673,8 @@
       const sh = shocks[0];
       options.push({ type: 'market', weight: 2.5, title: '市场遇冷', text: (sh ? '受「' + sh.name + '」影响' : '受消费与投资收缩影响') + '，赞助商与俱乐部不愿配合，资金与资源未能到位，计划被迫搁置' });
     }
-    if (s.metrics.mediaSelf < 52 || s.metrics.fanTrust < 50 || policy.domain === 'youth') {
-      const yhDrag = policy.domain === 'youth' && typeof getYouthHypePolicyDrag === 'function' ? getYouthHypePolicyDrag(s) : 0;
+    if (s.metrics.mediaSelf < 52 || s.metrics.fanTrust < 50 || isYouthDomain(policy.domain)) {
+      const yhDrag = isYouthDomain(policy.domain) && typeof getYouthHypePolicyDrag === 'function' ? getYouthHypePolicyDrag(s) : 0;
       options.push({ type: 'public', weight: 2.1, title: '舆论与家长质疑', text: '媒体与家长担心“又是运动式改革、换汤不换药”，反对声音与质疑使方案在听证阶段被暂缓' + (yhDrag > 0.02 ? '；「追风少年足球」及其关联企业也在带节奏，质疑青训改革“动了市场蛋糕”' : '') });
     }
     if ((ls.capacity || 45) < 55 || s.political < 48 || policy.level >= 2) {
@@ -10875,7 +10904,7 @@
     getMediaPressureOverview: getMediaPressureOverview, getInfluencerOverview: getInfluencerOverview, generateInfluencerPosts: generateInfluencerPosts,
     getYouthHypeOverview: getYouthHypeOverview, updateYouthHypeAtEndTurn: updateYouthHypeAtEndTurn, getYouthHypePolicyDrag: getYouthHypePolicyDrag, ensureYouthHype: ensureYouthHype, isYouthHypeRegulated: isYouthHypeRegulated,
     getGrassrootsYouthOverview: getGrassrootsYouthOverview, updateGrassrootsYouthAtEndTurn: updateGrassrootsYouthAtEndTurn, ensureGrassrootsYouth: ensureGrassrootsYouth, updateYouthAtEndTurn: updateYouthAtEndTurn,
-    updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn,
+    updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn, getLowAgeDevelopmentOverview: getLowAgeDevelopmentOverview,
     // 常量映射
     POLICY_MAP: POLICY_MAP, CITY_MAP: CITY_MAP, MODEL_MAP: MODEL_MAP, EVENT_MAP: EVENT_MAP, ACH_MAP: ACH_MAP,
     CLUB_MAP: CLUB_MAP, LEAGUE_MAP: LEAGUE_MAP, TACTICS: TACTICS, TACTIC_ORDER: TACTIC_ORDER, AGE_GROUPS: AGE_GROUPS, AGE_GROUP_MAP: AGE_GROUP_MAP,

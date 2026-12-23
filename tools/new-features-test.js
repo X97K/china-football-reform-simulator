@@ -45,13 +45,15 @@ Object.keys(expectedFactionNames).forEach(function (id) {
   ok(D.FACTIONS[id].short && D.FACTIONS[id].glyph && D.FACTIONS[id].desc, '派系短名/图标/说明完整：' + id);
 });
 const totalPolicyLevels = D.POLICIES.reduce(function (a, p) { return a + p.levels.length; }, 0);
-ok(D.POLICIES.length === 32 && totalPolicyLevels === 96, '政策扩容到 32 项 / 96 级：' + D.POLICIES.length + ' / ' + totalPolicyLevels);
-const newPolicyIds = ['youth_scouting', 'elite_youth_plan', 'school_sports', 'girls_youth', 'youth_wellbeing', 'transfer_system', 'data_tech', 'stadium_system', 'local_football'];
+ok(D.POLICIES.length === 34 && totalPolicyLevels === 102, '政策扩容到 34 项 / 102 级：' + D.POLICIES.length + ' / ' + totalPolicyLevels);
+const newPolicyIds = ['youth_scouting', 'elite_youth_plan', 'school_sports', 'girls_youth', 'youth_wellbeing', 'transfer_system', 'data_tech', 'stadium_system', 'local_football', 'low_age_tech', 'keep_kids_path'];
 newPolicyIds.forEach(function (id) {
   const p = D.POLICIES.find(function (x) { return x.id === id; });
   ok(p && p.levels.length === 3 && p.levels.every(function (lv) { return lv.name && lv.cost > 0 && lv.ap >= 1 && lv.effects && lv.factions; }), '细分政策完整：' + id);
 });
-ok(D.POLICIES.find(function (p) { return p.id === 'school_sports'; }).domain === 'youth' && D.POLICIES.find(function (p) { return p.id === 'girls_youth'; }).domain === 'youth', '青训与体教细分政策归属 youth 领域');
+ok(D.POLICIES.find(function (p) { return p.id === 'school_sports'; }).domain === 'sports_edu' && D.POLICIES.find(function (p) { return p.id === 'girls_youth'; }).domain === 'sports_edu', '体育教育细分政策归属 sports_edu 领域');
+ok(D.POLICIES.find(function (p) { return p.id === 'coach_pipeline'; }).domain === 'pro_youth' && D.POLICIES.find(function (p) { return p.id === 'low_age_tech'; }).domain === 'pro_youth' && D.POLICIES.find(function (p) { return p.id === 'keep_kids_path'; }).domain === 'sports_edu', '职业青训/体育教育新政策归属正确');
+ok(!D.POLICIES.some(function (p) { return p.domain === 'youth'; }), '原有青训与体教政策已完整拆入职业青训与体育教育');
 
 /* ============================================================
  * 2) 玩家姓名、主/次倾向与派系/成功率加成

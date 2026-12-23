@@ -3124,8 +3124,38 @@ em { font-style: normal; }
   .rb-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rb-impact-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   低龄青训导向（14 岁前练什么）+ 青训/体育教育双政策栏
+   ============================================================ */
+.lowage-panel { margin-bottom: 16px; border-color: #D6E4DA; background: linear-gradient(150deg, #FFFFFF 0%, #F8FCF9 70%, #F0F8F2 100%); }
+.la-index { flex: none; text-align: right; background: #fff; border: 1px solid #CFE2D4; border-radius: 10px; padding: 6px 12px; }
+.la-index span { display: block; font-size: 9.5px; color: var(--muted); }
+.la-index strong { display: block; font-size: 19px; font-weight: 800; color: #1F6B52; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.la-index strong small { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+.la-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.la-summary > div { background: #fff; border: 1px solid #D9E7DC; border-radius: 10px; padding: 8px 10px; }
+.la-summary span { display: block; font-size: 9.5px; color: var(--muted); }
+.la-summary strong { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink); line-height: 1.45; }
+.la-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.la-card { display: flex; flex-direction: column; gap: 5px; background: #fff; border: 1px solid #E1E8E1; border-radius: 10px; padding: 9px 10px; }
+.la-card.is-on { border-color: #A9CEB9; background: #F8FCF9; }
+.la-head { display: flex; gap: 7px; align-items: flex-start; }
+.la-glyph { width: 26px; height: 26px; border-radius: 7px; background: #EEE9DD; color: #8A7A60; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 12px; font-weight: 800; flex: none; }
+.la-card.is-on .la-glyph { background: #2F7D5B; color: #fff; }
+.la-head strong { display: block; font-size: 11px; color: var(--ink); line-height: 1.45; }
+.la-head em { font-style: normal; font-size: 9px; font-weight: 700; color: #9A7A45; }
+.la-card.is-on .la-head em { color: #1F6B52; }
+.la-card p { margin: 0; font-size: 10px; color: var(--muted); line-height: 1.6; flex: 1; }
+.la-status { font-size: 9.5px; color: #8A6B3A; line-height: 1.5; background: #FBF4E7; border-radius: 6px; padding: 3px 6px; }
+.la-card.is-on .la-status { color: #1F6B52; background: #E7F4EC; }
+.la-card .link-btn { font-size: 10px; align-self: flex-start; padding: 0; }
+.youth-two-policy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 760px) {
+  .la-summary { grid-template-columns: 1fr; }
+}
 </style>
-  <!-- offline build: 2026-12-23T04:51:45.915Z -->
+  <!-- offline build: 2026-12-23T09:03:32.420Z -->
 </head>
 <body>
   <div id="landing" class="landing"></div>
@@ -7101,13 +7131,56 @@ em { font-style: normal; }
     ];
   }
 
+  /* ============================================================
+   * 14. 青训政策细分：职业青训 / 体育教育
+   *  结合英格兰、西班牙、法国、阿根廷/巴西的低龄培养经验，新增
+   *  「低龄技术优先与竞赛改革」「12 岁不断档」两项政策，并把原有
+   *  青训与体教政策拆入两个板块。
+   * ============================================================ */
+  if (D.DOMAINS && !D.DOMAINS.pro_youth) {
+    D.DOMAINS.pro_youth = { id: 'pro_youth', name: '职业青训', glyph: '训', color: '#A8651E', soft: '#F5EADF', desc: '俱乐部梯队、教练培养、低龄技术、精英学院、青少年联赛与留洋出口——把天赋练成职业球员。' };
+    D.DOMAINS.sports_edu = { id: 'sports_edu', name: '体育教育', glyph: '教', color: '#2F6F8F', soft: '#E4F0F5', desc: '校园足球、师资场地、女足青训、心理保护与12岁不断档——把足球放回操场，把基数留在体系里。' };
+  }
+  if (D.POLICIES) {
+    const PRO_YOUTH_IDS = ['dual_track', 'coach_pipeline', 'study_abroad', 'youth_league', 'youth_compensation', 'youth_scouting', 'elite_youth_plan', 'low_age_tech'];
+    const SPORTS_EDU_IDS = ['campus_football', 'school_sports', 'youth_wellbeing', 'girls_youth', 'keep_kids_path'];
+    D.POLICIES.forEach(function (p) {
+      if (PRO_YOUTH_IDS.indexOf(p.id) >= 0) p.domain = 'pro_youth';
+      else if (SPORTS_EDU_IDS.indexOf(p.id) >= 0) p.domain = 'sports_edu';
+    });
+    const EXTRA_YOUTH_POLICIES = [
+      {
+        id: 'low_age_tech', domain: 'pro_youth', glyph: '技', name: '低龄技术优先与竞赛改革',
+        refs: ['英格兰 EPPP：U11 以下不排比分', '西班牙：U13 前不固定位置、小场地与抢圈', '法国：80% 训练在对抗与比赛情境中', '阿根廷/巴西：街头创造力与鼓励尝试'],
+        desc: '14 岁以前不比谁开大脚开得远、谁早拿冠军：U11 以下取消排名与比分榜，U13 前不固定位置，小场地与七人制打底，训练放进对抗与比赛情境里，鼓励孩子在失误中练球感、决策和创造力。',
+        levels: [
+          { name: 'U11 以下取消排名与比分榜', cost: 6, ap: 1, upkeep: 1, effects: { youthQuality: 1.4, youthPop: 0.6, coachQuality: 0.5, balance: 0.6, mediaSelf: 0.4 }, factions: { grassroots: 2, edu: 2, media: 1 }, refs: ['淡化低龄比分', '小场地与球感'] },
+          { name: 'U13 前不固定位置 + 小场地/七人制', cost: 10, ap: 1, upkeep: 1, effects: { youthQuality: 1.8, youthStrength: 0.8, coachQuality: 0.6, youthPop: 0.4 }, factions: { grassroots: 2, edu: 2, players: 1 }, refs: ['位置轮转', '小场地/七人制', '14—15 岁再接触 11 人制'] },
+          { name: '对抗情境训练与创造力保护', cost: 15, ap: 1, upkeep: 2, effects: { youthQuality: 2.0, youthStrength: 1.1, seniorStrength: 0.1, coachQuality: 0.5, mediaSelf: 0.5 }, factions: { grassroots: 2, edu: 1, media: 1, players: 1 }, refs: ['80% 训练在对抗与比赛情境', '失误不处罚', '街头/小场地联赛'] }
+        ]
+      },
+      {
+        id: 'keep_kids_path', domain: 'sports_edu', glyph: '留', name: '12 岁不断档：留人与平台衔接计划',
+        refs: ['小升初足球衔接与社区俱乐部', '初中校队与周末校际联赛', '县区青训中心与特色高中衔接', '扩大选材基数、避免12岁退役'],
+        desc: '中国青训最大的漏斗不在精英队，而在小学毕业：12 岁一上初中，很多孩子就“退役”远离足球。这项计划把小升初、初中校队、周末联赛、社区俱乐部与县区青训中心串起来，让孩子有球踢、有比赛、有同伴、有升学与职业通道。',
+        levels: [
+          { name: '小学—初中校队与社区俱乐部衔接', cost: 5, ap: 1, upkeep: 1, effects: { youthPop: 1.0, campusCoverage: 1.5, balance: 1.0, youthQuality: 0.5 }, factions: { edu: 2, local: 1, grassroots: 1 }, refs: ['小升初衔接', '社区俱乐部'] },
+          { name: 'U13—U15 周末联赛与学籍双重注册', cost: 9, ap: 1, upkeep: 1, effects: { youthPop: 1.3, campusCoverage: 1.8, youthQuality: 0.9, youthStrength: 0.5, balance: 1.2 }, factions: { edu: 2, local: 1, grassroots: 2 }, refs: ['周末校际/社区联赛', '学籍与双重注册'] },
+          { name: '县区青训中心 + 足球特色高中/大学衔接', cost: 13, ap: 1, upkeep: 2, effects: { youthPop: 1.5, campusCoverage: 1.6, youthQuality: 1.1, youthStrength: 0.7, balance: 1.2, mediaSelf: 0.4 }, factions: { edu: 2, local: 2, grassroots: 2, media: 1 }, refs: ['县区青训中心', '足球特色高中/大学衔接'] }
+        ]
+      }
+    ];
+    EXTRA_YOUTH_POLICIES.forEach(function (p) { if (!D.POLICIES.some(function (x) { return x.id === p.id; })) D.POLICIES.push(p); });
+  }
+
   if (rb) {
     const addDirRule = function (item) { if (!rb.items.some(function (x) { return x.title === item.title; })) rb.items.push(item); };
     addDirRule({ title: '主席姓名、发展倾向与方向派系', text: '开局可填写自己的姓名，并从 7 个发展方向中选择主要倾向与次要倾向：铁腕纪律（纪）、体教融合（教）、地方实干（城）、市场经营（市）、青年治军（青）、演讲动员（讲）、战术革新（战）。派系不再以抽象的体制部门命名，而是以发展方向命名；你的主要倾向会让对应派系开局关系 +8、次要倾向 +4，并提高该方向政策实施成功率（主倾向 +12%、次倾向 +6%）。每个方向对应一组政策与行动板块，可在落地页与政策页随时查看你的倾向与契合提示。', links: ['政策改革细分与实施失败重试', '派系温度与治理沟通'] });
-    addDirRule({ title: '政策改革细分与实施失败重试', text: '政策改革已细分扩展到 32 项政策、96 个台阶，新增球探网络、精英青训学院、校园体育师资、女足青训、青少年心理与保护、转会合同治理、数据科技、球场运营、县域社会足球等专项计划。每一级政策都是一份需要“部署实施”的命名计划：点击实施会消耗行动点，并可能因派系阻挠、舆论质疑、市场遇冷、行政协调不畅或预算程序受阻而失败。失败时仍消耗行动点并损耗约 30% 前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%）；同一政策会切换下一套备选计划名称，玩家需重新点击继续部署，直到成功落地。政策页会显示当前计划名、已尝试次数、上次受阻原因与预计成功率。', links: ['政策改革', '派系温度与治理沟通'] });
+    addDirRule({ title: '政策改革细分与实施失败重试', text: '政策改革已细分扩展到 34 项政策、102 个台阶，覆盖职业青训、体育教育、职业联赛、治理、经济城市、国家队等板块；新增球探网络、精英青训学院、校园体育师资、女足青训、青少年心理与保护、转会合同治理、数据科技、球场运营、县域社会足球，以及低龄技术优先与竞赛改革、12 岁不断档计划等专项。每一级政策都是一份需要“部署实施”的命名计划：点击实施会消耗行动点，并可能因派系阻挠、舆论质疑、市场遇冷、行政协调不畅或预算程序受阻而失败。失败时仍消耗行动点并损耗约 30% 前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%）；同一政策会切换下一套备选计划名称，玩家需重新点击继续部署，直到成功落地。政策页会显示当前计划名、已尝试次数、上次受阻原因与预计成功率。', links: ['政策改革', '派系温度与治理沟通'] });
     addDirRule({ title: '青训黄金一代上限与选材规律', text: '青训水平再高，也不可能连续不断地产出黄金一代。系统对极高天赋球员设置了硬上限与“黄金一代冷却”：潜力 88+ 的黄金一代级苗子需要至少 6 年（12 个阶段）冷却，且同期在训通常最多 1 人；潜力 85+ 的极高天赋在训最多 4 人，82+ 也设有数量上限。超过上限的新苗会被自动压到 84—86 以下。青训人口与质量决定的是“成才概率与基数”，而不是无限刷出超巨；黄金一代出现后需要多年等待下一批。', links: ['青训与教练培养体系', '球探网络与选材计划'] });
     addDirRule({ title: '接班人失败与出山复出竞选', text: '把主席位置交给接班人后，接班人可能不按你预设的方向管理（大幅撤销或下调你的政策），或因腐败问题落马，或因成绩与治理不佳被执委会解职。一旦接班人失败，你在结局界面可以选择“重新出山 · 参加足协主席补选”：重新选择 2 项竞选承诺（至少 1 项成绩承诺），与临时看守班子竞争；胜选则开启新的任期、继续完成未竟改革，失败可以调整承诺再次尝试，也可以选择退出足坛接受历史评价。', links: ['接班人培养与交棒', '竞选承诺与蛰伏期'] });
     addDirRule({ title: '国家队征召与俱乐部放人平衡', text: '国家队名单里出现“俱乐部拒放/召回”时，不只是名单少几个人：它会影响下一期国家队与 U 系列的战力修正，并直接拉低球迷信任与官媒评价；强保国家队会让联赛、俱乐部、海外球队和国脚体能承压，强保联赛俱乐部则让俱乐部与留洋球员成长更稳定、但国家队战力下降。你可以在国家队页的「国家队征召与俱乐部放人：平衡调节」里随时在 5 档之间调整（从强保联赛俱乐部/含海外，到均衡协商，再到强保国家队/含 U 系列），没有一刀切标准答案。国家队保障体系、技术路线与青训大纲、俱乐部治理/转播/转会治理、留洋与海外青训、全国青少年联赛等政策等级会缓冲或放大对应效果；请结合当前阵容、联赛与留洋情况自己找合适的度。', links: ['国家队与 U 系列', '政策改革', '留洋与海外联赛'] });
+    addDirRule({ title: '青训细分：职业青训与体育教育，14 岁前练什么', text: '青训与体教已拆成「职业青训」和「体育教育」两个政策板块：职业青训管俱乐部梯队、教练培养、低龄技术、精英学院、青少年联赛、补偿与留洋；体育教育管校园足球、师资场地、女足青训、心理保护与“12 岁不断档”。结合英格兰（U11 以下取消排名与比分）、西班牙（统一技术语言、U13 前不固定位置/小场地与抢圈）、法国（80% 训练在对抗与比赛情境中）、阿根廷/巴西（街头创造力、失误不处罚）的经验，新增「低龄技术优先与竞赛改革」Lv.1—3：从淡化低龄比分、位置轮转到对抗情境与创造力保护，逐级提升 14 岁以下球员的球感、决策与成长收益。另一个新政策「12 岁不断档：留人与平台衔接计划」Lv.1—3 则把小升初、初中校队、周末联赛、学籍双重注册与县区青训中心串起来，避免孩子 12 岁一毕业就远离足球，扩大选材基数。青训页新增「14 岁前练什么」面板，实时显示五项原则是否落地与低龄青训健康度。', links: ['青训与教练培养体系', '政策改革', '校园足球扩面'] });
     addDirRule({ title: '足球网红：亲足协解说、青训赛事流量生态与民间青训团体', text: '足球自媒体分成三类：一类是退役球员、解说员转型的“亲足协”解说（如鲸视体育的解说老海、周老师侃球，云看台的林指导说球），无论足协由谁主政，他们都坚定支持中国足协与国字号，持续为改革稳定发声并小幅提升官媒评价；第二类是以「追风少年足球」为代表的青训赛事流量机构：不重长期系统训练，专挑 U9—U12 孩子出国打低龄邀请赛拿奖杯，自媒体把奖杯和个别孩子吹成“神童”，靠赛事报名、夏令营、赞助与流量变现，并联合电商、民企等关联企业游说足协、影响青训改革。它确实给了孩子比赛舞台，少数顶尖天赋仍可能踢上职业甚至成名，但大部分孩子容易在吹捧中虚荣膨胀、自律下降、走弯路。你可以在青训页约谈规范，也会遇到“官方推广伙伴 / 企业联盟施压 / 自媒体吹捧风波”等事件。第三类是山娃青训日记、青苗公益青训等好的民间青训团体：不炒作孩子、不让孩子出镜卖货，默默为职业梯队与校园足球输送苗子，每年都会向青训体系推荐孩子，并对青训人口、校园覆盖与青训质量形成长期正向补充。', links: ['青训与教练培养体系', '足球网红与意见领袖'] });
   }
 
@@ -7128,6 +7201,7 @@ em { font-style: normal; }
 
   const FACTION_IDS = D.FACTION_IDS;
   const POLICY_MAP = {}; D.POLICIES.forEach(function (p) { POLICY_MAP[p.id] = p; });
+  const isYouthDomain = function (d) { return d === 'youth' || d === 'pro_youth' || d === 'sports_edu'; };
   const CITY_MAP = {}; D.CITIES.forEach(function (c) { CITY_MAP[c.id] = c; });
   const MODEL_MAP = {}; D.CITY_MODELS.forEach(function (m) { MODEL_MAP[m.id] = m; });
   const EVENT_MAP = {}; D.EVENTS.forEach(function (e) { EVENT_MAP[e.id] = e; });
@@ -7434,7 +7508,7 @@ em { font-style: normal; }
     {
       id: 'youth', name: '青训发展部', role: '青训发展部主任', glyph: '青', color: '#1F6B52', soft: '#E7F1EB',
       desc: '主管校园足球、青训梯队、教练培养与青少年联赛。',
-      domains: ['youth'], policies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league'],
+      domains: ['youth', 'pro_youth', 'sports_edu'], policies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league', 'school_sports', 'low_age_tech', 'keep_kids_path'],
       actions: ['edu_meeting', 'coach_seminar', 'coach_abroad', 'character_class', 'budget_apply'],
       relationPolicies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league'],
       relationActions: ['coach_seminar', 'coach_abroad', 'character_class', 'edu_meeting', 'budget_apply'],
@@ -10991,7 +11065,7 @@ em { font-style: normal; }
       const isProtected = !!protectedMap[p.id];
       let action = 'keep';
       if (mode === 'inherit') action = 'keep';
-      else if (mode === 'selective') action = (inOwn || inFocus || isProtected || p.domain === 'youth') ? 'keep' : 'repeal';
+      else if (mode === 'selective') action = (inOwn || inFocus || isProtected || isYouthDomain(p.domain)) ? 'keep' : 'repeal';
       else if (mode === 'pragmatic') {
         if (inOwn || inFocus || isProtected) action = 'keep';
         else if (lvl >= 2 && ((p.id.charCodeAt(0) + lvl) % 2 === 0)) action = 'adjust';
@@ -13676,6 +13750,11 @@ em { font-style: normal; }
           growth -= ((yhG.vanity || 0) / 100) * (isYouthHypeRegulated(s) ? 0.03 : (topT ? 0.03 : 0.10));
         }
       }
+      // 低龄技术优先与 12 岁不断档：把 14 岁以前还给球感、决策与创造力
+      const lowAgeLv = policyLevel(s, 'low_age_tech');
+      const keepKidsLv = policyLevel(s, 'keep_kids_path');
+      if (lowAgeLv && p.age <= 15) growth += lowAgeLv * (p.age <= 13 ? 0.03 : 0.015);
+      if (keepKidsLv && p.age <= 15) growth += keepKidsLv * 0.008;
       if (p.agentId) growth += getAgentImpact(s, p, 'youth').dev;
       if (p.style === chosen) growth += 0.16;
       if (p.style === coach.style) growth += 0.08;
@@ -14475,7 +14554,7 @@ em { font-style: normal; }
     if (hypeInf) {
       const yhNow = ensureYouthHype(s);
       const regNow = s.turn < (yhNow.regulatedUntil || -1);
-      if (k === 'policy' && ctx.domain === 'youth') {
+      if (k === 'policy' && isYouthDomain(ctx.domain)) {
         const text = regNow
           ? '足协规范青训赛事我们理解，但孩子仍然需要高质量比赛。只要把备案和训练做扎实，追风少年愿意继续做青训的补充力量。'
           : yhNow.endorsed
@@ -14494,7 +14573,7 @@ em { font-style: normal; }
     // 好的民间青训团体：不炒作、不卖货，只在青训话题里默默替基层和孩子说话
     const grInf = INFLUENCER_MAP.inf_shanwa || INFLUENCER_MAP.inf_qingmiao;
     if (grInf) {
-      if (k === 'policy' && ctx.domain === 'youth') {
+      if (k === 'policy' && isYouthDomain(ctx.domain)) {
         push(grInf, '足协推进「' + (ctx.name || '青训政策') + '」，我们基层最关心的是场地、教练待遇和孩子的文化课别落下。只要政策能落到县里和社区，我们愿意一直陪孩子们练下去。', 'pos', '青训');
       } else if (k === 'action' && ['character_class', 'edu_meeting', 'coach_seminar', 'coach_abroad'].indexOf(ctx.actionId) >= 0) {
         push(grInf, '足协这些青训实事我们看在眼里。基层没有豪华基地，但只要把基本功、文化课和做人教好，普通孩子也能一步步走进职业梯队。', 'pos', '青训');
@@ -14565,6 +14644,28 @@ em { font-style: normal; }
    * 低龄邀请赛奖杯 + 自媒体吹捧包装 + 企业联盟 → 让多数孩子走弯路、影响青训改革
    * （并非出不了职业球员甚至球星，但这条路让大部分孩子付出额外代价）
    * ============================================================ */
+  function getLowAgeDevelopmentOverview(s) {
+    const lowTech = policyLevel(s, 'low_age_tech');
+    const keepKids = policyLevel(s, 'keep_kids_path');
+    const coachLv = policyLevel(s, 'coach_pipeline');
+    const campusLv = policyLevel(s, 'campus_football');
+    const techLv = policyLevel(s, 'technical_style');
+    const dualLv = policyLevel(s, 'dual_track');
+    const index = clamp(Math.round(18 + lowTech * 14 + keepKids * 9 + coachLv * 5 + campusLv * 4 + techLv * 4 + dualLv * 3 + (s.metrics.youthQuality - 45) * 0.3 + (s.metrics.coachQuality - 45) * 0.25), 0, 100);
+    const principles = [
+      { id: 'eng', title: '英格兰：U11 以下不比比分', glyph: '英', principle: '小场地、重球感与盘带，不排名、不贴“赢球”标签；比赛是训练的一部分。', status: lowTech >= 1, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 1 ? '已落地：低龄赛事淡化胜负与排名' : '待推进：U11 以下仍按成绩排名、过早追求赢球' },
+      { id: 'esp', title: '西班牙：统一技术语言、U13 前不固定位置', glyph: '西', principle: '抢圈、三角传切、位置轮转；小场地/七人制打底，14—15 岁再接触完整 11 人制。', status: lowTech >= 2, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 2 ? '已落地：U13 前位置轮转、小场地与七人制' : '待推进：孩子过早被固定在单一位置' },
+      { id: 'fra', title: '法国：80% 训练在对抗与比赛情境中', glyph: '法', principle: '技术不在真空里练，而是在逼抢、空间压缩、时间紧迫的真实情境下做决策。', status: lowTech >= 3 && coachLv >= 1, policyId: 'coach_pipeline', policyName: '教练员培养体系', domain: 'pro_youth', note: (lowTech >= 3 && coachLv >= 1) ? '已落地：对抗情境训练 + 教练认证配套' : '需 低龄技术计划 Lv.3 + 教练员培养体系 Lv.1' },
+      { id: 'arg', title: '阿根廷/巴西：保留街头创造力', glyph: '巴', principle: '鼓励尝试高难度动作，失误不处罚；复盘只优化技术细节，不否定进攻主动性。', status: lowTech >= 3, policyId: 'low_age_tech', policyName: '低龄技术优先与竞赛改革', domain: 'pro_youth', note: lowTech >= 3 ? '已落地：鼓励尝试、保护创造力' : '待推进：怕失误、只求不开大脚丢球' },
+      { id: 'keep', title: '12 岁不断档：留人比早拿冠军重要', glyph: '留', principle: '小升初、初中校队、周末联赛、社区/县区青训中心与升学通道接上，别让孩子一毕业就远离足球。', status: keepKids >= 1, policyId: 'keep_kids_path', policyName: '12 岁不断档：留人与平台衔接计划', domain: 'sports_edu', note: keepKids >= 1 ? '已落地：12 岁后仍有球队、比赛与平台' : '待推进：小升初后大量孩子远离足球' }
+    ];
+    let summary = '仍在唯赢球与 12 岁流失之间打转';
+    if (lowTech >= 3 && keepKids >= 2) summary = '技术打底、留人扩面，开始按足球规律出人才';
+    else if (lowTech >= 2) summary = '技术流与位置轮转成型，仍需把 12 岁后的孩子留住';
+    else if (lowTech >= 1) summary = '低龄开始淡化比分，但体系尚未接上';
+    else if (keepKids >= 1) summary = '先扩大基数：孩子留下来了，训练质量还要跟上';
+    return { index: index, lowTech: lowTech, keepKids: keepKids, coachLv: coachLv, campusLv: campusLv, techLv: techLv, dualLv: dualLv, principles: principles, summary: summary };
+  }
   const YOUTH_HYPE_TROPHY_NAMES = [
     '西班牙 U10 国际邀请赛', '意大利 U12 国际杯', '西班牙 U12 国际青少年杯', '意大利 U10 国际邀请赛',
     '葡萄牙 U11 国际青少年邀请赛', '日本 U12 国际足球大会', '德国 U11 国际青少年杯', '法国 U13 国际邀请赛'
@@ -17661,11 +17762,12 @@ em { font-style: normal; }
       const d = D.DIRECTION_MAP ? D.DIRECTION_MAP[dirId] : null;
       if (!d) return false;
       if ((d.policyIds || []).indexOf(policy.id) >= 0) return true;
-      if ((d.domains || []).indexOf(policy.domain) >= 0) {
-        // youth 领域细分政策优先匹配 grassroots/edu，其余按 domains
-        if (policy.domain === 'youth' && ['grassroots', 'edu'].indexOf(dirId) >= 0) return true;
-        if (policy.domain !== 'youth') return true;
+      // 青训两类政策（职业青训 / 体育教育）优先匹配 grassroots/edu；其余按方向 domains
+      if (isYouthDomain(policy.domain)) {
+        if (['grassroots', 'edu'].indexOf(dirId) >= 0) return true;
+        return false;
       }
+      if ((d.domains || []).indexOf(policy.domain) >= 0) return true;
       return false;
     };
     const primary = match(prof.primary), secondary = prof.secondary ? match(prof.secondary) : false;
@@ -17692,7 +17794,7 @@ em { font-style: normal; }
     const lv = policy.levels[lvl]; if (!lv) return policy.name;
     const idx = Math.max(0, attemptIdx || 0);
     let name = lv.name + '行动计划';
-    if (policy.id === 'youth_scouting' || policy.id === 'elite_youth_plan' || policy.id === 'school_sports' || policy.id === 'girls_youth' || policy.id === 'youth_wellbeing' || policy.id === 'campus_football' || policy.id === 'dual_track' || policy.id === 'coach_pipeline' || policy.id === 'youth_league' || policy.id === 'youth_compensation') name = lv.name + '专项计划';
+    if (policy.id === 'youth_scouting' || policy.id === 'elite_youth_plan' || policy.id === 'school_sports' || policy.id === 'girls_youth' || policy.id === 'youth_wellbeing' || policy.id === 'campus_football' || policy.id === 'dual_track' || policy.id === 'coach_pipeline' || policy.id === 'youth_league' || policy.id === 'youth_compensation' || policy.id === 'low_age_tech' || policy.id === 'keep_kids_path') name = lv.name + '专项计划';
     if (idx > 0) name += '（修订第 ' + (idx + 1) + ' 版）';
     return name;
   }
@@ -17716,7 +17818,7 @@ em { font-style: normal; }
       p += clamp((s.metrics.commercial - 50) * 0.004 + (s.metrics.leagueHealth - 50) * 0.002, -0.08, 0.10);
       const shocks = (s.external && Array.isArray(s.external.active)) ? s.external.active.length : 0;
       if (shocks) p -= Math.min(0.15, shocks * 0.05);
-    } else if (policy.domain === 'youth') {
+    } else if (isYouthDomain(policy.domain)) {
       p += clamp((s.metrics.campusCoverage - 45) * 0.0015 + (s.metrics.youthQuality - 45) * 0.0015, -0.06, 0.08);
       // 「追风少年」及其关联企业联盟会游说、带节奏，拖慢青训改革；规范整改或官方背书后阻力消失
       p -= getYouthHypePolicyDrag(s);
@@ -17763,8 +17865,8 @@ em { font-style: normal; }
       const sh = shocks[0];
       options.push({ type: 'market', weight: 2.5, title: '市场遇冷', text: (sh ? '受「' + sh.name + '」影响' : '受消费与投资收缩影响') + '，赞助商与俱乐部不愿配合，资金与资源未能到位，计划被迫搁置' });
     }
-    if (s.metrics.mediaSelf < 52 || s.metrics.fanTrust < 50 || policy.domain === 'youth') {
-      const yhDrag = policy.domain === 'youth' && typeof getYouthHypePolicyDrag === 'function' ? getYouthHypePolicyDrag(s) : 0;
+    if (s.metrics.mediaSelf < 52 || s.metrics.fanTrust < 50 || isYouthDomain(policy.domain)) {
+      const yhDrag = isYouthDomain(policy.domain) && typeof getYouthHypePolicyDrag === 'function' ? getYouthHypePolicyDrag(s) : 0;
       options.push({ type: 'public', weight: 2.1, title: '舆论与家长质疑', text: '媒体与家长担心“又是运动式改革、换汤不换药”，反对声音与质疑使方案在听证阶段被暂缓' + (yhDrag > 0.02 ? '；「追风少年足球」及其关联企业也在带节奏，质疑青训改革“动了市场蛋糕”' : '') });
     }
     if ((ls.capacity || 45) < 55 || s.political < 48 || policy.level >= 2) {
@@ -17994,7 +18096,7 @@ em { font-style: normal; }
     getMediaPressureOverview: getMediaPressureOverview, getInfluencerOverview: getInfluencerOverview, generateInfluencerPosts: generateInfluencerPosts,
     getYouthHypeOverview: getYouthHypeOverview, updateYouthHypeAtEndTurn: updateYouthHypeAtEndTurn, getYouthHypePolicyDrag: getYouthHypePolicyDrag, ensureYouthHype: ensureYouthHype, isYouthHypeRegulated: isYouthHypeRegulated,
     getGrassrootsYouthOverview: getGrassrootsYouthOverview, updateGrassrootsYouthAtEndTurn: updateGrassrootsYouthAtEndTurn, ensureGrassrootsYouth: ensureGrassrootsYouth, updateYouthAtEndTurn: updateYouthAtEndTurn,
-    updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn,
+    updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn, getLowAgeDevelopmentOverview: getLowAgeDevelopmentOverview,
     // 常量映射
     POLICY_MAP: POLICY_MAP, CITY_MAP: CITY_MAP, MODEL_MAP: MODEL_MAP, EVENT_MAP: EVENT_MAP, ACH_MAP: ACH_MAP,
     CLUB_MAP: CLUB_MAP, LEAGUE_MAP: LEAGUE_MAP, TACTICS: TACTICS, TACTIC_ORDER: TACTIC_ORDER, AGE_GROUPS: AGE_GROUPS, AGE_GROUP_MAP: AGE_GROUP_MAP,
@@ -18805,6 +18907,21 @@ em { font-style: normal; }
     return html;
   }
 
+  function lowAgePanel(s) {
+    const ov = E.getLowAgeDevelopmentOverview(s);
+    const cards = ov.principles.map(function (it) {
+      return '<article class="la-card ' + (it.status ? 'is-on' : '') + '">' +
+        '<div class="la-head"><span class="la-glyph">' + esc(it.glyph) + '</span><div><strong>' + esc(it.title) + '</strong><em>' + (it.status ? '已落地' : '待推进') + '</em></div></div>' +
+        '<p>' + esc(it.principle) + '</p><span class="la-status">' + esc(it.note) + '</span>' +
+        '<button type="button" class="link-btn" data-action="goto-domain" data-domain="' + it.domain + '">推进「' + esc(it.policyName) + '」 ' + icon('arrowRight', 11) + '</button></article>';
+    }).join('');
+    let html = '<section class="panel lowage-panel" id="lowage-section"><div class="panel-head"><div><h3>14 岁前练什么：低龄青训导向</h3><p>英格兰、西班牙、法国、阿根廷/巴西的经验共同指向一件事：14 岁以前别急着用比分和开大脚定型，先把球感、技术、决策与创造力练出来；同时用校园、社区与县区平台把 12 岁以后的孩子留下来，扩大选材基数。下面是五项原则的落地情况。</p></div><div class="la-index"><span>低龄青训健康度</span><strong>' + Math.round(ov.index) + ' <small>/ 100</small></strong></div></div>';
+    html += '<div class="la-summary"><div><span>低龄技术优先与竞赛改革</span><strong>Lv.' + ov.lowTech + ' / 3</strong></div><div><span>12 岁不断档计划</span><strong>Lv.' + ov.keepKids + ' / 3</strong></div><div><span>当前成材导向</span><strong>' + esc(ov.summary) + '</strong></div></div>';
+    html += '<div class="la-grid">' + cards + '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 低龄技术计划 Lv.1—3 会逐级提升 U9—U15 球员的成长收益（U13 以下收益更高）；12 岁不断档计划侧重扩大青训人口与校园覆盖。两项分别属于「职业青训」与「体育教育」政策板块，可在政策改革中单独推进。</div></section>';
+    return html;
+  }
+
   function viewYouth(s) {
     const m = s.metrics;
     const edu = s.factions.edu, cap = s.factions.capital;
@@ -18829,7 +18946,7 @@ em { font-style: normal; }
     html += pageHead('YOUTH & EDUCATION', '青训与体教', '青训人口决定十年后的国家队，体教融合决定青训人口能否持续。<br>校园足球、俱乐部梯队、教练培养、留洋与青少年联赛，是同一套系统的五个齿轮。', '<div class="head-stat"><span>留洋球员</span><strong>' + overseas + ' <small>人</small></strong></div><div class="head-stat"><span>青年队实力</span><strong>' + Math.round(m.youthStrength) + ' <small>/ 100</small></strong></div>');
 
     // 顶部快捷导航：梯队主帅任免与战术在页面最上方，不再埋在教练培养体系下面
-    html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 青训政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
+    html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#lowage-section">' + icon('target', 14) + ' 低龄青训导向</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 职业青训 / 体育教育政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
 
     // 年龄段梯队、教练与战术风格（放在页面最前，进入青训页即可看到）
     const philKey = s.youth.philosophy || 'possession';
@@ -18844,6 +18961,8 @@ em { font-style: normal; }
       '<div class="age-grid">' + E.AGE_GROUPS.map(function (g) { return ageGroupPanel(s, g); }).join('') + '</div>' +
       '<div class="pipeline-note" style="margin-top:12px">' + icon('info', 14) + ' 每个年龄段面板右上角都有“更换主帅”，也可点上方“梯队教练市场”为任意年龄段选帅；正式主帅在职时足协不能硬改他的战术，解雇后由代理教练组按足协理念临时带队。教练五项能力（战术／育才／沟通／体能／门将）与流派熟练度会随“教练员培养体系”“校园足球扩面”“技术路线与青训大纲”提升；U9—U13 更受益于校园与启蒙投入，U15—U19 更受益于技术路线与精英教练。每个年龄段优先补足 6 人，青训人口越高补充名额越多；U19 中能力达标者会在半年结算时升入一线队并进入国家队考察名单。 </div>' +
       '</section>';
+
+    html += lowAgePanel(s);
 
     html += '<div class="split-row">' +
       '<section class="panel pipeline-panel"><div class="panel-head"><div><h3>从操场到国家队</h3><p>当前青训漏斗的示意（按模型指标估算）</p></div></div>' +
@@ -18886,7 +19005,10 @@ em { font-style: normal; }
     html += '<section class="panel matrix-section"><div class="panel-head"><div><h3>选材数据库：各年龄段战术人才分布</h3><p>国家队与俱乐部选材的“风格库存”。高亮列为该年龄段当前主打风格；风格越分散，变阵空间越大。</p></div><button class="link-btn" data-action="switch-tab" data-tab="league">俱乐部青训体系 ' + icon('arrowRight', 13) + '</button></div>' + tacticMatrix(s) + '</section>';
 
     html += '<div class="two-col">' +
-      '<section class="panel" id="youth-policy-section"><div class="panel-head"><div><h3>青训政策</h3><p>当前实施进度</p></div><button class="link-btn" data-action="goto-domain" data-domain="youth">前往政策中心 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'youth') + '</section>' +
+      '<div class="youth-two-policy">' +
+      '<section class="panel" id="youth-policy-section"><div class="panel-head"><div><h3>职业青训政策</h3><p>俱乐部梯队、教练培养、低龄技术、精英学院、青少年联赛与留洋出口</p></div><button class="link-btn" data-action="goto-domain" data-domain="pro_youth">前往职业青训政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'pro_youth') + '</section>' +
+      '<section class="panel" id="sports-edu-policy-section"><div class="panel-head"><div><h3>体育教育政策</h3><p>校园足球、师资场地、女足青训、心理保护与 12 岁不断档</p></div><button class="link-btn" data-action="goto-domain" data-domain="sports_edu">前往体育教育政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'sports_edu') + '</section>' +
+      '</div>' +
       '<section class="panel"><div class="panel-head"><div><h3>青年才俊</h3><p>24 岁以下、潜力最高的球员</p></div><button class="link-btn" data-action="switch-tab" data-tab="national">完整名单 ' + icon('arrowRight', 13) + '</button></div>' +
       '<div class="prospect-grid">' + youngPlayers.map(function (p) {
         return '<div class="prospect-card"><div class="prospect-top"><span class="pos-badge">' + esc(p.pos) + '</span><span class="status-tag s-' + (p.status === '留洋' ? 'abroad' : p.status === '新星' ? 'star' : p.status === '归化' || p.status === '归化候选' ? 'natural' : 'local') + '">' + esc(p.status) + '</span></div><div class="prospect-name">' + esc(p.name) + ' <span>' + p.age + ' 岁</span></div><div class="prospect-club">' + esc(p.club) + '</div><div class="prospect-nums"><span>能力 <b>' + Math.round(p.ovr) + '</b></span><span>潜力 <b>' + Math.round(p.potential) + '</b></span></div><div class="bar"><i style="width:' + clampPct(p.ovr / 99 * 100) + '%"></i></div><p>' + esc(p.note) + '</p></div>';

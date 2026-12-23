@@ -555,6 +555,21 @@
     return html;
   }
 
+  function lowAgePanel(s) {
+    const ov = E.getLowAgeDevelopmentOverview(s);
+    const cards = ov.principles.map(function (it) {
+      return '<article class="la-card ' + (it.status ? 'is-on' : '') + '">' +
+        '<div class="la-head"><span class="la-glyph">' + esc(it.glyph) + '</span><div><strong>' + esc(it.title) + '</strong><em>' + (it.status ? '已落地' : '待推进') + '</em></div></div>' +
+        '<p>' + esc(it.principle) + '</p><span class="la-status">' + esc(it.note) + '</span>' +
+        '<button type="button" class="link-btn" data-action="goto-domain" data-domain="' + it.domain + '">推进「' + esc(it.policyName) + '」 ' + icon('arrowRight', 11) + '</button></article>';
+    }).join('');
+    let html = '<section class="panel lowage-panel" id="lowage-section"><div class="panel-head"><div><h3>14 岁前练什么：低龄青训导向</h3><p>英格兰、西班牙、法国、阿根廷/巴西的经验共同指向一件事：14 岁以前别急着用比分和开大脚定型，先把球感、技术、决策与创造力练出来；同时用校园、社区与县区平台把 12 岁以后的孩子留下来，扩大选材基数。下面是五项原则的落地情况。</p></div><div class="la-index"><span>低龄青训健康度</span><strong>' + Math.round(ov.index) + ' <small>/ 100</small></strong></div></div>';
+    html += '<div class="la-summary"><div><span>低龄技术优先与竞赛改革</span><strong>Lv.' + ov.lowTech + ' / 3</strong></div><div><span>12 岁不断档计划</span><strong>Lv.' + ov.keepKids + ' / 3</strong></div><div><span>当前成材导向</span><strong>' + esc(ov.summary) + '</strong></div></div>';
+    html += '<div class="la-grid">' + cards + '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 低龄技术计划 Lv.1—3 会逐级提升 U9—U15 球员的成长收益（U13 以下收益更高）；12 岁不断档计划侧重扩大青训人口与校园覆盖。两项分别属于「职业青训」与「体育教育」政策板块，可在政策改革中单独推进。</div></section>';
+    return html;
+  }
+
   function viewYouth(s) {
     const m = s.metrics;
     const edu = s.factions.edu, cap = s.factions.capital;
@@ -579,7 +594,7 @@
     html += pageHead('YOUTH & EDUCATION', '青训与体教', '青训人口决定十年后的国家队，体教融合决定青训人口能否持续。<br>校园足球、俱乐部梯队、教练培养、留洋与青少年联赛，是同一套系统的五个齿轮。', '<div class="head-stat"><span>留洋球员</span><strong>' + overseas + ' <small>人</small></strong></div><div class="head-stat"><span>青年队实力</span><strong>' + Math.round(m.youthStrength) + ' <small>/ 100</small></strong></div>');
 
     // 顶部快捷导航：梯队主帅任免与战术在页面最上方，不再埋在教练培养体系下面
-    html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 青训政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
+    html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#lowage-section">' + icon('target', 14) + ' 低龄青训导向</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 职业青训 / 体育教育政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
 
     // 年龄段梯队、教练与战术风格（放在页面最前，进入青训页即可看到）
     const philKey = s.youth.philosophy || 'possession';
@@ -594,6 +609,8 @@
       '<div class="age-grid">' + E.AGE_GROUPS.map(function (g) { return ageGroupPanel(s, g); }).join('') + '</div>' +
       '<div class="pipeline-note" style="margin-top:12px">' + icon('info', 14) + ' 每个年龄段面板右上角都有“更换主帅”，也可点上方“梯队教练市场”为任意年龄段选帅；正式主帅在职时足协不能硬改他的战术，解雇后由代理教练组按足协理念临时带队。教练五项能力（战术／育才／沟通／体能／门将）与流派熟练度会随“教练员培养体系”“校园足球扩面”“技术路线与青训大纲”提升；U9—U13 更受益于校园与启蒙投入，U15—U19 更受益于技术路线与精英教练。每个年龄段优先补足 6 人，青训人口越高补充名额越多；U19 中能力达标者会在半年结算时升入一线队并进入国家队考察名单。 </div>' +
       '</section>';
+
+    html += lowAgePanel(s);
 
     html += '<div class="split-row">' +
       '<section class="panel pipeline-panel"><div class="panel-head"><div><h3>从操场到国家队</h3><p>当前青训漏斗的示意（按模型指标估算）</p></div></div>' +
@@ -636,7 +653,10 @@
     html += '<section class="panel matrix-section"><div class="panel-head"><div><h3>选材数据库：各年龄段战术人才分布</h3><p>国家队与俱乐部选材的“风格库存”。高亮列为该年龄段当前主打风格；风格越分散，变阵空间越大。</p></div><button class="link-btn" data-action="switch-tab" data-tab="league">俱乐部青训体系 ' + icon('arrowRight', 13) + '</button></div>' + tacticMatrix(s) + '</section>';
 
     html += '<div class="two-col">' +
-      '<section class="panel" id="youth-policy-section"><div class="panel-head"><div><h3>青训政策</h3><p>当前实施进度</p></div><button class="link-btn" data-action="goto-domain" data-domain="youth">前往政策中心 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'youth') + '</section>' +
+      '<div class="youth-two-policy">' +
+      '<section class="panel" id="youth-policy-section"><div class="panel-head"><div><h3>职业青训政策</h3><p>俱乐部梯队、教练培养、低龄技术、精英学院、青少年联赛与留洋出口</p></div><button class="link-btn" data-action="goto-domain" data-domain="pro_youth">前往职业青训政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'pro_youth') + '</section>' +
+      '<section class="panel" id="sports-edu-policy-section"><div class="panel-head"><div><h3>体育教育政策</h3><p>校园足球、师资场地、女足青训、心理保护与 12 岁不断档</p></div><button class="link-btn" data-action="goto-domain" data-domain="sports_edu">前往体育教育政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'sports_edu') + '</section>' +
+      '</div>' +
       '<section class="panel"><div class="panel-head"><div><h3>青年才俊</h3><p>24 岁以下、潜力最高的球员</p></div><button class="link-btn" data-action="switch-tab" data-tab="national">完整名单 ' + icon('arrowRight', 13) + '</button></div>' +
       '<div class="prospect-grid">' + youngPlayers.map(function (p) {
         return '<div class="prospect-card"><div class="prospect-top"><span class="pos-badge">' + esc(p.pos) + '</span><span class="status-tag s-' + (p.status === '留洋' ? 'abroad' : p.status === '新星' ? 'star' : p.status === '归化' || p.status === '归化候选' ? 'natural' : 'local') + '">' + esc(p.status) + '</span></div><div class="prospect-name">' + esc(p.name) + ' <span>' + p.age + ' 岁</span></div><div class="prospect-club">' + esc(p.club) + '</div><div class="prospect-nums"><span>能力 <b>' + Math.round(p.ovr) + '</b></span><span>潜力 <b>' + Math.round(p.potential) + '</b></span></div><div class="bar"><i style="width:' + clampPct(p.ovr / 99 * 100) + '%"></i></div><p>' + esc(p.note) + '</p></div>';

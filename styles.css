@@ -3113,3 +3113,33 @@ em { font-style: normal; }
   .rb-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rb-impact-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   低龄青训导向（14 岁前练什么）+ 青训/体育教育双政策栏
+   ============================================================ */
+.lowage-panel { margin-bottom: 16px; border-color: #D6E4DA; background: linear-gradient(150deg, #FFFFFF 0%, #F8FCF9 70%, #F0F8F2 100%); }
+.la-index { flex: none; text-align: right; background: #fff; border: 1px solid #CFE2D4; border-radius: 10px; padding: 6px 12px; }
+.la-index span { display: block; font-size: 9.5px; color: var(--muted); }
+.la-index strong { display: block; font-size: 19px; font-weight: 800; color: #1F6B52; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.la-index strong small { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+.la-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.la-summary > div { background: #fff; border: 1px solid #D9E7DC; border-radius: 10px; padding: 8px 10px; }
+.la-summary span { display: block; font-size: 9.5px; color: var(--muted); }
+.la-summary strong { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink); line-height: 1.45; }
+.la-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.la-card { display: flex; flex-direction: column; gap: 5px; background: #fff; border: 1px solid #E1E8E1; border-radius: 10px; padding: 9px 10px; }
+.la-card.is-on { border-color: #A9CEB9; background: #F8FCF9; }
+.la-head { display: flex; gap: 7px; align-items: flex-start; }
+.la-glyph { width: 26px; height: 26px; border-radius: 7px; background: #EEE9DD; color: #8A7A60; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 12px; font-weight: 800; flex: none; }
+.la-card.is-on .la-glyph { background: #2F7D5B; color: #fff; }
+.la-head strong { display: block; font-size: 11px; color: var(--ink); line-height: 1.45; }
+.la-head em { font-style: normal; font-size: 9px; font-weight: 700; color: #9A7A45; }
+.la-card.is-on .la-head em { color: #1F6B52; }
+.la-card p { margin: 0; font-size: 10px; color: var(--muted); line-height: 1.6; flex: 1; }
+.la-status { font-size: 9.5px; color: #8A6B3A; line-height: 1.5; background: #FBF4E7; border-radius: 6px; padding: 3px 6px; }
+.la-card.is-on .la-status { color: #1F6B52; background: #E7F4EC; }
+.la-card .link-btn { font-size: 10px; align-self: flex-start; padding: 0; }
+.youth-two-policy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 760px) {
+  .la-summary { grid-template-columns: 1fr; }
+}
