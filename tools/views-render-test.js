@@ -13,7 +13,7 @@ const D = global.CFR_DATA, V = global.CFR_VIEWS;
 
 function resolveAll(s) { let g = 0; while (s.events.pending.length && g++ < 30) { const r = E.resolveEventChoice(s, 0); if (!r.ok) s.events.pending.shift(); } }
 function renderAllViews(s, ui, label) {
-  const tabs = ['overview', 'finance', 'enterprises', 'policies', 'youth', 'league', 'agents', 'national', 'overseas', 'city', 'media', 'fans', 'governance', 'rulebook', 'saves'];
+  const tabs = ['overview', 'finance', 'enterprises', 'policies', 'youth', 'league', 'agents', 'national', 'overseas', 'city', 'media', 'fans', 'society', 'localfa', 'governance', 'law', 'rulebook', 'saves'];
   tabs.forEach(t => {
     try {
       const html = V[t](s, ui || {});

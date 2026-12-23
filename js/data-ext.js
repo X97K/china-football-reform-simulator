@@ -830,7 +830,7 @@
     },
     local_fa_reform: {
       id: 'local_fa_reform', name: '地方足协会员协会改革', ap: 1, cost: 1.2, section: 'law', glyph: '地',
-      desc: '推动省市级足协与体育局脱钩、健全会员协会，把基层联赛、教练培训与场地运营真正落到地方。',
+      desc: '推动省市级足协与体育局脱钩、健全会员协会，把基层联赛、教练培训与场地运营真正落到地方；同时直接改善各地方足协关系与合作意愿。',
       effects: { grassroots: 0.8, local: 0.5, campusCoverage: 0.35, mediaOfficial: 0.3 }, special: 'p0', maxPerQuarter: 1
     },
     /* ---------- 法治与监督：裁判体系 ---------- */
@@ -914,6 +914,7 @@
     addP0Rule({ title: '治理法治、会员协会与集体协商', text: '足协不再只是主席一人决策：会员代表大会（合法性、席位、支持度）、执委会（独立性与监督）、职业联盟/中超公司（管办分离、独立运营与收入分配）、球员工会（成立、集体协议与谈判）、独立纪律委员会与仲裁委员会（独立性、效率、案件与申诉）、地方足协会员协会（活跃度、关系与改革进度）共同构成治理结构。政策「足协治理现代化与管办分离」与行动「召开会员代表大会」「推进职业联盟与中超公司治理」「与球员工会开展集体协商」「建立独立纪律与仲裁委员会」「地方足协会员协会改革」可提升治理能力、法治指数与制度制衡。治理能力达到 65 后，每季度基础行动点额外 +1，帮助足协在俱乐部、女足、裁判、青训、财务之间兼顾。', links: ['《中国足球协会章程》', '反赌扫黑与足球反腐'] });
     addP0Rule({ title: '预防型廉政与合规监督', text: '为防止“只展示好处的合作机会”弱化警示，游戏把廉政机制分成两层：一层是事前的预防型合规——利益冲突申报与亲属回避、礼品礼金登记与上交、重大事项报告与审计公开、举报核查与举报人保护；另一层是事后的调查与追责——廉政风险、纪检核查、离任审计与贪腐落马结局。凡涉及权钱交易、权色交易、赌球博彩与权色围猎的选项都会明确标注真实性质、风险、可能留下的证据与后果，不再以“合作机会”掩盖风险。合规制度越健全，腐败被发现的概率越高、旧账越早被审计翻出；合规指数还影响清廉指数、外资与正规企业投资意愿。', links: ['反赌扫黑与足球反腐', '足协贪腐、赌球博彩与权色钱权交易'] });
     addP0Rule({ title: '退役球员第二职业与转型', text: '球员退役不再只是进入“退役名宿”名单：系统会根据球员的能力、自律、粉丝热度、是否留洋、是否有经纪公司以及足协治理与转型帮扶情况，为其分配第二职业——足协成员（技术部、青训部、国家队管理、纪律委员会）、主教练（进入青训或国字号教练市场）、青训教练、足球网红/解说（加入足球网红阵容）、网红/直播带货代言人、博彩平台代言人（误入歧途，持续损害清廉与球迷信任，可能被调查叫停）、企业代表（加深与企业的关系）、经纪人公司代表（影响经纪行业生态）。行动「退役球员转型帮扶计划」可提高正向转型比例，并帮助已经误入博彩/灰色代言的退役球员转回青训、解说或企业岗位。', links: ['球员老化、下滑、退役与新老交替', '经纪人公司与球员代理行业'] });
+    addP0Rule({ title: '地方足协：按球风分化的地方派系', text: '新增 12 家重点地方足协会员协会（上海、广东、山东、辽宁、湖北、浙江、江苏、四川、北京、陕西、新疆、延边等），按本地足球传统分为传控技术流、高位压迫流、身体冲击流、防守反击流、边路速度流、全攻全守流、垂直快攻流与链式防反流。每家地方足协有自己的关系（0—100）、地方影响力权重、政策偏好与青训方式：传控型地方足协偏好青训希望方策、技术路线与教练培养，身体冲击型偏好球探与精英青训，高位压迫型更看重青少年联赛与校园体育。地方青训也会偏向这些球风：新人梯队球员的流派分布受各地方足协影响力与关系影响，半年结算时各地方足协还会按自己的青训侧重为青训质量、青年队实力、青训人口等指标提供小幅加成。\n\n地方足协是改革的执行抓手，也是不能忽视的合作对象。所有政策的实施成功率与生效效果都会受地方足协平均关系影响：平均关系低于 44 时，地方执行“慢半拍”，成功率最多 -20%、政策效果最低按约 76% 结算，并可能出现“地方足协配合不足”的失败原因；关系高于 55 时，成功率与效果获得正向加成。地方足协的球风与政策匹配时，关系高或已建立“共建试点”的地方足协还会提供额外成功率与效果加成（每个试点约 +2% 成功率、+3% 效果，最多叠加 3 个）。若与某地球风匹配却忽视关系，该地方足协反而会消极执行。可通过青训/治理页行动「召开地方足协联席会议」「走访地方足协与青训基地」以及法治页「地方足协会员协会改革」改善关系，也可在地方足协页对关系 ≥50 的协会开展「共建试点」。关系长期走低会触发「地方足协联席会议」事件；地方足协关系也同步影响法治指数与会员协会活跃度。', links: ['治理法治、会员协会与集体协商', '青训与教练培养体系', '政策改革'] });
   }
 
   /* ============================================================
@@ -1511,7 +1512,91 @@
     };
   }
 
+  /* ============================================================
+   * 12.5 地方足协会员协会：按球风分化的地方派系
+   *  传控、身体冲击、高位压迫等八种球风，各自的地方政策偏好与青训方式也不同。
+   * ============================================================ */
+  if (!D.LOCAL_FA_STYLES) {
+    D.LOCAL_FA_STYLES = {
+      possession: {
+        label: '传控技术流',
+        youthMethod: '技术打底：U9—U13 重球感、短传配合、位置轮换与小场地比赛，鼓励后场组织与耐心传导',
+        policyFocus: ['low_age_tech', 'technical_style', 'coach_pipeline', 'dual_track', 'campus_football'],
+        metricBias: { youthQuality: 0.035, coachQuality: 0.02 }
+      },
+      press: {
+        label: '高位压迫流',
+        youthMethod: '高压跑动：U11—U17 重体能、反抢、整体移动与高强度对抗，训练节奏快、要求全场压迫',
+        policyFocus: ['youth_league', 'school_sports', 'elite_youth_plan', 'keep_kids_path', 'campus_football'],
+        metricBias: { youthStrength: 0.03, youthQuality: 0.025, coachQuality: 0.015 }
+      },
+      direct: {
+        label: '身体冲击流',
+        youthMethod: '身体与冲击：重对抗、头球、定位球、支点中锋与长传二点球，选材看重身高与力量',
+        policyFocus: ['youth_scouting', 'elite_youth_plan', 'youth_league', 'coach_pipeline', 'club_governance'],
+        metricBias: { youthStrength: 0.035, youthPop: 0.02 }
+      },
+      counter: {
+        label: '防守反击流',
+        youthMethod: '低位防反：重防线紧凑、盯人保护、速度型前锋与由守转攻，强调纪律与效率',
+        policyFocus: ['youth_league', 'youth_scouting', 'youth_compensation', 'club_governance', 'youth_wellbeing'],
+        metricBias: { youthStrength: 0.03, youthQuality: 0.02 }
+      },
+      wings: {
+        label: '边路速度流',
+        youthMethod: '边路与速度：重边锋、边后卫套上、传中与边路二打一，选材偏好速度与一对一能力',
+        policyFocus: ['youth_league', 'youth_scouting', 'elite_youth_plan', 'girls_youth', 'low_age_tech'],
+        metricBias: { youthPop: 0.03, youthQuality: 0.02 }
+      },
+      total: {
+        label: '全攻全守流',
+        youthMethod: '全攻全守：重多位置轮换、全能性与战术智商，鼓励孩子在不同位置理解比赛',
+        policyFocus: ['technical_style', 'low_age_tech', 'dual_track', 'coach_pipeline', 'youth_league'],
+        metricBias: { youthQuality: 0.035, youthStrength: 0.02, balance: 0.015 }
+      },
+      vertical: {
+        label: '垂直快攻流',
+        youthMethod: '垂直快攻：重夺回球权后的纵向直插、快速传切与前场默契，训练强调转换速度',
+        policyFocus: ['youth_league', 'elite_youth_plan', 'youth_scouting', 'keep_kids_path', 'technical_style'],
+        metricBias: { youthStrength: 0.03, youthQuality: 0.02 }
+      },
+      catenaccio: {
+        label: '链式防反流',
+        youthMethod: '链式防守：重防线纪律、盯人保护、门将与中卫培养，强调零失球与阵型完整',
+        policyFocus: ['coach_pipeline', 'youth_wellbeing', 'club_governance', 'youth_compensation', 'school_sports'],
+        metricBias: { youthQuality: 0.03, youthPop: 0.015 }
+      }
+    };
+  }
+  if (!D.LOCAL_FAS) {
+    D.LOCAL_FAS = [
+      { id: 'sh', name: '上海足协', short: '沪', region: '华东', style: 'possession', styleLabel: '海派传控', weight: 3, initialRelation: 50, baseRelation: 42, desc: '重视脚下技术与位置配合的地方足协，城市联赛与青训推崇传控体系，对技术流、低龄培养与教练培养政策响应积极。' },
+      { id: 'gd', name: '广东足协', short: '粤', region: '华南', style: 'wings', styleLabel: '南派边路', weight: 3, initialRelation: 48, baseRelation: 41, desc: '南派技术速度传统深厚，重视边路突破、传中与一对一能力，地方青训偏好速度型边锋与边后卫。' },
+      { id: 'sd', name: '山东足协', short: '鲁', region: '华北', style: 'direct', styleLabel: '身体冲击', weight: 3, initialRelation: 46, baseRelation: 40, desc: '崇尚身体对抗与长传冲吊，重视头球、定位球与支点中锋，青训选材看重身高、力量与意志品质。' },
+      { id: 'ln', name: '辽宁足协', short: '辽', region: '东北', style: 'press', styleLabel: '高位压迫', weight: 3, initialRelation: 46, baseRelation: 40, desc: '东北足球传统硬朗，强调跑动、拼抢与全场压迫，地方梯队训练强度大、对抗节奏快。' },
+      { id: 'hb', name: '湖北足协', short: '鄂', region: '华中', style: 'counter', styleLabel: '防守反击', weight: 2, initialRelation: 46, baseRelation: 40, desc: '重视防守纪律与快速反击，地方青训偏好速度型前锋和紧凑防线，主打高效转换。' },
+      { id: 'zj', name: '浙江足协', short: '浙', region: '华东', style: 'vertical', styleLabel: '垂直快攻', weight: 2, initialRelation: 46, baseRelation: 40, desc: '近年地方青训强调快速传切与纵向推进，重视转换速度与前场默契，愿意尝试新的训练方法。' },
+      { id: 'js', name: '江苏足协', short: '苏', region: '华东', style: 'possession', styleLabel: '体系传控', weight: 2, initialRelation: 48, baseRelation: 41, desc: '地方青训体系完整，重视传控、位置轮换与教练培养，对校园与精英青训衔接政策配合度较高。' },
+      { id: 'sc', name: '四川足协', short: '川', region: '西南', style: 'total', styleLabel: '全攻全守', weight: 2, initialRelation: 45, baseRelation: 39, desc: '地方足球氛围活跃，推崇全攻全守与多位置轮换，青训鼓励孩子全面发展、灵活换位。' },
+      { id: 'bj', name: '北京足协', short: '京', region: '华北', style: 'press', styleLabel: '高压跑动', weight: 2, initialRelation: 47, baseRelation: 41, desc: '资源集中、赛事平台多，重视高位压迫与整体跑动，对精英青训和青少年联赛政策有较强诉求。' },
+      { id: 'sx', name: '陕西足协', short: '陕', region: '西北', style: 'catenaccio', styleLabel: '链式防守', weight: 2, initialRelation: 44, baseRelation: 38, desc: '地方足球以防守纪律见长，重视中卫、门将与整体阵型保护，青训强调执行力与团队防守。' },
+      { id: 'xj', name: '新疆足协', short: '疆', region: '西北', style: 'direct', styleLabel: '身体冲击', weight: 1, initialRelation: 44, baseRelation: 38, desc: '球员身体条件出众、冲击力强，地方青训重视对抗与跑动，希望获得更多全国赛事与教练资源。' },
+      { id: 'yb', name: '延边足协', short: '延', region: '东北', style: 'press', styleLabel: '跑动压迫', weight: 1, initialRelation: 45, baseRelation: 39, desc: '基层足球传统扎实，以跑动、纪律与整体压迫见长，青训选材注重态度、体能与团队执行。' }
+    ];
+  }
+
   if (D.ACTIONS) {
+    // 地方足协专属行动：沟通与走访，关系是各项改革落地的润滑剂
+    D.ACTIONS.local_fa_consult = {
+      id: 'local_fa_consult', name: '召开地方足协联席会议', ap: 1, cost: 0.6, section: 'local', glyph: '联',
+      desc: '把各地方足协请到足协开会，听取各地球风、青训与赛事诉求，协调政策落地中的场地、注册与审批问题；直接改善地方足协关系。',
+      effects: { political: 0.5, local: 0.8, mediaOfficial: 0.25, mediaSelf: 0.2 }, special: 'local_fa', maxPerQuarter: 1
+    };
+    D.ACTIONS.local_fa_tour = {
+      id: 'local_fa_tour', name: '走访地方足协与青训基地', ap: 1, cost: 0.9, section: 'local', glyph: '访',
+      desc: '到重点地方足协与基层青训基地调研，现场了解各地球风、教练与场地困难，向基层释放足协重视地方合作的信号。',
+      effects: { local: 0.6, grassroots: 0.6, youthQuality: 0.25, campusCoverage: 0.35 }, special: 'local_fa', maxPerQuarter: 1
+    };
     // 兼容旧字段：无论是否已存在，都把文案更新为「青训赛事与传播规范指引」，不再提少儿直播带货
     D.ACTIONS.youth_hype_regulate = {
       id: 'youth_hype_regulate', name: '青训赛事与传播规范指引', ap: 1, cost: 0.5, section: 'youth', glyph: '规', special: 'youth_hype',
@@ -1698,6 +1783,78 @@
           effects: function (s) { const yh = _yhEnsure(s); yh.vanity = _yhClamp(yh.vanity + 3); return { mediaSelf: -0.4, fanTrust: -0.3 }; },
           news: function (s) { return { source: 'self', title: '足协对追风少年炒作风波保持沉默，家长群不买账', summary: '多位家长在社交平台追问：自媒体把孩子吹成“神童”、输球又网暴，到底归谁管？足协的沉默让质疑持续发酵。', tone: 'neg', tag: '青训' }; },
           outcome: '风波慢慢被新的热搜盖过，但孩子心里的那杆秤已经被拨动：点赞、称号、流量，比训练和队友更重要吗？'
+        }
+      ]
+    });
+  }
+
+  /* 地方足协事件：关系走低时，各地足协会在联席会上集中提出资源与话语权诉求 */
+  const _lfState = function (s) {
+    if (!s.localFAs) s.localFAs = { items: {}, history: [], lastAttentionTurn: -99, lastReport: null };
+    if (!s.localFAs.items) s.localFAs.items = {};
+    (D.LOCAL_FAS || []).forEach(function (def) {
+      let it = s.localFAs.items[def.id];
+      if (!it) it = s.localFAs.items[def.id] = { relation: def.initialRelation, pilot: false, lastPilotTurn: -99 };
+      if (typeof it.relation !== 'number') it.relation = def.initialRelation;
+      if (typeof it.pilot !== 'boolean') it.pilot = false;
+    });
+    return s.localFAs;
+  };
+  const _lfAdjustAll = function (s, delta, lowestDelta) {
+    const lf = _lfState(s);
+    const ids = Object.keys(lf.items);
+    let minRel = 101, minId = null;
+    ids.forEach(function (id) { if (lf.items[id].relation < minRel) { minRel = lf.items[id].relation; minId = id; } });
+    ids.forEach(function (id) { lf.items[id].relation = Math.max(0, Math.min(100, Math.round((lf.items[id].relation + delta) * 10) / 10)); });
+    if (minId && lowestDelta) lf.items[minId].relation = Math.max(0, Math.min(100, Math.round((lf.items[minId].relation + lowestDelta) * 10) / 10));
+  };
+  if (!D.EVENTS.some(function (e) { return e.id === 'local_fa_demand'; })) {
+    D.EVENTS.push({
+      id: 'local_fa_demand', title: '地方足协联席会议：要场地、要经费、要话语权', source: '地方足协与会员协会', category: '治理', glyph: '地', cooldown: 5, weight: 1.9,
+      when: function (s) {
+        if ((s.turn || 0) < 2) return false;
+        const lf = _lfState(s);
+        const vals = Object.keys(lf.items).map(function (k) { return lf.items[k].relation; });
+        if (!vals.length) return false;
+        const avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+        return avg < 43 || vals.some(function (v) { return v < 34; });
+      },
+      intro: function (s) {
+        const lf = _lfState(s);
+        const lowNames = (D.LOCAL_FAS || []).filter(function (def) { return lf.items[def.id] && lf.items[def.id].relation < 45; }).slice(0, 4).map(function (def) { return def.name; });
+        return '足协召集地方足协联席会议，会场气氛并不轻松。' + (lowNames.length ? lowNames.join('、') : '多家地方足协') + '的负责人轮番发言：有的说青训基地周末排不上、场地被挤占，有的说基层教练编制和待遇迟迟落不了地，还有的抱怨赛事审批与政策制定都在上面，“我们只是签字背锅”。\n\n不同球风的地方足协关注点也不一样：传控流的地方足协希望低龄培养与技术路线更稳定；身体冲击流的地方足协希望选材别只看脚下、要给对抗型孩子机会；高位压迫流的地方足协则催着增加青少年比赛与跑动训练。大家没有明说，但话里话外都透着同一个意思：如果足协总是绕过地方直接发文件，地方在执行时也只能“慢半拍”。';
+      },
+      choices: [
+        {
+          label: '召开联席会议并下放部分青训、赛事权限，给地方更多支持', detail: '把地方足协当成改革伙伴，而不是传声筒。',
+          effects: function (s) {
+            _lfAdjustAll(s, 4, 6);
+            return { funds: -0.6, local: 1.4, political: 0.3, grassroots: 0.6, mediaOfficial: 0.2, youthQuality: 0.2 };
+          },
+          news: function (s) { return { source: 'official', title: '足协召开地方足协联席会议：下放部分青训与赛事权限', summary: '会议决定把部分青少年赛事组织、教练培训与社区足球事务交给地方足协承办，并设立地方诉求反馈渠道；各地足协表示愿意配合把政策落到县区与校园。', tone: 'pos', tag: '治理' }; },
+          outcome: '会后，各地足协的负责人在群里陆续回话：场地协调、赛程编排和教练培训开始有人主动对接。地方还是那些地方，但足协发下去的文件，终于不再只是“已读”。'
+        },
+        {
+          label: '依托球风相近的地方足协开展改革试点，给予资金与政策倾斜', detail: '让理念接近的地方先走一步，用试点带动其他地方。',
+          effects: function (s) {
+            const lf = _lfState(s);
+            const sorted = Object.keys(lf.items).sort(function (a, b) { return lf.items[b].relation - lf.items[a].relation; });
+            sorted.slice(0, 2).forEach(function (id) { lf.items[id].pilot = true; lf.items[id].relation = Math.min(100, Math.round((lf.items[id].relation + 6) * 10) / 10); });
+            sorted.slice(2).forEach(function (id) { lf.items[id].relation = Math.min(100, Math.round((lf.items[id].relation + 1) * 10) / 10); });
+            return { funds: -0.8, local: 1.0, youthQuality: 0.25, mediaOfficial: 0.15, political: 0.1 };
+          },
+          news: function (s) {
+            const lf = _lfState(s);
+            const names = (D.LOCAL_FAS || []).filter(function (def) { return lf.items[def.id] && lf.items[def.id].pilot; }).map(function (def) { return def.name; });
+            return { source: 'official', title: '足协启动地方足协改革试点：' + (names.join('、') || '首批地方足协') + '获资金与政策倾斜', summary: '首批试点地方足协将结合本地球风开展青训与赛事改革，足协给予专项资金与政策支持；试点地区的做法将为其他会员协会提供参考。', tone: 'pos', tag: '治理' };
+          },
+          outcome: '试点名单公布后，入选的地方足协立刻开始排课、约赛、请教练。其他没有入选的地方嘴上不说，私下也来打听下一批什么时候开放——资源在哪里，注意力就在哪里。'
+        },
+        {
+          label: '先集中力量抓国家队与顶层改革，地方诉求暂缓回应', detail: '足协精力有限，先把顶层设计做好。',
+          effects: function (s) { _lfAdjustAll(s, -2, -4); return { political: 0.5, mediaOfficial: 0.2, seniorStrength: 0.1 }; },
+          news: function (s) { return { source: 'pro', title: '地方足协联席会议无果而终：多地协会抱怨“只见文件不见人”', summary: '会议未就场地、经费与权限下放形成具体方案，部分地方足协负责人表示“回去只能按老办法慢慢来”，外界担忧改革在基层落地打折扣。', tone: 'neg', tag: '治理' }; },
+          outcome: '会散了，文件照发。只是接下来的日子里，一些地方的场地协调、青少年赛事与青训输送开始变慢——文件上的“各会员协会配合执行”，在基层变成了一句不太好用的客套话。'
         }
       ]
     });

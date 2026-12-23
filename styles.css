@@ -3198,3 +3198,71 @@ em { font-style: normal; }
 @media (max-width: 760px) {
   .la-summary { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   地方足协（按球风分化的地方派系）
+   ============================================================ */
+.plan-sub .localfa-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; }
+.localfa-line.is-on { color: #1F6B52; font-weight: 600; }
+.localfa-line.is-warn { color: #A65A16; font-weight: 600; }
+.localfa-line .link-btn { font-size: 9px; padding: 0; display: inline-flex; align-items: center; gap: 1px; }
+.localfa-gov-banner { display: flex; gap: 10px; align-items: flex-start; background: linear-gradient(135deg, #F7F4EC, #EEF5F1); border: 1px solid #D8E1D6; border-radius: 12px; padding: 10px 13px; margin-bottom: 14px; }
+.lgb-glyph { width: 34px; height: 34px; border-radius: 9px; background: #2F7D5B; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 800; flex: none; }
+.localfa-gov-banner strong { display: block; font-size: 12px; color: var(--ink); margin-bottom: 2px; }
+.localfa-gov-banner span { font-size: 11px; color: var(--muted); line-height: 1.65; }
+.localfa-gov-banner .link-btn { font-size: 10.5px; margin-left: 3px; }
+.view-localfa .localfa-top { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.9fr); gap: 14px; margin-bottom: 14px; align-items: start; }
+.localfa-summary { margin-bottom: 0; border-color: #D3E2D8; background: linear-gradient(150deg, #FFFFFF 0%, #F8FCF9 70%, #F1F8F3 100%); }
+.localfa-verdict { flex: none; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; background: #EEF0EC; color: #4E5A52; border: 1px solid #D2D8D2; }
+.localfa-verdict.is-warn { background: #FBEFE0; color: #A65A16; border-color: #E7CFB0; }
+.localfa-verdict.is-on { background: #E7F4EC; color: #1F6B52; border-color: #B9D7C6; }
+.localfa-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.localfa-stats > div { background: #fff; border: 1px solid #D7E3DD; border-radius: 10px; padding: 8px 10px; line-height: 1.35; min-width: 0; }
+.localfa-stats span { display: block; font-size: 9.5px; color: var(--muted); }
+.localfa-stats strong { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.localfa-stats strong small { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+.localfa-stats em { display: block; font-style: normal; font-size: 8.8px; color: var(--faint); margin-top: 2px; line-height: 1.4; }
+.localfa-rule { display: flex; gap: 6px; align-items: flex-start; background: #fff; border: 1px dashed #CFE0D5; border-radius: 9px; padding: 8px 10px; font-size: 10.5px; color: var(--muted); line-height: 1.65; }
+.localfa-rule .ico { flex: none; margin-top: 2px; }
+.localfa-actions-col .panel { margin-bottom: 0; }
+.localfa-actions-col .action-grid.one { grid-template-columns: 1fr; }
+.localfa-grid-panel { margin-bottom: 14px; }
+.localfa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.localfa-card { display: flex; flex-direction: column; gap: 7px; background: #fff; border: 1px solid #DCE5DF; border-radius: 12px; padding: 11px 12px; border-top: 3px solid var(--fa, #2F7D5B); min-width: 0; }
+.localfa-card.is-pilot { background: #F8FCF9; border-color: #B9D7C6; }
+.localfa-card.is-low { background: #FFFBF7; border-top-color: #B4412B; }
+.localfa-head { display: flex; gap: 8px; align-items: flex-start; }
+.localfa-glyph { width: 30px; height: 30px; border-radius: 8px; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 800; font-size: 14px; flex: none; }
+.localfa-head-main { flex: 1; min-width: 0; }
+.localfa-name { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.localfa-name strong { font-family: var(--serif); font-size: 14px; font-weight: 800; color: var(--ink); }
+.localfa-name em { font-style: normal; font-size: 9.5px; color: var(--faint); }
+.localfa-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.localfa-style { display: inline-flex; align-items: center; font-size: 9px; font-weight: 700; color: var(--fa, #2F7D5B); background: var(--fa-soft, #E7F1EB); border-radius: 999px; padding: 2px 7px; }
+.localfa-pilot-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 9px; font-weight: 700; color: #8A5A12; background: #FBF0D9; border: 1px solid #EAD2A4; border-radius: 999px; padding: 1px 7px; }
+.localfa-status { flex: none; font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 3px 8px; white-space: nowrap; border: 1px solid transparent; }
+.localfa-status.is-good { background: #E7F4EC; color: #1F6B52; border-color: #B9D7C6; }
+.localfa-status.is-mid { background: #EEF0EC; color: #4E5A52; border-color: #D2D8D2; }
+.localfa-status.is-low { background: #FBE9E5; color: #9A3B2F; border-color: #E8BDB4; }
+.localfa-bar { display: flex; align-items: center; gap: 8px; }
+.localfa-bar .bar { flex: 1; height: 6px; margin: 0; }
+.localfa-bar > span { flex: none; font-size: 9px; color: var(--faint); white-space: nowrap; }
+.localfa-desc { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.62; }
+.localfa-youth { margin: 0; font-size: 10px; color: #5C533E; background: #FAF7EF; border-radius: 8px; padding: 6px 8px; line-height: 1.6; }
+.localfa-youth b { color: #7A5B28; font-weight: 800; }
+.localfa-focus { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.localfa-sub { font-size: 9px; font-weight: 700; color: var(--faint); margin-right: 2px; }
+.localfa-focus > span:not(.localfa-sub) { font-size: 9px; color: #4E5A52; background: #F1F3EF; border-radius: 5px; padding: 2px 6px; }
+.localfa-pilot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; border-top: 1px dashed #E3E9E3; }
+.localfa-piloted { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; color: #1F6B52; line-height: 1.5; }
+.localfa-pilot-cost { font-size: 9px; color: var(--faint); }
+.localfa-pilot-lock { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; color: #9A5A2E; line-height: 1.45; }
+.localfa-history { margin-bottom: 14px; }
+.localfa-feed { margin-bottom: 4px; }
+@media (max-width: 980px) {
+  .view-localfa .localfa-top { grid-template-columns: 1fr; }
+  .localfa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .localfa-grid { grid-template-columns: 1fr; }
+}

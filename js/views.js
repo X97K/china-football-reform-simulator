@@ -443,7 +443,9 @@
         const psTxt = '舆情监督：官媒评价 ' + Math.round(mm.mediaOfficial) + ' · 自媒体口碑 ' + Math.round(mm.mediaSelf) + ' · 球迷信任 ' + Math.round(mm.fanTrust) + (psOn ? '（三项均 ≥75，实施成功率 +12%）' : '（三项均 ≥75 时实施成功率 +12%）');
         html += '<div class="plan-box ' + ((attempt.failures || 0) > 0 ? 'has-fail' : '') + '">' +
           '<div class="plan-line"><span>当前部署计划</span><strong>' + esc(attempt.planName) + '</strong><em>预计成功率 ' + attempt.chancePct + '%</em></div>' +
-          '<div class="plan-sub"><span>' + icon('target', 12) + ' ' + esc(dirTxt) + '</span><span class="ps-line ' + (psOn ? 'is-on' : '') + '">' + icon(psOn ? 'check' : 'info', 11) + ' ' + esc(psTxt) + '</span>' + ((attempt.failures || 0) > 0 ? '<span class="plan-fail">' + icon('alert', 11) + ' 上次受阻：' + esc(attempt.lastReason) + '（已尝试 ' + attempt.attempts + ' 次，推进动能 +' + Math.round((attempt.momentum || 0) * 100) + '%）</span>' : '') + '</div>' +
+          '<div class="plan-sub"><span>' + icon('target', 12) + ' ' + esc(dirTxt) + '</span><span class="ps-line ' + (psOn ? 'is-on' : '') + '">' + icon(psOn ? 'check' : 'info', 11) + ' ' + esc(psTxt) + '</span>' +
+          (attempt.localFA ? '<span class="localfa-line ' + (attempt.localFA.penaltyActive ? 'is-warn' : attempt.localFA.bonusActive ? 'is-on' : '') + '">' + icon('users', 11) + ' 地方足协：' + esc(attempt.localFA.summary) + ' <button type="button" class="link-btn" data-action="switch-tab" data-tab="localfa">查看地方足协 ' + icon('arrowRight', 10) + '</button></span>' : '') +
+          ((attempt.failures || 0) > 0 ? '<span class="plan-fail">' + icon('alert', 11) + ' 上次受阻：' + esc(attempt.lastReason) + '（已尝试 ' + attempt.attempts + ' 次，推进动能 +' + Math.round((attempt.momentum || 0) * 100) + '%）</span>' : '') + '</div>' +
           ((attempt.failures || 0) > 0 ? '<div class="plan-next">点击「重新部署」将以当前修订方案继续推进；若再次受阻，将自动切换下一套备选方案：<b>' + esc(attempt.nextPlanName) + '</b></div>' : '') +
           '<div class="plan-warn">' + icon('info', 11) + ' <span>改革不可能一次成功：可能因派系阻挠、市场遇冷、舆论与家长质疑、行政协调或预算程序而失败。失败仍消耗 ' + next.ap + ' 行动点并损耗约 ' + attempt.failCost + ' 亿前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%），可重新点击继续部署下一套方案。</span></div>' +
           '</div>';
@@ -1336,6 +1338,8 @@
     ];
     let html = '<div class="view view-governance">';
     html += pageHead('GOVERNANCE & FACTIONS', '治理与派系', '七个派系各有利益与底线：多沟通、拿出扎实成绩，才能让改革走得更稳。<br>各派系的信任与支持，是你推进改革的重要基础。', '<div class="head-stat"><span>政治资本</span><strong>' + Math.round(s.political) + ' <small>/100</small></strong></div><div class="head-stat"><span>最低派系关系</span><strong class="' + (minF.v < 28 ? 'neg' : '') + '">' + Math.round(minF.v) + ' <small>' + esc(minF.def.short) + '</small></strong></div>');
+    const lfGov = E.getLocalFAOverview(s);
+    html += '<div class="localfa-gov-banner"><span class="lgb-glyph">地</span><div><strong>地方足协：按球风分化的地方派系</strong><span>12 家重点地方足协平均关系 <b>' + lfGov.avgRelation.toFixed(1) + '</b> · 配合良好 ' + lfGov.highList.length + ' 家 · 消极观望 ' + lfGov.lowList.length + ' 家。地方足协按传控、身体冲击、高位压迫等球风分化，各地球风会影响青训方式与政策偏好；关系不足时不少政策会在地方执行环节被拖慢。<button type="button" class="link-btn" data-action="switch-tab" data-tab="localfa">前往地方足协 ' + icon('arrowRight', 12) + '</button></span></div></div>';
 
     const avgFaction = Math.round(D.FACTION_IDS.reduce(function (a, f) { return a + (s.factions[f] || 0); }, 0) / D.FACTION_IDS.length);
     html += '<div class="gov-top">' +
@@ -1367,6 +1371,57 @@
       '</section>' +
       '<section class="panel"><div class="panel-head"><div><h3>治理政策</h3><p>反腐、裁判与球员保障</p></div><button class="link-btn" data-action="goto-domain" data-domain="governance">前往政策中心 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'governance') + '</section>' +
       '</div></div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ============================================================
+   * 地方足协（按球风分化的地方派系）
+   * ============================================================ */
+  function viewLocalFA(s) {
+    const ov = E.getLocalFAOverview(s);
+    const avg = ov.avgRelation;
+    const modAll = E.getLocalFAPolicyModifier(s, null);
+    const sorted = ov.list.slice().sort(function (a, b) { return b.relation - a.relation; });
+    const tierLabel = avg < 36 ? '地方配合度低' : avg < 44 ? '地方配合偏弱' : avg < 55 ? '地方配合平稳' : '地方配合良好';
+    let html = '<div class="view view-localfa">';
+    html += pageHead('LOCAL ASSOCIATIONS', '地方足协', '地方足协会员协会是各项改革落地的执行者。各地球风不同——传控、身体冲击、高位压迫、防守反击、边路速度……地方政策偏好与青训培养方式也带着各自风格。地方足协既是你可以依靠的改革盟友，也是不能冷落的关键合作方：关系好，可借球风匹配与共建试点加速政策；关系差，青训落地、赛事组织与场地协调都会“慢半拍”，让不少政策推进不顺。', '<div class="head-stat"><span>地方足协平均关系</span><strong class="' + (avg < 44 ? 'neg' : avg >= 55 ? 'pos' : '') + '">' + avg.toFixed(1) + ' <small>/100</small></strong></div><div class="head-stat"><span>积极配合</span><strong>' + ov.highList.length + ' <small>/ ' + ov.list.length + ' 家</small></strong></div>');
+
+    html += '<div class="localfa-top">' +
+      '<section class="panel localfa-summary"><div class="panel-head"><div><h3>地方配合度：改革能不能推得动，地方很关键</h3><p>地方足协不是橡皮图章：所有政策实施成功率与生效效果都会受地方足协配合度影响；不同球风的地方足协还会对匹配政策积极响应。</p></div><span class="localfa-verdict ' + (avg < 44 ? 'is-warn' : avg >= 55 ? 'is-on' : '') + '">' + esc(tierLabel) + '</span></div>' +
+      '<div class="localfa-stats">' +
+        '<div><span>平均关系</span><strong>' + avg.toFixed(1) + '</strong><em>低于 44 会拖慢政策</em></div>' +
+        '<div><span>配合良好（≥55）</span><strong>' + ov.highList.length + ' <small>家</small></strong><em>提供成功率与效果加成</em></div>' +
+        '<div><span>消极观望（&lt;38）</span><strong class="' + (ov.lowList.length ? 'neg' : '') + '">' + ov.lowList.length + ' <small>家</small></strong><em>拖慢执行、拉低效果</em></div>' +
+        '<div><span>共建试点</span><strong>' + ov.pilotList.length + ' <small>/ 3 加分位</small></strong><em>匹配政策额外 +2% / +3%</em></div>' +
+      '</div>' +
+      '<div class="localfa-rule">' + icon('info', 13) + ' <span>当前地方足协总体修正：成功率 <b class="' + (modAll.chanceDelta < 0 ? 'neg' : modAll.chanceDelta > 0 ? 'pos' : '') + '">' + (modAll.chanceDelta > 0 ? '+' : '') + Math.round(modAll.chanceDelta * 100) + '%</b>，政策效果 <b>×' + modAll.effectMul.toFixed(2) + '</b>。平均关系低于 44 时成功率最多 -20%、效果最低约 ×0.72；高于 55 时转为正加成。关系长期不维护会缓慢下滑。</span></div>' +
+      '</section>' +
+      '<div class="localfa-actions-col">' +
+      '<section class="panel"><div class="panel-head"><div><h3>地方足协沟通行动</h3><p>主动沟通与走访，是维持地方配合度最直接的方式</p></div></div><div class="action-grid one">' + actionCard(s, 'local_fa_consult') + actionCard(s, 'local_fa_tour') + '</div>' +
+      '<div class="table-note">' + icon('info', 13) + ' 也可到 <button type="button" class="link-btn" data-action="switch-tab" data-tab="law">法治与监督</button> 推进「地方足协会员协会改革」，或到 <button type="button" class="link-btn" data-action="switch-tab" data-tab="governance">治理与派系</button> 沟通地方实干派。</div></section>' +
+      '</div></div>';
+
+    html += '<section class="panel localfa-grid-panel"><div class="panel-head"><div><h3>重点地方足协会员协会（' + ov.list.length + ' 家）</h3><p>关系 ≥50 且资金、行动点允许时，可开展「共建试点」：该协会球风匹配的政策成功率 +2%、效果 +3%（最多叠加 3 个试点）。球风匹配且关系高的地方足协还会持续提供加成；关系低于 38 的匹配协会则会消极应付。</p></div><span class="faint-tag">按关系从高到低</span></div><div class="localfa-grid">';
+    sorted.forEach(function (a) {
+      const st = a.status;
+      const pilotState = E.getLocalFAPilotState(s, a.id);
+      const focusHtml = a.policyFocusNames.slice(0, 4).map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('');
+      html += '<article class="localfa-card ' + (a.pilot ? 'is-pilot' : '') + ' ' + (a.relation < 38 ? 'is-low' : '') + '" style="--fa:' + a.color + ';--fa-soft:' + a.soft + '">' +
+        '<div class="localfa-head"><span class="localfa-glyph" style="background:' + a.color + '">' + esc(a.short) + '</span><div class="localfa-head-main"><div class="localfa-name"><strong>' + esc(a.name) + '</strong><em>' + esc(a.region) + '</em></div><div class="localfa-tags"><span class="localfa-style">' + esc(a.styleName) + ' · ' + esc(a.styleLabel) + '</span>' + (a.pilot ? '<span class="localfa-pilot-tag">' + icon('star', 10) + ' 共建试点</span>' : '') + '</div></div><span class="localfa-status ' + (st.tone === 'bad' ? 'is-low' : st.tone === 'good' ? 'is-good' : 'is-mid') + '">' + esc(st.label) + ' ' + Math.round(a.relation) + '</span></div>' +
+        '<div class="localfa-bar"><div class="bar"><i style="width:' + clampPct(a.relation) + '%;background:' + (a.relation < 38 ? '#B4412B' : a.relation < 44 ? '#C98B3F' : a.color) + '"></i></div><span>影响力权重 ' + a.weight + '</span></div>' +
+        '<p class="localfa-desc">' + esc(a.desc) + '</p>' +
+        '<p class="localfa-youth"><b>青训侧重：</b>' + esc(a.youthMethod) + '</p>' +
+        '<div class="localfa-focus"><span class="localfa-sub">地方政策偏好</span>' + focusHtml + '</div>' +
+        '<div class="localfa-pilot-row">' + (a.pilot ? '<span class="localfa-piloted">' + icon('check', 12) + ' 已共建试点：' + esc(a.styleName) + ' 匹配政策成功率 +2%、效果 +3%</span>' : (pilotState.ok ? '<button type="button" class="btn btn-sm btn-dark" data-action="local-fa-pilot" data-fa="' + a.id + '">共建试点 ' + icon('arrowRight', 12) + '</button><span class="localfa-pilot-cost">1 行动点 · 1.2 亿 · 关系 +6</span>' : '<button type="button" class="btn btn-sm btn-disabled" disabled>共建试点</button><span class="localfa-pilot-lock">' + icon('lock', 11) + ' ' + esc(pilotState.reason || '暂不可开展') + '</span>')) + '</div>' +
+        '</article>';
+    });
+    html += '</div></section>';
+
+    const feed = ov.history.length
+      ? '<div class="yh-feed localfa-feed">' + ov.history.slice(0, 5).map(function (h) { return '<div class="yh-feed-row ' + (h.tone === 'pos' ? 'pos' : h.tone === 'neg' ? 'neg' : '') + '"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
+      : '<div class="empty-block small"><p>推进季度或召开联席会议后，地方足协关系变化会记录在这里。</p></div>';
+    html += '<section class="panel localfa-history"><div class="panel-head"><div><h3>地方足协动态</h3><p>平均关系、配合情况与共建试点记录</p></div></div>' + feed + '<div class="table-note">' + icon('info', 13) + ' 各地方足协的青训侧重也会影响年轻球员的球风分布：传控、压迫、身体冲击等流派的新苗比例会随地方足协影响力与关系变化；每半年各地方足协还会按本地球风为青训质量、青年队实力、青训人口等指标带来小幅加成。地方足协关系同时计入法治指数与会员协会活跃度。</div></section>';
     html += '</div>';
     return html;
   }
@@ -2066,6 +2121,7 @@
     // 治理结构
     html += '<section class="panel"><div class="panel-head"><div><h3>治理结构：现代足协的制度框架</h3><p>会员代表大会、执委会、职业联盟/中超公司、球员工会、独立纪律仲裁与地方足协共同构成现代足协治理</p></div><span class="faint-tag">政策：' + (lo.policyLevel ? '足协治理现代化 Lv.' + lo.policyLevel : '尚未实施治理现代化政策') + '</span></div>';
     html += '<div class="law-grid">' + lawCards.map(function (c) { return '<article class="law-card ' + (c.ok ? 'is-ok' : '') + '"><div class="law-card-head"><span class="law-glyph">' + c.glyph + '</span><div><h4>' + esc(c.title) + '</h4><strong>' + esc(c.main) + '</strong></div></div><p>' + esc(c.sub) + '</p><em>' + esc(c.note) + '</em></article>'; }).join('') + '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 地方足协会员协会已按球风细分为 12 家重点协会：传控、身体冲击、高位压迫等不同风格会影响地方青训方式与政策偏好，关系高低直接影响政策落地。<button type="button" class="link-btn" data-action="switch-tab" data-tab="localfa">前往地方足协页查看与沟通 ' + icon('arrowRight', 12) + '</button></div>';
     html += '<div class="p0-subhead"><h4>治理与集体协商行动</h4><span>同一「法治与监督」板块首次行动消耗 1 行动点，后续顺势推进不额外扣点</span></div>';
     html += '<div class="p0-action-grid">' + ['member_congress', 'league_company', 'union_talks', 'independent_discipline', 'local_fa_reform'].map(function (id) { return actionCard(s, id); }).join('') + '</div></section>';
     // 裁判体系
@@ -2256,7 +2312,7 @@
 
   global.CFR_VIEWS = {
     overview: viewOverview, finance: viewFinance, enterprises: viewEnterprises, policies: viewPolicies, youth: viewYouth, league: viewLeague, clubs: viewClubs, agents: viewAgents,
-    national: viewNational, women: viewWomen, overseas: viewOverseas, city: viewCity, media: viewMedia, fans: viewFans, governance: viewGovernance, law: viewLaw, society: viewSociety, saves: viewSaves, rulebook: viewRulebook,
+    national: viewNational, women: viewWomen, overseas: viewOverseas, city: viewCity, media: viewMedia, fans: viewFans, governance: viewGovernance, localfa: viewLocalFA, law: viewLaw, society: viewSociety, saves: viewSaves, rulebook: viewRulebook,
     saveSlotCards: saveSlotCards
   };
 })(window);

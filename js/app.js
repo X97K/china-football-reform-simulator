@@ -17,7 +17,7 @@
 
   const NAV = [
     { group: '施政', items: [['overview', '总览', 'dashboard'], ['finance', '财务与预算', 'coin'], ['enterprises', '企业与投资', 'building'], ['policies', '政策改革', 'policy'], ['youth', '青训与体教', 'youth'], ['league', '职业联赛', 'league'], ['clubs', '俱乐部与转会', 'briefcase'], ['agents', '经纪与市场', 'users'], ['national', '国家队', 'national'], ['women', '女足发展', 'star'], ['overseas', '留洋与海外', 'plane']] },
-    { group: '社会与监督', items: [['city', '足球城', 'city'], ['media', '舆情监督', 'media'], ['fans', '球迷与场外', 'heart'], ['society', '社会与区域', 'globe'], ['governance', '治理与派系', 'shield'], ['law', '法治与监督', 'scale']] },
+    { group: '社会与监督', items: [['city', '足球城', 'city'], ['media', '舆情监督', 'media'], ['fans', '球迷与场外', 'heart'], ['society', '社会与区域', 'globe'], ['localfa', '地方足协', 'users'], ['governance', '治理与派系', 'shield'], ['law', '法治与监督', 'scale']] },
     { group: '系统与参考', items: [['saves', '存档管理', 'save'], ['rulebook', '规则手册', 'book']] }
   ];
   const TOTAL_POLICY_LEVELS = D.POLICIES.reduce(function (a, p) { return a + p.levels.length; }, 0);
@@ -31,6 +31,7 @@
     national: { title: '国家队与国字号', sub: '国字号 · 世预赛 · 战术与人才池 · 退役第二职业' }, women: { title: '女足发展', sub: '女超联赛 · 女足球员池 · 女足青训 · 留洋计划' },
     overseas: { title: '留洋与海外', sub: '28 个海外联赛（顶级 + 二级） · 留洋军团' }, city: { title: '足球城', sub: '多座足球城项目 · 6 种定位 · 长期运营' },
     media: { title: '舆情监督', sub: '官方媒体 · 专业媒体 · 自媒体 · 派系施压 · 足球网红' }, fans: { title: '球迷与场外', sub: '粉丝效应 · 娱乐绯闻 · 夜店酒吧与球员自律' }, governance: { title: '治理与派系', sub: '派系温度 · 治理沟通 · 事件档案' },
+    localfa: { title: '地方足协', sub: '12 家重点会员协会 · 按球风分化的地方派系 · 关系与共建试点' },
     law: { title: '法治与监督', sub: '会员大会/执委会/职业联盟/球员工会 · 纪律仲裁 · 裁判与 VAR · 预防型合规 · 处罚工具箱' },
     society: { title: '社会与区域', sub: '社会足球 · 球迷文化/会员制/球场 · 反兴奋剂与球员保障 · 区域差距与地方财政' },
     rulebook: { title: '规则手册', sub: '现实制度参考与模型边界' },
@@ -121,7 +122,7 @@
       '<div class="landing-kicker">2026 起 · 每届四年（16 个季度）· 成绩续任 / 下课交棒或蛰伏 / 竞选回归 / 接班人</div>' +
       '<h1 class="landing-title">中国足球<br><em>改革模拟器</em></h1>' +
       '<p class="landing-lead">你被任命为中国足协主席。桌上摆着下滑的青训人口、欠薪的俱乐部、愤怒的球迷、虎视眈眈的资本与一份纪检信访线索。青训与体教、职业联赛、反腐治理、足球城、媒体监督、国家队——每一个决定，都会被这套系统记住。</p>' +
-      '<div class="landing-chips"><span>财务公平假账案（曼城式）</span><span>电话门操控比赛（尤文式）</span><span>球员涉赌链条 · 行业资本牵线</span><span>季度行动点 · 板块连动（细类行动 3—5 次）</span><span>成绩达标可连续执政 · 就任与参选必选成绩承诺</span><span>U15—U23 各年龄段国字号与中青赛 · 潍坊杯 · 熊猫杯 · U17/U20 世界杯影响连任</span><span>未达标下课：继任者可延续或推翻你的政策</span><span>转任相关部门蛰伏 / 竞选回归 / 培养接班人</span><span>U9—U19 六级梯队 · 主教练任免与青训理念</span><span>国字号主帅任免（男足 / 女足 / 国奥 / U22 / U20）· 教练市场覆盖国内与海外联赛 · 经纪公司对接</span><span>主教练主导战术 · 八大战术流派与循环相克</span><span>球员老化下滑 · 35—38 岁退役 · 罕见常青树与伤病退役</span><span>多座足球城 · 8 座城市 × 6 种定位</span><span>派系发动官媒与自媒体施压</span><span>足球网红与意见领袖生态（引流）</span><span>青训教练执照与研修体系</span><span>主帅合同年限 · 到期不续约 · 成绩未达标绩效免违约金</span><span>会议/发布会不额外花钱 · 薪酬与违约金现实口径</span><span>前几任政策遗产：青训·联赛·技战术·赞助商·国家队成绩</span><span>派系消极执行有真实摩擦 · 警示教育留到结局</span><span>经纪人行业与球员代理</span><span>七大行业企业投资与产业招商</span><span>足协财务、贪腐博彩与权色钱权警示</span><span>粉丝效应与夜店绯闻风波</span><span>中超—中甲—中乙—中冠—业余升降级</span><span>' + D.OVERSEAS_LEAGUES.length + ' 个海外顶级与二级联赛</span></div>' +
+      '<div class="landing-chips"><span>财务公平假账案（曼城式）</span><span>电话门操控比赛（尤文式）</span><span>球员涉赌链条 · 行业资本牵线</span><span>季度行动点 · 板块连动（细类行动 3—5 次）</span><span>成绩达标可连续执政 · 就任与参选必选成绩承诺</span><span>地方足协按球风分化（传控/身体/高位压迫）· 关系影响政策落地</span><span>U15—U23 各年龄段国字号与中青赛 · 潍坊杯 · 熊猫杯 · U17/U20 世界杯影响连任</span><span>未达标下课：继任者可延续或推翻你的政策</span><span>转任相关部门蛰伏 / 竞选回归 / 培养接班人</span><span>U9—U19 六级梯队 · 主教练任免与青训理念</span><span>国字号主帅任免（男足 / 女足 / 国奥 / U22 / U20）· 教练市场覆盖国内与海外联赛 · 经纪公司对接</span><span>主教练主导战术 · 八大战术流派与循环相克</span><span>球员老化下滑 · 35—38 岁退役 · 罕见常青树与伤病退役</span><span>多座足球城 · 8 座城市 × 6 种定位</span><span>派系发动官媒与自媒体施压</span><span>足球网红与意见领袖生态（引流）</span><span>青训教练执照与研修体系</span><span>主帅合同年限 · 到期不续约 · 成绩未达标绩效免违约金</span><span>会议/发布会不额外花钱 · 薪酬与违约金现实口径</span><span>前几任政策遗产：青训·联赛·技战术·赞助商·国家队成绩</span><span>派系消极执行有真实摩擦 · 警示教育留到结局</span><span>经纪人行业与球员代理</span><span>七大行业企业投资与产业招商</span><span>足协财务、贪腐博彩与权色钱权警示</span><span>粉丝效应与夜店绯闻风波</span><span>中超—中甲—中乙—中冠—业余升降级</span><span>' + D.OVERSEAS_LEAGUES.length + ' 个海外顶级与二级联赛</span></div>' +
       '<div class="landing-refs"><span>制度参考</span><p>中国足协 · 英足总与 EPPP · 西甲 LCPD · 德国 50+1 · 法国青训 · 意甲青训 · 日本 J 联赛 · 韩国学缘足球 · 沙特 PIF · MLS 指定球员 · 巴西与阿根廷青训出口</p></div>' +
       '<div class="landing-stats"><div><strong>' + D.POLICIES.length + '</strong><span>项改革政策</span></div><div><strong>' + levels + '</strong><span>级改革台阶</span></div><div><strong>' + D.EVENTS.length + '</strong><span>个现实事件</span></div><div><strong>' + D.OVERSEAS_LEAGUES.length + '</strong><span>个海外联赛</span></div><div><strong>' + D.CITIES.length + '</strong><span>座候选城市</span></div></div>' +
       '<div class="landing-fine">现实题材策略模拟 · 含腐败、假球、兴奋剂等抽象叙事 · 无真实博彩功能 · 建议 18 岁以上</div>' +
@@ -1162,6 +1163,12 @@
         if (!res.ok) { showToast(res.reason || '无法执行该行动', 'error'); return; }
         showToast(res.message, 'success', 4800);
         if (res.backlash && res.backlash.length) window.setTimeout(function () { showToast('派系施压：' + res.backlash.map(function (b) { return b.factionName; }).join('、') + '发动官媒与自媒体施压', 'error', 5600); }, 520);
+        toastAchievements(res.newAchievements); afterStateChange({ keepScroll: true }); break;
+      }
+      case 'local-fa-pilot': {
+        const res = E.runLocalFAPilot(state, el.dataset.fa);
+        if (!res.ok) { showToast(res.reason || '无法开展共建试点', 'error'); return; }
+        showToast(res.message, 'success', 5600);
         toastAchievements(res.newAchievements); afterStateChange({ keepScroll: true }); break;
       }
       case 'enterprise-deal': {

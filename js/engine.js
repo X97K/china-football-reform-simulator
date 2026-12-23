@@ -1848,6 +1848,7 @@
     s.tactics = createEmptyTactics();
     s.overseas = createOverseasState();
     s.domestic = createDomesticState();
+    ensureLocalFAs(s);
     s.youth = createYouthState(s);
     // 各年龄段默认风格由主教练主导；再补充教练市场与默认青训理念
     applyDefaultAgeTactics(s);
@@ -1912,10 +1913,12 @@
       const lvl = policyLevel(s, p.id);
       if (!lvl) return;
       const mul = isLowAgeReformPolicy(p) ? lowAgeMul : 1;
+      // 地方足协配合度与球风匹配：关系低时执行打折，关系好/球风匹配/共建试点时效果提升
+      const localMul = getLocalFAPolicyModifier(s, p).effectMul;
       for (let i = 0; i < lvl; i++) {
         const eff = p.levels[i].effects || {};
         Object.keys(eff).forEach(function (k) {
-          if (typeof eff[k] === 'number') total[k] = (total[k] || 0) + eff[k] * (AGG_SCALE[k] == null ? 1 : AGG_SCALE[k]) * mul;
+          if (typeof eff[k] === 'number') total[k] = (total[k] || 0) + eff[k] * (AGG_SCALE[k] == null ? 1 : AGG_SCALE[k]) * mul * localMul;
         });
       }
     });
@@ -3250,6 +3253,7 @@
       applyRawEffects(s, { political: -1, mediaSelf: -0.15 });
       if (fail.faction) s.factions[fail.faction] = clamp((s.factions[fail.faction] || 50) - 1, 0, 100);
       addNews(s, { source: fail.type === 'faction' || fail.type === 'public' ? 'self' : 'pro', title: '「' + planName + '」推进受阻：' + fail.title, summary: '足协原计划推进「' + policy.name + ' · ' + ld.name + '」，但' + fail.text + '。本次尝试消耗 1 点行动点与前期经费 ' + failCost + ' 亿元，改革未获通过。足协表示将调整方案、重新部署，继续推进。', tone: 'neg', tag: '政策' });
+      noteLocalFAPolicyResult(s, policy, false);
       refreshLawState(s);
       const nextInfo = getPolicyAttemptInfo(s, id);
       clampAll(s);
@@ -3270,6 +3274,7 @@
     if (ld.factions) applyRawEffects(s, ld.factions);
     if (ld.instant) applyRawEffects(s, ld.instant);
     if (ld.onBuy) runOnBuy(s, id, lvl);
+    noteLocalFAPolicyResult(s, policy, true);
     // 低龄青训改革涉及「追风少年」的低龄赛事与训练安排：其与关联企业会表达关切并游说，生效效果暂按约 55% 计算（政策仍按正常成功率推进）
     const lowRes = isLowAgeReformPolicy(policy) ? getLowAgeResistanceInfo(s) : null;
     if (lowRes && lowRes.active) {
@@ -4358,7 +4363,8 @@
     clubs: { name: '俱乐部与转会', base: 3, bonus: function (s) { return (policyLevel(s, 'club_governance') >= 2 ? 1 : 0) + ((s.law && s.law.leagueCompany && s.law.leagueCompany.established) ? 1 : 0); } },
     women: { name: '女足发展', base: 3, bonus: function (s) { return (policyLevel(s, 'women_football') >= 2 ? 1 : 0) + (s.metrics.womenStrength >= 65 ? 1 : 0); } },
     law: { name: '法治与监督', base: 3, bonus: function (s) { return (policyLevel(s, 'governance_reform') >= 2 ? 1 : 0) + ((s.law && s.law.ruleOfLaw >= 65) ? 1 : 0); } },
-    society: { name: '社会与区域', base: 4, bonus: function (s) { return ((s.society && s.society.participationIndex >= 60) ? 1 : 0) + ((s.metrics && s.metrics.fanTrust >= 62) ? 1 : 0); } }
+    society: { name: '社会与区域', base: 4, bonus: function (s) { return ((s.society && s.society.participationIndex >= 60) ? 1 : 0) + ((s.metrics && s.metrics.fanTrust >= 62) ? 1 : 0); } },
+    local: { name: '地方足协', base: 3, bonus: function (s) { const lf = getLocalFAOverview(s); return (lf.pilotList.length >= 2 ? 1 : 0) + (lf.avgRelation >= 55 ? 1 : 0); } }
   };
   function getActionCategory(act) {
     if (!act) return 'media';
@@ -5088,6 +5094,7 @@
     if (actionId === 'coach_abroad') extra = runCoachAbroad(s);
     if (actionId === 'character_class') extra = runCharacterClass(s);
     if (actionId === 'youth_hype_regulate') extra = runYouthHypeAction(s, actionId);
+    if (act.special === 'local_fa') extra = runLocalFAAction(s, actionId);
     // 触动派系利益：相关派系发动官媒与自媒体施压
     const backlash = triggerFactionBacklash(s, '「' + act.name + '」行动', act.effects || {}, { action: actionId });
     // 公开沟通类行动可以化解相应派系的舆论施压
@@ -6470,8 +6477,11 @@
     const y = s.youth;
     const age = opts.age || (nextRand(s) < 0.5 ? 13 : 15);
     let club = opts.clubId ? CLUB_MAP[opts.clubId] : null;
-    if (!club && opts.style) {
-      const match = (s.clubs || []).filter(function (c) { return c.style === opts.style; });
+    // 地方青训风格：未指定流派时，按各地方足协的球风、影响力与关系加权抽取新人流派
+    let presetStyle = opts.style || null;
+    if (!presetStyle && s && s.localFAs) presetStyle = pickLocalFAStyle(s);
+    if (!club && presetStyle) {
+      const match = (s.clubs || []).filter(function (c) { return c.style === presetStyle; });
       if (match.length) club = match[randInt(s, 0, match.length - 1)];
     }
     if (!club) {
@@ -6479,7 +6489,7 @@
       (s.clubs || []).forEach(function (c) { const w = Math.max(1, c.academyTier || 2); for (let i = 0; i < w; i++) weighted.push(c); });
       club = weighted[randInt(s, 0, weighted.length - 1)] || D.CLUBS[0];
     }
-    const style = opts.style || club.style || 'possession';
+    const style = presetStyle || club.style || 'possession';
     const pos = opts.pos || POSITIONS[randInt(s, 0, POSITIONS.length - 1)];
     const tierBonus = (club.academyTier || 2) - 1;
     const g = ageToGroup(age);
@@ -7476,6 +7486,300 @@
   }
 
   /* ============================================================
+   * 地方足协会员协会：按球风分化的地方派系
+   *  - 每家地方足协有球风、关系、影响力、政策偏好与青训侧重
+   *  - 关系影响政策成功率与效果；球风匹配与共建试点可放大加成
+   * ============================================================ */
+  function localFAStatusOf(relation, pilot) {
+    const rel = relation || 0;
+    if (rel >= 70) return { key: 'close', label: '紧密合作', tone: 'good' };
+    if (rel >= 55) return { key: 'good', label: '配合良好', tone: 'good' };
+    if (rel >= 44) return { key: 'neutral', label: '正常沟通', tone: 'mid' };
+    if (rel >= 36) return { key: 'watch', label: '观望', tone: 'mid' };
+    return { key: 'low', label: '消极应付', tone: 'bad' };
+  }
+  function ensureLocalFAs(s) {
+    if (!s) return null;
+    if (!s.localFAs || typeof s.localFAs !== 'object') s.localFAs = {};
+    const lf = s.localFAs;
+    if (!lf.items || typeof lf.items !== 'object') lf.items = {};
+    if (!Array.isArray(lf.history)) lf.history = [];
+    if (typeof lf.lastAttentionTurn !== 'number') lf.lastAttentionTurn = -99;
+    if (lf.lastReport === undefined) lf.lastReport = null;
+    const diffMod = s.difficulty === 'trial' ? 3 : s.difficulty === 'hard' ? -3 : 0;
+    const prof = s.profile || {};
+    const profMod = prof.primary === 'local' ? 4 : prof.secondary === 'local' ? 2 : 0;
+    (D.LOCAL_FAS || []).forEach(function (def) {
+      let it = lf.items[def.id];
+      if (!it || typeof it !== 'object') {
+        it = lf.items[def.id] = { relation: clamp((def.initialRelation || 45) + diffMod + profMod, 0, 100), pilot: false, lastPilotTurn: -99 };
+      }
+      if (typeof it.relation !== 'number') it.relation = clamp((def.initialRelation || 45) + diffMod + profMod, 0, 100);
+      if (typeof it.pilot !== 'boolean') it.pilot = false;
+      if (typeof it.lastPilotTurn !== 'number') it.lastPilotTurn = -99;
+    });
+    return lf;
+  }
+  function getLocalFAOverview(s) {
+    const lf = ensureLocalFAs(s);
+    const defs = D.LOCAL_FAS || [];
+    const styleMap = D.LOCAL_FA_STYLES || {};
+    const list = defs.map(function (def) {
+      const it = lf.items[def.id] || {};
+      const styleDef = styleMap[def.style] || {};
+      const tactics = TACTICS[def.style] || {};
+      const relation = round1(it.relation || 0);
+      const focus = (styleDef.policyFocus || []).filter(function (id) { return !!POLICY_MAP[id]; });
+      return {
+        id: def.id, name: def.name, short: def.short, region: def.region || '', style: def.style,
+        styleName: tactics.name || def.style, styleLabel: def.styleLabel || styleDef.label || '',
+        color: tactics.color || '#14231D', soft: tactics.soft || '#EFEBE0',
+        weight: def.weight || 1, relation: relation, pilot: !!it.pilot,
+        desc: def.desc || '', youthMethod: styleDef.youthMethod || '',
+        policyFocus: focus, policyFocusNames: focus.map(function (id) { return POLICY_MAP[id].name; }),
+        status: localFAStatusOf(relation, !!it.pilot), lastPilotTurn: it.lastPilotTurn
+      };
+    });
+    const totalWeight = list.reduce(function (a, x) { return a + x.weight; }, 0) || 1;
+    const avgRelation = round1(list.reduce(function (a, x) { return a + x.relation * x.weight; }, 0) / totalWeight);
+    const lowList = list.filter(function (x) { return x.relation < 38; });
+    const highList = list.filter(function (x) { return x.relation >= 55; });
+    const pilotList = list.filter(function (x) { return x.pilot; });
+    let baseChanceDelta = 0, baseEffectMul = 1;
+    if (avgRelation < 44) {
+      baseChanceDelta -= clamp((44 - avgRelation) * 0.009, 0, 0.20);
+      baseEffectMul -= clamp((44 - avgRelation) * 0.006, 0, 0.24);
+    } else if (avgRelation > 55) {
+      baseChanceDelta += clamp((avgRelation - 55) * 0.004, 0, 0.08);
+      baseEffectMul += clamp((avgRelation - 55) * 0.002, 0, 0.05);
+    }
+    if (lowList.length) {
+      baseChanceDelta -= clamp(lowList.length * 0.008, 0, 0.06);
+      baseEffectMul -= clamp(lowList.length * 0.004, 0, 0.06);
+    }
+    baseChanceDelta = round3(clamp(baseChanceDelta, -0.24, 0.08));
+    baseEffectMul = round3(clamp(baseEffectMul, 0.74, 1.06));
+    return {
+      list: list, avgRelation: avgRelation, totalWeight: totalWeight,
+      lowList: lowList, highList: highList, pilotList: pilotList,
+      baseChanceDelta: baseChanceDelta, baseEffectMul: baseEffectMul,
+      history: (lf.history || []).slice(0, 10), lastReport: lf.lastReport && lf.lastReport.avgRelation != null ? lf.lastReport : null
+    };
+  }
+  function getLocalFAPolicyModifier(s, policy) {
+    const ov = getLocalFAOverview(s);
+    let chanceDelta = ov.baseChanceDelta;
+    let effectMul = ov.baseEffectMul;
+    const aligned = [], oppose = [], pilots = [];
+    if (policy) {
+      ov.list.forEach(function (x) {
+        if ((x.policyFocus || []).indexOf(policy.id) < 0) return;
+        aligned.push(x);
+        if (x.relation < 38) {
+          oppose.push(x);
+          chanceDelta -= 0.014;
+          effectMul -= 0.018;
+        } else {
+          const relFactor = clamp((x.relation - 45) / 40, 0, 1);
+          chanceDelta += relFactor * 0.02 + (x.relation >= 50 ? 0.004 : 0);
+          effectMul += relFactor * 0.016 + (x.relation >= 50 ? 0.004 : 0);
+        }
+        if (x.pilot) pilots.push(x);
+      });
+      if (pilots.length) {
+        chanceDelta += Math.min(3, pilots.length) * 0.02;
+        effectMul += Math.min(3, pilots.length) * 0.03;
+      }
+    }
+    chanceDelta = clamp(chanceDelta, -0.24, 0.15);
+    effectMul = clamp(effectMul, 0.72, 1.20);
+    const parts = ['平均关系 ' + ov.avgRelation.toFixed(1)];
+    if (aligned.length) {
+      parts.push('球风匹配 ' + aligned.slice(0, 3).map(function (x) { return x.name; }).join('、') + (aligned.length > 3 ? ' 等 ' + aligned.length + ' 家' : ''));
+    }
+    if (pilots.length) parts.push('共建试点 ' + Math.min(3, pilots.length) + ' 家');
+    if (chanceDelta < -0.005) parts.push('成功率 ' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
+    else if (chanceDelta > 0.005) parts.push('成功率 +' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
+    else parts.push('推进平稳');
+    if (oppose.length) parts.push(oppose.slice(0, 2).map(function (x) { return x.name; }).join('、') + '消极应付');
+    return {
+      avgRelation: ov.avgRelation, chanceDelta: round3(chanceDelta), effectMul: round3(effectMul),
+      alignedCount: aligned.length, alignedNames: aligned.map(function (x) { return x.name; }),
+      pilotCount: Math.min(3, pilots.length), opposeCount: oppose.length, lowCount: ov.lowList.length,
+      penaltyActive: chanceDelta < -0.005, bonusActive: chanceDelta > 0.005,
+      summary: parts.join(' · '), overview: ov
+    };
+  }
+  function syncLawLocalAssociations(s) {
+    const l = ensureLawState(s);
+    const ov = getLocalFAOverview(s);
+    l.localAssociations.relation = round1(ov.avgRelation);
+    l.localAssociations.active = clamp(Math.round(20 + l.localAssociations.relation * 0.12 + policyLevel(s, 'key_cities') * 2), 12, 36);
+    return l;
+  }
+  function noteLocalFAPolicyResult(s, policy, success) {
+    if (!policy) return;
+    const lf = ensureLocalFAs(s);
+    const styleMap = D.LOCAL_FA_STYLES || {};
+    (D.LOCAL_FAS || []).forEach(function (def) {
+      const styleDef = styleMap[def.style] || {};
+      const match = (styleDef.policyFocus || []).indexOf(policy.id) >= 0;
+      const it = lf.items[def.id];
+      if (!it) return;
+      const delta = success ? (match ? 1.5 : 0.3) : (match ? -0.4 : -0.1);
+      it.relation = clamp(round1(it.relation + delta), 0, 100);
+    });
+    syncLawLocalAssociations(s);
+  }
+  function runLocalFAAction(s, actionId) {
+    const lf = ensureLocalFAs(s);
+    const law = ensureLawState(s);
+    lf.lastAttentionTurn = s.turn || 0;
+    const defs = D.LOCAL_FAS || [];
+    let extra = '';
+    if (actionId === 'local_fa_consult') {
+      let lowest = null, lowVal = 101;
+      defs.forEach(function (def) {
+        const it = lf.items[def.id];
+        it.relation = clamp(round1(it.relation + 3), 0, 100);
+        if (it.relation < lowVal) { lowVal = it.relation; lowest = def; }
+      });
+      if (lowest) lf.items[lowest.id].relation = clamp(round1(lf.items[lowest.id].relation + 2), 0, 100);
+      law.localAssociations.reform = clamp(round1(law.localAssociations.reform + 1), 0, 100);
+      extra = '地方足协关系普遍 +3（' + (lowest ? lowest.name : '关系最低协会') + '额外 +2），会员协会改革进度 +1；当前平均关系 ' + getLocalFAOverview(s).avgRelation;
+      addNews(s, { source: 'official', title: '足协召开地方足协联席会议：听取各地球风与青训诉求', summary: '各地足协围绕本地球风、青训选材、教练培训与场地保障提出意见，足协承诺建立常态化沟通机制，把地方足协作为改革落地的重要伙伴。', tone: 'pos', tag: '治理' });
+    } else if (actionId === 'local_fa_tour') {
+      const ordered = defs.map(function (def) { return { def: def, it: lf.items[def.id] }; }).sort(function (a, b) { return a.it.relation - b.it.relation; });
+      ordered.forEach(function (x, i) { x.it.relation = clamp(round1(x.it.relation + (i < 3 ? 5 : 2)), 0, 100); });
+      extra = '地方足协关系：最低的 3 家 +5，其余 +2；当前平均关系 ' + getLocalFAOverview(s).avgRelation;
+      addNews(s, { source: 'pro', title: '足协调研地方足协与青训基地：现场协调场地、教练与赛事问题', summary: '足协负责人走访多家地方足协和基层青训基地，了解不同球风地区的青训方式与困难，现场协调场地开放、教练培训与青少年赛事安排。', tone: 'pos', tag: '治理' });
+    }
+    syncLawLocalAssociations(s);
+    return extra;
+  }
+  function getLocalFAPilotState(s, faId) {
+    const lf = ensureLocalFAs(s);
+    const def = (D.LOCAL_FAS || []).filter(function (x) { return x.id === faId; })[0];
+    if (!def) return { ok: false, reason: '地方足协不存在' };
+    const it = lf.items[faId];
+    if (!it) return { ok: false, reason: '地方足协数据缺失' };
+    const reasons = [];
+    if (s.gameOver) reasons.push('任期已经结束');
+    if (it.pilot) reasons.push(def.name + '已是共建试点');
+    if ((it.relation || 0) < 50) reasons.push('与' + def.name + '关系需达到 50（当前 ' + Math.round(it.relation || 0) + '）');
+    const detail = getDetailState(s, 'local', 'local_fa_pilot_' + faId, { ap: 1, maxPerTurn: 1 });
+    if (!detail.ok) reasons.push(detail.reason);
+    if ((s.funds || 0) < 1.2) reasons.push('资金不足（需要 1.2 亿元）');
+    return { ok: reasons.length === 0, reason: reasons.join('；'), def: def, relation: round1(it.relation || 0), pilot: !!it.pilot, apCost: detail.apCost, cost: 1.2 };
+  }
+  function runLocalFAPilot(s, faId) {
+    const st = getLocalFAPilotState(s, faId);
+    if (!st.ok) return { ok: false, reason: st.reason };
+    const lf = ensureLocalFAs(s);
+    const done = consumeDetail(s, 'local', 'local_fa_pilot_' + faId, { ap: 1, maxPerTurn: 1 });
+    if (!done.ok) return { ok: false, reason: done.reason };
+    s.funds = round3(s.funds - st.cost);
+    const it = lf.items[faId];
+    it.pilot = true; it.lastPilotTurn = s.turn || 0;
+    it.relation = clamp(round1(it.relation + 6), 0, 100);
+    lf.lastAttentionTurn = s.turn || 0;
+    const styleDef = (D.LOCAL_FA_STYLES || {})[st.def.style] || {};
+    const bias = styleDef.metricBias || {};
+    const boost = { local: 0.5 };
+    Object.keys(bias).forEach(function (k) { boost[k] = round2((boost[k] || 0) + bias[k] * 2); });
+    applyRawEffects(s, boost);
+    syncLawLocalAssociations(s);
+    addNews(s, { source: 'official', title: '足协与' + st.def.name + '共建' + (st.def.styleLabel || '青训') + '改革试点', summary: st.def.name + '成为' + (st.def.styleLabel || '本地球风') + '改革共建试点：地方足协将结合本地球风推进青训与赛事改革，足协提供资金与政策支持；与「' + st.def.name + '」球风匹配的政策实施成功率与效果获得加成。', tone: 'pos', tag: '治理' });
+    const newAch = checkAchievements(s);
+    return { ok: true, message: '与「' + st.def.name + '」共建试点落地：关系 +6，' + (st.def.styleLabel || '本地球风') + '相关匹配政策成功率 +2%、效果 +3%（每个试点，最多叠加 3 个）', tokens: effectTokens(boost), newAchievements: newAch, apCost: done.apCost, cost: st.cost };
+  }
+  function updateLocalFAsAtEndTurn(s, isHalfEnd) {
+    const lf = ensureLocalFAs(s);
+    const law = ensureLawState(s);
+    const defs = D.LOCAL_FAS || [];
+    const prof = s.profile || {};
+    const perf = getTeamPerformance(s);
+    const diffScale = s.difficulty === 'hard' ? 1.2 : s.difficulty === 'trial' ? 0.6 : 1;
+    const info = { avgRelation: 0, lowCount: 0, highCount: 0, pilotCount: 0, historyText: '', youthEffects: null };
+    defs.forEach(function (def) {
+      const it = lf.items[def.id];
+      const styleDef = (D.LOCAL_FA_STYLES || {})[def.style] || {};
+      const focus = styleDef.policyFocus || [];
+      let policyFit = 0;
+      focus.forEach(function (pid) { policyFit += policyLevel(s, pid); });
+      policyFit = Math.min(5, policyFit * 0.35);
+      const pilotBonus = it.pilot ? 4 : 0;
+      const profBonus = prof.primary === 'local' ? 5 : prof.secondary === 'local' ? 3 : (prof.primary === 'grassroots' || prof.primary === 'edu') ? 1.5 : 0;
+      const perfBonus = perf >= 56 ? 2.5 : perf < 44 ? -2.5 : 0;
+      const reformBonus = ((law.localAssociations.reform || 40) - 40) * 0.05;
+      const localFac = (((s.factions && s.factions.local != null) ? s.factions.local : 50) - 50) * 0.06;
+      const target = clamp((def.baseRelation || 40) + policyFit + pilotBonus + profBonus + perfBonus + reformBonus + localFac, 12, 92);
+      it.relation = clamp(round1(it.relation + (target - it.relation) * 0.055 * diffScale), 0, 100);
+      if (isHalfEnd && ((s.turn || 0) - (lf.lastAttentionTurn == null ? -99 : lf.lastAttentionTurn)) >= 4) {
+        it.relation = clamp(round1(it.relation - 1), 0, 100);
+      }
+    });
+    const ov = getLocalFAOverview(s);
+    law.localAssociations.relation = round1(ov.avgRelation);
+    law.localAssociations.active = clamp(Math.round(20 + law.localAssociations.relation * 0.12 + policyLevel(s, 'key_cities') * 2), 12, 36);
+    info.avgRelation = ov.avgRelation; info.lowCount = ov.lowList.length; info.highCount = ov.highList.length; info.pilotCount = ov.pilotList.length;
+    if (isHalfEnd) {
+      const effects = {}, totalW = ov.totalWeight || 1;
+      const diffYouth = s.difficulty === 'hard' ? 0.85 : 1;
+      defs.forEach(function (def) {
+        const it = lf.items[def.id];
+        const styleDef = (D.LOCAL_FA_STYLES || {})[def.style] || {};
+        const bias = styleDef.metricBias || {};
+        const w = (def.weight || 1) / totalW;
+        const relFactor = clamp((it.relation || 45) / 55, 0.35, 1.25) * (it.pilot ? 1.15 : 1);
+        Object.keys(bias).forEach(function (k) {
+          effects[k] = round2((effects[k] || 0) + bias[k] * w * relFactor * diffYouth * 2.4);
+        });
+      });
+      if (Object.keys(effects).length) applyRawEffects(s, effects);
+      info.youthEffects = effects;
+      const text = '地方足协平均关系 ' + ov.avgRelation + '：配合良好 ' + ov.highList.length + ' 家，消极观望 ' + ov.lowList.length + ' 家，共建试点 ' + ov.pilotList.length + ' 家';
+      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: text, tone: ov.avgRelation < 40 ? 'neg' : ov.avgRelation >= 55 ? 'pos' : 'neu' });
+      if (lf.history.length > 12) lf.history.length = 12;
+      info.historyText = text;
+      if (ov.lowList.length >= 4 || ov.avgRelation < 36) {
+        if (s.flags.localFALowNewsTurn !== s.turn) {
+          s.flags.localFALowNewsTurn = s.turn;
+          addNews(s, { source: 'pro', title: '多地足协抱怨“文件多、沟通少”：改革在基层推进变慢', summary: '多家地方足协会员协会反映青训场地、教练与审批协调不畅，对足协政策只能观望。地方足协平均关系已降至 ' + ov.avgRelation + '，政策实施成功率与效果受到拖累。', tone: 'neg', tag: '治理' });
+        }
+      } else if (ov.avgRelation >= 58 && s.flags.localFAHighNewsTurn !== s.turn) {
+        s.flags.localFAHighNewsTurn = s.turn;
+        addNews(s, { source: 'official', title: '地方足协积极配合改革：多地青训与赛事落地提速', summary: '随着足协与地方足协会员协会沟通加深，各地球风特色青训与赛事逐步铺开，政策落地效率和效果得到提升。', tone: 'pos', tag: '治理' });
+      }
+    }
+    lf.lastReport = info;
+    return info;
+  }
+  function getLocalFAStyleWeights(s) {
+    const weights = {};
+    TACTIC_ORDER.forEach(function (k) { weights[k] = 0.35; });
+    if (!s || !D.LOCAL_FAS) return weights;
+    const lf = ensureLocalFAs(s);
+    (D.LOCAL_FAS || []).forEach(function (def) {
+      const it = lf.items[def.id] || {};
+      const relFactor = clamp((it.relation || 45) / 50, 0.2, 1.35) * (it.pilot ? 1.2 : 1);
+      weights[def.style] = (weights[def.style] || 0) + (def.weight || 1) * relFactor;
+    });
+    return weights;
+  }
+  function pickLocalFAStyle(s) {
+    const w = getLocalFAStyleWeights(s);
+    let total = 0;
+    TACTIC_ORDER.forEach(function (k) { total += w[k] || 0; });
+    let r = nextRand(s) * total;
+    for (let i = 0; i < TACTIC_ORDER.length; i++) {
+      r -= (w[TACTIC_ORDER[i]] || 0);
+      if (r <= 0) return TACTIC_ORDER[i];
+    }
+    return TACTIC_ORDER[0];
+  }
+
+  /* ============================================================
    * 社会青训赛事观察：「追风少年足球」
    * 低龄邀请赛 + 内容传播 + 合作企业网络 → 提供比赛与展示平台，
    * 同时赛事曝光与商业活动占用部分系统训练时间、影响青训政策推进
@@ -8045,6 +8349,8 @@
     report.youthHype = updateYouthHypeAtEndTurn(s, isHalfEnd);
     // 3.7 好的民间青训团体：默默输送苗子，对青训形成细水长流的正向贡献
     report.grassrootsYouth = updateGrassrootsYouthAtEndTurn(s, isHalfEnd);
+    // 3.8 地方足协会员协会：关系变化、球风匹配与地方青训贡献
+    report.localFA = updateLocalFAsAtEndTurn(s, isHalfEnd);
 
     // 4. 足球城：运营收益每季度累计，阶段推进只在半年节点
     const cityInfo = updateCityAtEndTurn(s, isHalfEnd);
@@ -8329,6 +8635,8 @@
     ensureWomenState(s);
     ensureRefereeState(s);
     ensureLawState(s);
+    ensureLocalFAs(s);
+    syncLawLocalAssociations(s);
     ensureAlumniState(s);
     ensurePlayerContracts(s);
     ensureP1States(s);
@@ -9151,8 +9459,8 @@
     l.congress.support = clamp(round1(32 + s.political * 0.28 + (((fac.grassroots || 45) + (fac.local || 45) + (fac.bureau || 45) + (fac.players || 45)) / 4 - 45) * 0.35 + l.ruleOfLaw * 0.18), 10, 95);
     const eTarget = 35 + g * 8 + (l.leagueCompany.established ? 5 : 0);
     l.executive.independence = clamp(round1(l.executive.independence + (eTarget - l.executive.independence) * 0.15), 20, 95);
-    const laTarget = 45 + ((fac.grassroots || 45) - 45) * 0.2 + policyLevel(s, 'key_cities') * 2 + (l.localAssociations.reform - 40) * 0.15;
-    l.localAssociations.relation = clamp(round1(l.localAssociations.relation + (laTarget - l.localAssociations.relation) * 0.15), 20, 95);
+    const lfRep = getLocalFAOverview(s);
+    l.localAssociations.relation = round1(lfRep.avgRelation);
     l.localAssociations.active = clamp(Math.round(20 + l.localAssociations.relation * 0.12 + policyLevel(s, 'key_cities') * 2), 12, 36);
     l.discipline.pending += randInt(s, 0, 2) + (g >= 1 ? 1 : 0);
     const handleCap = 2 + (l.discipline.independent ? 2 : 0) + Math.floor(Math.max(0, l.discipline.efficiency - 40) / 20);
@@ -9216,10 +9524,16 @@
       extra = '独立纪律与仲裁委员会成立：纪检与仲裁公信力提升，处罚与申诉更公正';
     } else if (actionId === 'local_fa_reform') {
       l.localAssociations.reform = clamp(round1(l.localAssociations.reform + 6), 0, 100);
-      l.localAssociations.relation = clamp(round1(l.localAssociations.relation + 4), 0, 100);
+      const lfReform = ensureLocalFAs(s);
+      (D.LOCAL_FAS || []).forEach(function (def) {
+        const it = lfReform.items[def.id];
+        if (it) it.relation = clamp(round1((it.relation || 45) + 4), 0, 100);
+      });
+      lfReform.lastAttentionTurn = s.turn || 0;
+      syncLawLocalAssociations(s);
       l.localAssociations.active = clamp(l.localAssociations.active + 2, 12, 36);
-      addNews(s, { source: 'official', title: '地方足协会员协会改革推进：与体育局脱钩、健全基层联赛与教练培训', summary: '足协推动省市级足协健全会员协会与基层组织，把社区联赛、校园足球、教练培训与场地运营真正落到地方。', tone: 'pos', tag: '治理' });
-      extra = '地方足协改革：改革进度 +6、关系 +4，基层足球有了真正的地方抓手';
+      addNews(s, { source: 'official', title: '地方足协会员协会改革推进：与体育局脱钩、健全基层联赛与教练培训', summary: '足协推动省市级足协健全会员协会与基层组织，把社区联赛、校园足球、教练培训与场地运营真正落到地方；各地地方足协关系与合作意愿同步改善。', tone: 'pos', tag: '治理' });
+      extra = '地方足协改革：改革进度 +6、各地方足协关系 +4，基层足球有了真正的地方抓手';
     } else if (actionId === 'integrity_declare') {
       l.compliance.conflictDeclare = true; l.compliance.declarations += 1;
       addNews(s, { source: 'official', title: '足协建立利益冲突申报、亲属回避与重大事项报告制度', summary: '足协要求领导干部与关键岗位人员如实申报本人及亲属经商办企业情况，涉及利益冲突事项必须回避并报告；重大事项须集体决策、全程留痕。', tone: 'pos', tag: '治理' });
@@ -10772,6 +11086,8 @@
       const comp = s.law && s.law.compliance ? s.law.compliance.score : 35;
       p += clamp((comp - 40) * 0.001, -0.05, 0.06);
     }
+    // 地方足协配合度与球风匹配：关系低时成功率下降，关系好/球风匹配/共建试点时提升
+    p += getLocalFAPolicyModifier(s, policy).chanceDelta;
     // 舆情监督三项（官方媒体评价、自媒体口碑、球迷信任）均在 75 以上：政策实施成功率 +12%
     if (s.metrics.mediaOfficial >= 75 && s.metrics.mediaSelf >= 75 && s.metrics.fanTrust >= 75) p += 0.12;
     return clamp(p, 0.12, 0.95);
@@ -10785,6 +11101,7 @@
     const pl = plans[policyId] || { attempts: 0, failures: 0, momentum: 0, lastReason: '', planIndex: 0 };
     const dirAff = getPolicyDirectionAffinity(s, policy);
     const resistanceGuard = isLowAgeReformPolicy(policy) ? getLowAgeResistanceInfo(s) : null;
+    const localMod = getLocalFAPolicyModifier(s, policy);
     const chance = computePolicySuccessChance(s, policy, lvl, ld, pl, dirAff);
     const publicSupport = !!(s.metrics.mediaOfficial >= 75 && s.metrics.mediaSelf >= 75 && s.metrics.fanTrust >= 75);
     const out = {
@@ -10794,7 +11111,14 @@
       attempts: pl.attempts || 0, failures: pl.failures || 0, momentum: pl.momentum || 0,
       lastReason: pl.lastReason || '', chance: round2(chance), chancePct: Math.round(chance * 100),
       dirAff: dirAff, failCost: round1(getPolicyCost(ld) * 0.3),
-      publicSupport: publicSupport, publicSupportBoost: publicSupport ? 12 : 0
+      publicSupport: publicSupport, publicSupportBoost: publicSupport ? 12 : 0,
+      localFA: {
+        avgRelation: localMod.avgRelation, chanceDelta: localMod.chanceDelta, chancePct: Math.round(localMod.chanceDelta * 100),
+        effectMul: localMod.effectMul, effectPct: Math.round(localMod.effectMul * 100),
+        alignedCount: localMod.alignedCount, alignedNames: localMod.alignedNames,
+        pilotCount: localMod.pilotCount, opposeCount: localMod.opposeCount, lowCount: localMod.lowCount,
+        penaltyActive: localMod.penaltyActive, bonusActive: localMod.bonusActive, summary: localMod.summary
+      }
     };
     if (resistanceGuard) {
       out.resistanceGuard = {
@@ -10833,6 +11157,12 @@
     if (s.metrics.mediaSelf < 52 || s.metrics.fanTrust < 50 || isYouthDomain(policy.domain)) {
       const yhDrag = isYouthDomain(policy.domain) && typeof getYouthHypePolicyDrag === 'function' ? getYouthHypePolicyDrag(s) : 0;
       options.push({ type: 'public', weight: 2.1, title: '舆论与家长质疑', text: '媒体与家长担心“又是运动式改革、换汤不换药”，反对声音与质疑使方案在听证阶段被暂缓' + (yhDrag > 0.02 ? '；「追风少年足球」及其关联企业也在带节奏，质疑青训改革“动了市场蛋糕”' : '') });
+    }
+    // 地方足协配合不足：关系偏低或匹配球风的地方足协消极应付时，政策在地方执行环节被拖慢
+    const lfModFail = getLocalFAPolicyModifier(s, policy);
+    if (lfModFail.penaltyActive || lfModFail.opposeCount > 0) {
+      const lowNames = (lfModFail.overview.lowList || []).slice(0, 3).map(function (x) { return x.name; }).join('、');
+      options.push({ type: 'local', weight: 2.6 + Math.min(3, Math.abs(lfModFail.chanceDelta) * 16), title: '地方足协配合不足', text: '部分地方足协与足协关系偏低' + (lowNames ? '（' + lowNames + '）' : '') + '，青训落地、赛事组织与场地协调推不动，方案在执行环节被拖慢；可先去地方足协页沟通或召开联席会议' });
     }
     if ((ls.capacity || 45) < 55 || s.political < 48 || policy.level >= 2) {
       options.push({ type: 'capacity', weight: 2.1, title: '行政协调不畅', text: '秘书处、地方足协与相关部门会签不畅，执行方案迟迟落不了地，改革被拖入“再研究”' });
@@ -11064,6 +11394,11 @@
     updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn, getLowAgeDevelopmentOverview: getLowAgeDevelopmentOverview,
     getNationalExpectationStatus: getNationalExpectationStatus, getLowAgeResistanceInfo: getLowAgeResistanceInfo, isLowAgeReformPolicy: isLowAgeReformPolicy,
     getYouthResourceOverview: getYouthResourceOverview, getYouthFacilityStats: getYouthFacilityStats, checkYouthResourceRequirements: checkYouthResourceRequirements,
+    // 地方足协会员协会：球风、关系、政策加成与共建试点
+    ensureLocalFAs: ensureLocalFAs, getLocalFAOverview: getLocalFAOverview, getLocalFAPolicyModifier: getLocalFAPolicyModifier,
+    getLocalFAPilotState: getLocalFAPilotState, runLocalFAPilot: runLocalFAPilot, runLocalFAAction: runLocalFAAction,
+    updateLocalFAsAtEndTurn: updateLocalFAsAtEndTurn, syncLawLocalAssociations: syncLawLocalAssociations,
+    getLocalFAStyleWeights: getLocalFAStyleWeights, pickLocalFAStyle: pickLocalFAStyle,
     // 常量映射
     POLICY_MAP: POLICY_MAP, CITY_MAP: CITY_MAP, MODEL_MAP: MODEL_MAP, EVENT_MAP: EVENT_MAP, ACH_MAP: ACH_MAP,
     CLUB_MAP: CLUB_MAP, LEAGUE_MAP: LEAGUE_MAP, TACTICS: TACTICS, TACTIC_ORDER: TACTIC_ORDER, AGE_GROUPS: AGE_GROUPS, AGE_GROUP_MAP: AGE_GROUP_MAP,
