@@ -525,8 +525,9 @@
    * ============================================================ */
   function youthHypePanel(s) {
     const yh = E.getYouthHypeOverview(s);
-    const statusCls = yh.regulated ? 'is-regulated' : yh.endorsed ? 'is-endorsed' : 'is-active';
-    const statusText = yh.regulated ? ('备案沟通中 · 剩余 ' + yh.regulatedLeft + ' 个阶段') : yh.endorsed ? '已获足协合作认定' : '常规运营中';
+    const coop = yh.cooperation || { active: false, eligible: false, needPro: 0, suspicionActive: false, suspicionLeft: 0 };
+    const statusCls = coop.active ? 'is-endorsed' : yh.regulated ? 'is-regulated' : yh.endorsed ? 'is-endorsed' : 'is-active';
+    const statusText = coop.active ? '已合作共建' : yh.regulated ? ('备案沟通中 · 剩余 ' + yh.regulatedLeft + ' 个阶段') : yh.endorsed ? '已获足协合作认定' : '常规运营中';
     const pct = Math.max(0, Math.min(100, Math.round(yh.vanity)));
     const partnerHtml = yh.partners.length
       ? yh.partners.map(function (e) { return '<span class="yh-partner"><b>' + esc(e.glyph || '企') + '</b>' + esc(e.name) + '<em>' + esc(e.sectorName) + '</em></span>'; }).join('')
@@ -535,7 +536,7 @@
       ? '<div class="yh-feed">' + yh.history.slice(0, 4).map(function (h) { return '<div class="yh-feed-row ' + (h.tone === 'pos' ? 'pos' : h.tone === 'neg' ? 'neg' : '') + '"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
       : '<div class="empty-block small"><p>暂时还没有记录。推进阶段后，追风少年的赛事、合作与青训动态会显示在这里。</p></div>';
     let html = '<section class="panel yh-panel">';
-    html += '<div class="panel-head"><div><h3>社会青训赛事观察：「' + esc(yh.brand) + '」</h3><p>「' + esc(yh.brand) + '」是一家以低龄邀请赛、赛事报名、夏令营与短视频内容为主的社会青训机构：通过组织 U9—U12 孩子参加海外邀请赛，让孩子获得更多比赛机会与展示平台，也走出过少数进入职业梯队的球员；另一方面，赛事成绩与内容传播导向会让孩子较早面对胜负与外界关注，占用一部分系统训练时间，对训练节奏、心态与基本功积累带来影响；机构也会联合合作企业，就青训赛事审批与商业开发向足协表达意见，对青训政策推进形成一定影响。</p></div><span class="yh-status ' + statusCls + '">' + esc(statusText) + '</span></div>';
+    html += '<div class="panel-head"><div><h3>社会青训赛事观察：「' + esc(yh.brand) + '」</h3><p>「' + esc(yh.brand) + '」是一家以低龄邀请赛、赛事报名、夏令营与短视频内容为主的社会青训机构：通过组织 U9—U12 孩子参加海外邀请赛，让孩子获得更多比赛机会与展示平台，也走出过少数进入职业梯队的球员；另一方面，赛事成绩与内容传播导向会让孩子较早面对胜负与外界关注，占用一部分系统训练时间，对训练节奏、心态与基本功积累带来影响；机构也会联合合作企业，就青训赛事审批与商业开发向足协表达意见，对青训政策推进形成一定影响。若他们能稳定向职业联赛与国家队输送球员，足协也可以选择与其合作共建，而不是一棍子打死——但这会短暂激化地方足协的怀疑与不满。</p></div><span class="yh-status ' + statusCls + '">' + esc(statusText) + '</span></div>';
     html += '<div class="yh-top">' +
       '<div class="yh-brand-card"><span class="yh-brand-glyph">追</span><div><strong>' + esc(yh.brand) + ' <em>创始人：' + esc(yh.owner) + '</em></strong><p>以低龄邀请赛奖杯、赛事报名、夏令营与内容传播为主要业务：给孩子提供比赛与展示平台，同时需要平衡赛事曝光、商业活动与日常训练；天赋突出的苗子仍有机会进入职业梯队，多数孩子则需要在比赛、曝光与基础训练之间找到合适节奏。</p></div></div>' +
       '<div class="yh-stats">' +
@@ -543,7 +544,7 @@
         '<div><span>低龄邀请赛奖杯</span><strong>' + yh.trophies + ' <small>座</small></strong></div>' +
         '<div><span>赛事 / 商业收入</span><strong>' + num(yh.commercial, 1) + ' <small>亿</small></strong></div>' +
         '<div><span>参与少儿</span><strong>' + yh.kids + ' <small>人</small></strong></div>' +
-        '<div><span>走出职业球员</span><strong>' + (yh.proPlayers || 0) + ' <small>人</small></strong></div>' +
+        '<div><span>走出职业球员 / 国家队考察</span><strong>' + (yh.proPlayers || 0) + ' <small>/ ' + (yh.nationalPlayers || 0) + ' 人</small></strong></div>' +
         '<div><span>对青训政策推进的影响</span><strong>' + Math.round((yh.policyDrag || 0) * 100) + ' <small>%</small></strong></div>' +
       '</div></div>';
     html += '<div class="yh-mid">' +
@@ -551,7 +552,13 @@
       '<div class="yh-partners"><span class="yh-sub">合作企业网络（' + yh.partners.length + '）</span><div class="yh-partner-list">' + partnerHtml + '</div></div>' +
       '</div>';
     html += feed;
-    html += '<div class="yh-action-row">' + actionCard(s, 'youth_hype_regulate') + '<div class="yh-action-note">' + icon('info', 13) + ' <span>发布规范指引可与追风少年开展备案沟通，短期降低热度与政策推进阻力，但会影响部分流量与关联企业合作；若授予足协合作认定或保持常规运营，则会带来商业曝光与赛事热度，同时对孩子训练心态与青训质量的影响会持续存在。相关抉择也会在阶段推进中以事件出现。</span><button type="button" class="link-btn" data-action="switch-tab" data-tab="media">去舆情监督看网红发声 ' + icon('arrowRight', 12) + '</button></div></div>';
+    html += '<div class="yh-coop ' + (coop.active ? 'is-active' : coop.eligible ? 'is-ready' : '') + '">' +
+      '<div class="yh-coop-head"><strong>民间商业青训合作共建</strong><span class="yh-coop-tag ' + (coop.active ? 'is-on' : '') + '">' + (coop.active ? '已合作共建' : coop.eligible ? '可探索合作' : '尚未达到门槛') + '</span></div>' +
+      '<p>' + (coop.active
+        ? '足协已与「' + esc(yh.brand) + '」开展合作共建：官方青训提供教练培训、文化教育与选材通道，追风少年继续以商业赛事与青训营培养球员。' + (coop.suspicionActive ? ' <b class="neg">地方足协对此持怀疑态度（观察期剩余 ' + coop.suspicionLeft + ' 个阶段），地方配合度与政策落地暂时打折。</b>' : ' 地方足协的疑虑已逐步缓和。')
+        : '追风少年正在尝试把少数孩子送进职业梯队与国家队视野。若他们能稳定向职业联赛与国家队输送球员（当前职业球员 ' + (yh.proPlayers || 0) + ' 人 · 国家队考察 ' + (yh.nationalPlayers || 0) + ' 人；至少需要 2 名职业球员' + (coop.needPro ? '，还差 ' + coop.needPro + ' 名' : '，已达到门槛') + '），足协可以选择与其合作共建，而不是一棍子打死。注意：合作会短暂激怒地方足协、引发怀疑并拉低关系，需要慎重权衡。') +
+      '</p></div>';
+    html += '<div class="yh-action-row"><div class="yh-action-col">' + actionCard(s, 'youth_hype_regulate') + actionCard(s, 'youth_hype_cooperate') + '</div><div class="yh-action-note">' + icon('info', 13) + ' <span>规范指引可短期降低热度与政策推进阻力，但会影响部分流量与关联企业合作；合作共建需追风少年先稳定输送至少 2 名职业球员，成功后其青训质量与商业曝光提升、地方足协关系短期下降并进入 4 个阶段怀疑观察期；相关抉择也会在阶段推进中以事件出现。</span><button type="button" class="link-btn" data-action="switch-tab" data-tab="media">去舆情监督看网红发声 ' + icon('arrowRight', 12) + '</button></div></div>';
     html += '</section>';
     return html;
   }
@@ -655,6 +662,7 @@
 
     let html = '<div class="view view-youth">';
     html += pageHead('YOUTH & EDUCATION', '青训与体教', '青训人口决定十年后的国家队，体教融合决定青训人口能否持续。<br>校园足球、俱乐部梯队、教练培养、留洋与青少年联赛，是同一套系统的五个齿轮。', '<div class="head-stat"><span>留洋球员</span><strong>' + overseas + ' <small>人</small></strong></div><div class="head-stat"><span>青年队实力</span><strong>' + Math.round(m.youthStrength) + ' <small>/ 100</small></strong></div>');
+    html += techSystemPanel(s, { compact: true });
 
     // 顶部快捷导航：梯队主帅任免与战术在页面最上方，不再埋在教练培养体系下面
     html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#youth-resource-section">' + icon('building', 14) + ' 青训资源保障</a><a class="yqn-item" href="#lowage-section">' + icon('target', 14) + ' 青训希望方策</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 职业青训 / 体育教育政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
@@ -714,7 +722,7 @@
     // 青训教练培养体系
     html += coachSystemPanel(s);
 
-    html += '<section class="panel matrix-section"><div class="panel-head"><div><h3>选材数据库：各年龄段战术人才分布</h3><p>国家队与俱乐部选材的“风格库存”。高亮列为该年龄段当前主打风格；风格越分散，变阵空间越大。</p></div><button class="link-btn" data-action="switch-tab" data-tab="league">俱乐部青训体系 ' + icon('arrowRight', 13) + '</button></div>' + tacticMatrix(s) + '</section>';
+    html += '<section class="panel matrix-section"><div class="panel-head"><div><h3>选材数据库：各年龄段战术人才分布</h3><p>国家队与俱乐部选材的“风格库存”。高亮列为该年龄段当前主打风格；风格越分散，变阵空间越大。表中的风格是球员当前舒适区，不是终身标签：23 岁前在新体系里持续训练、比赛并表现良好，会逐步适应甚至改换主打风格；踢其他体系也不会“完全不会踢”，只是舒适度与成长速度不同。</p></div><button class="link-btn" data-action="switch-tab" data-tab="league">俱乐部青训体系 ' + icon('arrowRight', 13) + '</button></div>' + tacticMatrix(s) + '</section>';
 
     html += '<div class="two-col">' +
       '<div class="youth-two-policy">' +
@@ -1004,6 +1012,29 @@
     return html;
   }
 
+  function techSystemPanel(s, opts) {
+    opts = opts || {};
+    const ov = E.getTechDirectionOverview(s);
+    const dir = ov.direction;
+    const youthDiff = ov.youthPhilosophy !== dir;
+    let html = '<section class="panel tech-system-panel' + (opts.compact ? ' is-compact' : '') + '"><div class="panel-head"><div><h3>中国足球战术体系风格（技术路线）</h3><p>这里决定中国足球的整体技术方向：青训大纲、青训新苗与地方足协的选材偏好、国家队体系契合都围绕它展开。国家队场上首发打法仍由主教练主导：方向与主帅风格契合时获得体系合力加成，不符时会损失部分合力，可换帅或在代理期调整。每季度可调整一次；若你转任部门，代理主席与其他派系也会按各自的足球理念调整该方向，未必与你相同。</p></div><div class="tech-current" style="--ts:' + D.TACTICS[dir].color + ';--ts-soft:' + D.TACTICS[dir].soft + '"><span>当前总体方向</span><strong>' + esc(ov.styleName) + '</strong><em>' + esc(ov.sourceLabel) + '</em></div></div>';
+    html += '<div class="tech-system-list">' + D.TACTIC_ORDER.map(function (k) {
+      const t = D.TACTICS[k];
+      const active = dir === k;
+      const yActive = ov.youthPhilosophy === k;
+      const locked = !ov.canSet;
+      const cls = 'tech-pill' + (active ? ' active' : '') + (locked && !active ? ' is-disabled' : '');
+      const attrs = locked ? ' disabled' : ' data-action="set-tech-direction" data-style="' + k + '"';
+      return '<button type="button" class="' + cls + '"' + attrs + ' style="--ts:' + t.color + ';--ts-soft:' + t.soft + '" title="' + esc(t.desc) + '"><span class="tech-pill-glyph">' + esc(t.glyph) + '</span><strong>' + esc(t.name) + '</strong>' + (active ? '<em>总体方向</em>' : '') + (yActive ? '<i>青训理念</i>' : '') + '</button>';
+    }).join('') + '</div>';
+    html += '<div class="tech-system-foot">' + icon('info', 13) + ' <span>当前：国家队总体方向 <b>' + esc(ov.styleName) + '</b>（' + esc(ov.sourceLabel) + '）· 青训理念 <b>' + esc(ov.youthName) + '</b>' + (youthDiff ? '（与总体方向不同——说明你分管的部门或其他派系在坚持不同风格）' : '（与总体方向一致）') + '。';
+    if (!ov.canSet) html += '<b class="neg">' + esc(ov.lockReason) + '</b>';
+    if (ov.rivalPreferred) html += ' 代理主席' + esc(ov.rivalName) + '倾向「' + esc(ov.rivalPreferredName) + '」，任期内可能会调整总体方向。';
+    html += '</span></div>';
+    html += '<div class="tech-system-history">' + (ov.history.length ? ov.history.slice(0, 3).map(function (h) { return '<span>' + esc(h.year || '') + ' · ' + esc(h.text) + '</span>'; }).join('') : '<span>尚无调整记录：当前方向由就任时选择的发展倾向决定。</span>') + '</div></section>';
+    return html;
+  }
+
   function viewNational(s) {
     const m = s.metrics, wcq = E.getWcqView(s), fifa = E.getFifaRank(s), asia = E.getAsiaRank(s);
     const teams = ['senior', 'women', 'u23', 'u22', 'u20', 'u19', 'u17', 'u15'];
@@ -1023,6 +1054,7 @@
 
     let html = '<div class="view view-national">';
     html += pageHead('NATIONAL TEAMS', '国家队与国字号', '成年队、女足、U23 国奥、U22、U20 国青、U19、U17 国少、U15 国少共用一条人才与风格链条。<br>各年龄段国字号与青训赛事的成绩，会直接计入任期考核与连任 / 参选结果。', '<div class="head-stat"><span>FIFA 排名</span><strong>第 ' + fifa + ' <small>位</small></strong></div><div class="head-stat"><span>亚洲排名</span><strong>第 ' + asia + ' <small>位</small></strong></div>');
+    html += techSystemPanel(s);
 
     // 国字号主教练任免（男足 / 女足 / U23 国奥 / U22 / U20 国青）
     html += ntCoachPanel(s);
@@ -1383,35 +1415,55 @@
     const avg = ov.avgRelation;
     const modAll = E.getLocalFAPolicyModifier(s, null);
     const sorted = ov.list.slice().sort(function (a, b) { return b.relation - a.relation; });
-    const tierLabel = avg < 36 ? '地方配合度低' : avg < 44 ? '地方配合偏弱' : avg < 55 ? '地方配合平稳' : '地方配合良好';
+    const tierLabel = avg < 38 ? '地方配合度低' : avg < 46 ? '地方配合偏弱' : avg < 56 ? '地方配合平稳' : '地方配合良好';
     let html = '<div class="view view-localfa">';
-    html += pageHead('LOCAL ASSOCIATIONS', '地方足协', '地方足协会员协会是各项改革落地的执行者。各地球风不同——传控、身体冲击、高位压迫、防守反击、边路速度……地方政策偏好与青训培养方式也带着各自风格。地方足协既是你可以依靠的改革盟友，也是不能冷落的关键合作方：关系好，可借球风匹配与共建试点加速政策；关系差，青训落地、赛事组织与场地协调都会“慢半拍”，让不少政策推进不顺。', '<div class="head-stat"><span>地方足协平均关系</span><strong class="' + (avg < 44 ? 'neg' : avg >= 55 ? 'pos' : '') + '">' + avg.toFixed(1) + ' <small>/100</small></strong></div><div class="head-stat"><span>积极配合</span><strong>' + ov.highList.length + ' <small>/ ' + ov.list.length + ' 家</small></strong></div>');
+    html += pageHead('LOCAL ASSOCIATIONS', '地方足协', '你是中国足协主席，能定方向、发政策，但不能保证政策自动“上传下达”。各地方足协会员协会才是青训、体教与社会足球落地的执行者：各地球风不同（传控、身体冲击、高位压迫、防守反击、边路速度……），地方政策偏好与青训培养方式也带着各自风格。地方足协既是你可以依靠的改革盟友，也是不能冷落的关键合作方：关系好，可借球风匹配与共建试点加速政策；关系差，青训落地、赛事组织与场地协调都会“慢半拍”，让不少政策推进不顺。', '<div class="head-stat"><span>地方足协平均关系</span><strong class="' + (avg < 46 ? 'neg' : avg >= 56 ? 'pos' : '') + '">' + avg.toFixed(1) + ' <small>/100</small></strong></div><div class="head-stat"><span>积极配合</span><strong>' + ov.highList.length + ' <small>/ ' + ov.list.length + ' 家</small></strong></div>');
+    if (ov.coopSuspicious) {
+      html += '<div class="localfa-suspicion">' + icon('alert', 14) + ' <span><b>商业青训合作观察期：</b>地方足协对你与追风少年的合作共建持怀疑与保留态度（剩余 ' + ov.coopSuspicionLeft + ' 个阶段）。期间地方配合度与政策落地额外打折，关系目标下降；等观察期结束或合作拿出稳定成果后才会缓和。</span></div>';
+    }
 
     html += '<div class="localfa-top">' +
-      '<section class="panel localfa-summary"><div class="panel-head"><div><h3>地方配合度：改革能不能推得动，地方很关键</h3><p>地方足协不是橡皮图章：所有政策实施成功率与生效效果都会受地方足协配合度影响；不同球风的地方足协还会对匹配政策积极响应。</p></div><span class="localfa-verdict ' + (avg < 44 ? 'is-warn' : avg >= 55 ? 'is-on' : '') + '">' + esc(tierLabel) + '</span></div>' +
+      '<section class="panel localfa-summary"><div class="panel-head"><div><h3>地方配合度：改革能不能推得动，地方很关键</h3><p>政策不是发完文件就结束：青训与体教、县域社会足球等政策高度依赖地方足协执行，青训/体教/地方足球政策的“地方落地权重”更高，关系不足时成功率与效果会被明显压缩；不同球风的地方足协还会对匹配政策积极响应。</p></div><span class="localfa-verdict ' + (avg < 46 ? 'is-warn' : avg >= 56 ? 'is-on' : '') + '">' + esc(tierLabel) + '</span></div>' +
       '<div class="localfa-stats">' +
-        '<div><span>平均关系</span><strong>' + avg.toFixed(1) + '</strong><em>低于 44 会拖慢政策</em></div>' +
-        '<div><span>配合良好（≥55）</span><strong>' + ov.highList.length + ' <small>家</small></strong><em>提供成功率与效果加成</em></div>' +
+        '<div><span>平均关系</span><strong>' + avg.toFixed(1) + '</strong><em>低于 46 会拖慢政策</em></div>' +
+        '<div><span>配合良好（≥56）</span><strong>' + ov.highList.length + ' <small>家</small></strong><em>提供成功率与效果加成</em></div>' +
         '<div><span>消极观望（&lt;38）</span><strong class="' + (ov.lowList.length ? 'neg' : '') + '">' + ov.lowList.length + ' <small>家</small></strong><em>拖慢执行、拉低效果</em></div>' +
         '<div><span>共建试点</span><strong>' + ov.pilotList.length + ' <small>/ 3 加分位</small></strong><em>匹配政策额外 +2% / +3%</em></div>' +
       '</div>' +
-      '<div class="localfa-rule">' + icon('info', 13) + ' <span>当前地方足协总体修正：成功率 <b class="' + (modAll.chanceDelta < 0 ? 'neg' : modAll.chanceDelta > 0 ? 'pos' : '') + '">' + (modAll.chanceDelta > 0 ? '+' : '') + Math.round(modAll.chanceDelta * 100) + '%</b>，政策效果 <b>×' + modAll.effectMul.toFixed(2) + '</b>。平均关系低于 44 时成功率最多 -20%、效果最低约 ×0.72；高于 55 时转为正加成。关系长期不维护会缓慢下滑。</span></div>' +
+      '<div class="localfa-rule">' + icon('info', 13) + ' <span>当前地方足协总体修正：成功率 <b class="' + (modAll.chanceDelta < 0 ? 'neg' : modAll.chanceDelta > 0 ? 'pos' : '') + '">' + (modAll.chanceDelta > 0 ? '+' : '') + Math.round(modAll.chanceDelta * 100) + '%</b>，政策效果 <b>×' + modAll.effectMul.toFixed(2) + '</b>。平均关系低于 46 时成功率最多 -33%、效果最低约 ×0.60（青训/体教/地方足球政策另有 ×1.4—1.5 的落地权重）；高于 56 时转为正加成。关系长期不维护会缓慢下滑。</span></div>' +
       '</section>' +
       '<div class="localfa-actions-col">' +
-      '<section class="panel"><div class="panel-head"><div><h3>地方足协沟通行动</h3><p>主动沟通与走访，是维持地方配合度最直接的方式</p></div></div><div class="action-grid one">' + actionCard(s, 'local_fa_consult') + actionCard(s, 'local_fa_tour') + '</div>' +
+      '<section class="panel"><div class="panel-head"><div><h3>地方足协沟通与支持行动</h3><p>主动沟通、走访与专项拨款，是维持地方配合度最直接的方式</p></div></div><div class="action-grid one">' + actionCard(s, 'local_fa_consult') + actionCard(s, 'local_fa_tour') + actionCard(s, 'local_fa_grant') + '</div>' +
       '<div class="table-note">' + icon('info', 13) + ' 也可到 <button type="button" class="link-btn" data-action="switch-tab" data-tab="law">法治与监督</button> 推进「地方足协会员协会改革」，或到 <button type="button" class="link-btn" data-action="switch-tab" data-tab="governance">治理与派系</button> 沟通地方实干派。</div></section>' +
       '</div></div>';
 
-    html += '<section class="panel localfa-grid-panel"><div class="panel-head"><div><h3>重点地方足协会员协会（' + ov.list.length + ' 家）</h3><p>关系 ≥50 且资金、行动点允许时，可开展「共建试点」：该协会球风匹配的政策成功率 +2%、效果 +3%（最多叠加 3 个试点）。球风匹配且关系高的地方足协还会持续提供加成；关系低于 38 的匹配协会则会消极应付。</p></div><span class="faint-tag">按关系从高到低</span></div><div class="localfa-grid">';
+    // 全运会足球赛：地方足协球风与青训成果的四年大考
+    const ng = E.getNationalGamesInfo(s);
+    html += '<section class="panel lf-games-panel"><div class="panel-head"><div><h3>全运会足球赛：地方足协球风与青训的四年大考</h3><p>全运会每 4 年一届，是检验各地足协青训成果与战术体系风格最直接的舞台。各地方足协的表现由青训基础、与足协关系、球风、你落实的相关政策、专项拨款与共建试点共同决定；成绩达标的地方足协会延续并强化现有球风，成绩不佳的协会则会在赛后考虑更换战术体系风格。本届备战支持：<b>' + ng.support + ' / 60</b>（「地方青训与全运会专项拨款」+10，走访 +3，联席会议 +1；青训/体教/地方足球政策等级也会提升表现）。</p></div><span class="lf-games-next">' + esc(ng.nextLabel) + ' · 剩余 ' + ng.turnsLeft + ' 个阶段</span></div>';
+    if (ng.last) {
+      const lg = ng.last;
+      html += '<div class="lf-games-report"><div class="lf-games-head"><strong>' + lg.year + ' 年全运会足球赛结果</strong><span>平均表现分 ' + lg.avgScore + ' · 当届技术方向「' + esc(lg.directionName) + '」 · 专项支持 ' + lg.support + '</span></div><div class="lf-games-list">' + lg.ranking.map(function (r) {
+        return '<div class="lf-games-row ' + (r.rank <= 3 ? 'is-top' : r.rank >= 9 ? 'is-low' : '') + '"><span class="lf-rank">第 ' + r.rank + ' 名</span><div class="lf-games-main"><strong>' + esc(r.name) + '</strong><em>' + esc(r.styleName) + ' · 表现分 ' + r.score + ' · ' + esc(r.result) + (r.changedStyle ? ' · 由' + esc(r.fromStyleName || '原风格') + '转来' : '') + '</em></div><span class="lf-decision">' + esc(r.decision) + '</span></div>';
+      }).join('') + '</div></div>';
+    } else {
+      html += '<div class="lf-games-empty">' + icon('calendar', 16) + ' <span>首届 ' + ng.nextYear + ' 年全运会足球赛尚未开赛。赛前可通过「地方青训与全运会专项拨款」、走访/联席会议与落实青训、体教、地方足球政策提升各地备战水平；赛后各地方足协将依据成绩决定延续还是调整现有战术体系风格。</span></div>';
+    }
+    if (ng.history && ng.history.length > 1) {
+      html += '<div class="lf-games-history">' + ng.history.slice(1, 4).map(function (h) { return '<span>' + h.year + '：' + esc(h.champion) + '（' + esc(h.championStyle) + '）夺冠' + (h.changes && h.changes.length ? ' · ' + h.changes.map(function (ch) { return ch.name + '转向' + ch.to; }).join('、') : '') + '</span>'; }).join('') + '</div>';
+    }
+    html += '</section>';
+
+    html += '<section class="panel localfa-grid-panel"><div class="panel-head"><div><h3>重点地方足协会员协会（' + ov.list.length + ' 家）</h3><p>关系 ≥50 且资金、行动点允许时，可开展「共建试点」：该协会球风匹配的政策成功率 +2%、效果 +3%（最多叠加 3 个试点）。球风匹配且关系高的地方足协还会持续提供加成；关系低于 38 的匹配协会则会消极应付。各地方足协的球风并非一成不变：全运会表现会决定他们延续还是更换战术体系风格。</p></div><span class="faint-tag">按关系从高到低</span></div><div class="localfa-grid">';
     sorted.forEach(function (a) {
       const st = a.status;
       const pilotState = E.getLocalFAPilotState(s, a.id);
       const focusHtml = a.policyFocusNames.slice(0, 4).map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('');
       html += '<article class="localfa-card ' + (a.pilot ? 'is-pilot' : '') + ' ' + (a.relation < 38 ? 'is-low' : '') + '" style="--fa:' + a.color + ';--fa-soft:' + a.soft + '">' +
-        '<div class="localfa-head"><span class="localfa-glyph" style="background:' + a.color + '">' + esc(a.short) + '</span><div class="localfa-head-main"><div class="localfa-name"><strong>' + esc(a.name) + '</strong><em>' + esc(a.region) + '</em></div><div class="localfa-tags"><span class="localfa-style">' + esc(a.styleName) + ' · ' + esc(a.styleLabel) + '</span>' + (a.pilot ? '<span class="localfa-pilot-tag">' + icon('star', 10) + ' 共建试点</span>' : '') + '</div></div><span class="localfa-status ' + (st.tone === 'bad' ? 'is-low' : st.tone === 'good' ? 'is-good' : 'is-mid') + '">' + esc(st.label) + ' ' + Math.round(a.relation) + '</span></div>' +
-        '<div class="localfa-bar"><div class="bar"><i style="width:' + clampPct(a.relation) + '%;background:' + (a.relation < 38 ? '#B4412B' : a.relation < 44 ? '#C98B3F' : a.color) + '"></i></div><span>影响力权重 ' + a.weight + '</span></div>' +
+        '<div class="localfa-head"><span class="localfa-glyph" style="background:' + a.color + '">' + esc(a.short) + '</span><div class="localfa-head-main"><div class="localfa-name"><strong>' + esc(a.name) + '</strong><em>' + esc(a.region) + '</em></div><div class="localfa-tags"><span class="localfa-style">' + esc(a.styleName) + ' · ' + esc(a.styleLabel) + '</span>' + (a.styleChanged ? '<span class="localfa-changed-tag">风格转型 · 原' + esc(a.originalStyleName) + '</span>' : '') + (a.pilot ? '<span class="localfa-pilot-tag">' + icon('star', 10) + ' 共建试点</span>' : '') + '</div></div><span class="localfa-status ' + (st.tone === 'bad' ? 'is-low' : st.tone === 'good' ? 'is-good' : 'is-mid') + '">' + esc(st.label) + ' ' + Math.round(a.relation) + '</span></div>' +
+        '<div class="localfa-bar"><div class="bar"><i style="width:' + clampPct(a.relation) + '%;background:' + (a.relation < 38 ? '#B4412B' : a.relation < 46 ? '#C98B3F' : a.color) + '"></i></div><span>影响力权重 ' + a.weight + '</span></div>' +
         '<p class="localfa-desc">' + esc(a.desc) + '</p>' +
         '<p class="localfa-youth"><b>青训侧重：</b>' + esc(a.youthMethod) + '</p>' +
+        (a.lastGames ? '<p class="localfa-games-note"><b>上届全运会：</b>第 ' + a.lastGames.rank + ' 名 · ' + esc(a.lastGames.result) + ' · ' + esc(a.lastGames.decision) + '</p>' : '') +
         '<div class="localfa-focus"><span class="localfa-sub">地方政策偏好</span>' + focusHtml + '</div>' +
         '<div class="localfa-pilot-row">' + (a.pilot ? '<span class="localfa-piloted">' + icon('check', 12) + ' 已共建试点：' + esc(a.styleName) + ' 匹配政策成功率 +2%、效果 +3%</span>' : (pilotState.ok ? '<button type="button" class="btn btn-sm btn-dark" data-action="local-fa-pilot" data-fa="' + a.id + '">共建试点 ' + icon('arrowRight', 12) + '</button><span class="localfa-pilot-cost">1 行动点 · 1.2 亿 · 关系 +6</span>' : '<button type="button" class="btn btn-sm btn-disabled" disabled>共建试点</button><span class="localfa-pilot-lock">' + icon('lock', 11) + ' ' + esc(pilotState.reason || '暂不可开展') + '</span>')) + '</div>' +
         '</article>';
@@ -1421,7 +1473,7 @@
     const feed = ov.history.length
       ? '<div class="yh-feed localfa-feed">' + ov.history.slice(0, 5).map(function (h) { return '<div class="yh-feed-row ' + (h.tone === 'pos' ? 'pos' : h.tone === 'neg' ? 'neg' : '') + '"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
       : '<div class="empty-block small"><p>推进季度或召开联席会议后，地方足协关系变化会记录在这里。</p></div>';
-    html += '<section class="panel localfa-history"><div class="panel-head"><div><h3>地方足协动态</h3><p>平均关系、配合情况与共建试点记录</p></div></div>' + feed + '<div class="table-note">' + icon('info', 13) + ' 各地方足协的青训侧重也会影响年轻球员的球风分布：传控、压迫、身体冲击等流派的新苗比例会随地方足协影响力与关系变化；每半年各地方足协还会按本地球风为青训质量、青年队实力、青训人口等指标带来小幅加成。地方足协关系同时计入法治指数与会员协会活跃度。</div></section>';
+    html += '<section class="panel localfa-history"><div class="panel-head"><div><h3>地方足协动态</h3><p>平均关系、配合情况、全运会与共建试点记录</p></div></div>' + feed + '<div class="table-note">' + icon('info', 13) + ' 各地方足协的青训侧重也会影响年轻球员的球风分布：传控、压迫、身体冲击等流派的新苗比例会随地方足协影响力与关系变化；每半年各地方足协还会按本地球风为青训质量、青年队实力、青训人口等指标带来小幅加成。地方足协关系同时计入法治指数与会员协会活跃度；全运会成绩则决定他们是否延续当前战术体系风格。</div></section>';
     html += '</div>';
     return html;
   }

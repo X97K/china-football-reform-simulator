@@ -845,6 +845,145 @@
   function createEmptyTactics() {
     return { senior: 'possession', philosophy: 'possession', age: { u9: 'possession', u11: 'possession', u13: 'press', u15: 'counter', u17: 'wings', u19: 'total' } };
   }
+  /* ============================================================
+   * 中国足球技术体系风格（技术路线）
+   *  - 玩家任足协主席或国家队技术部时可调整；代理主席/其他派系也会按自己的理念调整
+   *  - 影响青训大纲理念、选材/地方足协匹配与国家队体系契合
+   * ============================================================ */
+  const DIRECTION_STYLE_PREF = {
+    bureau: 'counter', edu: 'possession', local: 'wings', capital: 'vertical',
+    grassroots: 'press', media: 'direct', players: 'total'
+  };
+  function createTechDirectionState(style) {
+    return { direction: TACTICS[style] ? style : 'press', source: 'initial', changedTurn: -99, history: [] };
+  }
+  function ensureTechDirection(s) {
+    if (!s) return null;
+    const prof = s.profile || {};
+    const fallback = (s.youth && TACTICS[s.youth.philosophy]) ? s.youth.philosophy
+      : (DIRECTION_STYLE_PREF[prof.primary] || 'press');
+    if (!s.techDirection || !TACTICS[s.techDirection.direction]) s.techDirection = createTechDirectionState(fallback);
+    const td = s.techDirection;
+    if (!Array.isArray(td.history)) td.history = [];
+    if (typeof td.changedTurn !== 'number') td.changedTurn = -99;
+    if (!td.source) td.source = 'initial';
+    return td;
+  }
+  function getTechDirectionOverview(s) {
+    const td = ensureTechDirection(s);
+    const dep = getActiveDepartment(s);
+    const canSet = !s.gameOver && (!dep || dep.id === 'national');
+    let lockReason = '';
+    if (s.gameOver) lockReason = '任期已经结束';
+    else if (dep && dep.id !== 'national') lockReason = '你现在的职务是「' + dep.role + '」，国家队技术体系方向由足协主席或国家队技术部确定；你可以在青训部门调整青训理念。';
+    const rival = s.career && s.career.rival;
+    const inDept = s.career && s.career.status === 'department';
+    const yStyle = (s.youth && TACTICS[s.youth.philosophy]) ? s.youth.philosophy : td.direction;
+    return {
+      direction: td.direction, styleName: styleName(td.direction), desc: TACTICS[td.direction].desc,
+      source: td.source,
+      sourceLabel: td.source === 'acting' ? '代理主席设定' : td.source === 'initial' ? '就任设定' : td.source === 'player' ? '足协主席设定' : td.source === 'national' ? '国家队技术部设定' : td.source === 'youth' ? '青训发展部设定' : '足协设定',
+      changedTurn: td.changedTurn, canSet: canSet, lockReason: lockReason,
+      youthPhilosophy: yStyle, youthName: styleName(yStyle),
+      youthCanSet: !s.gameOver && (!dep || ['youth', 'national'].indexOf(dep.id) >= 0),
+      rivalPreferred: (inDept && rival) ? getRivalPreferredStyle(rival) : null,
+      rivalPreferredName: (inDept && rival) ? styleName(getRivalPreferredStyle(rival)) : '',
+      rivalName: (inDept && rival) ? rival.name : '',
+      history: (td.history || []).slice(0, 6)
+    };
+  }
+  function setTechDirection(s, style, opts) {
+    opts = opts || {};
+    if (!TACTICS[style]) return { ok: false, reason: '无效的技术体系风格' };
+    const td = ensureTechDirection(s);
+    const dep = getActiveDepartment(s);
+    if (!opts.acting && s.gameOver) return { ok: false, reason: '任期已经结束' };
+    if (!opts.acting && dep && dep.id !== 'national') {
+      return { ok: false, reason: '你现在的职务是「' + dep.role + '」，国家队技术体系方向由足协主席或国家队技术部确定；你可以在青训部门调整青训理念，或等重返主席岗位后再改。' };
+    }
+    const old = td.direction;
+    const syncYouth = opts.acting ? !!opts.syncYouth : (!dep || dep.id === 'national');
+    if (old === style) {
+      if (!opts.acting && !dep && s.youth && TACTICS[s.youth.philosophy] !== style) {
+        s.youth.philosophy = style;
+        if (s.tactics) s.tactics.philosophy = style;
+      }
+      return { ok: true, changed: false, message: '中国足球技术体系风格保持「' + styleName(style) + '」' };
+    }
+    if (!opts.acting) {
+      const stamp = s.turn + ':' + (s.quarter || 0);
+      if (s.flags && s.flags.techDirectionStamp === stamp) return { ok: false, reason: '本季度已调整过技术体系风格，请下季度再议' };
+      if (!s.flags) s.flags = {};
+      s.flags.techDirectionStamp = stamp;
+    }
+    td.direction = style;
+    td.source = opts.acting ? 'acting' : (dep ? dep.id : 'player');
+    td.changedTurn = s.turn || 0;
+    const actorName = opts.acting ? (opts.actorName || '代理主席') : (dep ? dep.role : '足协主席');
+    td.history.unshift({ turn: s.turn || 0, year: currentPeriod(s).year, from: old, to: style, source: td.source, actor: actorName, text: actorName + '：中国足球技术体系风格由「' + styleName(old) + '」调整为「' + styleName(style) + '」' });
+    if (td.history.length > 20) td.history.length = 20;
+    if (syncYouth && s.youth) {
+      const oldPhil = s.youth.philosophy;
+      s.youth.philosophy = style;
+      if (s.tactics) s.tactics.philosophy = style;
+      Object.keys(s.youth.coaches || {}).forEach(function (k) {
+        const c = s.youth.coaches[k];
+        if (c && c.interim) {
+          const ni = makeInterimCoach(c, style); ni.key = k;
+          s.youth.coaches[k] = ni;
+          if (s.tactics) s.tactics.age[k] = style;
+        }
+      });
+      if (oldPhil !== style) {
+        if (!Array.isArray(s.youth.coachHistory)) s.youth.coachHistory = [];
+        s.youth.coachHistory.unshift({ turn: s.turn || 0, quarter: s.quarter || 0, group: null, text: '青训理念随技术体系方向调整为「' + styleName(style) + '」', tone: 'neu' });
+        if (s.youth.coachHistory.length > 20) s.youth.coachHistory.length = 20;
+        if (!s.flags) s.flags = {};
+        s.flags.tacticsChangedAge = true;
+      }
+    }
+    if (s.national && s.national.coaches && s.national.coaches.senior && s.national.coaches.senior.interim) {
+      const nc = s.national.coaches.senior;
+      const ni = makeNtInterimCoach(nc, 'senior');
+      ni.style = style; ni.mastery = makeCoachMastery(style, ni.secondaryStyle, ni.quality);
+      s.national.coaches.senior = ni;
+      if (s.tactics) s.tactics.senior = style;
+    }
+    if (opts.acting) {
+      addNews(s, { source: 'pro', title: actorName + '调整中国足球技术体系方向：转向「' + styleName(style) + '」', summary: actorName + '认为原有「' + styleName(old) + '」路线需要调整，宣布国家队技术路线与青训大纲方向转向「' + styleName(style) + '」。' + (opts.note || ''), tone: 'neu', tag: '时政' });
+    } else {
+      addNews(s, { source: 'official', title: '足协确定中国足球战术体系风格：' + styleName(style), summary: '足协将国家队技术路线与青训大纲方向确定为「' + styleName(style) + '」：' + TACTICS[style].desc + ' 国家队场上首发打法仍由主教练主导，但方向契合与否会影响体系合力与选帅方向；青训梯队与地方足协也将围绕这一方向逐步调整。', tone: 'pos', tag: '技战术' });
+    }
+    clampAll(s);
+    return { ok: true, changed: true, direction: style, styleName: styleName(style), message: '中国足球技术体系风格已调整为「' + styleName(style) + '」' + (syncYouth && s.youth ? '，青训理念同步为「' + styleName(style) + '」' : '') };
+  }
+  function getRivalPreferredStyle(rival) {
+    if (!rival) return 'possession';
+    const title = String(rival.title || '');
+    if (/地方/.test(title)) return 'wings';
+    if (/经理|职业|市场|资本/.test(title)) return 'vertical';
+    if (/媒体/.test(title)) return 'direct';
+    if (/国脚|球员/.test(title)) return 'press';
+    const focus = (rival.focus || []).join(',');
+    if (/economy|league/.test(focus)) return 'vertical';
+    if (/youth/.test(focus)) return 'press';
+    if (/governance|national/.test(focus)) return 'counter';
+    return 'possession';
+  }
+  function updateTechDirectionAtEndTurn(s, isHalfEnd) {
+    const td = ensureTechDirection(s);
+    const c = s.career || {};
+    if (!isHalfEnd || c.status !== 'department') return null;
+    const rival = c.rival || null;
+    if (!rival) return null;
+    const dep = DEPARTMENT_MAP[c.departmentId] || null;
+    const pref = getRivalPreferredStyle(rival);
+    if (td.direction === pref) return { changed: false, direction: td.direction, rivalPreferred: pref };
+    const playerDomain = dep && ['youth', 'national'].indexOf(dep.id) >= 0;
+    const note = (dep && dep.id === 'youth') ? '你分管的青训发展部仍坚持「' + styleName((s.youth && s.youth.philosophy) || td.direction) + '」青训理念，双方在技术路线上存在分歧。' : '';
+    const r = setTechDirection(s, pref, { acting: true, source: 'acting', actorName: '代理主席' + rival.name, syncYouth: !playerDomain, note: note });
+    return { changed: !!(r.ok && r.changed), direction: pref, rivalPreferred: pref };
+  }
   function getCoachMastery(coach, style) {
     if (!coach) return 0;
     if (coach.mastery && typeof coach.mastery[style] === 'number') return coach.mastery[style];
@@ -883,10 +1022,98 @@
       return {
         id: p.id, name: p.name, pos: p.pos, age: p.age, style: p.style, ovr: p.ovr, potential: p.potential,
         club: (l ? l.name : '海外') + ' · ' + p.clubName, status: '留洋', overseas: true, leagueId: p.leagueId,
-        legionStatus: p.status, note: '现效力' + (l ? l.fullName : '海外联赛') + '，当前定位：' + p.status + '；风格：' + styleName(p.style) + '。'
+        legionStatus: p.status, note: '现效力' + (l ? l.fullName : '海外联赛') + '，当前定位：' + p.status + '；风格：' + styleName(p.style) + '。',
+        adaptability: p.adaptability, styleAffinity: p.styleAffinity, styleAdapt: p.styleAdapt, styleOrigin: p.styleOrigin
       };
     });
     return dom.concat(leg);
+  }
+  /* ---------- 球员风格舒适度与可塑性：风格是舒适区，不是硬限制 ---------- */
+  const STYLE_NEIGHBORS = {
+    possession: ['total', 'vertical', 'press'],
+    total: ['possession', 'vertical', 'wings'],
+    vertical: ['possession', 'press', 'counter'],
+    press: ['vertical', 'possession', 'total'],
+    direct: ['wings', 'counter', 'catenaccio'],
+    wings: ['direct', 'counter', 'total'],
+    counter: ['catenaccio', 'direct', 'wings', 'vertical'],
+    catenaccio: ['counter', 'direct', 'press']
+  };
+  function isSimilarStyle(a, b) {
+    if (!a || !b) return false;
+    return (STYLE_NEIGHBORS[a] || []).indexOf(b) >= 0;
+  }
+  function ensureStyleProfile(p) {
+    if (!p) return p;
+    if (!TACTICS[p.style]) p.style = 'possession';
+    if (!p.styleAffinity || typeof p.styleAffinity !== 'object') p.styleAffinity = {};
+    if (typeof p.adaptability !== 'number') {
+      let h = 0; const str = String(p.id || p.name || 'player') + '|adapt';
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+      p.adaptability = 44 + (h % 27);
+    }
+    if (p.styleAffinity[p.style] == null) p.styleAffinity[p.style] = 1;
+    if (!p.styleAdapt || typeof p.styleAdapt !== 'object') p.styleAdapt = {};
+    return p;
+  }
+  function getStyleBaselineComfort(p, style) {
+    const adapt = (p && typeof p.adaptability === 'number') ? p.adaptability : 52;
+    let c = 0.42 + (adapt - 40) / 300;
+    if (p && isSimilarStyle(p.style, style)) c += 0.07;
+    return clamp(c, 0.40, 0.70);
+  }
+  function getStyleComfort(p, style) {
+    if (!p) return 0.5;
+    ensureStyleProfile(p);
+    if (p.style === style) return 1;
+    if (p.styleAffinity && typeof p.styleAffinity[style] === 'number') return clamp(p.styleAffinity[style], 0.26, 0.98);
+    return getStyleBaselineComfort(p, style);
+  }
+  function changePlayerStyle(s, p, newStyle, reason, opts) {
+    if (!p || !TACTICS[newStyle] || p.style === newStyle) return false;
+    ensureStyleProfile(p);
+    opts = opts || {};
+    const old = p.style;
+    if (!p.styleOrigin) p.styleOrigin = old;
+    p.style = newStyle;
+    p.styleAffinity[newStyle] = 1;
+    p.styleAffinity[old] = clamp(Math.max(p.styleAffinity[old] || 0.82, 0.82), 0.82, 0.98);
+    if (p.styleAdapt) p.styleAdapt[newStyle] = 0;
+    if (p.trait) { try { p.trait = ageTrait(p.pos, newStyle); } catch (e) {} }
+    if (!Array.isArray(s.styleChangeLog)) s.styleChangeLog = [];
+    s.styleChangeLog.unshift({ turn: s.turn || 0, id: p.id, name: p.name, age: p.age, from: old, to: newStyle, fromName: styleName(old), toName: styleName(newStyle), reason: reason || '' });
+    if (s.styleChangeLog.length > 40) s.styleChangeLog.length = 40;
+    if (opts.news !== false && ((p.potential || 0) >= 76 || (p.ovr || 0) >= 69)) {
+      addNews(s, { source: 'pro', title: '风格转型：' + p.name + '从「' + styleName(old) + '」适应为「' + styleName(newStyle) + '」', summary: p.name + '（' + p.age + ' 岁，' + p.pos + '）在' + (reason || '新的战术体系') + '中表现稳定，逐步适应「' + styleName(newStyle) + '」体系并改换主打风格；原有的「' + styleName(old) + '」底子仍在，并非只能踢单一体系。', tone: 'neu', tag: '青训' });
+    }
+    return true;
+  }
+  function progressPlayerStyleAdaptation(s, p, envStyle, reason) {
+    if (!p || !TACTICS[envStyle]) return false;
+    ensureStyleProfile(p);
+    if (p.style === envStyle) { p.styleAffinity[p.style] = 1; return false; }
+    const base = getStyleBaselineComfort(p, envStyle);
+    const cur = getStyleComfort(p, envStyle);
+    const adaptGain = round1(10 + ((p.adaptability || 50) - 45) * 0.18 + Math.max(0, cur - base) * 10 + (((p.potential || 0) - (p.ovr || 0)) > 8 ? 1.5 : 0));
+    p.styleAdapt[envStyle] = (p.styleAdapt[envStyle] || 0) + adaptGain;
+    p.styleAffinity[envStyle] = round2(clamp(Math.max(cur, base) + 0.028 + adaptGain * 0.0045, 0.28, 0.97));
+    // 23 岁前：在新体系里持续获得机会且适应达标，可改换主打风格
+    if (p.age <= 22 && p.styleAdapt[envStyle] >= 60) {
+      return changePlayerStyle(s, p, envStyle, reason || '在新战术体系中训练与比赛', { news: true });
+    }
+    return false;
+  }
+  function getPlayerClubStyle(s, p) {
+    if (!p) return (s.techDirection && s.techDirection.direction) || 'possession';
+    if (p.leagueId && LEAGUE_MAP[p.leagueId] && TACTICS[LEAGUE_MAP[p.leagueId].style]) return LEAGUE_MAP[p.leagueId].style;
+    if (p.clubId && CLUB_MAP[p.clubId] && TACTICS[CLUB_MAP[p.clubId].style]) return CLUB_MAP[p.clubId].style;
+    if (p.club) {
+      const c = (s.clubs || []).filter(function (x) { return x.name === p.club; })[0];
+      if (c && TACTICS[c.style]) return c.style;
+      const byName = (D.CLUBS || []).filter(function (x) { return x.name === p.club; })[0];
+      if (byName && TACTICS[byName.style]) return byName.style;
+    }
+    return (s.techDirection && s.techDirection.direction) || 'possession';
   }
   function getStyleCounts(s, scope) {
     const counts = {}; TACTIC_ORDER.forEach(function (k) { counts[k] = { count: 0, sum: 0, top: 0 }; });
@@ -903,6 +1130,7 @@
     const tactics = s.tactics || createEmptyTactics();
     let style = 'possession', coach = null, pool = [], ageGroup = null;
     const philosophy = (s.youth && s.youth.philosophy) || tactics.philosophy || 'possession';
+    const systemStyle = (s.techDirection && TACTICS[s.techDirection.direction]) ? s.techDirection.direction : philosophy;
     // 国字号：男足 / 女足 / U23 国奥 / U22 / U20 国青，由各自主教练主导战术
     if (NT_COACH_KEYS.indexOf(target) >= 0) {
       const nat = s.national || {};
@@ -918,6 +1146,7 @@
         coachMatch: !!(coach && (coach.style === style || coach.secondaryStyle === style)), coachName: coach ? coach.name : null,
         coachMastery: coach ? round1(getCoachMastery(coach, style)) : null, coachStyle: coach ? coach.style : null,
         poolSize: info.poolSize, ageGroup: target, philosophy: philosophy, aligned: false,
+        systemStyle: systemStyle, systemStyleName: styleName(systemStyle), systemAligned: style === systemStyle,
         coachLed: !!(coach && !coach.interim), interim: !!(coach && coach.interim), isNational: true
       };
     }
@@ -927,33 +1156,34 @@
       // 主教练主导战术：正式主帅上任后，梯队打法就是他的足球理念；代理教练组期间由足协青训理念主导
       if (coach) style = coach.interim ? philosophy : (TACTICS[coach.style] ? coach.style : ((tactics.age && tactics.age[g]) || 'possession'));
       else style = (tactics.age && tactics.age[g]) || 'possession';
-      pool = ((s.youth && s.youth.players) || []).filter(function (p) { return ageToGroup(p.age) === g; }).map(function (p) { return { style: p.style, weight: (p.potential * 0.55 + p.ovr * 0.45) }; });
+      pool = ((s.youth && s.youth.players) || []).filter(function (p) { return ageToGroup(p.age) === g; }).map(function (p) { return { style: p.style, player: p, weight: (p.potential * 0.55 + p.ovr * 0.45) }; });
     } else {
       const map = { u15: { styleKey: 'u15', min: 14, max: 15, coachGroup: 'u15' }, u17: { styleKey: 'u17', min: 12, max: 17, coachGroup: 'u17' }, u19: { styleKey: 'u19', min: 17, max: 19, coachGroup: 'u19' } };
       const m = map[target] || map.u17; ageGroup = m.styleKey;
       coach = s.youth && s.youth.coaches ? s.youth.coaches[m.coachGroup] : null;
       if (coach) style = coach.interim ? philosophy : (TACTICS[coach.style] ? coach.style : ((tactics.age && tactics.age[m.styleKey]) || 'possession'));
       else style = (tactics.age && tactics.age[m.styleKey]) || 'possession';
-      ((s.youth && s.youth.players) || []).forEach(function (p) { if (p.age >= m.min && p.age <= m.max) pool.push({ style: p.style, weight: p.potential * 0.55 + p.ovr * 0.45 }); });
-      ((s.overseas && s.overseas.legion) || []).forEach(function (p) { if (p.age >= m.min && p.age <= m.max) pool.push({ style: p.style, weight: p.potential * 0.55 + p.ovr * 0.45 }); });
+      ((s.youth && s.youth.players) || []).forEach(function (p) { if (p.age >= m.min && p.age <= m.max) pool.push({ style: p.style, player: p, weight: p.potential * 0.55 + p.ovr * 0.45 }); });
+      ((s.overseas && s.overseas.legion) || []).forEach(function (p) { if (p.age >= m.min && p.age <= m.max) pool.push({ style: p.style, player: p, weight: p.potential * 0.55 + p.ovr * 0.45 }); });
     }
-    let total = 0, match = 0;
-    pool.forEach(function (p) { total += (p.weight || 1); if (p.style === style) match += (p.weight || 1); });
-    const fit = total > 0 ? match / total : 0;
+    let total = 0, comfortSum = 0;
+    pool.forEach(function (p) { total += (p.weight || 1); comfortSum += (p.weight || 1) * (p.player ? getStyleComfort(p.player, style) : (p.style === style ? 1 : 0.55)); });
+    const fit = total > 0 ? comfortSum / total : 0;
     let bonus, coachMatch = null, mastery = null;
     const aligned = !!(coach && !coach.interim && coach.style === philosophy);
     if (coach) {
       mastery = getCoachMastery(coach, style);
       coachMatch = mastery >= 58 || coach.style === style || coach.secondaryStyle === style;
       const coachTerm = clamp((mastery - 45) / 22, -1.8, 2.0);
-      bonus = clamp((fit - 0.2) * 5.5 + coachTerm + (aligned && target !== 'senior' ? 0.35 : 0), -2.5, 6.5);
+      bonus = clamp((fit - 0.42) * 7.5 + coachTerm + (aligned && target !== 'senior' ? 0.35 : 0), -2.5, 6.5);
     } else {
-      bonus = clamp((fit - 0.2) * 8 + 0.5, -1.5, 6);
+      bonus = clamp((fit - 0.42) * 9 + 0.4, -1.5, 6);
     }
     return {
       target: target, style: style, styleName: styleName(style), fit: round1(fit * 100), bonus: round1(bonus),
       coachMatch: coachMatch, coachName: coach ? coach.name : null, coachMastery: mastery, coachStyle: coach ? coach.style : null,
       poolSize: pool.length, ageGroup: ageGroup, philosophy: philosophy, aligned: aligned,
+      systemStyle: systemStyle, systemStyleName: styleName(systemStyle), systemAligned: style === systemStyle,
       coachLed: !!(coach && !coach.interim), interim: !!(coach && coach.interim)
     };
   }
@@ -1154,7 +1384,7 @@
     return nat;
   }
   function ntPoolInfo(s, team) {
-    const wrap = function (p) { return { style: p.style || 'possession', weight: (p.potential || 50) * 0.55 + (p.ovr || 50) * 0.45 }; };
+    const wrap = function (p) { return { style: p.style || 'possession', player: p, weight: (p.potential || 50) * 0.55 + (p.ovr || 50) * 0.45 }; };
     if (team === 'senior') return getNationalPool(s).map(wrap);
     const yPlayers = ((s.youth && s.youth.players) || []);
     const leg = ((s.overseas && s.overseas.legion) || []);
@@ -1173,12 +1403,12 @@
       return { fit: 55, mastery: round1(mastery), bonus: round1(clamp(bonus + (coach && !coach.interim ? clamp((mastery - 55) / 40, 0, 0.6) : 0), -1.5, 2.6)), poolSize: 0 };
     }
     const pool = ntPoolInfo(s, team);
-    let total = 0, match = 0;
-    pool.forEach(function (p) { total += p.weight; if (p.style === style) match += p.weight; });
-    const fit = total > 0 ? match / total : 0;
+    let total = 0, comfortSum = 0;
+    pool.forEach(function (p) { total += p.weight; comfortSum += p.weight * (p.player ? getStyleComfort(p.player, style) : (p.style === style ? 1 : 0.55)); });
+    const fit = total > 0 ? comfortSum / total : 0;
     let mastery = 50; if (coach) mastery = getCoachMastery(coach, style);
     const coachTerm = clamp((mastery - 45) / 22, -1.8, 2.0) - (coach && coach.interim ? 0.9 : 0);
-    const bonus = clamp((fit - 0.2) * 5.5 + coachTerm, -2.5, 6.5);
+    const bonus = clamp((fit - 0.42) * 7.5 + coachTerm, -2.5, 6.5);
     return { fit: round1(fit * 100), mastery: round1(mastery), bonus: round1(bonus), poolSize: pool.length };
   }
   function getNationalCoachOverview(s) {
@@ -1392,14 +1622,14 @@
     }
   }
   function computeGroupFitBonus(s, group, style, coach) {
-    const pool = ((s.youth && s.youth.players) || []).filter(function (p) { return ageToGroup(p.age) === group; }).map(function (p) { return { style: p.style, weight: p.potential * 0.55 + p.ovr * 0.45 }; });
-    let total = 0, match = 0;
-    pool.forEach(function (p) { total += p.weight; if (p.style === style) match += p.weight; });
-    const fit = total > 0 ? match / total : 0;
+    const pool = ((s.youth && s.youth.players) || []).filter(function (p) { return ageToGroup(p.age) === group; }).map(function (p) { return { style: p.style, player: p, weight: p.potential * 0.55 + p.ovr * 0.45 }; });
+    let total = 0, comfortSum = 0;
+    pool.forEach(function (p) { total += p.weight; comfortSum += p.weight * (p.player ? getStyleComfort(p.player, style) : (p.style === style ? 1 : 0.55)); });
+    const fit = total > 0 ? comfortSum / total : 0;
     let mastery = 50;
     if (coach) mastery = coach.mastery ? (coach.mastery[style] || 0) : (style === coach.style ? 74 : style === coach.secondaryStyle ? 58 : 36);
     const coachTerm = clamp((mastery - 45) / 22, -1.8, 2.0);
-    const bonus = clamp((fit - 0.2) * 5.5 + coachTerm, -2.5, 6.5);
+    const bonus = clamp((fit - 0.42) * 7.5 + coachTerm, -2.5, 6.5);
     return { fit: round1(fit * 100), mastery: round1(mastery), bonus: round1(bonus), poolSize: pool.length };
   }
   function getYouthCoachOverview(s) {
@@ -1661,6 +1891,16 @@
     if (dep && ['youth', 'national'].indexOf(dep.id) < 0) return { ok: false, reason: '你现在的职务是「' + dep.role + '」，青训理念不在你的职责范围内' };
     if (s.gameOver) return { ok: false, reason: '任期已经结束' };
     const y = s.youth; ensureCoachMarket(s);
+    // 足协主席调整青训理念时，同步调整中国足球技术体系风格（国家队方向）
+    if (!dep) {
+      const r = setTechDirection(s, style);
+      if (!r.ok) return r;
+      const alignedCount = Object.keys(y.coaches || {}).filter(function (k) { const c = y.coaches[k]; return c && !c.interim && c.style === style; }).length;
+      if (!r.changed) return { ok: true, changed: false, message: '足协青训理念保持「' + styleName(style) + '」', alignedCount: alignedCount };
+      const posts = generateInfluencerPosts(s, { kind: 'philosophy', style: style, alignedCount: alignedCount });
+      clampAll(s);
+      return { ok: true, changed: true, message: '足协青训理念已调整为「' + styleName(style) + '」：' + alignedCount + ' / 6 位年龄段主帅与理念一致', alignedCount: alignedCount, posts: posts };
+    }
     const old = y.philosophy;
     if (old === style) return { ok: true, changed: false, message: '足协青训理念保持「' + styleName(style) + '」' };
     const stamp = s.turn + ':' + (s.quarter || 0);
@@ -1668,7 +1908,7 @@
     s.flags.philosophyStamp = stamp;
     y.philosophy = style;
     if (s.tactics) s.tactics.philosophy = style;
-    // 代理教练组追随足协理念；正式主帅仍按其个人理念带队
+    // 代理教练组追随你分管的青训理念；正式主帅仍按其个人理念带队
     Object.keys(y.coaches || {}).forEach(function (k) {
       const c = y.coaches[k];
       if (c && c.interim) {
@@ -1679,13 +1919,13 @@
     });
     if (!s.flags) s.flags = {};
     s.flags.tacticsChangedAge = true;
-    y.coachHistory.unshift({ turn: s.turn, quarter: s.quarter || 0, group: null, text: '足协青训理念调整为「' + styleName(style) + '」', tone: 'neu' });
+    y.coachHistory.unshift({ turn: s.turn, quarter: s.quarter || 0, group: null, text: '你分管的青训理念调整为「' + styleName(style) + '」', tone: 'neu' });
     if (y.coachHistory.length > 20) y.coachHistory.length = 20;
     const alignedCount = Object.keys(y.coaches || {}).filter(function (k) { const c = y.coaches[k]; return c && !c.interim && c.style === style; }).length;
-    addNews(s, { source: 'official', title: '足协确定青训统一理念：' + styleName(style), summary: '青训大纲与各级梯队选帅将围绕「' + styleName(style) + '」展开。目前六个年龄段主帅中有 ' + alignedCount + ' 位与此理念一致；其余主帅仍按各自足球理念带队，足协可通过选帅逐步统一风格。', tone: 'pos', tag: '青训' });
+    addNews(s, { source: 'official', title: dep.name + '调整青训理念：' + styleName(style), summary: dep.role + '在职责范围内将青训大纲理念调整为「' + styleName(style) + '」。目前六个年龄段主帅中有 ' + alignedCount + ' 位与此理念一致；国家队技术体系方向由足协主席或技术部另行确定，代理主席与其他派系未必与你是同一种足球风格。', tone: 'pos', tag: '青训' });
     const posts = generateInfluencerPosts(s, { kind: 'philosophy', style: style, alignedCount: alignedCount });
     clampAll(s);
-    return { ok: true, changed: true, message: '足协青训理念已调整为「' + styleName(style) + '」：' + alignedCount + ' / 6 位年龄段主帅与理念一致', alignedCount: alignedCount, posts: posts };
+    return { ok: true, changed: true, message: '青训理念已调整为「' + styleName(style) + '」：' + alignedCount + ' / 6 位年龄段主帅与理念一致（仅作用于你分管的青训领域）', alignedCount: alignedCount, posts: posts };
   }
   function setAgeStyle(s, group, style) {
     if (!AGE_GROUP_MAP[group] || !TACTICS[style]) return { ok: false, reason: '无效的年龄段或战术风格' };
@@ -1761,7 +2001,14 @@
     }
     if (!s.flags) s.flags = {};
     s.flags.tacticsChangedSenior = true;
-    return { ok: true, changed: old !== style, message: '代理教练组带队期间，国家队暂按「' + styleName(style) + '」组织比赛' };
+    const tdSync = ensureTechDirection(s);
+    if (tdSync.direction !== style) {
+      const oldD = tdSync.direction;
+      tdSync.direction = style; tdSync.source = dep ? 'national' : 'player'; tdSync.changedTurn = s.turn || 0;
+      tdSync.history.unshift({ turn: s.turn || 0, year: currentPeriod(s).year, from: oldD, to: style, source: tdSync.source, actor: dep ? dep.role : '足协主席', text: (dep ? dep.role : '足协主席') + '：国家队代理期打法调整为「' + styleName(style) + '」，技术体系方向同步调整' });
+      if (tdSync.history.length > 20) tdSync.history.length = 20;
+    }
+    return { ok: true, changed: old !== style, message: '代理教练组带队期间，国家队暂按「' + styleName(style) + '」组织比赛，中国足球技术体系方向同步为「' + styleName(style) + '」' };
   }
 
   /* ---------- 前任遗产：前几任政策、战绩与体制惯性的延续影响 ---------- */
@@ -1849,9 +2096,13 @@
     s.overseas = createOverseasState();
     s.domestic = createDomesticState();
     ensureLocalFAs(s);
+    ensureTechDirection(s);
     s.youth = createYouthState(s);
     // 各年龄段默认风格由主教练主导；再补充教练市场与默认青训理念
     applyDefaultAgeTactics(s);
+    const tdInit = ensureTechDirection(s);
+    s.youth.philosophy = tdInit.direction;
+    if (s.tactics) s.tactics.philosophy = tdInit.direction;
     ensureCoachMarket(s);
     refreshCoachMarket(s);
     // 国字号主帅走马上任：国家队主打打法由男足主教练主导
@@ -3577,6 +3828,15 @@
     return { ok: true, tilt: val, def: def, message: '已调整为「' + def.label + '」：' + def.desc, overview: getNationalReleaseBalanceOverview(s) };
   }
 
+  function getTechSystemBonus(s, team) {
+    if (!s || !s.techDirection || !TACTICS[s.techDirection.direction] || !s.tactics) return 0;
+    const ti = getTacticInfo(s, team);
+    if (!ti || !ti.style) return 0;
+    const dir = s.techDirection.direction;
+    let v = ti.style === dir ? 0.65 : -0.25;
+    v *= 1 + policyLevel(s, 'technical_style') * 0.08;
+    return team === 'senior' ? v : v * 0.55;
+  }
   function getTeamStrength(s, team) {
     const m = s.metrics;
     let base = 50;
@@ -3598,6 +3858,9 @@
     }
     if (['senior', 'u23', 'u22', 'u20', 'u19', 'u17', 'u15', 'youth'].indexOf(team) >= 0) {
       base += getNationalReleaseStrengthModifier(s, team);
+    }
+    if (['senior', 'women', 'u23', 'u22', 'u20', 'u19', 'u17', 'u15', 'youth'].indexOf(team) >= 0) {
+      base += getTechSystemBonus(s, team);
     }
     return clamp(base, 20, 100);
   }
@@ -4114,6 +4377,7 @@
     const rr = c.rivalReview;
     const rrNote = rr ? ' 新主席上任后以「' + rr.label + '」的方式处理你留下的政策：撤销 ' + rr.repealed.length + ' 项、下调 ' + rr.adjusted.length + ' 项、保留或延续 ' + (rr.kept.length + rr.continued.length) + ' 项；你分管' + dep.name + '的政策暂被保留。' : '';
     addNews(s, { source: 'official', title: '足协完成换届：' + c.rival.name + '出任主席，你转任' + dep.name, summary: '执委会公布新一届领导班子：' + c.rival.name + '（' + c.rival.title + '）出任足协主席。' + c.rival.desc + ' 你将继续担任' + dep.role + '，' + dep.desc + rrNote, tone: 'neu', tag: '时政' });
+    updateTechDirectionAtEndTurn(s, true);
     generateEventsForTurn(s);
     clampAll(s);
     return { ok: true, message: '你转任' + dep.name + '（' + dep.role + '），进入蛰伏期；代理主席为' + c.rival.name, department: dep, rival: c.rival, rivalReview: rr };
@@ -4447,7 +4711,12 @@
     }
     if (act.special === 'youth_hype') {
       const yh = ensureYouthHype(s);
-      if ((s.turn || 0) < (yh.regulatedUntil || -1)) reasons.push('规范整改仍在进行中（剩余 ' + (yh.regulatedUntil - (s.turn || 0)) + ' 个阶段）');
+      if (id === 'youth_hype_cooperate') {
+        if (yh.cooperation && yh.cooperation.active) reasons.push('已与追风少年开展民间商业青训合作共建');
+        else if ((yh.proPlayers || 0) < 2) reasons.push('需追风少年先稳定向职业联赛输送至少 2 名职业球员（当前 ' + (yh.proPlayers || 0) + ' 名，国家队考察 ' + (yh.nationalPlayers || 0) + ' 人）');
+      } else if ((s.turn || 0) < (yh.regulatedUntil || -1)) {
+        reasons.push('规范整改仍在进行中（剩余 ' + (yh.regulatedUntil - (s.turn || 0)) + ' 个阶段）');
+      }
     }
     return {
       ok: reasons.length === 0, reason: reasons.join('；'), cat: cat, apCost: detail.apCost, first: detail.first,
@@ -5093,7 +5362,7 @@
     if (actionId === 'coach_seminar') extra = runCoachSeminar(s);
     if (actionId === 'coach_abroad') extra = runCoachAbroad(s);
     if (actionId === 'character_class') extra = runCharacterClass(s);
-    if (actionId === 'youth_hype_regulate') extra = runYouthHypeAction(s, actionId);
+    if (actionId === 'youth_hype_regulate' || actionId === 'youth_hype_cooperate') extra = runYouthHypeAction(s, actionId);
     if (act.special === 'local_fa') extra = runLocalFAAction(s, actionId);
     // 触动派系利益：相关派系发动官媒与自媒体施压
     const backlash = triggerFactionBacklash(s, '「' + act.name + '」行动', act.effects || {}, { action: actionId });
@@ -6592,13 +6861,18 @@
       if (lowAgeLv && p.age <= 15) growth += lowAgeLv * (p.age <= 13 ? 0.03 : 0.015) * lowAgeEffMul;
       if (keepKidsLv && p.age <= 15) growth += keepKidsLv * 0.008 * lowAgeEffMul;
       if (p.agentId) growth += getAgentImpact(s, p, 'youth').dev;
-      if (p.style === chosen) growth += 0.16;
-      if (p.style === coach.style) growth += 0.08;
+      // 风格是舒适区而不是硬限制：主风格舒适度 100%；其他体系有基础舒适度，且可随训练适应提升
+      ensureStyleProfile(p);
+      const envStyle = chosen;
+      const comfort = getStyleComfort(p, envStyle);
+      growth += (comfort - 0.5) * 0.30;
+      if (p.style === coach.style) growth += 0.05;
       if (!coach.interim && coach.style === philosophy) growth += 0.04;
       if (dual >= 1) growth += 0.04;
-      if (tech >= 2 && (p.style === 'possession' || p.style === 'vertical' || p.style === 'total')) growth += 0.05;
-      if (cp >= 2 && (p.style === 'press' || p.style === 'vertical')) growth += 0.04;
+      if (tech >= 2 && (envStyle === 'possession' || envStyle === 'vertical' || envStyle === 'total')) growth += 0.05;
+      if (cp >= 2 && (envStyle === 'press' || envStyle === 'vertical')) growth += 0.04;
       p.ovr = round1(clamp(p.ovr + growth, 34, p.potential + 1));
+      progressPlayerStyleAdaptation(s, p, envStyle, '梯队训练与比赛');
     });
     // 4) 晋升：U19 达标者进入一线队与国家队考察名单
     const promote = y.players.filter(function (p) { return p.age >= 19 && p.age <= 22 && (p.ovr >= 68 || (p.potential >= 79 && p.ovr >= 64)); }).sort(function (a, b) { return b.ovr - a.ovr; }).slice(0, 2);
@@ -6609,6 +6883,8 @@
       const np = {
         id: p.id, name: p.name, pos: p.pos, age: p.age, club: club ? club.name : p.clubName, ovr: p.ovr, potential: p.potential,
         status: '青训晋升', style: p.style, note: '由' + (club ? club.name + '青训学院' : '青训体系') + '培养，主打风格：' + styleName(p.style) + '。',
+        styleOrigin: p.styleOrigin || null, adaptability: p.adaptability, styleAffinity: p.styleAffinity, styleAdapt: p.styleAdapt,
+        fromHype: !!p.hypeKid, hypeKid: !!p.hypeKid,
         agentId: p.agentId || null,
         fame: p.fame != null ? p.fame : initialFame(p.ovr, p.potential, p.age, 'senior'),
         discipline: p.discipline != null ? p.discipline : initialDiscipline(p.ovr, p.potential, p.age, 'senior', 0)
@@ -6618,6 +6894,7 @@
       if (p.hypeKid && s.youthHype) {
         const yhP = ensureYouthHype(s);
         yhP.proPlayers = (yhP.proPlayers || 0) + 1;
+        if ((p.potential || 0) >= 78 || (p.ovr || 0) >= 70) yhP.nationalPlayers = (yhP.nationalPlayers || 0) + 1;
         pushYouthHypeHistory(s, '「追风少年足球」出品的' + p.name + '升入一线队进入职业视野：大部分孩子走了弯路，但顶尖天赋仍然可能踢出来', 'neu');
         recordYouthAchievement(s, '追风少年足球培养出青训球员' + p.name + '，成功升入一线队', 'pro');
         addNews(s, { source: 'pro', title: '追风少年出品的' + p.name + '升入一线队：流量之外，天赋与基本功仍是硬通货', summary: '这名年轻球员曾在低龄邀请赛和短视频里被反复吹捧，也一度因心态和纪律问题被质疑。如今他靠出众的天赋与后来的调整踢上职业，但这条弯路并不是每个孩子都走得通。', tone: 'neu', tag: '青训' });
@@ -6876,7 +7153,14 @@
         if (relTilt < 0) releaseDelta = Math.abs(relTilt) * 0.025 * (1 + clamp(policyLevel(s, 'club_governance') * 0.03, 0, 0.15));
         else releaseDelta = -relTilt * 0.01 * (1 - clamp(policyLevel(s, 'national_team') * 0.05, 0, 0.2));
       }
-      p.ovr = round1(clamp(p.ovr + delta + releaseDelta, 35, 96));
+      let styleDelta = 0;
+      if ((p.age || 25) <= 23) {
+        ensureStyleProfile(p);
+        const envS = getPlayerClubStyle(s, p);
+        styleDelta = (getStyleComfort(p, envS) - 0.55) * 0.16;
+      }
+      p.ovr = round1(clamp(p.ovr + delta + releaseDelta + styleDelta, 35, 96));
+      if ((p.age || 25) <= 22) progressPlayerStyleAdaptation(s, p, getPlayerClubStyle(s, p), '俱乐部体系');
       if (yearEnd) {
         const ret = seniorRetirementCheck(s, p, 'senior');
         if (ret) { const rec = recordRetirement(s, p, 'senior', ret.reason); info.retired.push(rec); return; }
@@ -6920,7 +7204,12 @@
         if (relTilt < 0) growth += Math.abs(relTilt) * 0.035 * (1 + policyLevel(s, 'study_abroad') * 0.08);
         else growth -= relTilt * 0.015 * (1 - policyLevel(s, 'study_abroad') * 0.06);
       }
+      if (p.age <= 23) {
+        ensureStyleProfile(p);
+        growth += (getStyleComfort(p, l.style) - 0.55) * 0.16;
+      }
       p.ovr = round1(clamp(p.ovr + growth, 35, 96));
+      if (p.age <= 22) progressPlayerStyleAdaptation(s, p, l.style, l.name + '体系');
       if (yearEnd) {
         const ret = seniorRetirementCheck(s, p, 'legion');
         if (ret) { const rec = recordRetirement(s, p, 'legion', ret.reason); info.retired.push(rec); return; }
@@ -7046,6 +7335,8 @@
     s.national.overseasCount = getOverseasCount(s);
     ensureNationalCoaches(s);
     if (s.tactics && s.national.coaches && s.national.coaches.senior && !s.national.coaches.senior.interim) s.tactics.senior = s.national.coaches.senior.style;
+    ensureTechDirection(s);
+    if (s.tactics && s.youth && TACTICS[s.youth.philosophy]) s.tactics.philosophy = s.youth.philosophy;
     ensureAgentsState(s);
     ensureCorruptionState(s);
     ensureEnterprisesState(s);
@@ -7414,6 +7705,7 @@
       } else if (k === 'youth_hype') {
         if (ctx.action === 'regulate') push(hypeInf, '规范青训我们支持，但别把社会力量一棍子打死！孩子们多打比赛、多拿奖杯，有什么不好？', 'neg', '青训');
         else if (ctx.action === 'endorse') push(hypeInf, '感谢足协认可！追风少年会继续带孩子们出国争光，把中国青训的名字打出去！', 'pos', '青训');
+        else if (ctx.action === 'cooperate') push(hypeInf, '谢谢足协愿意坐下来谈合作！追风少年会继续给孩子比赛舞台，也愿意配合足协把文化课、教练培训和基本功抓起来。', 'pos', '青训');
       }
     }
     // 好的民间青训团体：不炒作、不卖货，只在青训话题里默默替基层和孩子说话
@@ -7425,6 +7717,8 @@
         push(grInf, '足协这些青训实事我们看在眼里。基层没有豪华基地，但只要把基本功、文化课和做人教好，普通孩子也能一步步走进职业梯队。', 'pos', '青训');
       } else if (k === 'youth_hype' && ctx.action === 'regulate') {
         push(grInf, '支持足协规范青训流量乱象！做青训不是把孩子吹成“神童”、收高价报名费，而是日复一日把基本功和文化课教好。', 'pos', '青训');
+      } else if (k === 'youth_hype' && ctx.action === 'cooperate') {
+        push(grInf, '足协愿意给民间青训机会是好事，但希望别冷落基层公益青训和官方梯队，也别让商业赛事挤占孩子的文化课与基本功时间。', 'neu', '青训');
       }
     }
     // 亲足协解说与退役球员自媒体：无论谁主政，都坚定支持中国足协与国字号
@@ -7493,10 +7787,23 @@
   function localFAStatusOf(relation, pilot) {
     const rel = relation || 0;
     if (rel >= 70) return { key: 'close', label: '紧密合作', tone: 'good' };
-    if (rel >= 55) return { key: 'good', label: '配合良好', tone: 'good' };
-    if (rel >= 44) return { key: 'neutral', label: '正常沟通', tone: 'mid' };
-    if (rel >= 36) return { key: 'watch', label: '观望', tone: 'mid' };
+    if (rel >= 56) return { key: 'good', label: '配合良好', tone: 'good' };
+    if (rel >= 46) return { key: 'neutral', label: '正常沟通', tone: 'mid' };
+    if (rel >= 38) return { key: 'watch', label: '观望', tone: 'mid' };
     return { key: 'low', label: '消极应付', tone: 'bad' };
+  }
+  // 地方落地权重：青训与体教、县域社会足球最依赖地方足协执行；国家队层面相对集中
+  function localFAImpactFactor(policy) {
+    if (!policy) return 1;
+    if (policy.domain === 'pro_youth' || policy.domain === 'sports_edu' || policy.domain === 'youth') return 1.4;
+    if (policy.domain === 'economy') {
+      if (['local_football', 'key_cities', 'stadium_system'].indexOf(policy.id) >= 0) return 1.5;
+      return 1.15;
+    }
+    if (policy.domain === 'league') return 1.0;
+    if (policy.domain === 'governance') return 0.85;
+    if (policy.domain === 'national') return 0.65;
+    return 1;
   }
   function ensureLocalFAs(s) {
     if (!s) return null;
@@ -7506,17 +7813,26 @@
     if (!Array.isArray(lf.history)) lf.history = [];
     if (typeof lf.lastAttentionTurn !== 'number') lf.lastAttentionTurn = -99;
     if (lf.lastReport === undefined) lf.lastReport = null;
+    if (typeof lf.gamesSupport !== 'number') lf.gamesSupport = 0;
+    if (!Array.isArray(lf.gamesHistory)) lf.gamesHistory = [];
+    if (lf.lastGames === undefined) lf.lastGames = null;
+    if (typeof lf.coopSuspicionUntil !== 'number') lf.coopSuspicionUntil = -1;
+    if (typeof lf.coopSuspicionNoted !== 'boolean') lf.coopSuspicionNoted = false;
     const diffMod = s.difficulty === 'trial' ? 3 : s.difficulty === 'hard' ? -3 : 0;
     const prof = s.profile || {};
     const profMod = prof.primary === 'local' ? 4 : prof.secondary === 'local' ? 2 : 0;
     (D.LOCAL_FAS || []).forEach(function (def) {
       let it = lf.items[def.id];
       if (!it || typeof it !== 'object') {
-        it = lf.items[def.id] = { relation: clamp((def.initialRelation || 45) + diffMod + profMod, 0, 100), pilot: false, lastPilotTurn: -99 };
+        it = lf.items[def.id] = { relation: clamp((def.initialRelation || 45) + diffMod + profMod, 0, 100), pilot: false, lastPilotTurn: -99, style: def.style, styleLabel: def.styleLabel || '', styleSinceTurn: 0, styleContinuity: 0, lastGames: null };
       }
       if (typeof it.relation !== 'number') it.relation = clamp((def.initialRelation || 45) + diffMod + profMod, 0, 100);
       if (typeof it.pilot !== 'boolean') it.pilot = false;
       if (typeof it.lastPilotTurn !== 'number') it.lastPilotTurn = -99;
+      if (!TACTICS[it.style]) it.style = def.style;
+      if (!it.styleLabel) it.styleLabel = (D.LOCAL_FA_STYLES && D.LOCAL_FA_STYLES[it.style] && D.LOCAL_FA_STYLES[it.style].label) || def.styleLabel || '';
+      if (typeof it.styleSinceTurn !== 'number') it.styleSinceTurn = 0;
+      if (typeof it.styleContinuity !== 'number') it.styleContinuity = 0;
     });
     return lf;
   }
@@ -7526,84 +7842,103 @@
     const styleMap = D.LOCAL_FA_STYLES || {};
     const list = defs.map(function (def) {
       const it = lf.items[def.id] || {};
-      const styleDef = styleMap[def.style] || {};
-      const tactics = TACTICS[def.style] || {};
+      const curStyle = TACTICS[it.style] ? it.style : def.style;
+      const styleDef = styleMap[curStyle] || {};
+      const tactics = TACTICS[curStyle] || {};
       const relation = round1(it.relation || 0);
       const focus = (styleDef.policyFocus || []).filter(function (id) { return !!POLICY_MAP[id]; });
+      const origTactics = TACTICS[def.style] || {};
       return {
-        id: def.id, name: def.name, short: def.short, region: def.region || '', style: def.style,
-        styleName: tactics.name || def.style, styleLabel: def.styleLabel || styleDef.label || '',
+        id: def.id, name: def.name, short: def.short, region: def.region || '', style: curStyle,
+        styleName: tactics.name || curStyle, styleLabel: it.styleLabel || def.styleLabel || styleDef.label || '',
         color: tactics.color || '#14231D', soft: tactics.soft || '#EFEBE0',
         weight: def.weight || 1, relation: relation, pilot: !!it.pilot,
-        desc: def.desc || '', youthMethod: styleDef.youthMethod || '',
+        desc: curStyle !== def.style ? ('全运会后放弃原「' + (origTactics.name || '') + '」风格，转向「' + (tactics.name || '') + '」体系，正在重建本地球风与青训方式。') : (def.desc || ''),
+        youthMethod: styleDef.youthMethod || '',
         policyFocus: focus, policyFocusNames: focus.map(function (id) { return POLICY_MAP[id].name; }),
+        styleChanged: curStyle !== def.style, originalStyle: def.style, originalStyleName: origTactics.name || def.style,
+        styleSinceTurn: it.styleSinceTurn || 0, styleContinuity: it.styleContinuity || 0,
+        lastGames: it.lastGames || null,
         status: localFAStatusOf(relation, !!it.pilot), lastPilotTurn: it.lastPilotTurn
       };
     });
     const totalWeight = list.reduce(function (a, x) { return a + x.weight; }, 0) || 1;
     const avgRelation = round1(list.reduce(function (a, x) { return a + x.relation * x.weight; }, 0) / totalWeight);
     const lowList = list.filter(function (x) { return x.relation < 38; });
-    const highList = list.filter(function (x) { return x.relation >= 55; });
+    const highList = list.filter(function (x) { return x.relation >= 56; });
     const pilotList = list.filter(function (x) { return x.pilot; });
     let baseChanceDelta = 0, baseEffectMul = 1;
-    if (avgRelation < 44) {
-      baseChanceDelta -= clamp((44 - avgRelation) * 0.009, 0, 0.20);
-      baseEffectMul -= clamp((44 - avgRelation) * 0.006, 0, 0.24);
-    } else if (avgRelation > 55) {
-      baseChanceDelta += clamp((avgRelation - 55) * 0.004, 0, 0.08);
-      baseEffectMul += clamp((avgRelation - 55) * 0.002, 0, 0.05);
+    if (avgRelation < 46) {
+      baseChanceDelta -= clamp((46 - avgRelation) * 0.011, 0, 0.26);
+      baseEffectMul -= clamp((46 - avgRelation) * 0.008, 0, 0.30);
+    } else if (avgRelation > 56) {
+      baseChanceDelta += clamp((avgRelation - 56) * 0.005, 0, 0.08);
+      baseEffectMul += clamp((avgRelation - 56) * 0.0025, 0, 0.05);
     }
     if (lowList.length) {
-      baseChanceDelta -= clamp(lowList.length * 0.008, 0, 0.06);
-      baseEffectMul -= clamp(lowList.length * 0.004, 0, 0.06);
+      baseChanceDelta -= clamp(lowList.length * 0.010, 0, 0.07);
+      baseEffectMul -= clamp(lowList.length * 0.006, 0, 0.08);
     }
-    baseChanceDelta = round3(clamp(baseChanceDelta, -0.24, 0.08));
-    baseEffectMul = round3(clamp(baseEffectMul, 0.74, 1.06));
+    baseChanceDelta = round3(clamp(baseChanceDelta, -0.33, 0.08));
+    baseEffectMul = round3(clamp(baseEffectMul, 0.60, 1.06));
+    const coopSuspicious = (s.turn || 0) < (lf.coopSuspicionUntil || -1);
     return {
       list: list, avgRelation: avgRelation, totalWeight: totalWeight,
       lowList: lowList, highList: highList, pilotList: pilotList,
       baseChanceDelta: baseChanceDelta, baseEffectMul: baseEffectMul,
+      gamesSupport: lf.gamesSupport || 0, lastGames: lf.lastGames || null,
+      gamesHistory: (lf.gamesHistory || []).slice(0, 4),
+      coopSuspicious: coopSuspicious, coopSuspicionLeft: coopSuspicious ? Math.max(0, lf.coopSuspicionUntil - (s.turn || 0)) : 0,
       history: (lf.history || []).slice(0, 10), lastReport: lf.lastReport && lf.lastReport.avgRelation != null ? lf.lastReport : null
     };
   }
   function getLocalFAPolicyModifier(s, policy) {
     const ov = getLocalFAOverview(s);
-    let chanceDelta = ov.baseChanceDelta;
-    let effectMul = ov.baseEffectMul;
+    const impact = localFAImpactFactor(policy);
+    let chanceDelta = ov.baseChanceDelta * impact;
+    let effectMul = 1 + (ov.baseEffectMul - 1) * impact;
     const aligned = [], oppose = [], pilots = [];
+    let suspicious = ov.coopSuspicious;
+    if (suspicious) {
+      chanceDelta -= 0.035 * impact;
+      effectMul -= 0.025 * impact;
+    }
     if (policy) {
       ov.list.forEach(function (x) {
         if ((x.policyFocus || []).indexOf(policy.id) < 0) return;
         aligned.push(x);
         if (x.relation < 38) {
           oppose.push(x);
-          chanceDelta -= 0.014;
-          effectMul -= 0.018;
+          chanceDelta -= 0.018 * impact;
+          effectMul -= 0.020 * impact;
         } else {
           const relFactor = clamp((x.relation - 45) / 40, 0, 1);
-          chanceDelta += relFactor * 0.02 + (x.relation >= 50 ? 0.004 : 0);
-          effectMul += relFactor * 0.016 + (x.relation >= 50 ? 0.004 : 0);
+          chanceDelta += (relFactor * 0.022 + (x.relation >= 50 ? 0.004 : 0)) * impact;
+          effectMul += (relFactor * 0.018 + (x.relation >= 50 ? 0.004 : 0)) * impact;
         }
         if (x.pilot) pilots.push(x);
       });
       if (pilots.length) {
-        chanceDelta += Math.min(3, pilots.length) * 0.02;
-        effectMul += Math.min(3, pilots.length) * 0.03;
+        chanceDelta += Math.min(3, pilots.length) * 0.02 * impact;
+        effectMul += Math.min(3, pilots.length) * 0.03 * impact;
       }
     }
-    chanceDelta = clamp(chanceDelta, -0.24, 0.15);
-    effectMul = clamp(effectMul, 0.72, 1.20);
+    chanceDelta = clamp(chanceDelta, -0.34, 0.20);
+    effectMul = clamp(effectMul, 0.58, 1.32);
     const parts = ['平均关系 ' + ov.avgRelation.toFixed(1)];
+    if (impact > 1.05) parts.push('地方落地权重 ×' + impact.toFixed(1));
     if (aligned.length) {
       parts.push('球风匹配 ' + aligned.slice(0, 3).map(function (x) { return x.name; }).join('、') + (aligned.length > 3 ? ' 等 ' + aligned.length + ' 家' : ''));
     }
     if (pilots.length) parts.push('共建试点 ' + Math.min(3, pilots.length) + ' 家');
+    if (suspicious) parts.push('地方足协对商业青训合作存疑');
     if (chanceDelta < -0.005) parts.push('成功率 ' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
     else if (chanceDelta > 0.005) parts.push('成功率 +' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
     else parts.push('推进平稳');
     if (oppose.length) parts.push(oppose.slice(0, 2).map(function (x) { return x.name; }).join('、') + '消极应付');
     return {
       avgRelation: ov.avgRelation, chanceDelta: round3(chanceDelta), effectMul: round3(effectMul),
+      impactFactor: impact, implementationPct: Math.round(effectMul * 100), suspicious: suspicious,
       alignedCount: aligned.length, alignedNames: aligned.map(function (x) { return x.name; }),
       pilotCount: Math.min(3, pilots.length), opposeCount: oppose.length, lowCount: ov.lowList.length,
       penaltyActive: chanceDelta < -0.005, bonusActive: chanceDelta > 0.005,
@@ -7622,10 +7957,11 @@
     const lf = ensureLocalFAs(s);
     const styleMap = D.LOCAL_FA_STYLES || {};
     (D.LOCAL_FAS || []).forEach(function (def) {
-      const styleDef = styleMap[def.style] || {};
-      const match = (styleDef.policyFocus || []).indexOf(policy.id) >= 0;
       const it = lf.items[def.id];
       if (!it) return;
+      const curStyle = TACTICS[it.style] ? it.style : def.style;
+      const styleDef = styleMap[curStyle] || {};
+      const match = (styleDef.policyFocus || []).indexOf(policy.id) >= 0;
       const delta = success ? (match ? 1.5 : 0.3) : (match ? -0.4 : -0.1);
       it.relation = clamp(round1(it.relation + delta), 0, 100);
     });
@@ -7646,13 +7982,23 @@
       });
       if (lowest) lf.items[lowest.id].relation = clamp(round1(lf.items[lowest.id].relation + 2), 0, 100);
       law.localAssociations.reform = clamp(round1(law.localAssociations.reform + 1), 0, 100);
+      lf.gamesSupport = clamp((lf.gamesSupport || 0) + 1, 0, 60);
       extra = '地方足协关系普遍 +3（' + (lowest ? lowest.name : '关系最低协会') + '额外 +2），会员协会改革进度 +1；当前平均关系 ' + getLocalFAOverview(s).avgRelation;
       addNews(s, { source: 'official', title: '足协召开地方足协联席会议：听取各地球风与青训诉求', summary: '各地足协围绕本地球风、青训选材、教练培训与场地保障提出意见，足协承诺建立常态化沟通机制，把地方足协作为改革落地的重要伙伴。', tone: 'pos', tag: '治理' });
     } else if (actionId === 'local_fa_tour') {
       const ordered = defs.map(function (def) { return { def: def, it: lf.items[def.id] }; }).sort(function (a, b) { return a.it.relation - b.it.relation; });
       ordered.forEach(function (x, i) { x.it.relation = clamp(round1(x.it.relation + (i < 3 ? 5 : 2)), 0, 100); });
-      extra = '地方足协关系：最低的 3 家 +5，其余 +2；当前平均关系 ' + getLocalFAOverview(s).avgRelation;
+      lf.gamesSupport = clamp((lf.gamesSupport || 0) + 3, 0, 60);
+      extra = '地方足协关系：最低的 3 家 +5，其余 +2；全运会备战支持 +3；当前平均关系 ' + getLocalFAOverview(s).avgRelation;
       addNews(s, { source: 'pro', title: '足协调研地方足协与青训基地：现场协调场地、教练与赛事问题', summary: '足协负责人走访多家地方足协和基层青训基地，了解不同球风地区的青训方式与困难，现场协调场地开放、教练培训与青少年赛事安排。', tone: 'pos', tag: '治理' });
+    } else if (actionId === 'local_fa_grant') {
+      defs.forEach(function (def) {
+        const it = lf.items[def.id];
+        it.relation = clamp(round1(it.relation + 2), 0, 100);
+      });
+      lf.gamesSupport = clamp((lf.gamesSupport || 0) + 10, 0, 60);
+      extra = '地方青训与全运会专项经费下拨：各地方足协关系 +2，本届全运会备战支持 +10（当前 ' + lf.gamesSupport + ' / 60）';
+      addNews(s, { source: 'official', title: '足协下拨地方青训与全运会备战专项经费', summary: '足协向各地方足协会员协会下拨专项经费，用于青训梯队、教练团队与全运会足球赛备战；经费使用与全运会成绩、青训输送情况挂钩，地方足协配合意愿与备战质量同步提升。', tone: 'pos', tag: '治理' });
     }
     syncLawLocalAssociations(s);
     return extra;
@@ -7670,7 +8016,12 @@
     const detail = getDetailState(s, 'local', 'local_fa_pilot_' + faId, { ap: 1, maxPerTurn: 1 });
     if (!detail.ok) reasons.push(detail.reason);
     if ((s.funds || 0) < 1.2) reasons.push('资金不足（需要 1.2 亿元）');
-    return { ok: reasons.length === 0, reason: reasons.join('；'), def: def, relation: round1(it.relation || 0), pilot: !!it.pilot, apCost: detail.apCost, cost: 1.2 };
+    return {
+      ok: reasons.length === 0, reason: reasons.join('；'), def: def, relation: round1(it.relation || 0),
+      pilot: !!it.pilot, apCost: detail.apCost, cost: 1.2,
+      style: TACTICS[it.style] ? it.style : def.style,
+      styleLabel: it.styleLabel || def.styleLabel || ((D.LOCAL_FA_STYLES || {})[it.style || def.style] || {}).label || ''
+    };
   }
   function runLocalFAPilot(s, faId) {
     const st = getLocalFAPilotState(s, faId);
@@ -7683,15 +8034,15 @@
     it.pilot = true; it.lastPilotTurn = s.turn || 0;
     it.relation = clamp(round1(it.relation + 6), 0, 100);
     lf.lastAttentionTurn = s.turn || 0;
-    const styleDef = (D.LOCAL_FA_STYLES || {})[st.def.style] || {};
+    const styleDef = (D.LOCAL_FA_STYLES || {})[st.style] || {};
     const bias = styleDef.metricBias || {};
     const boost = { local: 0.5 };
     Object.keys(bias).forEach(function (k) { boost[k] = round2((boost[k] || 0) + bias[k] * 2); });
     applyRawEffects(s, boost);
     syncLawLocalAssociations(s);
-    addNews(s, { source: 'official', title: '足协与' + st.def.name + '共建' + (st.def.styleLabel || '青训') + '改革试点', summary: st.def.name + '成为' + (st.def.styleLabel || '本地球风') + '改革共建试点：地方足协将结合本地球风推进青训与赛事改革，足协提供资金与政策支持；与「' + st.def.name + '」球风匹配的政策实施成功率与效果获得加成。', tone: 'pos', tag: '治理' });
+    addNews(s, { source: 'official', title: '足协与' + st.def.name + '共建' + (st.styleLabel || '青训') + '改革试点', summary: st.def.name + '成为' + (st.styleLabel || '本地球风') + '改革共建试点：地方足协将结合本地球风推进青训与赛事改革，足协提供资金与政策支持；与「' + st.def.name + '」球风匹配的政策实施成功率与效果获得加成。', tone: 'pos', tag: '治理' });
     const newAch = checkAchievements(s);
-    return { ok: true, message: '与「' + st.def.name + '」共建试点落地：关系 +6，' + (st.def.styleLabel || '本地球风') + '相关匹配政策成功率 +2%、效果 +3%（每个试点，最多叠加 3 个）', tokens: effectTokens(boost), newAchievements: newAch, apCost: done.apCost, cost: st.cost };
+    return { ok: true, message: '与「' + st.def.name + '」共建试点落地：关系 +6，' + (st.styleLabel || '本地球风') + '相关匹配政策成功率 +2%、效果 +3%（每个试点，最多叠加 3 个）', tokens: effectTokens(boost), newAchievements: newAch, apCost: done.apCost, cost: st.cost };
   }
   function updateLocalFAsAtEndTurn(s, isHalfEnd) {
     const lf = ensureLocalFAs(s);
@@ -7700,10 +8051,12 @@
     const prof = s.profile || {};
     const perf = getTeamPerformance(s);
     const diffScale = s.difficulty === 'hard' ? 1.2 : s.difficulty === 'trial' ? 0.6 : 1;
-    const info = { avgRelation: 0, lowCount: 0, highCount: 0, pilotCount: 0, historyText: '', youthEffects: null };
+    const suspicious = (s.turn || 0) < (lf.coopSuspicionUntil || -1);
+    const info = { avgRelation: 0, lowCount: 0, highCount: 0, pilotCount: 0, historyText: '', youthEffects: null, coopSuspicious: suspicious };
     defs.forEach(function (def) {
       const it = lf.items[def.id];
-      const styleDef = (D.LOCAL_FA_STYLES || {})[def.style] || {};
+      const curStyle = TACTICS[it.style] ? it.style : def.style;
+      const styleDef = (D.LOCAL_FA_STYLES || {})[curStyle] || {};
       const focus = styleDef.policyFocus || [];
       let policyFit = 0;
       focus.forEach(function (pid) { policyFit += policyLevel(s, pid); });
@@ -7713,7 +8066,8 @@
       const perfBonus = perf >= 56 ? 2.5 : perf < 44 ? -2.5 : 0;
       const reformBonus = ((law.localAssociations.reform || 40) - 40) * 0.05;
       const localFac = (((s.factions && s.factions.local != null) ? s.factions.local : 50) - 50) * 0.06;
-      const target = clamp((def.baseRelation || 40) + policyFit + pilotBonus + profBonus + perfBonus + reformBonus + localFac, 12, 92);
+      const coopPenalty = suspicious ? 6 : 0;
+      const target = clamp((def.baseRelation || 40) + policyFit + pilotBonus + profBonus + perfBonus + reformBonus + localFac - coopPenalty, 12, 92);
       it.relation = clamp(round1(it.relation + (target - it.relation) * 0.055 * diffScale), 0, 100);
       if (isHalfEnd && ((s.turn || 0) - (lf.lastAttentionTurn == null ? -99 : lf.lastAttentionTurn)) >= 4) {
         it.relation = clamp(round1(it.relation - 1), 0, 100);
@@ -7724,28 +8078,39 @@
     law.localAssociations.active = clamp(Math.round(20 + law.localAssociations.relation * 0.12 + policyLevel(s, 'key_cities') * 2), 12, 36);
     info.avgRelation = ov.avgRelation; info.lowCount = ov.lowList.length; info.highCount = ov.highList.length; info.pilotCount = ov.pilotList.length;
     if (isHalfEnd) {
+      // 商业青训合作观察期结束：地方足协态度回落/缓和
+      if (lf.coopSuspicionUntil > 0 && (s.turn || 0) >= lf.coopSuspicionUntil && !lf.coopSuspicionNoted) {
+        lf.coopSuspicionNoted = true;
+        if (s.youthHype && s.youthHype.cooperation && s.youthHype.cooperation.active) {
+          defs.forEach(function (def) { const it = lf.items[def.id]; it.relation = clamp(round1(it.relation + 1.5), 0, 100); });
+          addNews(s, { source: 'pro', title: '民间商业青训合作进入常态观察：地方足协态度有所缓和', summary: '随着足协与民间商业青训机构的合作逐步规范，地方足协的疑虑有所减弱；但青训主导权与人才归属仍是各方关注的重点。', tone: 'neu', tag: '青训' });
+        }
+        lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '地方足协对商业青训合作的观察期结束，关系逐步回归常态', tone: 'neu' });
+        if (lf.history.length > 12) lf.history.length = 12;
+      }
       const effects = {}, totalW = ov.totalWeight || 1;
       const diffYouth = s.difficulty === 'hard' ? 0.85 : 1;
       defs.forEach(function (def) {
         const it = lf.items[def.id];
-        const styleDef = (D.LOCAL_FA_STYLES || {})[def.style] || {};
+        const curStyle = TACTICS[it.style] ? it.style : def.style;
+        const styleDef = (D.LOCAL_FA_STYLES || {})[curStyle] || {};
         const bias = styleDef.metricBias || {};
         const w = (def.weight || 1) / totalW;
         const relFactor = clamp((it.relation || 45) / 55, 0.35, 1.25) * (it.pilot ? 1.15 : 1);
         Object.keys(bias).forEach(function (k) {
-          effects[k] = round2((effects[k] || 0) + bias[k] * w * relFactor * diffYouth * 2.4);
+          effects[k] = round2((effects[k] || 0) + bias[k] * w * relFactor * diffYouth * 2.8);
         });
       });
       if (Object.keys(effects).length) applyRawEffects(s, effects);
       info.youthEffects = effects;
       const text = '地方足协平均关系 ' + ov.avgRelation + '：配合良好 ' + ov.highList.length + ' 家，消极观望 ' + ov.lowList.length + ' 家，共建试点 ' + ov.pilotList.length + ' 家';
-      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: text, tone: ov.avgRelation < 40 ? 'neg' : ov.avgRelation >= 55 ? 'pos' : 'neu' });
+      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: text, tone: ov.avgRelation < 40 ? 'neg' : ov.avgRelation >= 56 ? 'pos' : 'neu' });
       if (lf.history.length > 12) lf.history.length = 12;
       info.historyText = text;
-      if (ov.lowList.length >= 4 || ov.avgRelation < 36) {
+      if (ov.lowList.length >= 4 || ov.avgRelation < 38) {
         if (s.flags.localFALowNewsTurn !== s.turn) {
           s.flags.localFALowNewsTurn = s.turn;
-          addNews(s, { source: 'pro', title: '多地足协抱怨“文件多、沟通少”：改革在基层推进变慢', summary: '多家地方足协会员协会反映青训场地、教练与审批协调不畅，对足协政策只能观望。地方足协平均关系已降至 ' + ov.avgRelation + '，政策实施成功率与效果受到拖累。', tone: 'neg', tag: '治理' });
+          addNews(s, { source: 'pro', title: '多地足协抱怨“文件多、沟通少”：改革在基层推进变慢', summary: '多家地方足协会员协会反映青训场地、教练与审批协调不畅，对足协政策只能观望。地方足协平均关系已降至 ' + ov.avgRelation + '，青训、体教与社会足球政策落地明显受阻。', tone: 'neg', tag: '治理' });
         }
       } else if (ov.avgRelation >= 58 && s.flags.localFAHighNewsTurn !== s.turn) {
         s.flags.localFAHighNewsTurn = s.turn;
@@ -7762,8 +8127,9 @@
     const lf = ensureLocalFAs(s);
     (D.LOCAL_FAS || []).forEach(function (def) {
       const it = lf.items[def.id] || {};
+      const curStyle = TACTICS[it.style] ? it.style : def.style;
       const relFactor = clamp((it.relation || 45) / 50, 0.2, 1.35) * (it.pilot ? 1.2 : 1);
-      weights[def.style] = (weights[def.style] || 0) + (def.weight || 1) * relFactor;
+      weights[curStyle] = (weights[curStyle] || 0) + (def.weight || 1) * relFactor;
     });
     return weights;
   }
@@ -7777,6 +8143,123 @@
       if (r <= 0) return TACTIC_ORDER[i];
     }
     return TACTIC_ORDER[0];
+  }
+  /* ---------- 全运会足球赛：地方足协球风与青训成果的检验 ---------- */
+  function getNationalGamesNextTurn(s) {
+    const t = s && typeof s.turn === 'number' ? s.turn : 0;
+    let next = 7;
+    while (next <= t) next += 8;
+    return next;
+  }
+  function getNationalGamesInfo(s) {
+    const lf = ensureLocalFAs(s);
+    const t = s ? (s.turn || 0) : 0;
+    const nextTurn = getNationalGamesNextTurn(s);
+    const nextYear = 2026 + Math.floor(nextTurn / 2);
+    return {
+      nextTurn: nextTurn, nextYear: nextYear, turnsLeft: Math.max(0, nextTurn - t),
+      nextLabel: nextYear + ' 年全运会足球赛',
+      support: lf.gamesSupport || 0,
+      last: lf.lastGames || null,
+      history: (lf.gamesHistory || []).slice(0, 4)
+    };
+  }
+  function runNationalGames(s, fromTurn) {
+    const lf = ensureLocalFAs(s);
+    const year = 2026 + Math.floor(fromTurn / 2);
+    const m = s.metrics;
+    const td = ensureTechDirection(s);
+    const dir = td.direction;
+    const yPhil = (s.youth && s.youth.philosophy) || dir;
+    const commonPol = ['campus_football', 'coach_pipeline', 'youth_league', 'low_age_tech', 'keep_kids_path', 'local_football', 'key_cities', 'technical_style'].reduce(function (a, pid) { return a + policyLevel(s, pid); }, 0);
+    const supportPool = Math.max(0, lf.gamesSupport || 0);
+    const entries = (D.LOCAL_FAS || []).map(function (def) {
+      const it = lf.items[def.id];
+      const curStyle = TACTICS[it.style] ? it.style : def.style;
+      const styleDef = (D.LOCAL_FA_STYLES || {})[curStyle] || {};
+      let policySupport = 0;
+      (styleDef.policyFocus || []).forEach(function (pid) { policySupport += policyLevel(s, pid); });
+      let score = 30 + (def.weight || 1) * 2.2 + (it.relation - 45) * 0.16 + (m.youthQuality - 40) * 0.22 + (m.youthStrength - 40) * 0.16 + (m.campusCoverage - 42) * 0.08 + (m.youthPop - 12) * 0.05 + policySupport * 1.2 + commonPol * 0.25 + supportPool * 0.35 + (it.pilot ? 4 : 0) + ((it.styleContinuity || 0) * 0.8);
+      if (curStyle === dir) score += 3.0;
+      if (curStyle === yPhil) score += 1.8;
+      score += (nextRand(s) * 2 - 1) * 5.5;
+      return {
+        id: def.id, name: def.name, style: curStyle, styleName: styleName(curStyle),
+        styleLabel: it.styleLabel || def.styleLabel || styleDef.label || '',
+        score: round1(score)
+      };
+    });
+    entries.sort(function (a, b) { return b.score - a.score; });
+    entries.forEach(function (e, i) { e.rank = i + 1; e.result = i < 3 ? '优异' : i < 8 ? '达标' : '不佳'; });
+    const topStyles = entries.slice(0, 3).map(function (e) { return e.style; });
+    entries.forEach(function (e) {
+      const it = lf.items[e.id];
+      const def = (D.LOCAL_FAS || []).filter(function (d) { return d.id === e.id; })[0] || {};
+      const curStyle = it.style || def.style;
+      let decision = '延续现有风格';
+      let changedStyle = null;
+      if (e.rank >= 9) {
+        const pSwitch = e.rank >= 11 ? 0.85 : e.rank === 10 ? 0.7 : 0.55;
+        if (chance(s, pSwitch)) {
+          const cands = [];
+          topStyles.concat([dir, yPhil]).forEach(function (st) {
+            if (TACTICS[st] && st !== curStyle && cands.indexOf(st) < 0) cands.push(st);
+          });
+          if (!cands.length) TACTIC_ORDER.forEach(function (st) { if (st !== curStyle) cands.push(st); });
+          const pick = cands[Math.floor(nextRand(s) * cands.length) % cands.length];
+          it.style = pick;
+          it.styleLabel = ((D.LOCAL_FA_STYLES || {})[pick] && D.LOCAL_FA_STYLES[pick].label) || styleName(pick);
+          it.styleSinceTurn = s.turn || 0;
+          it.styleContinuity = 0;
+          changedStyle = pick;
+          decision = '放弃' + styleName(curStyle) + '，转向' + styleName(pick);
+          it.relation = clamp(round1(it.relation - 1.5), 0, 100);
+          if (e.rank >= 11) it.relation = clamp(round1(it.relation - 1), 0, 100);
+          e.fromStyleName = styleName(curStyle);
+          e.style = pick; e.styleName = styleName(pick);
+          e.styleLabel = it.styleLabel;
+        } else {
+          it.styleContinuity = (it.styleContinuity || 0) + 1;
+          it.relation = clamp(round1(it.relation + 1), 0, 100);
+          decision = '成绩不佳但暂延续现有风格，继续观察';
+        }
+      } else if (e.rank <= 4) {
+        it.styleContinuity = (it.styleContinuity || 0) + 1;
+        it.relation = clamp(round1(it.relation + (supportPool >= 25 ? 2.5 : 1.5)), 0, 100);
+        decision = '成绩达标，延续并强化现有风格';
+      } else {
+        it.relation = clamp(round1(it.relation + 0.5), 0, 100);
+        decision = '成绩平稳，延续现有风格';
+      }
+      e.decision = decision;
+      e.changedStyle = changedStyle;
+      e.relation = round1(it.relation);
+      it.lastGames = { year: year, rank: e.rank, score: e.score, result: e.result, decision: decision, style: e.style, styleName: e.styleName, changedStyle: changedStyle };
+    });
+    const report = {
+      year: year, turn: fromTurn,
+      avgScore: round1(entries.reduce(function (a, e) { return a + e.score; }, 0) / entries.length),
+      support: supportPool, direction: dir, directionName: styleName(dir),
+      ranking: entries.slice().sort(function (a, b) { return a.rank - b.rank; })
+    };
+    lf.gamesSupport = 0;
+    lf.lastGames = report;
+    if (!Array.isArray(lf.gamesHistory)) lf.gamesHistory = [];
+    const changedList = entries.filter(function (e) { return e.changedStyle; });
+    lf.gamesHistory.unshift({
+      year: year, champion: entries[0].name, championStyle: entries[0].styleName,
+      top: entries.slice(0, 3).map(function (e) { return e.name; }),
+      changes: changedList.map(function (e) { return { name: e.name, from: e.fromStyleName || '', to: e.styleName }; })
+    });
+    if (lf.gamesHistory.length > 6) lf.gamesHistory.length = 6;
+    applyRawEffects(s, { youthQuality: round2(0.12 + supportPool * 0.004), fanTrust: 0.25, local: 0.2 });
+    addNews(s, {
+      source: 'official', title: year + ' 全运会足球赛：' + entries[0].name + '夺冠，' + entries[1].name + '、' + entries[2].name + '位列前三',
+      summary: '本届全运会足球赛成为各地球风与青训成果的直接检验：' + entries.slice(0, 3).map(function (e) { return e.name + '（' + e.styleName + '）'; }).join('、') + '表现突出。' + (changedList.length ? '表现不佳的地方足协开始反思战术体系：' + changedList.map(function (e) { return e.name + '放弃' + (e.fromStyleName || '原风格') + '、改学' + e.styleName; }).join('；') + '。' : '多数地方足协选择延续现有战术体系风格。') + ' 你本周期给地方足协的专项支持为 ' + supportPool + '。',
+      tone: 'pos', tag: '全运会'
+    });
+    syncLawLocalAssociations(s);
+    return report;
   }
 
   /* ============================================================
@@ -7919,6 +8402,10 @@
     if (typeof yh.commercial !== 'number') yh.commercial = init.commercial || 0;
     if (typeof yh.kids !== 'number') yh.kids = init.kids || 32;
     if (typeof yh.proPlayers !== 'number') yh.proPlayers = init.proPlayers || 0;
+    if (typeof yh.nationalPlayers !== 'number') yh.nationalPlayers = init.nationalPlayers || 0;
+    if (!yh.cooperation || typeof yh.cooperation !== 'object') yh.cooperation = { active: false, startTurn: -99, mode: null };
+    if (typeof yh.cooperation.active !== 'boolean') yh.cooperation.active = false;
+    if (typeof yh.cooperation.startTurn !== 'number') yh.cooperation.startTurn = -99;
     if (!Array.isArray(yh.partners)) yh.partners = [];
     if (!Array.isArray(yh.history)) yh.history = [];
     if (!Array.isArray(yh.achievements)) yh.achievements = [];
@@ -7961,11 +8448,21 @@
     if (vanity >= 65) riskLabel = '波动较大：心态与自律面临考验';
     else if (vanity >= 45) riskLabel = '波动较明显：需关注训练专注度与自律';
     else if (vanity >= 25) riskLabel = '有一定波动：赛事曝光开始影响心态';
+    const coop = yh.cooperation || { active: false, startTurn: -99 };
+    const suspicionUntil = (s.localFAs && typeof s.localFAs.coopSuspicionUntil === 'number') ? s.localFAs.coopSuspicionUntil : -1;
+    const coopSuspicious = (s.turn || 0) < suspicionUntil;
     return {
       brand: def.brand || '追风少年足球', owner: def.owner || '追风老李', company: def.company || '追风少年体育文化公司',
       influencerId: def.influencerId || 'inf_zhuifeng',
       heat: round1(yh.heat), influence: round1(yh.influence), vanity: vanity, riskLabel: riskLabel,
       trophies: yh.trophies || 0, commercial: round1(yh.commercial || 0), kids: yh.kids || 0, proPlayers: yh.proPlayers || 0,
+      nationalPlayers: yh.nationalPlayers || 0,
+      cooperation: {
+        active: !!coop.active, startTurn: coop.startTurn || -99,
+        eligible: (yh.proPlayers || 0) >= 2 && !coop.active,
+        needPro: Math.max(0, 2 - (yh.proPlayers || 0)),
+        suspicionActive: coopSuspicious, suspicionLeft: coopSuspicious ? Math.max(0, suspicionUntil - (s.turn || 0)) : 0
+      },
       partners: partnerDefs.map(function (e) { return { id: e.id, name: e.name, sector: e.sector, sectorName: (ENTERPRISE_SECTORS[e.sector] || {}).name || e.sector, short: e.short, glyph: e.glyph }; }),
       partnerIds: (yh.partners || []).slice(),
       regulated: regulated, regulatedLeft: regulated ? Math.max(0, yh.regulatedUntil - (s.turn || 0)) : 0,
@@ -7987,6 +8484,27 @@
   }
   function runYouthHypeAction(s, actionId) {
     const yh = ensureYouthHype(s);
+    if (actionId === 'youth_hype_cooperate') {
+      if ((yh.proPlayers || 0) < 2) return '尚未达到合作门槛：追风少年需先稳定向职业联赛输送至少 2 名球员（当前 ' + (yh.proPlayers || 0) + ' 名）';
+      if (yh.cooperation && yh.cooperation.active) return '已与追风少年开展民间商业青训合作共建';
+      if (!yh.cooperation) yh.cooperation = {};
+      yh.cooperation.active = true; yh.cooperation.startTurn = s.turn || 0; yh.cooperation.mode = 'official_coach_support';
+      const lf = ensureLocalFAs(s);
+      (D.LOCAL_FAS || []).forEach(function (def) {
+        const it = lf.items[def.id];
+        if (it) it.relation = clamp(round1(it.relation - 5), 0, 100);
+      });
+      lf.coopSuspicionUntil = (s.turn || 0) + 4;
+      lf.coopSuspicionNoted = false;
+      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协与「追风少年足球」签署民间商业青训合作共建协议：地方足协担忧青训主导权与人才归属，关系短期降温', tone: 'neg' });
+      if (lf.history.length > 12) lf.history.length = 12;
+      syncLawLocalAssociations(s);
+      pushYouthHypeHistory(s, '足协与「追风少年足球」开展民间商业青训合作共建：官方青训提供教练与教育支持，追风少年继续向职业联赛与国家队输送球员；地方足协对此持保留态度', 'neu');
+      addNews(s, { source: 'official', title: '足协与「追风少年足球」共建民间商业青训体系', summary: '足协与追风少年签署合作共建协议：官方青训提供教练培训、文化教育与选材通道，追风少年继续以商业赛事与青训营培养球员。此举没有把民间商业青训一棍子打死，但多地地方足协担忧青训主导权与人才归属被分流，短期内关系陷入僵硬与怀疑。', tone: 'neu', tag: '青训' });
+      addNews(s, { source: 'pro', title: '地方足协对足协牵手商业青训表示疑虑：青训主导权归谁？', summary: '多家地方足协会员协会认为，足协在未充分与地方协商的情况下与追风少年合作，可能冲击本地青训体系与选材秩序；地方足协关系普遍下降，短期内政策落地可能受影响。', tone: 'neg', tag: '治理' });
+      const posts = generateInfluencerPosts(s, { kind: 'youth_hype', action: 'cooperate' });
+      return '已与「追风少年足球」开展民间商业青训合作共建：青训质量与商业曝光小幅提升；地方足协关系 -5，进入 4 个阶段合作观察期（期间地方配合度下降）' + (posts && posts.length ? '（网红圈已发声）' : '');
+    }
     if (actionId !== 'youth_hype_regulate') return '';
     yh.regulatedUntil = Math.max(yh.regulatedUntil || -1, (s.turn || 0) + 4);
     yh.influence = clamp(round1((yh.influence || 0) - 8), 0, 100);
@@ -8065,11 +8583,24 @@
       addNews(s, { source: 'self', title: '追风少年夺得' + cupName + '冠军：赛事视频受到关注，夏令营咨询增加', summary: '低龄邀请赛成绩与视频内容带来关注，也让更多家长了解其青训营。有教练指出，低龄赛事与系统训练侧重不同，需要平衡比赛、曝光与基础训练；少数顶尖苗子仍可能进入职业梯队。', tone: 'neu', tag: '青训' });
     }
     // 2) 虚荣与自律侵蚀：自媒体把奖杯和个别孩子吹成“神童”，大部分孩子容易心态失衡；顶尖苗子受影响相对小
-    const vanityGain = round1((regulated ? 0.6 : 2.0) + (yh.heat / 100) * 1.4 + (yh.endorsed ? 1.0 : 0) + (info.newTrophy ? 1.4 : 0));
+    const coopActive = !!(yh.cooperation && yh.cooperation.active);
+    const vanityGain = round1(((regulated ? 0.6 : 2.0) * (coopActive ? 0.55 : 1)) + (yh.heat / 100) * 1.4 + (yh.endorsed ? 1.0 : 0) + (info.newTrophy ? 1.4 : 0));
     yh.vanity = clamp(round1((yh.vanity || 0) + vanityGain), 0, 100);
     // 3) 对青训质量与少儿球员的影响：高曝光 + 吹捧 + 赢球包装 → 多数孩子浮躁、自律变差；顶尖天赋仍可能成长
-    const harm = round2((regulated ? 0.06 : 0.14) + ((yh.vanity || 0) / 100) * (regulated ? 0.10 : 0.20));
+    const harm = round2(((regulated ? 0.06 : 0.14) + ((yh.vanity || 0) / 100) * (regulated ? 0.10 : 0.20)) * (coopActive ? 0.55 : 1));
     applyRawEffects(s, { youthQuality: -harm });
+    if (coopActive) {
+      // 官方青训与民间商业青训合作共建：教练与教育支持改善训练质量，继续为职业联赛与国家队输送人才
+      applyRawEffects(s, { youthQuality: 0.10, youthPop: 0.04, youthStrength: 0.04, commercial: 0.06, mediaSelf: 0.03 });
+      info.notes.push('足协与追风少年合作共建：官方教练与教育支持改善其青训质量，民间商业青训继续向职业梯队与国家队输送球员');
+      if (s.youth && Array.isArray(s.youth.players) && s.youth.players.length < 72 && chance(s, 0.28)) {
+        const promotedKid = addYouthProspect(s, { age: randInt(s, 14, 16), style: 'wings' });
+        if (promotedKid) {
+          promotedKid.commercialPipeline = true;
+          info.notes.push('民间商业青训推荐' + promotedKid.name + '进入官方青训观察名单');
+        }
+      }
+    }
     info.notes.push('赛事曝光与商业活动增加，对少儿球员的系统训练时间形成一定挤占');
     const kids = (s.youth && Array.isArray(s.youth.players)) ? s.youth.players.filter(function (p) { return p.age <= 14; }) : [];
     if (kids.length && (yh.vanity || 0) > 18) {
@@ -8412,6 +8943,8 @@
       report.women = updateWomenAtEndTurn(s, true);
       report.referees = updateRefereesAtEndTurn(s, true);
       report.law = updateLawAtEndTurn(s, true);
+      report.techDirection = updateTechDirectionAtEndTurn(s, true);
+      if (fromTurn % 8 === 7) report.nationalGames = runNationalGames(s, fromTurn);
       report.alumni = updateAlumniAtEndTurn(s, true);
       if (report.transfers && report.transfers.warnings && report.transfers.warnings.length) report.transfers.warnings.forEach(function (w) { report.warnings.push('转会窗：' + w); });
       if (report.clubs && report.clubs.arrearsClubs && report.clubs.arrearsClubs.length) report.warnings.push('俱乐部欠薪/准入风险：' + report.clubs.arrearsClubs.slice(0, 4).join('、') + (report.clubs.arrearsClubs.length > 4 ? ' 等 ' + report.clubs.arrearsClubs.length + ' 家' : '') + '俱乐部');
@@ -8636,6 +9169,7 @@
     ensureRefereeState(s);
     ensureLawState(s);
     ensureLocalFAs(s);
+    ensureTechDirection(s);
     syncLawLocalAssociations(s);
     ensureAlumniState(s);
     ensurePlayerContracts(s);
@@ -11109,7 +11643,7 @@
       planName: getPolicyPlanName(policy, lvl, pl.planIndex || 0),
       nextPlanName: getPolicyPlanName(policy, lvl, (pl.planIndex || 0) + 1),
       attempts: pl.attempts || 0, failures: pl.failures || 0, momentum: pl.momentum || 0,
-      lastReason: pl.lastReason || '', chance: round2(chance), chancePct: Math.round(chance * 100),
+      lastReason: pl.lastReason || '', chance: round2(chance), chancePct: Math.round(chance * 100), rawChance: round3(chance),
       dirAff: dirAff, failCost: round1(getPolicyCost(ld) * 0.3),
       publicSupport: publicSupport, publicSupportBoost: publicSupport ? 12 : 0,
       localFA: {
@@ -11347,6 +11881,8 @@
     ELECTION_PROMISES: ELECTION_PROMISES, SUCCESSOR_CANDIDATES: SUCCESSOR_CANDIDATES, TERM_LEN: TERM_LEN,
     // 青训梯队、教练、战术与海外联赛
     styleName: styleName, ageToGroup: ageToGroup, getStyleCounts: getStyleCounts, getTacticInfo: getTacticInfo,
+    ensureStyleProfile: ensureStyleProfile, getStyleComfort: getStyleComfort, changePlayerStyle: changePlayerStyle,
+    progressPlayerStyleAdaptation: progressPlayerStyleAdaptation, getPlayerClubStyle: getPlayerClubStyle,
     setAgeStyle: setAgeStyle, setSeniorStyle: setSeniorStyle, getNationalPool: getNationalPool,
     getCoachMastery: getCoachMastery, coachLicense: coachLicense, applyDefaultSeniorTactic: applyDefaultSeniorTactic,
     // 粉丝效应、绯闻、夜店与球员磨难
@@ -11399,6 +11935,9 @@
     getLocalFAPilotState: getLocalFAPilotState, runLocalFAPilot: runLocalFAPilot, runLocalFAAction: runLocalFAAction,
     updateLocalFAsAtEndTurn: updateLocalFAsAtEndTurn, syncLawLocalAssociations: syncLawLocalAssociations,
     getLocalFAStyleWeights: getLocalFAStyleWeights, pickLocalFAStyle: pickLocalFAStyle,
+    getNationalGamesInfo: getNationalGamesInfo, runNationalGames: runNationalGames, getNationalGamesNextTurn: getNationalGamesNextTurn,
+    ensureTechDirection: ensureTechDirection, getTechDirectionOverview: getTechDirectionOverview, setTechDirection: setTechDirection,
+    updateTechDirectionAtEndTurn: updateTechDirectionAtEndTurn, getRivalPreferredStyle: getRivalPreferredStyle, getTechSystemBonus: getTechSystemBonus,
     // 常量映射
     POLICY_MAP: POLICY_MAP, CITY_MAP: CITY_MAP, MODEL_MAP: MODEL_MAP, EVENT_MAP: EVENT_MAP, ACH_MAP: ACH_MAP,
     CLUB_MAP: CLUB_MAP, LEAGUE_MAP: LEAGUE_MAP, TACTICS: TACTICS, TACTIC_ORDER: TACTIC_ORDER, AGE_GROUPS: AGE_GROUPS, AGE_GROUP_MAP: AGE_GROUP_MAP,

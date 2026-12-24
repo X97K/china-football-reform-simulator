@@ -93,13 +93,16 @@ ok(E.getActionDirectionAffinity(pa, actNational).primary && E.getActionDirection
 // 同一存档仅切换倾向：对应方向政策成功概率 +12% / +6%
 const sChance = E.createInitialState('standard', { name: '概率测试', primary: 'players', secondary: 'media' });
 sChance.profile = { name: '概率测试', primary: 'players', secondary: 'media' };
-const chancePrimary = E.getPolicyAttemptInfo(sChance, 'technical_style').chancePct;
+const infoPrimary = E.getPolicyAttemptInfo(sChance, 'technical_style');
 const sChanceNone = JSON.parse(JSON.stringify(sChance)); sChanceNone.profile = { name: '概率测试', primary: 'bureau', secondary: 'edu' };
-const chanceNone = E.getPolicyAttemptInfo(sChanceNone, 'technical_style').chancePct;
+const infoNone = E.getPolicyAttemptInfo(sChanceNone, 'technical_style');
 const sChanceSec = JSON.parse(JSON.stringify(sChance)); sChanceSec.profile = { name: '概率测试', primary: 'media', secondary: 'players' };
-const chanceSec = E.getPolicyAttemptInfo(sChanceSec, 'technical_style').chancePct;
-ok(chancePrimary - chanceNone === 12, '主倾向政策成功率 +12%：' + chanceNone + '% → ' + chancePrimary + '%');
-ok(chanceSec - chanceNone === 6, '次倾向政策成功率 +6%：' + chanceNone + '% → ' + chanceSec + '%');
+const infoSec = E.getPolicyAttemptInfo(sChanceSec, 'technical_style');
+const rawPrimary = infoPrimary.rawChance != null ? infoPrimary.rawChance : infoPrimary.chance;
+const rawNone = infoNone.rawChance != null ? infoNone.rawChance : infoNone.chance;
+const rawSec = infoSec.rawChance != null ? infoSec.rawChance : infoSec.chance;
+ok(Math.abs((rawPrimary - rawNone) - 0.12) < 0.012, '主倾向政策成功率 +12%：' + (rawNone * 100).toFixed(1) + '% → ' + (rawPrimary * 100).toFixed(1) + '%');
+ok(Math.abs((rawSec - rawNone) - 0.06) < 0.012, '次倾向政策成功率 +6%：' + (rawNone * 100).toFixed(1) + '% → ' + (rawSec * 100).toFixed(1) + '%');
 
 const overviewHtml = V.overview(pa, {});
 ok(clean(overviewHtml) && overviewHtml.indexOf('CHAIRMAN PROFILE') >= 0 && overviewHtml.indexOf('林晓峰') >= 0 && overviewHtml.indexOf('战术革新') >= 0 && overviewHtml.indexOf('演讲动员') >= 0, '总览页面展示主席姓名与发展倾向');

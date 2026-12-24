@@ -31,7 +31,7 @@
     national: { title: '国家队与国字号', sub: '国字号 · 世预赛 · 战术与人才池 · 退役第二职业' }, women: { title: '女足发展', sub: '女超联赛 · 女足球员池 · 女足青训 · 留洋计划' },
     overseas: { title: '留洋与海外', sub: '28 个海外联赛（顶级 + 二级） · 留洋军团' }, city: { title: '足球城', sub: '多座足球城项目 · 6 种定位 · 长期运营' },
     media: { title: '舆情监督', sub: '官方媒体 · 专业媒体 · 自媒体 · 派系施压 · 足球网红' }, fans: { title: '球迷与场外', sub: '粉丝效应 · 娱乐绯闻 · 夜店酒吧与球员自律' }, governance: { title: '治理与派系', sub: '派系温度 · 治理沟通 · 事件档案' },
-    localfa: { title: '地方足协', sub: '12 家重点会员协会 · 按球风分化的地方派系 · 关系与共建试点' },
+    localfa: { title: '地方足协', sub: '12 家重点会员协会 · 球风派系 · 关系与全运会大考 · 共建试点' },
     law: { title: '法治与监督', sub: '会员大会/执委会/职业联盟/球员工会 · 纪律仲裁 · 裁判与 VAR · 预防型合规 · 处罚工具箱' },
     society: { title: '社会与区域', sub: '社会足球 · 球迷文化/会员制/球场 · 反兴奋剂与球员保障 · 区域差距与地方财政' },
     rulebook: { title: '规则手册', sub: '现实制度参考与模型边界' },
@@ -1048,6 +1048,12 @@
         const res = E.setYouthPhilosophy(state, el.dataset.style);
         if (!res.ok) { showToast(res.reason || '无法调整青训理念', 'error'); return; }
         showToast(res.message, res.changed ? 'success' : 'info', 4600);
+        afterStateChange({ keepScroll: true }); break;
+      }
+      case 'set-tech-direction': {
+        const res = E.setTechDirection(state, el.dataset.style);
+        if (!res.ok) { showToast(res.reason || '无法调整技术体系风格', 'error'); return; }
+        showToast(res.message, res.changed ? 'success' : 'info', 5200);
         afterStateChange({ keepScroll: true }); break;
       }
       case 'set-release-tilt': {

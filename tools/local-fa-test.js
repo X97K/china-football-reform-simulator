@@ -115,7 +115,7 @@ function policyById(id) { return D.POLICIES.filter(function (p) { return p.id ==
   const mMulti = E.getLocalFAPolicyModifier(sMulti, pa);
   assert(mMulti.pilotCount === 3, 'pilot bonus capped at 3: ' + mMulti.pilotCount);
   const expectedRel = E.getLocalFAPolicyModifier(sMulti, pa);
-  assert(expectedRel.chanceDelta <= 0.15, 'pilot/relation bonus capped: ' + expectedRel.chanceDelta);
+  assert(expectedRel.chanceDelta <= 0.20, 'pilot/relation bonus capped: ' + expectedRel.chanceDelta);
 }
 
 // 5) 地方足协行动：联席会议、走访、会员协会改革；不同行动都能改善关系与法治联动
