@@ -5672,6 +5672,15 @@
     const outcome = typeof ch.outcome === 'function' ? ch.outcome(s) : (ch.outcome || '');
     s.events.log.unshift({ turn: s.turn, quarter: s.quarter || 0, year: 2026 + Math.floor(s.turn / 2), half: s.turn % 2, id: evId, title: ev.title, category: ev.category || '', choice: ch.label, outcome: outcome });
     if (s.events.log.length > 50) s.events.log.length = 50;
+    // 追风少年相关事件之后，往往会收到一封措辞客气的私人邮件
+    if (evId === 'youth_hype_endorse' || evId === 'youth_hype_alliance') {
+      queuePrivateEmail(s, 'hype_support', { key: 'after_' + evId, afterEvent: true });
+    } else if (evId === 'local_fa_demand') {
+      const lfMail = ensureLocalFAs(s);
+      let low = null, lowVal = 101;
+      (D.LOCAL_FAS || []).forEach(function (def) { const it = lfMail.items[def.id]; if (it && it.relation < lowVal) { lowVal = it.relation; low = def; } });
+      if (low) queuePrivateEmail(s, 'local_fa_private', { faId: low.id, key: 'after_demand' });
+    }
     clampAll(s);
     const newAch = checkAchievements(s);
     return { ok: true, eventId: evId, title: ev.title, category: ev.category || '', choiceLabel: ch.label, outcome: outcome, tokens: tokens, benefits: getBenefitTexts(eff), schedule: ch.schedule || null, watch: ch.watch || null, newAchievements: newAch };
@@ -6897,7 +6906,7 @@
         if ((p.potential || 0) >= 78 || (p.ovr || 0) >= 70) yhP.nationalPlayers = (yhP.nationalPlayers || 0) + 1;
         pushYouthHypeHistory(s, '「追风少年足球」出品的' + p.name + '升入一线队进入职业视野：大部分孩子走了弯路，但顶尖天赋仍然可能踢出来', 'neu');
         recordYouthAchievement(s, '追风少年足球培养出青训球员' + p.name + '，成功升入一线队', 'pro');
-        addNews(s, { source: 'pro', title: '追风少年出品的' + p.name + '升入一线队：流量之外，天赋与基本功仍是硬通货', summary: '这名年轻球员曾在低龄邀请赛和短视频里被反复吹捧，也一度因心态和纪律问题被质疑。如今他靠出众的天赋与后来的调整踢上职业，但这条弯路并不是每个孩子都走得通。', tone: 'neu', tag: '青训' });
+        addNews(s, { source: 'pro', title: '追风少年出品的' + p.name + '升入一线队：天赋与基本功仍是硬通货', summary: '这名年轻球员曾在国际青少年赛事和短视频中受到关注，也一度因心态和纪律问题被讨论。如今他靠出众的天赋与后来的调整进入职业联赛；这样的成长路径并非每个孩子都能复制。', tone: 'neu', tag: '青训' });
       }
     });
     y.players = y.players.filter(function (p) { return p.age <= 22; });
@@ -7694,16 +7703,16 @@
             : regNow
               ? '足协规范青训赛事我们理解，但孩子仍然需要高质量比赛。只要把备案和训练做扎实，追风少年愿意继续做青训的补充力量。'
               : yhNow.endorsed
-                ? '感谢足协把「追风少年足球」列为青少年足球推广伙伴！我们会用更多海外邀请赛奖杯和精彩内容回报信任，也欢迎更多孩子加入我们。'
-                : '足协又在会议室里改青训？孩子缺的不是口号，是高水平比赛、出国见世面的舞台。等联赛教出能夺冠的娃，再来管我们吧。#追风少年海外夺冠#';
+                ? '感谢足协把「追风少年足球」列为青少年足球发展合作伙伴！我们会用更多国际青少年赛事奖杯和精彩内容回报信任，也欢迎更多孩子加入我们。'
+                : '足协又在会议室里改青训？孩子缺的不是口号，是高水平比赛、国际交流的舞台。等联赛教出能夺冠的娃，再来管我们吧。#追风少年国际青少年赛事夺冠#';
           push(hypeInf, text, expMetNow ? 'pos' : (regNow || yhNow.endorsed) ? 'neu' : 'neg', '青训');
         }
       } else if (k === 'action' && ['character_class', 'edu_meeting', 'coach_seminar'].indexOf(ctx.actionId) >= 0) {
-        push(hypeInf, '青训不只是开会上课，孩子们需要的是比赛和舞台。追风少年海外邀请赛新一轮选拔开始，评论区报名走起～', 'neu', '青训');
+        push(hypeInf, '青训不只是开会上课，孩子们需要的是比赛和舞台。追风少年国际青少年足球邀请赛新一轮选拔开始，评论区报名走起～', 'neu', '青训');
       } else if (k === 'pressure' && yhNow.influence >= 35) {
         push(hypeInf, '听说足协又在推一些“新规矩”？我们只想说：别拿孩子当政绩工具，给社会力量一条活路，也给孩子们多一个舞台。', regNow ? 'neu' : 'neg', '青训');
       } else if (k === 'youth_hype') {
-        if (ctx.action === 'regulate') push(hypeInf, '规范青训我们支持，但别把社会力量一棍子打死！孩子们多打比赛、多拿奖杯，有什么不好？', 'neg', '青训');
+        if (ctx.action === 'regulate') push(hypeInf, '规范青训我们支持，但也别一概否定社会力量！孩子们多打比赛、多拿奖杯，有什么不好？', 'neg', '青训');
         else if (ctx.action === 'endorse') push(hypeInf, '感谢足协认可！追风少年会继续带孩子们出国争光，把中国青训的名字打出去！', 'pos', '青训');
         else if (ctx.action === 'cooperate') push(hypeInf, '谢谢足协愿意坐下来谈合作！追风少年会继续给孩子比赛舞台，也愿意配合足协把文化课、教练培训和基本功抓起来。', 'pos', '青训');
       }
@@ -7716,7 +7725,7 @@
       } else if (k === 'action' && ['character_class', 'edu_meeting', 'coach_seminar', 'coach_abroad'].indexOf(ctx.actionId) >= 0) {
         push(grInf, '足协这些青训实事我们看在眼里。基层没有豪华基地，但只要把基本功、文化课和做人教好，普通孩子也能一步步走进职业梯队。', 'pos', '青训');
       } else if (k === 'youth_hype' && ctx.action === 'regulate') {
-        push(grInf, '支持足协规范青训流量乱象！做青训不是把孩子吹成“神童”、收高价报名费，而是日复一日把基本功和文化课教好。', 'pos', '青训');
+        push(grInf, '支持足协规范青训赛事与内容传播！做青训靠的是日复一日把基本功和文化课教好，而不是只追逐比赛成绩和关注度。', 'pos', '青训');
       } else if (k === 'youth_hype' && ctx.action === 'cooperate') {
         push(grInf, '足协愿意给民间青训机会是好事，但希望别冷落基层公益青训和官方梯队，也别让商业赛事挤占孩子的文化课与基本功时间。', 'neu', '青训');
       }
@@ -8259,7 +8268,430 @@
       tone: 'pos', tag: '全运会'
     });
     syncLawLocalAssociations(s);
+    if (entries[0] && entries[0].id) queuePrivateEmail(s, 'local_fa_games', { faId: entries[0].id, year: year, key: 'games_' + year });
     return report;
+  }
+
+  /* ============================================================
+   * 私人邮件：不方便公开说的话，放在私人邮件里
+   *  - 模板存在代码常量里，状态只存模板 id 与变量，存档安全
+   *  - 邮件只谈“如何帮助中国足球”，回复会悄然影响关系、资源与风险
+   * ============================================================ */
+  function ensureEmails(s) {
+    if (!s) return null;
+    if (!s.emails || typeof s.emails !== 'object') s.emails = {};
+    const em = s.emails;
+    if (!Array.isArray(em.items)) em.items = [];
+    if (!em.tags || typeof em.tags !== 'object') em.tags = {};
+    if (!em.composeStamps || typeof em.composeStamps !== 'object') em.composeStamps = {};
+    if (typeof em.nextId !== 'number') em.nextId = 1;
+    return em;
+  }
+  function emailFaDef(faId) {
+    const defs = D.LOCAL_FAS || [];
+    return defs.filter(function (x) { return x.id === faId; })[0] || defs[0] || { id: 'sh', name: '地方足协', short: '地', style: 'possession', styleLabel: '本地风格' };
+  }
+  function emailFaInfo(s, faId) {
+    const def = emailFaDef(faId);
+    const lf = ensureLocalFAs(s);
+    const it = (lf && lf.items && lf.items[def.id]) || {};
+    const curStyle = TACTICS[it.style] ? it.style : def.style;
+    const styleDef = (D.LOCAL_FA_STYLES || {})[curStyle] || {};
+    const tac = TACTICS[curStyle] || {};
+    return {
+      id: def.id, name: def.name, short: def.short || '地', color: tac.color || '#2F7D5B',
+      styleName: tac.name || curStyle, styleLabel: it.styleLabel || def.styleLabel || styleDef.label || '',
+      youthMethod: styleDef.youthMethod || def.desc || ''
+    };
+  }
+  function emailFactionInfo(fid) {
+    const f = (D.FACTIONS && D.FACTIONS[fid]) || (D.FACTIONS && D.FACTIONS[FACTION_IDS[0]]) || { id: 'bureau', name: '执委会', short: '执委', glyph: '执' };
+    return { id: f.id || fid, name: f.name || '执委会', short: f.short || '', glyph: f.glyph || '执' };
+  }
+  function emailEntInfo(entId) {
+    const list = D.ENTERPRISES || [];
+    const def = list.filter(function (x) { return x.id === entId; })[0] || list[0] || { id: 'hengfa', name: '合作企业' };
+    const sector = (D.ENTERPRISE_SECTORS && D.ENTERPRISE_SECTORS[def.sector]) || {};
+    return { id: def.id, name: def.name, sectorName: sector.name || '', glyph: def.glyph || '企' };
+  }
+  function adjustLocalFARelation(s, faId, delta) {
+    const lf = ensureLocalFAs(s);
+    const it = lf.items[faId];
+    if (it) it.relation = clamp(round1((it.relation || 45) + delta), 0, 100);
+    lf.lastAttentionTurn = s.turn || 0;
+    syncLawLocalAssociations(s);
+  }
+  function adjustFactionRelation(s, fid, delta) {
+    if (s.factions && s.factions[fid] != null) s.factions[fid] = clamp(round1(s.factions[fid] + delta), 0, 100);
+  }
+  function adjustEnterpriseRelation(s, entId, delta) {
+    const es = ensureEnterprisesState(s);
+    const it = es.items && es.items[entId];
+    if (!it) return;
+    it.relation = clamp(round1((it.relation || 50) + delta), 0, 100);
+    it.willing = clamp(Math.round((it.willing || 50) + delta * 0.6), 8, 96);
+  }
+  function queuePrivateEmail(s, tplId, vars, opts) {
+    if (!s || !PRIVATE_EMAIL_TEMPLATES[tplId]) return null;
+    const em = ensureEmails(s);
+    opts = opts || {};
+    const v = Object.assign({}, vars || {});
+    const key = opts.key || v.key || tplId;
+    const dedupe = tplId + ':' + key;
+    if (!opts.allowDuplicate && em.tags[dedupe]) return null;
+    if (!opts.allowDuplicate) em.tags[dedupe] = true;
+    const id = 'mail_' + (em.nextId++);
+    const mail = { id: id, tplId: tplId, vars: v, turn: s.turn || 0, year: currentPeriod(s).year, handled: false, replyIndex: null, replyLabel: '', replyText: '' };
+    em.items.unshift(mail);
+    if (em.items.length > 30) em.items.length = 30;
+    return mail;
+  }
+  const PRIVATE_EMAIL_TEMPLATES = {
+    hype_support: {
+      from: function (m, s) { return { name: '追风老李', role: '「追风少年足球」创始人', glyph: '追', color: '#C06A1E' }; },
+      subject: function (m, s) { return '关于共同支持中国青少年足球的一点想法'; },
+      body: function (m, s) {
+        const lead = (m.vars && m.vars.afterEvent) ? '今天会上的交流让我很受触动，回来想了很久。' : '一直想找机会向您汇报。';
+        return lead + '追风少年这些年在各地办国际青少年足球邀请赛和公益训练营，也帮助一批孩子获得出国交流与展示的机会。我们深知中国足球的根基在青训，愿意为国字号梯队提供国际交流赛资源、为基层教练提供培训支持，并继续投入青少年足球公益项目。\n\n有些具体想法在公开场合不太方便展开，希望有机会向您当面汇报，也愿意全力配合足协的各项工作。盼您抽空回信。';
+      },
+      choices: [
+        {
+          label: '接受私下会面，欢迎其支持中国青训', detail: '愿意支持青训的力量，可以先坐下来聊聊。', benefit: '青训公益支持与海外交流资源',
+          apply: function (s, mail) {
+            const yh = ensureYouthHype(s);
+            yh.influence = clamp(round1((yh.influence || 0) + 4), 0, 100); yh.heat = clamp(round1((yh.heat || 0) + 3), 0, 100);
+            return {
+              effects: { funds: 1.0, political: 0.4, commercial: 0.3, mediaSelf: 0.1 },
+              riskDelta: 2.5,
+              benefits: ['青训公益支持与海外交流资源', '与追风少年关系进一步拉近'],
+              replyText: '您回信愿意见面聊聊。几天后，追风老李的助理送来一份青少年足球公益项目方案，也留下了一份不对外公开的“青训指导”安排——名义上是感谢您对青训的支持，只有你们两人知道具体内容。这份“支持”确实让手头宽裕了一些，也让追风少年与足协走得更近；至于它背后还期待什么，对方没有多说。'
+            };
+          }
+        },
+        {
+          label: '只谈公开合作，所有支持走足协账户', detail: '青训的事可以公开谈，私人往来就免了。', benefit: '足协公信力与规范合作',
+          apply: function (s, mail) {
+            return {
+              effects: { integrity: 0.6, mediaOfficial: 0.2, youthQuality: 0.2 },
+              benefits: ['足协公信力提升', '公开透明的青训交流'],
+              replyText: '您回信表示欢迎追风少年参与青训公益与国际交流，但所有合作都应通过足协公开渠道、签署正式协议。对方很快回复“理解并尊重”，随后与青训部对接了一场面向基层教练的国际青少年赛事交流活动。'
+            };
+          }
+        },
+        {
+          label: '暂不回复，保持距离', detail: '现在不是走近的时候。', benefit: '保持公事公办的距离',
+          apply: function (s, mail) {
+            return { effects: { political: 0.1 }, benefits: ['保持适当的公私边界'], replyText: '您没有回复这封邮件。几天后，追风老李又发来一条简短问候，没有再多说什么；但青训圈里已经有人注意到，追风少年正在寻找与足协走近的机会。' };
+          }
+        }
+      ]
+    },
+    hype_pipeline: {
+      from: function (m, s) { return { name: '追风老李', role: '「追风少年足球」创始人', glyph: '追', color: '#C06A1E' }; },
+      subject: function (m, s) { return '追风少年向职业梯队输送球员，盼继续得到足协指导'; },
+      body: function (m, s) {
+        const yh = ensureYouthHype(s);
+        return '向您汇报：追风少年这几年培养的孩子里，已经有 ' + (yh.proPlayers || 0) + ' 人进入职业联赛体系，' + (yh.nationalPlayers || 0) + ' 人进入国家队考察视野。我们也在反思过去过于看重比赛成绩和内容传播的问题，正在补文化课、基本功和未成年球员保护。\n\n希望足协青训部能来指导我们的训练与梯队建设，我们也愿意把办赛、选材和国际交流的经验分享给更多基层教练。能否请您安排一次交流？';
+      },
+      choices: [
+        {
+          label: '肯定其青训成果，安排青训部交流', detail: '能稳定输送职业球员，就有值得交流的地方。', benefit: '青训经验交流、社会力量积极性',
+          apply: function (s, mail) {
+            const yh = ensureYouthHype(s); yh.influence = clamp(round1((yh.influence || 0) + 2), 0, 100); yh.heat = clamp(round1((yh.heat || 0) + 1), 0, 100);
+            return { effects: { youthQuality: 0.2, mediaSelf: 0.15 }, benefits: ['青训经验交流', '社会青训积极性提升'], replyText: '您回复肯定追风少年向职业联赛输送球员的成绩，并安排青训部与其交流。会后，青训部带回了不少关于国际青少年赛事组织和家长沟通的实操经验，追风少年也开始按照足协青训大纲调整训练安排。' };
+          }
+        },
+        {
+          label: '提醒其重视文化课、基本功与未成年球员保护', detail: '成绩之外，孩子的成长更重要。', benefit: '青训质量与未成年球员保护',
+          apply: function (s, mail) {
+            const yh = ensureYouthHype(s); yh.vanity = clamp(round1((yh.vanity || 0) - 2), 0, 100);
+            return { effects: { youthQuality: 0.25, integrity: 0.2 }, benefits: ['青训质量提升', '未成年球员保护加强'], replyText: '您回信提醒对方：能向职业梯队输送球员很好，但文化课、基本功和未成年球员保护同样重要。追风老李表示接受，并回传了新学期的训练与文化课安排。' };
+          }
+        },
+        {
+          label: '暂不回应，继续观察', detail: '先看其后续能否持续稳定输送球员。', benefit: '保持观察距离',
+          apply: function (s, mail) { return { effects: { mediaSelf: 0.05 }, benefits: ['保持观察距离'], replyText: '您没有回复。追风少年继续按自己的节奏办赛与训练，只是偶尔会在新闻里提到“希望得到足协更多指导”。' }; }
+        }
+      ]
+    },
+    local_fa_private: {
+      from: function (m, s) { const fa = emailFaInfo(s, m.vars && m.vars.faId); return { name: fa.name + '负责人', role: fa.name + ' · 地方足协', glyph: fa.short, color: fa.color }; },
+      subject: function (m, s) { return '想向您私下汇报本地青训与全运会备战情况'; },
+      body: function (m, s) {
+        const fa = emailFaInfo(s, m.vars && m.vars.faId);
+        return '您好，一直想找机会向您汇报' + fa.name + '这边的情况。我们本地一直坚持「' + fa.styleName + '」的足球传统，' + (fa.youthMethod || '青训也围绕本地球风展开') + '。这几年在县区校园、基层教练和青训场地上做了不少事，也确实有实际困难。\n\n我们很愿意配合足协的新政策，只是有些话在公开会议上不太好讲，想私下听听您的意见，也希望以后能多一些直接沟通的机会。';
+      },
+      choices: [
+        {
+          label: '约对方私下见面，听听地方真实想法', detail: '地方的真实情况，往往在会议室之外才能听到。', benefit: '地方足协信任与关系提升',
+          apply: function (s, mail) {
+            const faId = mail.vars && mail.vars.faId;
+            adjustLocalFARelation(s, faId, 4);
+            adjustFactionRelation(s, 'local', 0.4);
+            return { effects: { political: 0.1 }, benefits: ['与地方足协关系提升', '地方实干派信心提升'], replyText: '您约对方私下见面。负责人把青训场地、教练编制、校园联赛与全运会备战中的难处一五一十说了出来，也提出了不少务实建议。会后，对方在地方足协的工作群里说：“足协这次是真的愿意听地方说话。”' };
+          }
+        },
+        {
+          label: '回一封长信，肯定地方青训的付出', detail: '哪怕暂时去不了，也要让地方知道足协记着他们。', benefit: '地方足协关系与信任提升',
+          apply: function (s, mail) {
+            adjustLocalFARelation(s, mail.vars && mail.vars.faId, 2.5);
+            adjustFactionRelation(s, 'local', 0.2);
+            return { effects: { mediaSelf: 0.1 }, benefits: ['地方足协关系提升', '地方实干派信心提升'], replyText: '您回了一封长信，肯定当地教练与基层工作者多年来的坚持，也说明足协会把地方反映的场地、教练与经费问题纳入后续调研。对方很快回信致谢，表示会继续做好本地青训。' };
+          }
+        },
+        {
+          label: '转交青训部按程序对接', detail: '按流程办，把问题记录在案。', benefit: '规范务实、地方关系小幅改善',
+          apply: function (s, mail) {
+            adjustLocalFARelation(s, mail.vars && mail.vars.faId, 1);
+            return { effects: { youthQuality: 0.15, political: 0.1 }, benefits: ['地方关系小幅改善', '青训问题进入正式流程'], replyText: '您把邮件转给青训部，要求按程序回复并记录地方诉求。几天后，青训部给当地回了一封正式的答复邮件，列明了可申请的教练培训与场地支持项目。' };
+          }
+        }
+      ]
+    },
+    local_fa_games: {
+      from: function (m, s) { const fa = emailFaInfo(s, m.vars && m.vars.faId); return { name: fa.name + '负责人', role: fa.name + ' · 地方足协', glyph: fa.short, color: fa.color }; },
+      subject: function (m, s) { return (m.vars && m.vars.year ? m.vars.year + ' ' : '') + '全运会青训汇报：感谢足协的支持'; },
+      body: function (m, s) {
+        const fa = emailFaInfo(s, m.vars && m.vars.faId);
+        return '向您汇报：本届全运会我们' + fa.name + '的年轻队伍发挥不错，靠的是这些年坚持「' + fa.styleName + '」的打法和基层教练、校园网点的共同努力。感谢足协在青训政策与备战经费上的支持，让我们能安心把孩子留在球场上。\n\n我们愿意把本地的经验整理出来，与其他地方足协交流；也希望在下一届全运会周期继续得到您的指导和支持。';
+      },
+      choices: [
+        {
+          label: '继续支持该地青训与下届全运会备战', detail: '成绩出来了，支持要跟上。', benefit: '地方足协关系提升、下届备战支持 +5',
+          apply: function (s, mail) {
+            adjustLocalFARelation(s, mail.vars && mail.vars.faId, 4);
+            const lf = ensureLocalFAs(s); lf.gamesSupport = clamp((lf.gamesSupport || 0) + 5, 0, 60);
+            return { effects: { youthQuality: 0.1 }, benefits: ['地方足协关系提升', '下届全运会备战支持 +5'], replyText: '您回信肯定当地坚持本地球风与青训的成果，并承诺在下一届全运会周期继续给予支持。对方表示会把这份信任带回去，争取为各级联赛和国家队输送更多好苗子。' };
+          }
+        },
+        {
+          label: '组织经验交流，把好做法推广到其他地方', detail: '一家做好了，要让更多地方学得到。', benefit: '青训经验推广与地方信任',
+          apply: function (s, mail) {
+            adjustLocalFARelation(s, mail.vars && mail.vars.faId, 2);
+            adjustFactionRelation(s, 'local', 0.2);
+            return { effects: { youthQuality: 0.2, mediaOfficial: 0.15 }, benefits: ['青训经验推广', '地方实干派信心提升'], replyText: '您邀请该地足协在下次地方足协联席会议上介绍青训与全运会备战经验。对方认真准备了材料，会后不少地方足协主动来加联系方式，基层交流的气氛热络了不少。' };
+          }
+        },
+        {
+          label: '公事公办，按既有政策推进', detail: '不额外倾斜，按制度支持每一家。', benefit: '公事公办、制度稳定',
+          apply: function (s, mail) {
+            adjustLocalFARelation(s, mail.vars && mail.vars.faId, 0.5);
+            return { effects: { integrity: 0.15 }, benefits: ['制度执行稳定'], replyText: '您回复表示会按既有政策支持各地青训，不搞额外倾斜。对方表示理解，并按流程提交了下一周期的项目申请。' };
+          }
+        }
+      ]
+    },
+    faction_private: {
+      from: function (m, s) { const f = emailFactionInfo(m.vars && m.vars.factionId); return { name: f.name + '元老', role: '执委会委员 · ' + f.name, glyph: f.glyph, color: '#5D478B' }; },
+      subject: function (m, s) { return '有些话在会上不方便说：想与您私下交换看法'; },
+      body: function (m, s) {
+        const f = emailFactionInfo(m.vars && m.vars.factionId);
+        return '最近足协改革节奏很快，会上大家都在表态，有些真实想法反而不方便展开。作为' + f.name + '的一员，我们有自己的顾虑，但也真心希望中国足球好。\n\n想请您抽空喝杯茶，私下听听您的下一步打算，也把我们的想法跟您汇报一下。不管怎样，只要方向对，我们愿意在执委会上支持您的工作。';
+      },
+      choices: [
+        {
+          label: '私下茶叙，耐心听取对方意见', detail: '私下沟通往往比会上更能拉近距离。', benefit: '派系信任与政治资本',
+          apply: function (s, mail) {
+            adjustFactionRelation(s, mail.vars && mail.vars.factionId, 4);
+            return { effects: { political: 0.4 }, benefits: ['派系信任提升', '政治资本 +0.4'], replyText: '您欣然赴约。茶桌上没有会议纪要，也没有针锋相对的发言，对方把顾虑与底线坦诚讲了出来，您也说明了改革的考虑。临走前，对方拍了拍您的肩膀：“只要你是为中国足球好，下次执委会我们替你说话。”' };
+          }
+        },
+        {
+          label: '请对方在执委会上公开支持改革', detail: '把私下沟通变成公开支持。', benefit: '执委会支持与政治资本',
+          apply: function (s, mail) {
+            adjustFactionRelation(s, mail.vars && mail.vars.factionId, 2);
+            return { effects: { political: 0.2 }, benefits: ['执委会支持提升', '政治资本 +0.2'], replyText: '您回信请对方在执委会上公开支持改革方案。对方回复“可以，但希望有些具体做法能听听我们的意见”。下一次会议上，该派系的发言确实温和了不少。' };
+          }
+        },
+        {
+          label: '婉拒私下会面，公事公办', detail: '保持距离，避免不必要的猜测。', benefit: '公事公办、保持边界',
+          apply: function (s, mail) {
+            adjustFactionRelation(s, mail.vars && mail.vars.factionId, -0.5);
+            return { effects: { integrity: 0.25, political: 0.1 }, benefits: ['保持公私边界'], replyText: '您回信表示有建议可以在执委会或正式渠道提出，私下会面就不必了。对方回复“理解”，语气客气但明显淡了一些。' };
+          }
+        }
+      ]
+    },
+    enterprise_private: {
+      from: function (m, s) { const e = emailEntInfo(m.vars && m.vars.entId); return { name: e.name + '负责人', role: e.sectorName ? e.sectorName + '企业' : '合作企业', glyph: e.glyph, color: '#255C8A' }; },
+      subject: function (m, s) { return '感谢足协的支持，想向您汇报下一步的合作想法'; },
+      body: function (m, s) {
+        const e = emailEntInfo(m.vars && m.vars.entId);
+        return e.name + '这些年一直关注中国足球的发展，也愿意在青训、联赛和足球城建设上继续投入。感谢足协为我们创造的环境，让我们能参与到足球事业中来。\n\n我们有一些下一步的支持设想，涉及青训公益、青少年赛事与城市足球项目，有些安排不便在公开会议上展开。希望有机会向您当面汇报，也愿意为足协的工作提供力所能及的支持。';
+      },
+      choices: [
+        {
+          label: '接受私下会面，听取其支持计划', detail: '企业的资源，对足球发展很重要。', benefit: '企业合作与资金支持',
+          apply: function (s, mail) {
+            const entId = mail.vars && mail.vars.entId;
+            adjustEnterpriseRelation(s, entId, 4);
+            return {
+              effects: { funds: 0.6, commercial: 0.4, political: 0.3 },
+              riskDelta: 1.8,
+              benefits: ['企业合作与资金支持', '商业价值提升'],
+              replyText: '您回信同意见面。对方带来了详细的青训公益与城市足球合作方案，也表示愿意继续支持足协项目。会面结束后，双方对一些后续合作有了默契，没有写进公开文件；项目推进得很顺利，而这份人情也悄悄记在了账上。'
+            };
+          }
+        },
+        {
+          label: '只谈公开合作，按程序签约', detail: '资源可以用，规矩不能破。', benefit: '公开透明合作与公信力',
+          apply: function (s, mail) {
+            adjustEnterpriseRelation(s, mail.vars && mail.vars.entId, 1.5);
+            return { effects: { commercial: 0.3, integrity: 0.3 }, benefits: ['公开透明合作', '公信力提升'], replyText: '您回复欢迎企业继续支持足球事业，但所有合作都应走公开程序、签署正式协议。对方表示理解，随后按流程递交了青训公益与城市足球项目的合作申请。' };
+          }
+        },
+        {
+          label: '婉拒私下会面，保持距离', detail: '不给私人往来留下空间。', benefit: '保持廉洁边界',
+          apply: function (s, mail) { return { effects: { integrity: 0.2 }, benefits: ['保持公私边界'], replyText: '您婉拒了私下会面，请对方通过正式渠道提交合作方案。对方客气地回复“收到”，之后按程序递交了公开申请。' }; }
+        }
+      ]
+    }
+  };
+  function resolveEmailView(s, mail) {
+    const tpl = PRIVATE_EMAIL_TEMPLATES[mail.tplId];
+    if (!tpl) return null;
+    const from = tpl.from(mail, s);
+    return {
+      id: mail.id, tplId: mail.tplId, turn: mail.turn || 0, year: mail.year || currentPeriod(s).year,
+      fromName: from.name, fromRole: from.role, fromGlyph: from.glyph || '邮', fromColor: from.color || '#2F7D5B',
+      subject: tpl.subject(mail, s), body: tpl.body(mail, s),
+      handled: !!mail.handled, replyLabel: mail.replyLabel || '', replyText: mail.replyText || '',
+      choices: mail.handled ? [] : tpl.choices.map(function (c, i) { return { index: i, label: c.label, detail: c.detail || '', benefit: c.benefit || '' }; })
+    };
+  }
+  function getEmailOverview(s) {
+    const em = ensureEmails(s);
+    const items = em.items.map(function (m) { return resolveEmailView(s, m); }).filter(Boolean);
+    return { items: items, unread: items.filter(function (x) { return !x.handled; }).length, handled: items.filter(function (x) { return x.handled; }).length, total: items.length };
+  }
+  function replyPrivateEmail(s, emailId, choiceIndex) {
+    const em = ensureEmails(s);
+    const mail = em.items.filter(function (x) { return x.id === emailId; })[0];
+    if (!mail) return { ok: false, reason: '邮件不存在或已被删除' };
+    if (mail.handled) return { ok: false, reason: '这封邮件已经回复过了' };
+    const tpl = PRIVATE_EMAIL_TEMPLATES[mail.tplId];
+    if (!tpl) return { ok: false, reason: '邮件模板不存在' };
+    const ci = parseInt(choiceIndex, 10);
+    const choice = tpl.choices[ci];
+    if (!choice) return { ok: false, reason: '无效的回复选项' };
+    const res = choice.apply(s, mail) || {};
+    const eff = res.effects || {};
+    const tokens = applyRawEffects(s, eff);
+    if (res.riskDelta) s.risk = clamp(round1((s.risk || 0) + res.riskDelta), 0, 100);
+    mail.handled = true; mail.replyIndex = ci; mail.replyLabel = choice.label; mail.replyText = res.replyText || choice.replyText || ''; mail.handledTurn = s.turn || 0;
+    clampAll(s);
+    const newAch = checkAchievements(s);
+    return {
+      ok: true, emailId: emailId, subject: tpl.subject(mail, s), fromName: tpl.from(mail, s).name,
+      choiceLabel: choice.label, replyText: mail.replyText, tokens: tokens,
+      benefits: res.benefits || (choice.benefit ? [choice.benefit] : getBenefitTexts(eff)),
+      newAchievements: newAch
+    };
+  }
+  function getPrivateEmailComposeOptions(s) {
+    const em = ensureEmails(s);
+    const stamp = (s.turn || 0) + ':' + (s.quarter || 0);
+    const lf = ensureLocalFAs(s);
+    let low = null, lowVal = 101;
+    (D.LOCAL_FAS || []).forEach(function (def) {
+      const it = lf.items[def.id]; if (!it) return;
+      if (it.relation < lowVal) { lowVal = it.relation; low = def; }
+    });
+    const faName = low ? low.name : '地方足协';
+    const opts = [];
+    const mk = function (kind, label, desc, target, stampKey) {
+      const used = em.composeStamps[stampKey] === stamp;
+      opts.push({ kind: kind, target: target || '', label: label, desc: desc, available: !s.gameOver && !used, reason: s.gameOver ? '任期已经结束' : (used ? '本季度已写过这一封，下季度再联系' : '') });
+    };
+    mk('local_fa', '给' + faName + '写一封私人邮件', '关心本地青训与全运会备战，直接提升地方足协关系与信任', low ? low.id : '', 'local_fa');
+    mk('hype', '给追风老李写一封私人邮件', '肯定其给孩子比赛机会，提醒重视文化课与基本功；拉近沟通但保持原则', '', 'hype');
+    mk('faction', '给地方实干派前辈写一封私人邮件', '私下交流地方青训与县域足球，提升派系信任与政治资本', 'local', 'faction:local');
+    return opts;
+  }
+  function sendPrivateEmail(s, kind, targetId) {
+    if (s.gameOver) return { ok: false, reason: '任期已经结束' };
+    const em = ensureEmails(s);
+    const stamp = (s.turn || 1) + ':' + (s.quarter || 0);
+    let stampKey = '', effects = {}, message = '', benefits = [];
+    if (kind === 'local_fa') {
+      const lf = ensureLocalFAs(s);
+      let faId = targetId;
+      if (!faId || !lf.items[faId]) {
+        let low = null, lowVal = 101;
+        (D.LOCAL_FAS || []).forEach(function (def) { const it = lf.items[def.id]; if (!it) return; if (it.relation < lowVal) { lowVal = it.relation; low = def; } });
+        faId = low ? low.id : ((D.LOCAL_FAS || [])[0] || {}).id;
+      }
+      stampKey = 'local_fa';
+      if (em.composeStamps[stampKey] === stamp) return { ok: false, reason: '本季度已写过给地方足协的私人邮件，下季度再联系' };
+      em.composeStamps[stampKey] = stamp;
+      adjustLocalFARelation(s, faId, 2.5);
+      adjustFactionRelation(s, 'local', 0.2);
+      effects = { political: 0.1 };
+      const fa = emailFaInfo(s, faId);
+      message = '已给' + fa.name + '负责人发出私人邮件：地方足协关系 +2.5，地方实干派信任小幅提升';
+      benefits = ['地方足协关系与信任提升'];
+    } else if (kind === 'hype') {
+      stampKey = 'hype';
+      if (em.composeStamps[stampKey] === stamp) return { ok: false, reason: '本季度已写过给追风老李的私人邮件，下季度再联系' };
+      em.composeStamps[stampKey] = stamp;
+      const yh = ensureYouthHype(s);
+      yh.influence = clamp(round1((yh.influence || 0) + 0.8), 0, 100);
+      yh.vanity = clamp(round1((yh.vanity || 0) - 0.5), 0, 100);
+      effects = { mediaSelf: 0.15, fanTrust: 0.05 };
+      message = '已给追风老李发出私人邮件：肯定其给孩子比赛机会，提醒重视文化课与基本功；自媒体口碑小幅提升';
+      benefits = ['与追风少年保持沟通', '自媒体口碑小幅提升'];
+    } else if (kind === 'faction') {
+      const fid = targetId && D.FACTIONS[targetId] ? targetId : 'local';
+      stampKey = 'faction:' + fid;
+      if (em.composeStamps[stampKey] === stamp) return { ok: false, reason: '本季度已写过给该派系前辈的私人邮件，下季度再联系' };
+      em.composeStamps[stampKey] = stamp;
+      adjustFactionRelation(s, fid, 1.2);
+      effects = { political: 0.2 };
+      const f = emailFactionInfo(fid);
+      message = '已给' + f.name + '前辈发出私人邮件：派系关系 +1.2，政治资本 +0.2';
+      benefits = ['派系关系提升', '政治资本 +0.2'];
+    } else {
+      return { ok: false, reason: '无效的邮件类型' };
+    }
+    const tokens = applyRawEffects(s, effects);
+    clampAll(s);
+    const newAch = checkAchievements(s);
+    return { ok: true, message: message, tokens: tokens, benefits: benefits, newAchievements: newAch };
+  }
+  function generatePrivateEmailsAtEndTurn(s, fromTurn) {
+    const em = ensureEmails(s);
+    const yh = ensureYouthHype(s);
+    const lf = ensureLocalFAs(s);
+    const ov = getLocalFAOverview(s);
+    const turn = typeof fromTurn === 'number' ? fromTurn : (s.turn || 0);
+    const added = [];
+    const push = function (tplId, vars) { const m = queuePrivateEmail(s, tplId, vars); if (m) added.push(m); };
+    // 追风少年：热度上升、事件之后或开始向职业梯队输送球员时，会发来私人邮件
+    if (turn >= 1 && !em.tags['hype_support:first'] && ((yh.heat || 0) >= 46 || (yh.trophies || 0) >= 1 || yh.endorsed)) {
+      push('hype_support', { key: 'first' });
+    }
+    const pipeTier = Math.floor((yh.proPlayers || 0) / 2);
+    if (pipeTier >= 1 && !em.tags['hype_pipeline:pipeline' + pipeTier]) {
+      push('hype_pipeline', { key: 'pipeline' + pipeTier, proPlayers: yh.proPlayers || 0, nationalPlayers: yh.nationalPlayers || 0 });
+    }
+    // 地方足协：关系偏低、出现消极协会，或每 4 阶段例行汇报
+    if (turn >= 1 && !em.tags['local_fa_private:t' + turn] && (ov.avgRelation < 46 || ov.lowList.length > 0 || turn % 4 === 2)) {
+      const sorted = ov.list.slice().sort(function (a, b) { return a.relation - b.relation; });
+      if (sorted.length) push('local_fa_private', { faId: sorted[0].id, key: 't' + turn });
+    }
+    // 派系元老：每隔 4 阶段一封
+    if (turn >= 2 && turn % 4 === 1 && !em.tags['faction_private:t' + turn]) {
+      let lowId = FACTION_IDS[0], lowRel = 101;
+      FACTION_IDS.forEach(function (fid) { const v = (s.factions && s.factions[fid] != null) ? s.factions[fid] : 50; if (v < lowRel) { lowRel = v; lowId = fid; } });
+      push('faction_private', { factionId: lowId, key: 't' + turn });
+    }
+    // 合作企业：每隔 4 阶段一封
+    if (turn >= 3 && turn % 4 === 3 && !em.tags['enterprise_private:t' + turn]) {
+      const es = ensureEnterprisesState(s);
+      const list = (D.ENTERPRISES || []).slice().sort(function (a, b) { const ia = es.items[a.id] || {}, ib = es.items[b.id] || {}; return (ib.relation || 0) - (ia.relation || 0); });
+      if (list.length) push('enterprise_private', { entId: list[0].id, key: 't' + turn });
+    }
+    return added.map(function (m) { return m.id; });
   }
 
   /* ============================================================
@@ -8382,8 +8814,8 @@
     return { index: index, effectiveIndex: effectiveIndex, resistance: resistance, lowTech: lowTech, keepKids: keepKids, coachLv: coachLv, campusLv: campusLv, techLv: techLv, dualLv: dualLv, principles: principles, summary: summary };
   }
   const YOUTH_HYPE_TROPHY_NAMES = [
-    '西班牙 U10 国际邀请赛', '意大利 U12 国际杯', '西班牙 U12 国际青少年杯', '意大利 U10 国际邀请赛',
-    '葡萄牙 U11 国际青少年邀请赛', '日本 U12 国际足球大会', '德国 U11 国际青少年杯', '法国 U13 国际邀请赛'
+    '西班牙 U10 国际青少年邀请赛', '意大利 U12 国际青少年杯', '西班牙 U12 国际青少年杯', '意大利 U10 国际青少年邀请赛',
+    '葡萄牙 U11 国际青少年邀请赛', '日本 U12 国际青少年足球大会', '德国 U11 国际青少年杯', '法国 U13 国际青少年邀请赛'
   ];
   function recordYouthAchievement(s, text, kind) {
     const yh = ensureYouthHype(s);
@@ -8479,7 +8911,7 @@
     yh.heat = clamp(round1((yh.heat || 0) + 3), 0, 100);
     const sd = ENTERPRISE_SECTORS[def.sector] || { name: def.sector };
     pushYouthHypeHistory(s, (def.name || '某企业') + '（' + sd.name + '）与追风少年达成青少年赛事与品牌合作，加入其合作网络', 'neu');
-    addNews(s, { source: 'pro', title: (def.name || '企业') + '与「追风少年足球」达成战略合作：少儿赛事+青少年内容', summary: '双方宣布将在低龄海外邀请赛、青训装备与青少年体育内容上展开合作。赛事曝光与商业活动增多时，孩子的训练节奏和心态也可能受到影响。', tone: 'neu', tag: '青训' });
+    addNews(s, { source: 'pro', title: (def.name || '企业') + '与「追风少年足球」达成战略合作：青少年赛事与内容', summary: '双方宣布将在国际青少年足球邀请赛、青训装备与青少年体育内容上展开合作。赛事曝光与商业活动增多时，孩子的训练节奏和心态也可能受到影响。', tone: 'neu', tag: '青训' });
     return true;
   }
   function runYouthHypeAction(s, actionId) {
@@ -8500,7 +8932,7 @@
       if (lf.history.length > 12) lf.history.length = 12;
       syncLawLocalAssociations(s);
       pushYouthHypeHistory(s, '足协与「追风少年足球」开展民间商业青训合作共建：官方青训提供教练与教育支持，追风少年继续向职业联赛与国家队输送球员；地方足协对此持保留态度', 'neu');
-      addNews(s, { source: 'official', title: '足协与「追风少年足球」共建民间商业青训体系', summary: '足协与追风少年签署合作共建协议：官方青训提供教练培训、文化教育与选材通道，追风少年继续以商业赛事与青训营培养球员。此举没有把民间商业青训一棍子打死，但多地地方足协担忧青训主导权与人才归属被分流，短期内关系陷入僵硬与怀疑。', tone: 'neu', tag: '青训' });
+      addNews(s, { source: 'official', title: '足协与「追风少年足球」共建民间商业青训体系', summary: '足协与追风少年签署合作共建协议：官方青训提供教练培训、文化教育与选材通道，追风少年继续以商业赛事与青训营培养球员。此举为民间商业青训保留了合作空间，但多地地方足协对青训主导权与人才归属有所顾虑，短期内关系趋于谨慎与观望。', tone: 'neu', tag: '青训' });
       addNews(s, { source: 'pro', title: '地方足协对足协牵手商业青训表示疑虑：青训主导权归谁？', summary: '多家地方足协会员协会认为，足协在未充分与地方协商的情况下与追风少年合作，可能冲击本地青训体系与选材秩序；地方足协关系普遍下降，短期内政策落地可能受影响。', tone: 'neg', tag: '治理' });
       const posts = generateInfluencerPosts(s, { kind: 'youth_hype', action: 'cooperate' });
       return '已与「追风少年足球」开展民间商业青训合作共建：青训质量与商业曝光小幅提升；地方足协关系 -5，进入 4 个阶段合作观察期（期间地方配合度下降）' + (posts && posts.length ? '（网红圈已发声）' : '');
@@ -8580,7 +9012,7 @@
         const post = makeInfluencerPost(s, hypeInf, '又一座国际杯冠军！追风少年在' + cupName + '夺冠，这批孩子里说不定就有未来的国脚！想来的家长评论区扣 1～', 'pos', '青训');
         postToNews(s, post, '网红');
       }
-      addNews(s, { source: 'self', title: '追风少年夺得' + cupName + '冠军：赛事视频受到关注，夏令营咨询增加', summary: '低龄邀请赛成绩与视频内容带来关注，也让更多家长了解其青训营。有教练指出，低龄赛事与系统训练侧重不同，需要平衡比赛、曝光与基础训练；少数顶尖苗子仍可能进入职业梯队。', tone: 'neu', tag: '青训' });
+      addNews(s, { source: 'self', title: '追风少年夺得' + cupName + '冠军：赛事视频受到关注，夏令营咨询增加', summary: '国际青少年赛事成绩与视频内容带来关注，也让更多家长了解其青训营。有教练指出，青少年赛事与系统训练侧重不同，需要平衡比赛、曝光与基础训练；少数顶尖苗子仍可能进入职业梯队。', tone: 'neu', tag: '青训' });
     }
     // 2) 虚荣与自律侵蚀：自媒体把奖杯和个别孩子吹成“神童”，大部分孩子容易心态失衡；顶尖苗子受影响相对小
     const coopActive = !!(yh.cooperation && yh.cooperation.active);
@@ -8701,10 +9133,13 @@
     const def = D.GRASSROOTS_YOUTH || {};
     const groups = (def.groups || []).map(function (g) {
       const inf = INFLUENCER_MAP[g.influencerId] || {};
+      const faDef = g.localFaId ? (D.LOCAL_FAS || []).filter(function (x) { return x.id === g.localFaId; })[0] : null;
       return {
         id: g.id, name: g.name, glyph: g.glyph || inf.glyph || '青', platform: g.platform || inf.platform || '',
         region: g.region || '', focus: g.focus || '', influencerId: g.influencerId || '',
-        followers: inf.followers || 0, desc: inf.desc || ''
+        model: g.model || '', localFaId: g.localFaId || '', localFaName: faDef ? faDef.name : '',
+        clubName: g.clubName || '', schoolName: g.schoolName || '',
+        followers: inf.followers || 0, desc: g.desc || inf.desc || ''
       };
     });
     return {
@@ -8718,7 +9153,7 @@
     const groups = def.groups || [];
     const info = { offered: gy.offered, kids: gy.kids, coaches: gy.coaches, trust: round1(gy.trust), newOffer: 0, groupCount: groups.length };
     if (!isHalfEnd) return info;
-    const names = groups.map(function (g) { return g.name; }).join('、');
+    const names = groups.slice(0, 3).map(function (g) { return g.name; }).join('、') + (groups.length > 3 ? '等' + groups.length + '家民间青训团体' : '');
     if ((s.turn || 0) % 2 === 0) {
       const add = groups.length > 1 ? 2 : 1;
       gy.offered = (gy.offered || 0) + add;
@@ -8726,11 +9161,11 @@
       gy.coaches = (gy.coaches || 0) + 1;
       gy.trust = clamp(round1((gy.trust || 60) + 1.2), 0, 100);
       info.newOffer = add;
-      const text = (names || '民间青训团体') + '又培养/推荐 ' + add + ' 名青训球员进入职业梯队与校园足球视野：以义务/低收费训练、基础技术与文化课为主，为基层孩子保留持续踢球的平台';
+      const text = (names || '民间青训团体') + '又培养/推荐 ' + add + ' 名青训球员进入职业梯队与校园足球视野：依托地方足协、俱乐部青训梯队与校园网点，以义务/低收费训练、基础技术与文化课为主，为基层孩子保留持续踢球的平台';
       gy.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: text, tone: 'neu' });
       if (gy.history.length > 10) gy.history.length = 10;
       recordYouthAchievement(s, (names || '民间青训团体') + '培养/推荐 ' + add + ' 名青训球员，进入职业梯队与校园足球视野', 'grassroots');
-      addNews(s, { source: 'pro', title: '民间青训好消息：' + (names || '公益青训团体') + '培养/推荐 ' + add + ' 名青训球员进入职业梯队视野', summary: '这些民间青训团体没有豪华基地，也不靠炒作孩子博流量，却一直在基层教孩子基本功、文化课与做人，稳步为职业青训提供选材来源。', tone: 'pos', tag: '青训' });
+      addNews(s, { source: 'pro', title: '民间青训好消息：' + (names || '公益青训团体') + '培养/推荐 ' + add + ' 名青训球员进入职业梯队视野', summary: '这些民间青训团体没有豪华基地，却与地方足协、各级联赛俱乐部青训梯队和校园足球网点长期协作，在基层教孩子基本功、文化课与做人，稳步为职业青训提供选材来源。', tone: 'pos', tag: '青训' });
       const grInf = INFLUENCER_MAP.inf_shanwa || INFLUENCER_MAP.inf_qingmiao;
       if (grInf) {
         const post = makeInfluencerPost(s, grInf, '今年又有 ' + add + ' 个孩子被职业梯队看中了。我们没别的本事，就是把基本功、文化课和做人一点点教好。', 'pos', '青训');
@@ -8742,9 +9177,9 @@
     }
     // 细水长流：对青训人口、校园覆盖与青训质量形成长期正向补充（民间青训对中国足球的贡献）
     applyRawEffects(s, {
-      youthPop: round2(0.04 + groups.length * 0.015),
-      campusCoverage: round2(0.05 + groups.length * 0.02),
-      youthQuality: round2(0.04 + groups.length * 0.015),
+      youthPop: round2(0.04 + groups.length * 0.012),
+      campusCoverage: round2(0.05 + groups.length * 0.016),
+      youthQuality: round2(0.04 + groups.length * 0.012),
       fanTrust: 0.03
     });
     gy.lastTurn = s.turn;
@@ -8889,7 +9324,7 @@
 
     let leagueInfo = null, results = [];
     if (isHalfEnd) {
-      // 5. 青训梯队与海外球员成长、老化与退役
+      // 5. 青训梯队与海外球员成长、老化与退役（风格适应在成长阶段同步结算）
       const academyInfo = updateYouthAtEndTurn(s);
       const overseasInfo = updateOverseasAtEndTurn(s);
       s.national.overseasCount = getOverseasCount(s);
@@ -8945,6 +9380,7 @@
       report.law = updateLawAtEndTurn(s, true);
       report.techDirection = updateTechDirectionAtEndTurn(s, true);
       if (fromTurn % 8 === 7) report.nationalGames = runNationalGames(s, fromTurn);
+      report.privateEmails = generatePrivateEmailsAtEndTurn(s, fromTurn);
       report.alumni = updateAlumniAtEndTurn(s, true);
       if (report.transfers && report.transfers.warnings && report.transfers.warnings.length) report.transfers.warnings.forEach(function (w) { report.warnings.push('转会窗：' + w); });
       if (report.clubs && report.clubs.arrearsClubs && report.clubs.arrearsClubs.length) report.warnings.push('俱乐部欠薪/准入风险：' + report.clubs.arrearsClubs.slice(0, 4).join('、') + (report.clubs.arrearsClubs.length > 4 ? ' 等 ' + report.clubs.arrearsClubs.length + ' 家' : '') + '俱乐部');
@@ -11690,7 +12126,7 @@
     }
     if (s.metrics.mediaSelf < 52 || s.metrics.fanTrust < 50 || isYouthDomain(policy.domain)) {
       const yhDrag = isYouthDomain(policy.domain) && typeof getYouthHypePolicyDrag === 'function' ? getYouthHypePolicyDrag(s) : 0;
-      options.push({ type: 'public', weight: 2.1, title: '舆论与家长质疑', text: '媒体与家长担心“又是运动式改革、换汤不换药”，反对声音与质疑使方案在听证阶段被暂缓' + (yhDrag > 0.02 ? '；「追风少年足球」及其关联企业也在带节奏，质疑青训改革“动了市场蛋糕”' : '') });
+      options.push({ type: 'public', weight: 2.1, title: '舆论与家长质疑', text: '媒体与家长担心“又是运动式改革、换汤不换药”，反对声音与质疑使方案在听证阶段被暂缓' + (yhDrag > 0.02 ? '；「追风少年足球」及其合作企业也表达了不同意见，认为青训改革需要兼顾社会力量与赛事安排' : '') });
     }
     // 地方足协配合不足：关系偏低或匹配球风的地方足协消极应付时，政策在地方执行环节被拖慢
     const lfModFail = getLocalFAPolicyModifier(s, policy);
@@ -11935,6 +12371,9 @@
     getLocalFAPilotState: getLocalFAPilotState, runLocalFAPilot: runLocalFAPilot, runLocalFAAction: runLocalFAAction,
     updateLocalFAsAtEndTurn: updateLocalFAsAtEndTurn, syncLawLocalAssociations: syncLawLocalAssociations,
     getLocalFAStyleWeights: getLocalFAStyleWeights, pickLocalFAStyle: pickLocalFAStyle,
+    ensureEmails: ensureEmails, getEmailOverview: getEmailOverview, replyPrivateEmail: replyPrivateEmail,
+    getPrivateEmailComposeOptions: getPrivateEmailComposeOptions, sendPrivateEmail: sendPrivateEmail,
+    queuePrivateEmail: queuePrivateEmail, generatePrivateEmailsAtEndTurn: generatePrivateEmailsAtEndTurn,
     getNationalGamesInfo: getNationalGamesInfo, runNationalGames: runNationalGames, getNationalGamesNextTurn: getNationalGamesNextTurn,
     ensureTechDirection: ensureTechDirection, getTechDirectionOverview: getTechDirectionOverview, setTechDirection: setTechDirection,
     updateTechDirectionAtEndTurn: updateTechDirectionAtEndTurn, getRivalPreferredStyle: getRivalPreferredStyle, getTechSystemBonus: getTechSystemBonus,

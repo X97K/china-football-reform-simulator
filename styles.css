@@ -3328,3 +3328,51 @@ em { font-style: normal; }
   .tech-current { text-align: left; }
   .tech-system-panel .panel-head { align-items: flex-start; flex-wrap: wrap; }
 }
+
+/* ============================================================
+   私人邮件 · 基层民间青训机构关联标签
+   ============================================================ */
+.top-mail { margin-left: 8px; white-space: nowrap; }
+.top-mail.has-unread { border-color: #C98B3F; color: #8A5A12; background: #FFFBF3; }
+.mail-panel { margin-bottom: 14px; border-color: #D8D1BD; background: linear-gradient(150deg, #FFFFFF 0%, #FAF8F1 72%, #F5F1E3 100%); }
+.mail-head-right { display: flex; align-items: center; gap: 8px; flex: none; margin-top: 2px; }
+.mail-unread { font-size: 10px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #EEF0EC; color: #4E5A52; white-space: nowrap; }
+.mail-unread.has-unread { background: #FBF0D9; color: #8A5A12; border: 1px solid #EAD2A4; }
+.mail-compose-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.mail-compose-btn { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; background: #fff; border: 1px solid #E0D4BB; border-radius: 10px; padding: 8px 11px; cursor: pointer; transition: border-color .15s, transform .15s; min-width: 0; }
+.mail-compose-btn:hover:not(:disabled) { border-color: #A8792B; transform: translateY(-1px); }
+.mail-compose-btn:disabled { opacity: .55; cursor: not-allowed; }
+.mail-compose-btn strong { font-size: 10.5px; color: var(--ink); line-height: 1.4; }
+.mail-compose-btn span { font-size: 9.5px; color: var(--muted); line-height: 1.5; }
+.mail-recent { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.mail-recent-row { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E7DCC8; border-radius: 9px; padding: 6px 9px; cursor: pointer; text-align: left; }
+.mail-recent-row.is-unread { border-left: 3px solid #C98B3F; background: #FFFDF8; }
+.mail-recent-glyph { width: 26px; height: 26px; border-radius: 7px; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 800; font-size: 12px; flex: none; }
+.mail-recent-row strong { display: block; font-size: 10.5px; color: var(--ink); line-height: 1.4; }
+.mail-recent-row em { display: block; font-style: normal; font-size: 9px; color: var(--muted); margin-top: 1px; }
+.mail-modal-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.mail-card { background: #fff; border: 1px solid #E3D9C6; border-radius: 12px; padding: 11px 13px; }
+.mail-card.is-unread { border-left: 4px solid #C98B3F; }
+.mail-card.is-handled { background: #FAF8F2; }
+.mail-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+.mail-avatar { width: 32px; height: 32px; border-radius: 9px; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 800; font-size: 14px; flex: none; }
+.mail-from { flex: 1; min-width: 0; }
+.mail-from strong { display: block; font-size: 11.5px; color: var(--ink); }
+.mail-from em { display: block; font-style: normal; font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+.mail-state { font-size: 9px; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: #EEF0EC; color: #4E5A52; }
+.mail-card.is-unread .mail-state { background: #FBF0D9; color: #8A5A12; }
+.mail-subject { margin: 0 0 5px; font-family: var(--serif); font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.4; }
+.mail-body p { margin: 0 0 6px; font-size: 11px; color: #4B4A44; line-height: 1.75; }
+.mail-choices { margin-top: 8px; gap: 6px; }
+.mail-reply { margin-top: 7px; background: #F4F1E8; border-radius: 8px; padding: 7px 9px; }
+.mail-reply span { display: block; font-size: 9.5px; font-weight: 700; color: #7A5B28; margin-bottom: 2px; }
+.mail-reply p { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.65; }
+.gy-model { display: inline-flex; align-items: center; font-size: 8.5px; font-weight: 700; color: #5D4E2E; background: #F4EFE2; border-radius: 999px; padding: 1px 7px; margin-top: 3px; }
+.gy-links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.gy-link { display: inline-flex; align-items: center; font-size: 8.8px; color: #4E5A52; background: #F1F4EF; border-radius: 5px; padding: 2px 6px; line-height: 1.45; }
+.gy-link-fa { color: #1F6B52; background: #E7F4EC; font-weight: 700; }
+.localfa-suspicion { background: #FFF7EC; border-color: #E7D2B0; color: #7A4E22; }
+@media (max-width: 760px) {
+  .mail-compose-row { grid-template-columns: 1fr; }
+  .top-mail { margin-left: 0; }
+}

@@ -220,13 +220,15 @@
     else if (pending > 0) cta = '<button type="button" class="btn btn-primary top-cta has-pending" data-action="handle-events"><span class="pulse-dot light"></span>处理待办事件（' + pending + '）' + icon('arrowRight', 15) + '</button>';
     else cta = '<button type="button" class="btn btn-primary top-cta" data-action="request-end-turn">' + icon('play', 14) + ' 推进季度' + icon('arrowRight', 15) + '</button>';
     const riskCls = U.riskTone(state.risk);
+    const mailOv = E.getEmailOverview ? E.getEmailOverview(state) : { unread: 0, total: 0 };
+    const mailBtn = state.gameOver ? '' : '<button type="button" class="btn btn-outline top-mail' + (mailOv.unread ? ' has-unread' : '') + '" data-action="open-emails">' + icon('message', 14) + ' 私人邮件' + (mailOv.unread ? '（' + mailOv.unread + '）' : '') + '</button>';
     let html = '<div class="top-title"><span class="eyebrow">' + esc(meta.sub) + '</span><div class="top-title-row"><h1>' + esc(meta.title) + '</h1><span class="period-chip">' + icon('clock', 13) + ' ' + esc(periodText) + '</span></div></div>';
     html += '<div class="top-right"><div class="resources">' +
       '<div class="res-pill" title="可用资金与每半年净结余（收入减刚性支出，按季度结算一半）"><span class="res-ico coin">' + icon('coin', 16) + '</span><div><span>资金</span><strong>' + num(state.funds, 1) + '<small> 亿</small></strong></div><em class="res-sub ' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + num(net, 1) + '/半年</em></div>' +
       '<div class="res-pill" title="政治资本：与各方沟通、拿出成绩、积累口碑所换来的改革筹码"><span class="res-ico pol">' + icon('flag', 16) + '</span><div><span>政治资本</span><strong>' + Math.round(state.political) + '</strong></div></div>' +
       '<div class="res-pill" title="每季度 3 点行动点：政策改革每次 1 点；特别行动按板块连动，同季度首次进入板块 1 点，后续同板块顺势推进不额外扣点（每板块 3—5 次上限）"><span class="res-ico ap">' + icon('target', 16) + '</span><div><span>行动点</span><div class="ap-row"><span class="ap-dots">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < state.ap ? 'on' : '') + '"></i>'; }).join('') + '</span><strong>' + state.ap + '<small>/' + (state.maxAp || 3) + '</small></strong></div></div></div>' +
 
-      '</div>' + cta + '</div>';
+      '</div>' + mailBtn + cta + '</div>';
     $('topbar').innerHTML = html;
   }
 
@@ -311,6 +313,38 @@
     }).join('') + '</div>';
     html += '<div class="modal-footnote">事件不消耗行动点。</div>';
     return modalShell('event', html);
+  }
+
+  function renderEmailsModal() {
+    const m = ui.modal || {};
+    if (m.result) {
+      const r = m.result;
+      let html = '<div class="modal-topline"><span class="source-tag">私人邮件</span><span class="cat-tag">已回复</span><span class="ev-count">' + esc(r.fromName || '') + '</span></div>';
+      html += '<h2 class="modal-title">' + esc(r.subject || '私人邮件') + '</h2>';
+      html += '<div class="event-result-label">你的回复</div><div class="chosen-choice">' + esc(r.choiceLabel) + '</div>';
+      html += '<div class="event-outcome"><p>' + esc(r.replyText || '') + '</p></div>';
+      if (r.benefits && r.benefits.length) html += '<div class="result-fx"><div class="benefit-line"><span class="benefit-label">收获</span>' + r.benefits.map(function (t) { return '<span class="benefit-item">' + esc(t) + '</span>'; }).join('') + '</div></div>';
+      html += '<div class="modal-actions"><button type="button" class="btn btn-primary btn-lg" data-action="email-continue">返回邮箱 ' + icon('arrowRight', 16) + '</button></div>';
+      return modalShell('emails', html, { closable: true, cls: 'modal-wide' });
+    }
+    const ov = E.getEmailOverview(state);
+    const compose = E.getPrivateEmailComposeOptions ? E.getPrivateEmailComposeOptions(state) : [];
+    let html = '<div class="modal-topline"><span class="source-tag">私人邮件</span><span class="cat-tag">仅你可见</span><span class="ev-count">未读 ' + ov.unread + ' / ' + ov.total + '</span></div>';
+    html += '<h2 class="modal-title">私人邮箱</h2><p class="modal-sub">有些话在公开场合不便展开，邮件里只谈“如何帮助中国足球”；但怎么回复、要不要走近，会悄悄影响各方关系、资源与后续局面。</p>';
+    html += '<div class="mail-compose-row">' + compose.map(function (o) { return '<button type="button" class="mail-compose-btn" data-action="compose-email" data-kind="' + o.kind + '" data-target="' + (o.target || '') + '"' + (o.available ? '' : ' disabled') + '><strong>' + esc(o.label) + '</strong><span>' + esc(o.available ? o.desc : (o.reason || o.desc)) + '</span></button>'; }).join('') + '</div>';
+    if (!ov.items.length) {
+      html += '<div class="empty-block small"><p>邮箱里暂时没有邮件。推进阶段、处理追风少年相关事件或全运会后，会有新的私人来信。</p></div>';
+    } else {
+      html += '<div class="mail-modal-list">' + ov.items.map(function (mail) {
+        let card = '<article class="mail-card ' + (mail.handled ? 'is-handled' : 'is-unread') + '"><div class="mail-card-head"><span class="mail-avatar" style="background:' + mail.fromColor + '">' + esc(mail.fromGlyph) + '</span><div class="mail-from"><strong>' + esc(mail.fromName) + '</strong><em>' + esc(mail.fromRole) + ' · ' + esc(mail.year || '') + '</em></div><span class="mail-state">' + (mail.handled ? '已回复' : '待回复') + '</span></div><h3 class="mail-subject">' + esc(mail.subject) + '</h3><div class="mail-body">' + String(mail.body || '').split('\n').filter(Boolean).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+        if (mail.handled) card += '<div class="mail-reply"><span>你的回复：' + esc(mail.replyLabel) + '</span><p>' + esc(mail.replyText) + '</p></div>';
+        else card += '<div class="choice-list mail-choices">' + mail.choices.map(function (c) { return '<button type="button" class="choice-btn" data-action="reply-email" data-id="' + mail.id + '" data-index="' + c.index + '"><span class="choice-idx">' + String.fromCharCode(65 + c.index) + '</span><span class="choice-body"><strong>' + esc(c.label) + '</strong>' + (c.benefit ? '<span class="choice-benefits"><span class="benefit-label">好处</span><span class="benefit-item">' + esc(c.benefit) + '</span></span>' : '') + '</span><span class="choice-arrow">' + icon('chevronRight', 18) + '</span></button>'; }).join('') + '</div>';
+        card += '</article>';
+        return card;
+      }).join('') + '</div>';
+    }
+    html += '<div class="modal-actions"><button type="button" class="btn btn-outline" data-action="close-modal">关闭邮箱</button></div>';
+    return modalShell('emails', html, { closable: true, cls: 'modal-wide' });
   }
 
   function renderReportModal(report) {
@@ -900,6 +934,7 @@
     if (!m) { root.innerHTML = ''; root.classList.remove('open'); document.body.classList.remove('modal-open'); return; }
     let content = '';
     if (m.type === 'event') content = renderEventModal();
+    else if (m.type === 'emails') content = renderEmailsModal();
     else if (m.type === 'startPromises') content = renderStartPromisesModal();
     else if (m.type === 'turnReport') content = renderReportModal(m.report);
     else if (m.type === 'tenure') content = renderTenureModal();
@@ -1144,6 +1179,19 @@
         showToast(res.message, 'success'); toastAchievements(res.newAchievements); afterStateChange({ keepScroll: true }); break;
       }
       case 'handle-events': { openEventModal(); break; }
+      case 'open-emails': { ui.modal = { type: 'emails' }; renderModal(); break; }
+      case 'reply-email': {
+        const res = E.replyPrivateEmail(state, el.dataset.id, parseInt(el.dataset.index, 10));
+        if (!res.ok) { showToast(res.reason || '无法回复这封邮件', 'error'); return; }
+        saveGame(); renderApp({ keepScroll: true }); ui.modal = { type: 'emails', result: res }; renderModal(); break;
+      }
+      case 'email-continue': { ui.modal = { type: 'emails' }; renderModal(); break; }
+      case 'compose-email': {
+        const res = E.sendPrivateEmail(state, el.dataset.kind, el.dataset.target || '');
+        if (!res.ok) { showToast(res.reason || '暂时无法发送', 'error'); return; }
+        showToast(res.message, 'success', 4800);
+        saveGame(); renderApp({ keepScroll: true }); if (ui.modal && ui.modal.type === 'emails') renderModal(); break;
+      }
       case 'request-end-turn': {
         if (state.gameOver) { ui.modal = { type: 'final' }; renderModal(); return; }
         if (state.events.pending.length) { openEventModal(); return; }
@@ -1483,7 +1531,7 @@
       }
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && ui.modal && ['confirmEnd', 'confirmCity', 'confirmNew', 'confirmCorrupt', 'confirmEnterpriseDeal', 'final', 'saveTransfer', 'saves', 'confirmDeleteSlot'].indexOf(ui.modal.type) >= 0) closeModal();
+      if (ev.key === 'Escape' && ui.modal && ['confirmEnd', 'confirmCity', 'confirmNew', 'confirmCorrupt', 'confirmEnterpriseDeal', 'final', 'saveTransfer', 'saves', 'confirmDeleteSlot', 'emails'].indexOf(ui.modal.type) >= 0) closeModal();
     });
     renderAll();
     if (state && state.gameOver) { /* 保留结束状态，由玩家点击“查看任期评价” */ }

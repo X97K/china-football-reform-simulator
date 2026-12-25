@@ -207,7 +207,7 @@ assert(grassroots.some(function (x) { return x.id === 'inf_shanwa'; }) && grassr
 {
   const s = fresh();
   const yHtml = V.youth(s, {});
-  ['社会青训赛事观察：「追风少年足球」', '低龄邀请赛', '赛事曝光对少儿球员的影响', '合作企业网络', '走出职业球员', '青训赛事与传播规范指引',
+  ['社会青训赛事观察：「追风少年足球」', '国际青少年赛事奖杯', '赛事曝光对少儿球员的影响', '合作企业网络', '走出职业球员', '青训赛事与传播规范指引',
     '基层民间青训团体观察', '山娃青训日记', '青苗公益青训', '累计推荐/输送苗子', '基层反馈'].forEach(function (t) {
     assert(yHtml.indexOf(t) >= 0, 'youth view shows youth ecosystem panels: ' + t);
   });
