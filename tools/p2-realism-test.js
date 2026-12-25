@@ -87,9 +87,10 @@ assert(sl.funds === 82, 'legacy sponsor deficit affects starting funds: ' + sl.f
 assert(sl.metrics.youthQuality === 35, 'legacy youth impacts apply to starting metrics: ' + sl.metrics.youthQuality);
 resAll(sl);
 sl.ap = 10; sl.funds = 300; sl.events.pending = [];
-// 青训政策升级需要足够的教练数量/质量与基地/体育场（来自教练培养体系、企业与投资、社会与区域）
-sl.youth.coachSystem.total = 20000; sl.metrics.coachQuality = 46;
+// 青训政策升级需要足够的教练数量/质量与基地/体育场（来自教练培养体系、企业与投资、社会与区域，以及无上限建设行动）
+sl.youth.coachSystem.total = 30000; sl.metrics.coachQuality = 46;
 sl.society = Object.assign({}, sl.society, { facilities: 80, stadiumAsset: 80, countyCoverage: 60 });
+sl.youth.resources = { bases: 4, stadiums: 7, coaches: 0, arrears: 0 };
 assert(buyOk(sl, 'campus_football').ok && buyOk(sl, 'campus_football').ok, 'buy campus football Lv.2');
 assert(E.getLegacyReformsOverview(sl).find(function (x) { return x.id === 'legacy_youth_campus'; }).resolved === true, 'legacy youth campus resolved by Lv.2 policy');
 assert(buyOk(sl, 'sponsor_system').ok && buyOk(sl, 'sponsor_system').ok, 'buy sponsor system Lv.2');

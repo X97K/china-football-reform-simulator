@@ -155,10 +155,11 @@ function fresh() { const s = E.createInitialState('standard'); clear(s); s.ap = 
   s.society = Object.assign({}, s.society, { facilities: 60, stadiumAsset: 60, countyCoverage: 40 });
   const facSoc = E.getYouthFacilityStats(s);
   assert(facSoc.bases > facEnt.bases && facSoc.stadiums > facEnt.stadiums, 'society facilities/assets add bases and stadiums');
-  // 教练培养体系提升数量与质量后 Lv.2 解锁
-  s.youth.coachSystem.total = 18000; s.metrics.coachQuality = 45;
+  // 教练培养体系提升数量与质量、并通过建设行动补齐自建基地/场地后 Lv.2 解锁
+  s.youth.coachSystem.total = 30000; s.metrics.coachQuality = 45;
+  s.youth.resources = { bases: 1, stadiums: 6, coaches: 0, arrears: 0 };
   const r1 = E.getYouthResourceOverview(s);
-  assert(r1.tiers[1].met === true && r1.tiers[2].met === false, 'coach system + enterprise/society resources unlock Lv.2 but not Lv.3');
+  assert(r1.tiers[1].met === true && r1.tiers[2].met === false, 'coach system + enterprise/society/built resources unlock Lv.2 but not Lv.3: ' + JSON.stringify({ b: r1.bases, st: r1.stadiums, c: r1.coaches }));
   assert(E.canBuyPolicy(s, 'low_age_tech').ok === true, 'Lv.2 youth policy unlocks once resources are met');
   // 政策并非必定成功：存在失败种子，也存在成功种子；成功时关联赞助企业关系下降、新闻与网红发声
   let sawFail = false;

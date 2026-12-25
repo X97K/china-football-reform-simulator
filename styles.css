@@ -3463,3 +3463,64 @@ em { font-style: normal; }
   .cs-action-grid { grid-template-columns: 1fr; }
   .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ============================================================
+   青训资源保障扩展：维护成本、无上限建设卡片、国际参照
+   ============================================================ */
+.yreq-row { grid-template-columns: 120px repeat(4, minmax(0, 1fr)); }
+.yreq-tier-ref { display: block; font-size: 8px; color: var(--faint); line-height: 1.4; margin-top: 2px; }
+.yreq-maint-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.yreq-maint-card { background: #fff; border: 1px solid #D7E3EA; border-radius: 10px; padding: 9px 11px; min-width: 0; }
+.yreq-maint-card > span { display: block; font-size: 9.5px; color: var(--muted); }
+.yreq-maint-card > strong { display: block; margin-top: 3px; font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.yreq-maint-card > strong small { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+.yreq-maint-card p { margin: 5px 0 0; font-size: 9.5px; color: var(--muted); line-height: 1.6; }
+.yreq-maint-card.is-bonus { background: #F8FCF9; border-color: #B9D7C6; }
+.yreq-maint-card.is-bonus > strong { color: #1F6B52; }
+.yreq-build-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
+.yreq-build-head h4 { margin: 0 0 2px; font-family: var(--serif); font-size: 13px; font-weight: 800; color: var(--ink); }
+.yreq-build-head > div > span { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.55; max-width: 760px; }
+.yreq-build-total { flex: none; font-size: 9.5px; color: #5C533E; background: #FAF7EF; border: 1px solid #E7DEC8; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.yreq-build-total b { color: #8A5A12; font-weight: 800; }
+.yreq-build-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.yreq-build-card { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid #D7E3EA; border-radius: 11px; padding: 10px 11px; min-width: 0; }
+.yreq-build-card.is-disabled { opacity: .78; background: #FBFCFD; }
+.yreq-build-top { display: flex; gap: 8px; align-items: flex-start; }
+.yreq-build-glyph { width: 28px; height: 28px; border-radius: 7px; background: #255C8A; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 13px; font-weight: 800; flex: none; }
+.yreq-build-title { flex: 1; min-width: 0; }
+.yreq-build-title strong { display: block; font-size: 11.5px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.yreq-build-title em { display: block; font-style: normal; font-size: 9px; color: var(--faint); margin-top: 1px; line-height: 1.4; }
+.yreq-build-cost { flex: none; text-align: right; background: #F4F8FA; border: 1px solid #DCE7EE; border-radius: 8px; padding: 4px 7px; }
+.yreq-build-cost span { display: block; font-size: 8px; color: var(--muted); }
+.yreq-build-cost b { display: block; font-size: 12px; font-weight: 800; color: #255C8A; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.yreq-build-cost em { display: block; font-style: normal; font-size: 8px; color: var(--faint); margin-top: 1px; }
+.yreq-build-desc { margin: 0; font-size: 9.3px; color: var(--muted); line-height: 1.6; flex: 1; }
+.yreq-build-fx { display: flex; flex-wrap: wrap; gap: 4px; }
+.yreq-build-fx span { display: inline-flex; align-items: center; gap: 2px; font-size: 8.8px; color: #4E5A52; background: #F1F5F7; border-radius: 5px; padding: 2px 6px; line-height: 1.45; white-space: nowrap; }
+.yreq-build-fx span.pos { color: #1F6B52; background: #E7F4EC; font-weight: 700; }
+.yreq-build-card .action-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.yreq-build-card .action-foot .btn { width: 100%; justify-content: center; }
+.yreq-build-card .lock-reason { font-size: 9px; color: #8A5A12; line-height: 1.5; }
+.yreq-refs { background: #fff; border: 1px solid #E3DECF; border-radius: 11px; padding: 10px 11px; margin-bottom: 10px; }
+.yreq-refs-head { margin-bottom: 7px; }
+.yreq-refs-head strong { display: block; font-size: 11.5px; font-family: var(--serif); font-weight: 800; color: #5C533E; margin-bottom: 2px; }
+.yreq-refs-head span { display: block; font-size: 9px; color: var(--faint); line-height: 1.5; }
+.yreq-ref-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-bottom: 6px; }
+.yreq-ref-card { background: #FBF8F1; border: 1px solid #EEE5D3; border-radius: 9px; padding: 8px 9px; min-width: 0; }
+.yreq-ref-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.yreq-ref-glyph { width: 22px; height: 22px; border-radius: 6px; background: #A8792B; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 11px; font-weight: 800; flex: none; }
+.yreq-ref-head strong { font-size: 10.5px; font-weight: 800; color: #5C533E; }
+.yreq-ref-row { display: flex; gap: 5px; align-items: flex-start; margin-top: 3px; }
+.yreq-ref-row span { flex: none; font-size: 8.5px; font-weight: 700; color: #8A6B3A; background: #F4EBD8; border-radius: 4px; padding: 1px 4px; line-height: 1.5; }
+.yreq-ref-row p { margin: 0; font-size: 8.8px; color: #6B6250; line-height: 1.55; }
+.yreq-refs .table-note { margin: 0; }
+@media (max-width: 980px) {
+  .yreq-row { grid-template-columns: 100px repeat(4, minmax(0, 1fr)); }
+  .yreq-maint-grid { grid-template-columns: 1fr; }
+  .yreq-build-grid { grid-template-columns: 1fr; }
+  .yreq-ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .yreq-row, .yreq-row.yreq-head { grid-template-columns: 96px repeat(2, minmax(0, 1fr)); }
+  .yreq-ref-grid { grid-template-columns: 1fr; }
+}

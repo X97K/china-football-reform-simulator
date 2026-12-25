@@ -317,9 +317,9 @@
       id: 'youth', name: '青训发展部', role: '青训发展部主任', glyph: '青', color: '#1F6B52', soft: '#E7F1EB',
       desc: '主管校园足球、青训梯队、教练培养与青少年联赛。',
       domains: ['youth', 'pro_youth', 'sports_edu'], policies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league', 'school_sports', 'low_age_tech', 'keep_kids_path'],
-      actions: ['edu_meeting', 'coach_seminar', 'coach_abroad', 'character_class', 'budget_apply'],
+      actions: ['edu_meeting', 'coach_seminar', 'coach_abroad', 'character_class', 'budget_apply', 'youth_build_base', 'youth_build_stadium', 'youth_expand_coaches'],
       relationPolicies: ['campus_football', 'dual_track', 'coach_pipeline', 'study_abroad', 'youth_league'],
-      relationActions: ['coach_seminar', 'coach_abroad', 'character_class', 'edu_meeting', 'budget_apply'],
+      relationActions: ['coach_seminar', 'coach_abroad', 'character_class', 'edu_meeting', 'budget_apply', 'youth_build_base', 'youth_build_stadium', 'youth_expand_coaches'],
       metrics: [{ key: 'youthQuality', label: '青训质量' }, { key: 'coachQuality', label: '教练水平' }, { key: 'campusCoverage', label: '校园覆盖' }, { key: 'youthPop5', label: '注册青少年' }],
       relationExtra: function (s) {
         return s.flags && s.flags.tacticsChangedAge ? { score: 1, text: '亲自调整过年龄段战术' } : null;
@@ -2311,6 +2311,9 @@
     const yc = s.youth && s.youth.coaches ? s.youth.coaches : null;
     if (yc) Object.keys(yc).forEach(function (k) { const c = yc[k]; if (c && typeof c.wage === 'number') coachWages += c.wage; });
     map.youth += coachWages;
+    // 青训资源维护成本：教练、基地与体育场/场地数量越多，每阶段维护费越高
+    const youthResUpkeep = getYouthResourceUpkeep(s);
+    map.youth += youthResUpkeep.total;
     // 国字号主教练薪资计入国家队预算
     let ntCoachWages = 0;
     const ntc = s.national && s.national.coaches ? s.national.coaches : null;
@@ -2319,7 +2322,11 @@
     let cityDebt = 0; getCityList(s).forEach(function (c) { cityDebt += (c.debt || 0); });
     map.debt += cityDebt * 0.03;
     const items = UPKEEP_DEFS.filter(function (def) { return map[def.key] > 0; }).map(function (def) {
-      return { key: def.key, name: def.name, glyph: def.glyph, color: def.color, amount: round2(map[def.key]), sub: def.sub };
+      let sub = def.sub;
+      if (def.key === 'youth' && youthResUpkeep.total > 0) {
+        sub = def.sub + '；其中青训资源维护 ' + round2(youthResUpkeep.total) + ' 亿/阶段（教练 ' + youthResUpkeep.coachCost + '、基地 ' + youthResUpkeep.baseCost + '、体育场/场地 ' + youthResUpkeep.stadiumCost + '）';
+      }
+      return { key: def.key, name: def.name, glyph: def.glyph, color: def.color, amount: round2(map[def.key]), sub: sub };
     });
     const total = round2(items.reduce(function (a, x) { return a + x.amount; }, 0));
     items.forEach(function (x) { x.share = total > 0 ? round1(x.amount / total * 100) : 0; });
@@ -4718,6 +4725,11 @@
         reasons.push('规范整改仍在进行中（剩余 ' + (yh.regulatedUntil - (s.turn || 0)) + ' 个阶段）');
       }
     }
+    if (act.special === 'youth_resource') {
+      const buildKind = YOUTH_RESOURCE_BUILD_KIND_BY_ACTION[id];
+      const bi = buildKind ? getYouthResourceBuildInfo(s, buildKind) : null;
+      if (bi && s.funds < bi.nextCost) reasons.push('资金不足（本次建设需要 ' + bi.nextCost + ' 亿）');
+    }
     return {
       ok: reasons.length === 0, reason: reasons.join('；'), cat: cat, apCost: detail.apCost, first: detail.first,
       used: detail.used, limit: detail.limit, catUsed: detail.catUsed, catCap: detail.catCap, categoryName: detail.categoryName,
@@ -5335,10 +5347,18 @@
     if (!act) return { ok: false, reason: '未知行动' };
     const st = getActionState(s, actionId);
     if (!st.ok) return { ok: false, reason: st.reason };
+    // 青训资源建设：建设费随自建数量动态递增（写在行动执行前，与 getActionState 校验一致）
+    let youthResourceCost = 0;
+    if (act.special === 'youth_resource') {
+      const buildKind = YOUTH_RESOURCE_BUILD_KIND_BY_ACTION[actionId];
+      const bi = buildKind ? getYouthResourceBuildInfo(s, buildKind) : null;
+      if (bi) youthResourceCost = bi.nextCost;
+      if (youthResourceCost > 0 && s.funds < youthResourceCost) return { ok: false, reason: '资金不足（本次建设需要 ' + youthResourceCost + ' 亿）' };
+    }
     const cat = getActionCategory(act);
     const done = consumeDetail(s, cat, actionId, { ap: act.ap || 1, maxPerTurn: getActionLimit(s, actionId, act) });
     if (!done.ok) return { ok: false, reason: done.reason };
-    s.funds = round3(s.funds - (act.cost || 0));
+    s.funds = round3(s.funds - (act.cost || 0) - youthResourceCost);
     const tokens = applyRawEffects(s, act.effects || {});
     let extra = '';
     if (!s.flags.actionsDone) s.flags.actionsDone = {};
@@ -5363,6 +5383,7 @@
     if (actionId === 'coach_abroad') extra = runCoachAbroad(s);
     if (actionId === 'character_class') extra = runCharacterClass(s);
     if (act.special === 'youth_hype') extra = runYouthHypeAction(s, actionId);
+    if (act.special === 'youth_resource') extra = runYouthResourceAction(s, actionId);
     if (act.special === 'local_fa') extra = runLocalFAAction(s, actionId);
     // 触动派系利益：相关派系发动官媒与自媒体施压
     const backlash = triggerFactionBacklash(s, '「' + act.name + '」行动', act.effects || {}, { action: actionId });
@@ -5373,8 +5394,9 @@
     if (act.news && act.special !== 'city_promo') addNews(s, act.news);
     clampAll(s);
     const newAch = checkAchievements(s);
+    const actionSpent = round2((act.cost || 0) + youthResourceCost);
     return {
-      ok: true, message: '已执行「' + act.name + '」：' + (act.cost > 0 ? '资金 -' + formatMoney(act.cost) : '不额外列支资金（会议/办公经费已包含在日常运营中）') + '，行动点 -' + done.apCost + (done.apCost === 0 ? '（本板块顺势推进，不额外扣点）' : '') + (extra ? '；' + extra : ''),
+      ok: true, message: '已执行「' + act.name + '」：' + (actionSpent > 0 ? '资金 -' + formatMoney(actionSpent) : '不额外列支资金（会议/办公经费已包含在日常运营中）') + '，行动点 -' + done.apCost + (done.apCost === 0 ? '（本板块顺势推进，不额外扣点）' : '') + (extra ? '；' + extra : ''),
       tokens: tokens, extra: extra, newAchievements: newAch, backlash: backlash, relieved: relieved, posts: posts,
       apCost: done.apCost, combo: done.apCost === 0, usage: done.used, limit: done.limit, catUsed: done.catUsed, catCap: done.catCap
     };
@@ -6789,7 +6811,10 @@
     const cp = policyLevel(s, 'coach_pipeline'), tech = policyLevel(s, 'technical_style'), campus = policyLevel(s, 'campus_football');
     const cs = y.coachSystem || (y.coachSystem = createInitialCoachSystem());
     cs._q = s.metrics.coachQuality; cs._cp = cp;
-    const targetTotal = clamp(12000 + s.metrics.campusCoverage * 110 + s.metrics.youthPop * 150 + cp * 2600 + campus * 600 + tech * 500 + (s.factions.edu - 50) * 40 + (s.metrics.youthQuality - 40) * 60, 8000, 120000);
+    const yRes = ensureYouthResources(s);
+    const baseCoachTarget = clamp(12000 + s.metrics.campusCoverage * 110 + s.metrics.youthPop * 150 + cp * 2600 + campus * 600 + tech * 500 + (s.factions.edu - 50) * 40 + (s.metrics.youthQuality - 40) * 60, 8000, 120000);
+    // 自聘青训教练（建设行动扩充）计入目标总数，不会随时间自然流失；只有维护欠费才会离岗
+    const targetTotal = clamp(baseCoachTarget + (yRes.coaches || 0), 8000, 180000);
     cs.total = Math.round((cs.total || targetTotal) + (targetTotal - (cs.total || targetTotal)) * 0.08);
     const prevHigh = cs.license.b + cs.license.a + cs.license.pro;
     moveLicenseCounts(cs, 0.10);
@@ -6851,6 +6876,7 @@
     refreshCoachMarket(s);
     // 3) 梯队球员成长（受主帅育才/战术能力与流派匹配影响）
     const lowAgeEffMul = getLowAgeResistanceInfo(s).factor;
+    const youthResGrowth = (typeof getYouthResourceSurplus === 'function') ? (getYouthResourceSurplus(s).growthBonus || 0) : 0;
     y.players.forEach(function (p) {
       if (s.half === 1) p.age += 1;
       const g = ageToGroup(p.age);
@@ -6880,6 +6906,8 @@
       if (dual >= 1) growth += 0.04;
       if (tech >= 2 && (envStyle === 'possession' || envStyle === 'vertical' || envStyle === 'total')) growth += 0.05;
       if (cp >= 2 && (envStyle === 'press' || envStyle === 'vertical')) growth += 0.04;
+      // 青训资源富余加成：教练、基地与场地越充足，梯队球员成长越快（越多越好，但边际递减）
+      growth += youthResGrowth;
       p.ovr = round1(clamp(p.ovr + growth, 34, p.potential + 1));
       progressPlayerStyleAdaptation(s, p, envStyle, '梯队训练与比赛');
     });
@@ -8745,46 +8773,154 @@
     else summary = '「追风少年足球」已公开支持青训改革：' + expectation.summary + '，低龄青训政策效果恢复 100%';
     return { active: active, factor: factor, blocked: false, expectation: expectation, summary: summary };
   }
+  /* 青训资源门槛：数量参照欧洲、日韩青训体系规模按游戏口径缩放（质量门槛保持原有节奏）
+   * 德国：339 个天才培养基地、58 个职业青训中心、约 4.5 万块比赛场地；
+   * 日本：约 10.2 万名在册指导者、J1—J3 共 60 家俱乐部均设青训学院；
+   * 韩国：全国小学—高中足球联赛注册 774 家俱乐部、参赛队超 1000 支，K 联赛 U18 联赛 25 支球队；
+   * 西班牙/英格兰：2017 年西班牙约 1.51 万名 UEFA A/Pro 级教练，英格兰约 1800 名。 */
   const YOUTH_RESOURCE_TIERS = [
-    { slot: 0, label: 'Lv.1', coaches: 12000, quality: 30, bases: 6, stadiums: 8 },
-    { slot: 1, label: 'Lv.2', coaches: 18000, quality: 42, bases: 11, stadiums: 14 },
-    { slot: 2, label: 'Lv.3', coaches: 26000, quality: 55, bases: 16, stadiums: 22 }
+    { slot: 0, label: 'Lv.1', coaches: 15000, quality: 30, bases: 8, stadiums: 10, refNote: '起步：区县青训网点与校园基础（参照日韩地区青训密度折算）' },
+    { slot: 1, label: 'Lv.2', coaches: 30000, quality: 42, bases: 16, stadiums: 24, refNote: '进阶：职业梯队与区域中心（参照日本 J1—J3 共 60 家俱乐部青训学院、韩国 U18 联赛密度折算）' },
+    { slot: 2, label: 'Lv.3', coaches: 60000, quality: 55, bases: 30, stadiums: 45, refNote: '成熟：精英青训强国（参照德国 339 个天才基地 + 58 个青训中心、日本约 10 万在册指导者折算）' }
   ];
+  /* 青训资源维护与建设（单位：亿元 / 阶段）：
+   * 教练、基地与体育场/场地没有建设上限（越多越好，富余资源提供持续加成），
+   * 但每阶段都要按数量支付维护费：教练 0.00005 亿/人（每 2 万人约 1 亿）、基地 0.1 亿/座、场地 0.05 亿/处；
+   * 建设费用随自建数量递增（每多建一个 +10%）；预算赤字导致维护欠费时，自建资源会失修或流失。 */
+  const YOUTH_RESOURCE_RATES = {
+    coachPerStage: 0.00005, basePerStage: 0.1, stadiumPerStage: 0.05,
+    coachBatch: 2000,
+    buildDefs: {
+      base: { kind: 'base', actionId: 'youth_build_base', name: '新建青训基地', glyph: '基', baseCost: 1.5, costGrowth: 0.10, addKey: 'bases', addAmount: 1, unit: '座', upkeepAdd: 0.1 },
+      stadium: { kind: 'stadium', actionId: 'youth_build_stadium', name: '新建 / 改造青训体育场', glyph: '场', baseCost: 0.8, costGrowth: 0.10, addKey: 'stadiums', addAmount: 1, unit: '处', upkeepAdd: 0.05 },
+      coaches: { kind: 'coaches', actionId: 'youth_expand_coaches', name: '扩充青训教练队伍', glyph: '教', baseCost: 0.8, costGrowth: 0.10, addKey: 'coaches', addAmount: 2000, unit: '人', upkeepAdd: 0.1 }
+    }
+  };
+  const YOUTH_RESOURCE_BUILD_KIND_BY_ACTION = {
+    youth_build_base: 'base', youth_build_stadium: 'stadium', youth_expand_coaches: 'coaches'
+  };
+  const YOUTH_RESOURCE_REFERENCES = [
+    { id: 'ger', glyph: '德', name: '德国', coaches: '2024/25 赛季近 2.4 万人完成教练或初级教练培训', bases: '339 个天才培养基地（Stützpunkte）＋ 58 个职业俱乐部青训中心（NLZ）', stadiums: '约 4.5 万块比赛场地' },
+    { id: 'jpn', glyph: '日', name: '日本', coaches: '约 10.2 万名在册指导者（2024 年度：C 级约 3 万、D 级约 5.9 万）', bases: 'J1—J3 共 60 家俱乐部均设青训学院，另有 JFA 学院体系', stadiums: 'J 联赛约半数使用足球专用球场，校园与社区场地密集' },
+    { id: 'kor', glyph: '韩', name: '韩国', coaches: 'K 联赛俱乐部与校园体系共同培养，教练多持 AFC／KFA 证书', bases: 'K 联赛 U18 联赛 2024 年 25 支球队；全国小学—高中足球联赛注册 774 家俱乐部、参赛队超 1000 支', stadiums: '以校园与社区球场为主，职业俱乐部共享训练基地' },
+    { id: 'esp', glyph: '西', name: '西班牙 / 英格兰', coaches: '2017 年西班牙约 1.51 万名 UEFA A／Pro 级教练，英格兰约 1800 名、德国约 7000 名', bases: '西班牙俱乐部梯队（cantera）与英格兰 EPPP 分级青训学院', stadiums: '西班牙约 1.1 万块、英格兰约 1.4 万块标准球场（2024 统计）' }
+  ];
+  function ensureYouthResources(s) {
+    if (!s.youth) s.youth = {};
+    if (!s.youth.resources || typeof s.youth.resources !== 'object') s.youth.resources = {};
+    const r = s.youth.resources;
+    if (typeof r.bases !== 'number' || r.bases < 0) r.bases = 0;
+    if (typeof r.stadiums !== 'number' || r.stadiums < 0) r.stadiums = 0;
+    if (typeof r.coaches !== 'number' || r.coaches < 0) r.coaches = 0;
+    if (typeof r.arrears !== 'number' || r.arrears < 0) r.arrears = 0;
+    return r;
+  }
   function getYouthFacilityStats(s) {
     const soc = (s && s.society) || {};
     ensureEnterprisesState(s);
+    const res = ensureYouthResources(s);
     const deals = (s.enterprises && s.enterprises.deals) || [];
     let entYouth = 0, entCity = 0;
     deals.forEach(function (d) { if (d.kind === 'youth') entYouth++; else if (d.kind === 'city') entCity++; });
     const cities = (typeof getCityList === 'function' ? getCityList(s) : []).filter(function (c) { return (c.phase || 0) >= 3; }).length;
     const societyBases = Math.floor((soc.facilities || 0) / 15) + Math.floor((soc.countyCoverage || 0) / 20);
     const societyStadiums = Math.floor((soc.stadiumAsset || 0) / 10) + Math.floor((soc.facilities || 0) / 20);
-    const bases = 4 + entYouth * 2 + entCity * 1 + societyBases + cities * 1;
-    const stadiums = 5 + entYouth * 1 + entCity * 2 + societyStadiums + cities * 2;
+    const bases = 4 + entYouth * 2 + entCity * 1 + societyBases + cities * 1 + (res.bases || 0);
+    const stadiums = 5 + entYouth * 1 + entCity * 2 + societyStadiums + cities * 2 + (res.stadiums || 0);
     return {
       bases: bases, stadiums: stadiums,
       sources: {
         enterprise: { youth: entYouth, city: entCity, bases: entYouth * 2 + entCity, stadiums: entYouth + entCity * 2 },
         society: { facilities: soc.facilities || 0, stadiumAsset: soc.stadiumAsset || 0, countyCoverage: soc.countyCoverage || 0, bases: societyBases, stadiums: societyStadiums },
-        cities: { operational: cities, bases: cities, stadiums: cities * 2 }
+        cities: { operational: cities, bases: cities, stadiums: cities * 2 },
+        built: { bases: res.bases || 0, stadiums: res.stadiums || 0 }
       }
+    };
+  }
+  function getYouthResourceUpkeep(s) {
+    const cs = (s && s.youth && s.youth.coachSystem) || {};
+    const coachCount = Math.round(cs.total || 0);
+    const fac = getYouthFacilityStats(s);
+    const coachCost = round2(coachCount * YOUTH_RESOURCE_RATES.coachPerStage);
+    const baseCost = round2(fac.bases * YOUTH_RESOURCE_RATES.basePerStage);
+    const stadiumCost = round2(fac.stadiums * YOUTH_RESOURCE_RATES.stadiumPerStage);
+    const total = round2(coachCost + baseCost + stadiumCost);
+    return {
+      total: total, coaches: coachCount, bases: fac.bases, stadiums: fac.stadiums,
+      coachCost: coachCost, baseCost: baseCost, stadiumCost: stadiumCost,
+      rates: { coachPerStage: YOUTH_RESOURCE_RATES.coachPerStage, basePerStage: YOUTH_RESOURCE_RATES.basePerStage, stadiumPerStage: YOUTH_RESOURCE_RATES.stadiumPerStage },
+      detail: '教练 ' + coachCount.toLocaleString('en-US') + ' 人 × 0.00005 亿 ＋ 基地 ' + fac.bases + ' 座 × 0.1 亿 ＋ 场地 ' + fac.stadiums + ' 处 × 0.05 亿'
+    };
+  }
+  function getYouthResourceSurplus(s, ov) {
+    const cs = (s && s.youth && s.youth.coachSystem) || {};
+    const coachCount = ov && typeof ov.coaches === 'number' ? ov.coaches : Math.round(cs.total || 0);
+    const fac = getYouthFacilityStats(s);
+    const bases = ov && typeof ov.bases === 'number' ? ov.bases : fac.bases;
+    const stadiums = ov && typeof ov.stadiums === 'number' ? ov.stadiums : fac.stadiums;
+    const t3 = YOUTH_RESOURCE_TIERS[YOUTH_RESOURCE_TIERS.length - 1];
+    // 相对 Lv.3 门槛计算：达到门槛为 1.0；超过后仍越多越好，但边际收益递减（对数增长）
+    const soft = function (v, target) {
+      const r = target > 0 ? v / target : 0;
+      return r <= 1 ? r : 1 + Math.log(r) * 0.6;
+    };
+    const coachRatio = soft(coachCount, t3.coaches);
+    const baseRatio = soft(bases, t3.bases);
+    const stadiumRatio = soft(stadiums, t3.stadiums);
+    const strength = round3(coachRatio * 0.40 + baseRatio * 0.32 + stadiumRatio * 0.28);
+    let label = '资源越接近 Lv.3 门槛，富余加成越高';
+    if (strength >= 1.5) label = '资源非常雄厚：超过 Lv.3 门槛较多，仍越多越好但边际收益递减';
+    else if (strength >= 1) label = '资源已达 Lv.3 门槛以上：越多越好，但每阶段维护费也同步上升';
+    return {
+      coachRatio: round3(coachRatio), baseRatio: round3(baseRatio), stadiumRatio: round3(stadiumRatio),
+      strength: strength,
+      growthBonus: round3(strength * 0.02),
+      qualityBonus: round2(strength * 1.2),
+      popBonus: round2(strength * 0.5),
+      label: label
+    };
+  }
+  function getYouthResourceBuildInfo(s, kind) {
+    const def = YOUTH_RESOURCE_RATES.buildDefs[kind];
+    if (!def) return null;
+    const res = ensureYouthResources(s);
+    const cs = (s.youth && s.youth.coachSystem) || {};
+    const fac = getYouthFacilityStats(s);
+    const builtCount = kind === 'base' ? (res.bases || 0) : kind === 'stadium' ? (res.stadiums || 0) : (res.coaches || 0);
+    const times = kind === 'coaches' ? Math.floor((res.coaches || 0) / YOUTH_RESOURCE_RATES.coachBatch) : builtCount;
+    const nextCost = round2(def.baseCost * (1 + def.costGrowth * times));
+    const totalCount = kind === 'base' ? fac.bases : kind === 'stadium' ? fac.stadiums : Math.round(cs.total || 0);
+    return {
+      kind: kind, actionId: def.actionId, name: def.name, glyph: def.glyph, unit: def.unit,
+      addKey: def.addKey, addAmount: def.addAmount, builtCount: builtCount, times: times,
+      baseCost: def.baseCost, costGrowth: def.costGrowth, nextCost: nextCost, upkeepAdd: def.upkeepAdd,
+      totalCount: totalCount,
+      addText: kind === 'coaches' ? ('在册青训教练 +' + def.addAmount.toLocaleString('en-US') + ' 人') : ('青训' + (kind === 'base' ? '基地' : '体育场/场地') + ' +' + def.addAmount + ' ' + def.unit),
+      currentText: kind === 'coaches' ? ('在册 ' + totalCount.toLocaleString('en-US') + ' 人 · 自聘 ' + builtCount.toLocaleString('en-US') + ' 人') : ('当前 ' + totalCount + ' ' + def.unit + ' · 自建 ' + builtCount + ' ' + def.unit)
     };
   }
   function getYouthResourceOverview(s) {
     const cs = (s.youth && s.youth.coachSystem) || {};
-    const coachCount = cs.total || 0;
+    const coachCount = Math.round(cs.total || 0);
     const coachQuality = round1(s.metrics.coachQuality || 0);
     const fac = getYouthFacilityStats(s);
     const tiers = YOUTH_RESOURCE_TIERS.map(function (t) {
       return {
-        slot: t.slot, label: t.label, coaches: t.coaches, quality: t.quality, bases: t.bases, stadiums: t.stadiums,
+        slot: t.slot, label: t.label, coaches: t.coaches, quality: t.quality, bases: t.bases, stadiums: t.stadiums, refNote: t.refNote,
         met: coachCount >= t.coaches && coachQuality >= t.quality && fac.bases >= t.bases && fac.stadiums >= t.stadiums
       };
     });
+    const maintenance = getYouthResourceUpkeep(s);
+    const surplus = getYouthResourceSurplus(s, { coaches: coachCount, bases: fac.bases, stadiums: fac.stadiums });
+    const builds = ['base', 'stadium', 'coaches'].map(function (k) { return getYouthResourceBuildInfo(s, k); });
+    const res = ensureYouthResources(s);
     return {
       coaches: coachCount, coachQuality: coachQuality, bases: fac.bases, stadiums: fac.stadiums,
       facilitySources: fac.sources, tiers: tiers,
-      coachLicenses: cs.license || null
+      coachLicenses: cs.license || null,
+      maintenance: maintenance, surplus: surplus, builds: builds,
+      built: { bases: res.bases || 0, stadiums: res.stadiums || 0, coaches: res.coaches || 0, arrears: res.arrears || 0 },
+      references: YOUTH_RESOURCE_REFERENCES
     };
   }
   function checkYouthResourceRequirements(s, policy) {
@@ -8794,11 +8930,64 @@
     const tier = YOUTH_RESOURCE_TIERS[Math.min(lvl, YOUTH_RESOURCE_TIERS.length - 1)];
     const r = getYouthResourceOverview(s);
     const reasons = [];
-    if (r.coaches < tier.coaches) reasons.push('青训教练数量不足（需 ' + tier.coaches.toLocaleString('en-US') + ' 人，当前 ' + Number(r.coaches).toLocaleString('en-US') + ' 人）——可通过「青训教练培养体系」、校园足球与青训政策增加');
+    if (r.coaches < tier.coaches) reasons.push('青训教练数量不足（需 ' + tier.coaches.toLocaleString('en-US') + ' 人，当前 ' + Number(r.coaches).toLocaleString('en-US') + ' 人）——可通过「青训教练培养体系」、校园足球与青训政策增加，或在青训资源保障面板直接「扩充青训教练队伍」（每批 +2,000 人，需持续维护）');
     if (r.coachQuality < tier.quality) reasons.push('青训教练质量不足（需 ' + tier.quality + '，当前 ' + Math.round(r.coachQuality) + '）——可通过「教练员培养体系」与教练研修/海外取经提升');
-    if (r.bases < tier.bases) reasons.push('青训基地不足（需 ' + tier.bases + ' 个，当前 ' + r.bases + ' 个）——可通过「企业与投资」的青训/城市合作或「社会与区域」的公共设施、县域覆盖增加');
-    if (r.stadiums < tier.stadiums) reasons.push('青训体育场/场地不足（需 ' + tier.stadiums + ' 个，当前 ' + r.stadiums + ' 个）——可通过「企业与投资」或「社会与区域」的球场资产与设施增加');
+    if (r.bases < tier.bases) reasons.push('青训基地不足（需 ' + tier.bases + ' 个，当前 ' + r.bases + ' 个）——可通过「企业与投资」的青训/城市合作、「社会与区域」的公共设施与县域覆盖、运营足球城，或在青训资源保障面板直接「新建青训基地」（每阶段需维护）');
+    if (r.stadiums < tier.stadiums) reasons.push('青训体育场/场地不足（需 ' + tier.stadiums + ' 个，当前 ' + r.stadiums + ' 个）——可通过「企业与投资」、「社会与区域」的球场资产与设施、运营足球城，或在青训资源保障面板直接「新建 / 改造青训体育场」（每阶段需维护）');
     return reasons;
+  }
+  /* 青训资源建设：无硬上限，建设费随自建数量递增；建成后每阶段计入维护费 */
+  function runYouthResourceAction(s, actionId) {
+    const kind = YOUTH_RESOURCE_BUILD_KIND_BY_ACTION[actionId];
+    const bi = kind ? getYouthResourceBuildInfo(s, kind) : null;
+    if (!bi) return '';
+    const res = ensureYouthResources(s);
+    let detail = '';
+    if (kind === 'base') {
+      res.bases = (res.bases || 0) + 1;
+      detail = '新建青训基地 1 座（自建累计 ' + res.bases + ' 座）';
+    } else if (kind === 'stadium') {
+      res.stadiums = (res.stadiums || 0) + 1;
+      detail = '新建/改造青训体育场·场地 1 处（自建累计 ' + res.stadiums + ' 处）';
+    } else if (kind === 'coaches') {
+      const add = YOUTH_RESOURCE_RATES.coachBatch;
+      res.coaches = (res.coaches || 0) + add;
+      const cs = (s.youth && s.youth.coachSystem) || null;
+      if (cs) {
+        cs._q = s.metrics.coachQuality; cs._cp = policyLevel(s, 'coach_pipeline');
+        cs.total = Math.round((cs.total || 0) + add);
+        if (cs.license && typeof moveLicenseCounts === 'function') moveLicenseCounts(cs, 0.12);
+      }
+      detail = '扩充在册青训教练 +' + add.toLocaleString('en-US') + ' 人（自聘累计 ' + res.coaches.toLocaleString('en-US') + ' 人）';
+    }
+    const ov = getYouthResourceOverview(s);
+    const maint = ov.maintenance;
+    const msg = detail + '；当前青训基地 ' + ov.bases + ' 座、体育场/场地 ' + ov.stadiums + ' 处、在册教练 ' + Number(ov.coaches).toLocaleString('en-US') + ' 人；每阶段青训资源维护费 ' + maint.total + ' 亿（教练 ' + maint.coachCost + ' ＋ 基地 ' + maint.baseCost + ' ＋ 场地 ' + maint.stadiumCost + '），建设越多、维护越高';
+    addNews(s, { source: 'official', title: '青训资源建设：' + detail, summary: msg + '。设施建成后并非一劳永逸，后续每阶段都需要持续维护；若足协账户出现赤字，自建资源将因维护欠费而失修或流失。', tone: 'pos', tag: '青训' });
+    return msg;
+  }
+  /* 维护欠费：半年结算时足协账户为赤字，自建基地/场地失修、外聘教练离岗 */
+  function applyYouthResourceArrears(s) {
+    const res = ensureYouthResources(s);
+    res.arrears = (res.arrears || 0) + 1;
+    const lost = [];
+    if (res.bases > 0) { res.bases -= 1; lost.push('自建青训基地 1 座'); }
+    if (res.stadiums > 0) { res.stadiums -= 1; lost.push('自建体育场/场地 1 处'); }
+    if (res.coaches > 0) {
+      const cut = Math.min(res.coaches, Math.max(YOUTH_RESOURCE_RATES.coachBatch, Math.round(res.coaches * 0.25)));
+      res.coaches -= cut;
+      const cs = s.youth && s.youth.coachSystem;
+      if (cs) {
+        cs._q = s.metrics.coachQuality; cs._cp = policyLevel(s, 'coach_pipeline');
+        cs.total = Math.max(0, Math.round((cs.total || 0) - cut));
+        if (cs.license && typeof moveLicenseCounts === 'function') moveLicenseCounts(cs, 0.2);
+      }
+      lost.push('外聘青训教练 ' + cut.toLocaleString('en-US') + ' 人');
+    }
+    applyRawEffects(s, { youthQuality: -0.4, coachQuality: -0.2 });
+    const text = (lost.length ? '自建资源中 ' + lost.join('、') + ' 因维护欠费失修或离岗。' : '青训场地与教练维护欠费，训练质量受到影响。') + '青训资源不是建好就一劳永逸：每阶段都要支付维护费，长期赤字会让此前投入付诸东流。';
+    addNews(s, { source: 'pro', title: '青训资源维护欠费：场地失修、教练流失', summary: text, tone: 'neg', tag: '青训' });
+    return { arrears: res.arrears, lost: lost, text: text };
   }
   function getLowAgeDevelopmentOverview(s) {
     const lowTech = policyLevel(s, 'low_age_tech');
@@ -9426,9 +9615,11 @@
     applyRawEffects(s, direct);
 
     // 2) 慢变量：向由投入强度、青训基础与联赛环境共同决定的目标水平收敛
-    const targetPop = 9 + (m.campusCoverage / 100) * 10 + (agg.youthPop || 0) * 7.2 + (m.youthQuality - 30) * 0.12;
+    // 青训资源富余加成：教练、基地与场地越多（超过门槛后仍有收益但边际递减），青训人口与质量目标越高
+    const yResSurplus = (typeof getYouthResourceSurplus === 'function') ? getYouthResourceSurplus(s) : { popBonus: 0, qualityBonus: 0 };
+    const targetPop = 9 + (m.campusCoverage / 100) * 10 + (agg.youthPop || 0) * 7.2 + (m.youthQuality - 30) * 0.12 + (yResSurplus.popBonus || 0);
     m.youthPop += (targetPop - m.youthPop) * (0.15 * k);
-    const targetQ = 30 + (agg.youthQuality || 0) * 5.5 + (m.coachQuality - 35) * 0.28 + (m.campusCoverage - 40) * 0.10 + (m.youthPop - 12) * 0.08;
+    const targetQ = 30 + (agg.youthQuality || 0) * 5.5 + (m.coachQuality - 35) * 0.28 + (m.campusCoverage - 40) * 0.10 + (m.youthPop - 12) * 0.08 + (yResSurplus.qualityBonus || 0);
     m.youthQuality += (targetQ - m.youthQuality) * (0.16 * k);
     const targetYS = 28 + (agg.youthStrength || 0) * 6.5 + (m.youthQuality - 35) * 0.5 + (m.youthPop - 12) * 0.12 + (m.campusCoverage - 40) * 0.08;
     m.youthStrength += (targetYS - m.youthStrength) * (0.16 * k);
@@ -9655,11 +9846,18 @@
       const termStart0 = career.termStartTurn != null ? career.termStartTurn : (career.deptStartTurn != null ? career.deptStartTurn : s.turn);
       if ((s.turn - termStart0) >= ((s.law && s.law.compliance && (s.law.compliance.auditPublic || s.law.compliance.whistleblower)) ? 3 : 5)) processOldDeals(s, 'late');
 
-      // 10. 赤字惩罚
+      // 10. 赤字惩罚：预算赤字时青训资源维护欠费，自建基地/场地失修、外聘教练流失
       if (s.funds < 0) {
         applyRawEffects(s, { political: -2, capital: -2, risk: 2, mediaOfficial: -1 });
         addNews(s, { source: 'pro', title: '足协预算出现赤字，多项支出被迫延后', summary: '联赛分红与青训补贴的支付节奏受到影响，业内担忧改革可持续性。', tone: 'neg', tag: '财政' });
         report.warnings.push('足协账户出现赤字：联赛分红与青训补贴的支付节奏受到影响。');
+        if (typeof applyYouthResourceArrears === 'function') {
+          const yArrears = applyYouthResourceArrears(s);
+          report.youthResourceArrears = yArrears;
+          if (yArrears && yArrears.text) report.warnings.push('青训资源维护欠费：' + yArrears.text);
+        }
+      } else if (s.youth && s.youth.resources && s.youth.resources.arrears) {
+        s.youth.resources.arrears = 0;
       }
 
       // 11. 媒体报道
@@ -12588,6 +12786,8 @@
     updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn, getLowAgeDevelopmentOverview: getLowAgeDevelopmentOverview,
     getNationalExpectationStatus: getNationalExpectationStatus, getLowAgeResistanceInfo: getLowAgeResistanceInfo, isLowAgeReformPolicy: isLowAgeReformPolicy,
     getYouthResourceOverview: getYouthResourceOverview, getYouthFacilityStats: getYouthFacilityStats, checkYouthResourceRequirements: checkYouthResourceRequirements,
+    getYouthResourceUpkeep: getYouthResourceUpkeep, getYouthResourceBuildInfo: getYouthResourceBuildInfo, getYouthResourceSurplus: getYouthResourceSurplus,
+    ensureYouthResources: ensureYouthResources, applyYouthResourceArrears: applyYouthResourceArrears, YOUTH_RESOURCE_TIERS: YOUTH_RESOURCE_TIERS, YOUTH_RESOURCE_RATES: YOUTH_RESOURCE_RATES,
     // 地方足协会员协会：球风、关系、政策加成与共建试点
     ensureLocalFAs: ensureLocalFAs, getLocalFAOverview: getLocalFAOverview, getLocalFAPolicyModifier: getLocalFAPolicyModifier,
     getLocalFAPilotState: getLocalFAPilotState, runLocalFAPilot: runLocalFAPilot, runLocalFAAction: runLocalFAAction,
