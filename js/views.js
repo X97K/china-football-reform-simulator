@@ -644,6 +644,30 @@
     return html;
   }
 
+  function youthSystemPanel(s) {
+    const ov = E.getYouthSystemOverview(s);
+    const pips = function (lv) { return [1, 2, 3].map(function (i) { return '<i class="' + (i <= lv ? 'on' : '') + '"></i>'; }).join(''); };
+    let html = '<section class="panel youth-system-panel" id="youth-system-section"><div class="panel-head"><div><h3>青训体系双轨：职业青训体系 × 校园青训体系</h3><p>两条路都是对的，不是二选一：<b>职业青训体系</b>（借鉴英格兰 EPPP 青训学院分级、西班牙俱乐部梯队、德国精英青训中心）抓精英训练与职业晋升上限；<b>校园青训体系</b>（借鉴日本全国高中足球锦标赛、韩国高中/大学联赛与职业选秀衔接）抓普及、学训一体、吸引更多青少年踢球，并把培养好的球员源源不断输送给职业联赛。两条体系可以互补贯通，也会与基层民间青训机构交流学习；只走其中一条同样能发展，只是收益侧重不同。</p></div><span class="ys-synergy-tag s' + ov.synergy + '">双轨衔接：' + esc(ov.synergyLabel) + '</span></div>';
+    html += '<div class="ys-grid">' +
+      '<article class="ys-card ys-pro"><div class="ys-head"><span class="ys-glyph">院</span><div class="ys-title"><strong>职业青训体系</strong><em>俱乐部学院制 · 精英提高上限</em></div><div class="ys-level"><span>Lv.' + ov.proLv + ' / 3</span><div class="ys-pips">' + pips(ov.proLv) + '</div></div></div>' +
+      '<p class="ys-desc">' + esc(ov.proDesc) + '</p>' +
+      '<div class="ys-focus"><span>侧重</span><b>青训质量</b><b>教练水平</b><b>青年队实力</b><b>预备队→一线队晋升</b></div>' +
+      '<div class="ys-refs">' + ov.refsPro.map(function (r) { return '<span>' + esc(r) + '</span>'; }).join('') + '</div>' +
+      '<div class="ys-current">当前：' + esc(ov.proName) + '</div>' +
+      '<button type="button" class="btn btn-sm btn-dark" data-action="goto-domain" data-domain="pro_youth">推进职业青训体系 ' + icon('arrowRight', 12) + '</button></article>' +
+      '<article class="ys-card ys-campus"><div class="ys-head"><span class="ys-glyph">校</span><div class="ys-title"><strong>校园青训体系</strong><em>学训一体校园联赛制 · 普及与输送</em></div><div class="ys-level"><span>Lv.' + ov.campusLv + ' / 3</span><div class="ys-pips">' + pips(ov.campusLv) + '</div></div></div>' +
+      '<p class="ys-desc">' + esc(ov.campusDesc) + '</p>' +
+      '<div class="ys-focus"><span>侧重</span><b>青训人口</b><b>校园覆盖</b><b>学训与升学</b><b>向职业梯队输送</b></div>' +
+      '<div class="ys-refs">' + ov.refsCampus.map(function (r) { return '<span>' + esc(r) + '</span>'; }).join('') + '</div>' +
+      '<div class="ys-current">当前：' + esc(ov.campusName) + '</div>' +
+      '<button type="button" class="btn btn-sm btn-dark" data-action="goto-domain" data-domain="sports_edu">推进校园青训体系 ' + icon('arrowRight', 12) + '</button></article>' +
+      '</div>';
+    html += '<div class="ys-synergy"><div class="ys-synergy-head"><strong>双轨互补与贯通：' + esc(ov.synergyLabel) + '</strong><span>校园累计向职业梯队输送 <b>' + ov.fedPlayers + '</b> 名球员 · 与民间青训交流学习 <b>' + ov.exchangeCount + '</b> 次</span></div><p>' + esc(ov.synergyDesc) + '</p>';
+    if (ov.history.length) html += '<div class="ys-history">' + ov.history.slice(0, 3).map(function (h) { return '<span>' + esc(h.year || '') + ' · ' + esc(h.text) + '</span>'; }).join('') + '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 职业青训体系与校园青训体系并非互斥：校园校队联赛与学训一体通道会持续把优秀球员输送到职业俱乐部梯队与官方青训观察名单；职业青训教练、青训总监也会走进校园与基层民间青训机构交流。每半年结算一次输送与交流效果；单走职业或单走校园同样可行，但双轨贯通后青训人口、校园覆盖与精英质量会相互放大。</div></div></section>';
+    return html;
+  }
+
   function viewYouth(s) {
     const m = s.metrics;
     const edu = s.factions.edu, cap = s.factions.capital;
@@ -667,6 +691,7 @@
     let html = '<div class="view view-youth">';
     html += pageHead('YOUTH & EDUCATION', '青训与体教', '青训人口决定十年后的国家队，体教融合决定青训人口能否持续。<br>校园足球、俱乐部梯队、教练培养、留洋与青少年联赛，是同一套系统的五个齿轮。', '<div class="head-stat"><span>留洋球员</span><strong>' + overseas + ' <small>人</small></strong></div><div class="head-stat"><span>青年队实力</span><strong>' + Math.round(m.youthStrength) + ' <small>/ 100</small></strong></div>');
     html += techSystemPanel(s, { compact: true });
+    html += youthSystemPanel(s);
 
     // 顶部快捷导航：梯队主帅任免与战术在页面最上方，不再埋在教练培养体系下面
     html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#youth-resource-section">' + icon('building', 14) + ' 青训资源保障</a><a class="yqn-item" href="#lowage-section">' + icon('target', 14) + ' 青训希望方策</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 职业青训 / 体育教育政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
@@ -730,8 +755,8 @@
 
     html += '<div class="two-col">' +
       '<div class="youth-two-policy">' +
-      '<section class="panel" id="youth-policy-section"><div class="panel-head"><div><h3>职业青训政策</h3><p>俱乐部梯队、教练培养、低龄技术、精英学院、青少年联赛与留洋出口</p></div><button class="link-btn" data-action="goto-domain" data-domain="pro_youth">前往职业青训政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'pro_youth') + '</section>' +
-      '<section class="panel" id="sports-edu-policy-section"><div class="panel-head"><div><h3>体育教育政策</h3><p>校园足球、师资场地、女足青训、心理保护与 12 岁不断档</p></div><button class="link-btn" data-action="goto-domain" data-domain="sports_edu">前往体育教育政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'sports_edu') + '</section>' +
+      '<section class="panel" id="youth-policy-section"><div class="panel-head"><div><h3>职业青训政策</h3><p>职业青训体系、俱乐部梯队、教练培养、低龄技术、精英学院、青少年联赛与留洋出口</p></div><button class="link-btn" data-action="goto-domain" data-domain="pro_youth">前往职业青训政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'pro_youth') + '</section>' +
+      '<section class="panel" id="sports-edu-policy-section"><div class="panel-head"><div><h3>体育教育政策</h3><p>校园青训体系、校园足球、师资场地、女足青训、心理保护与 12 岁不断档</p></div><button class="link-btn" data-action="goto-domain" data-domain="sports_edu">前往体育教育政策 ' + icon('arrowRight', 13) + '</button></div>' + policyMini(s, 'sports_edu') + '</section>' +
       '</div>' +
       '<section class="panel"><div class="panel-head"><div><h3>青年才俊</h3><p>24 岁以下、潜力最高的球员</p></div><button class="link-btn" data-action="switch-tab" data-tab="national">完整名单 ' + icon('arrowRight', 13) + '</button></div>' +
       '<div class="prospect-grid">' + youngPlayers.map(function (p) {

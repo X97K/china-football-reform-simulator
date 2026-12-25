@@ -919,6 +919,7 @@
     addP0Rule({ title: '民间商业青训合作共建', text: '「追风少年足球」等社会青训机构虽然以赛事曝光、夏令营与内容传播为主，但如果能长期稳定向职业联赛和国家队输送球员（至少 2 名职业球员），足协可以选择与其合作共建，而不是简单否定。合作后官方青训提供教练培训、文化教育与选材通道，追风少年的青训质量与商业曝光小幅提升，并继续为职业梯队与国家队输送球员；但合作会短暂引发地方足协对青训主导权与人才归属的疑虑：各地方足协关系 -5，进入 4 个阶段合作观察期，期间地方配合度与政策落地额外打折，直到观察期结束或合作拿出稳定成果后才逐步缓和。合作入口在青训页「社会青训赛事观察」面板，是否值得冒险由你权衡。', links: ['青训与教练培养体系', '社会青训观察', '地方足协：按球风分化的地方派系'] });
     addP0Rule({ title: '私人邮件：关系经营与含蓄的利益往来', text: '新增私人邮件系统（治理与派系页「私人邮件」面板、顶部「私人邮件」按钮均可打开）。邮件只谈“如何帮助中国足球”：追风少年会介绍国际青少年赛事资源、基层教练培训与青训公益支持；地方足协会私下汇报本地青训与全运会备战困难；派系元老希望私下交换看法；合作企业会汇报下一步支持计划。玩家可直接回复邮件，也可每季度主动给地方足协、追风老李或派系前辈写一封私人邮件以提升关系、信任与信心。\n\n邮件正文不会明示任何违规安排，但回复会悄然影响资源、关系与廉政风险：接受追风少年或企业的私下会面，可能获得青训公益支持与资源，同时廉政风险会悄悄上升；只谈公开合作则提升清廉与公信力；接受派系元老茶叙、回复地方足协邮件可提升派系关系、地方足协关系与信心。追风少年相关事件之后、全运会结束、地方足协关系偏低或每 4 个阶段，会自动收到新的私人邮件；私人邮件不会出现在公开新闻中。', links: ['社会青训观察', '地方足协：按球风分化的地方派系', '中国足球战术体系风格与球员风格可塑性'] });
     addP0Rule({ title: '基层民间青训机构：8 家与地方足协、俱乐部、学校协作的公益网点', text: '基层民间青训团体由 2 家扩展为 8 家：山娃青训日记、青苗公益青训、城乡校园青训联盟、岭南社区足球学堂、齐鲁公益青训驿站、北方基层教练互助社、西北少年足球之家、山城校园足球志愿团。每家机构都写明协作关系：对应地方足协、各级联赛俱乐部青训梯队与学校/县域校园足球网点，以及公益义务训练、地方足协+校园共建、俱乐部青训共建等模式。它们仍以默默为足球做贡献为主，以义务或低收费训练教孩子基本功、文化课与团队合作；每半年根据机构数量贡献青训人口、校园覆盖与青训质量，并定期记录培养/推荐苗子的基层动态；赛事曝光型社会青训与基层公益青训各有侧重，共同构成青少年足球的选材基础。', links: ['青训与教练培养体系', '社会青训观察'] });
+    addP0Rule({ title: '青训体系双轨：职业青训体系与校园青训体系', text: '新增两项青训体系政策，作为两种都成立、可互补的发展方向：\n\n「职业青训体系（俱乐部学院制）」属于职业青训板块，借鉴英格兰 EPPP 青训学院 Category 1—3 分级（训练时长、教练配比、文化课保障）、西班牙俱乐部梯队（拉玛西亚式长期技术培养与技术总监）、德国精英青训中心与预备队/U21 联赛：Lv.1 俱乐部青训学院分级认证，Lv.2 俱乐部梯队技术总监与区域精英学院，Lv.3 预备队/U21 联赛与一线队晋升通道，侧重提升青训质量、教练水平、青年队实力与职业晋升上限。\n\n「校园青训体系（学训一体校园联赛制）」属于体育教育板块，借鉴日本全国高中足球锦标赛与 J 联赛梯队并行、韩国高中/大学联赛与 K 联赛选秀衔接：Lv.1 校园足球特色校与小学—高中校队联赛，Lv.2 学训一体、升学双通道与足球特色高中，Lv.3 校园—职业选秀与大学/高中联赛衔接，侧重青训人口、校园覆盖、学训融合与向职业梯队输送。\n\n青训页新增「青训体系双轨」面板，显示两条体系的等级、当前阶段与双轨衔接度（0 尚未贯通、1 初步衔接、2 双轨贯通、3 体系融合）。两条路线不是二选一：单走校园也能吸引更多青少年并每半年向职业梯队输送球员（每半年 1—3 人，随等级提升）；单走职业则提升精英训练质量与教练水平；两条都发展时产生互补加成，校园青训每半年会实际向官方青训梯队/观察名单输送年轻球员（并累积输送人数），职业教练与青训总监也会走进校园与基层民间青训机构交流学习。两项政策与其他职业青训/体育教育政策一样，需要满足青训教练数量质量、青训基地与体育场门槛。\n\n现实参照：英格兰 EPPP（Elite Player Performance Plan）青训学院分级、西班牙俱乐部梯队（cantera，如拉玛西亚）、德国 DFB 精英青训中心与俱乐部学院、日本全国高中足球锦标赛/高校足球与 J 联赛梯队双通道、韩国高中/大学联赛与 K 联赛优先选秀制度。', links: ['青训与教练培养体系', '政策改革', '地方足协：按球风分化的地方派系'] });
   }
 
   /* ============================================================
@@ -1531,49 +1532,49 @@
       possession: {
         label: '传控技术流',
         youthMethod: '技术打底：U9—U13 重球感、短传配合、位置轮换与小场地比赛，鼓励后场组织与耐心传导',
-        policyFocus: ['low_age_tech', 'technical_style', 'coach_pipeline', 'dual_track', 'campus_football'],
+        policyFocus: ['low_age_tech', 'technical_style', 'coach_pipeline', 'dual_track', 'campus_football', 'pro_academy_system'],
         metricBias: { youthQuality: 0.035, coachQuality: 0.02 }
       },
       press: {
         label: '高位压迫流',
         youthMethod: '高压跑动：U11—U17 重体能、反抢、整体移动与高强度对抗，训练节奏快、要求全场压迫',
-        policyFocus: ['youth_league', 'school_sports', 'elite_youth_plan', 'keep_kids_path', 'campus_football'],
+        policyFocus: ['youth_league', 'school_sports', 'elite_youth_plan', 'keep_kids_path', 'campus_football', 'campus_league_system'],
         metricBias: { youthStrength: 0.03, youthQuality: 0.025, coachQuality: 0.015 }
       },
       direct: {
         label: '身体冲击流',
         youthMethod: '身体与冲击：重对抗、头球、定位球、支点中锋与长传二点球，选材看重身高与力量',
-        policyFocus: ['youth_scouting', 'elite_youth_plan', 'youth_league', 'coach_pipeline', 'club_governance'],
+        policyFocus: ['youth_scouting', 'elite_youth_plan', 'youth_league', 'coach_pipeline', 'club_governance', 'pro_academy_system'],
         metricBias: { youthStrength: 0.035, youthPop: 0.02 }
       },
       counter: {
         label: '防守反击流',
         youthMethod: '低位防反：重防线紧凑、盯人保护、速度型前锋与由守转攻，强调纪律与效率',
-        policyFocus: ['youth_league', 'youth_scouting', 'youth_compensation', 'club_governance', 'youth_wellbeing'],
+        policyFocus: ['youth_league', 'youth_scouting', 'youth_compensation', 'club_governance', 'youth_wellbeing', 'campus_league_system'],
         metricBias: { youthStrength: 0.03, youthQuality: 0.02 }
       },
       wings: {
         label: '边路速度流',
         youthMethod: '边路与速度：重边锋、边后卫套上、传中与边路二打一，选材偏好速度与一对一能力',
-        policyFocus: ['youth_league', 'youth_scouting', 'elite_youth_plan', 'girls_youth', 'low_age_tech'],
+        policyFocus: ['youth_league', 'youth_scouting', 'elite_youth_plan', 'girls_youth', 'low_age_tech', 'campus_league_system'],
         metricBias: { youthPop: 0.03, youthQuality: 0.02 }
       },
       total: {
         label: '全攻全守流',
         youthMethod: '全攻全守：重多位置轮换、全能性与战术智商，鼓励孩子在不同位置理解比赛',
-        policyFocus: ['technical_style', 'low_age_tech', 'dual_track', 'coach_pipeline', 'youth_league'],
+        policyFocus: ['technical_style', 'low_age_tech', 'dual_track', 'coach_pipeline', 'youth_league', 'campus_league_system'],
         metricBias: { youthQuality: 0.035, youthStrength: 0.02, balance: 0.015 }
       },
       vertical: {
         label: '垂直快攻流',
         youthMethod: '垂直快攻：重夺回球权后的纵向直插、快速传切与前场默契，训练强调转换速度',
-        policyFocus: ['youth_league', 'elite_youth_plan', 'youth_scouting', 'keep_kids_path', 'technical_style'],
+        policyFocus: ['youth_league', 'elite_youth_plan', 'youth_scouting', 'keep_kids_path', 'technical_style', 'pro_academy_system'],
         metricBias: { youthStrength: 0.03, youthQuality: 0.02 }
       },
       catenaccio: {
         label: '链式防反流',
         youthMethod: '链式防守：重防线纪律、盯人保护、门将与中卫培养，强调零失球与阵型完整',
-        policyFocus: ['coach_pipeline', 'youth_wellbeing', 'club_governance', 'youth_compensation', 'school_sports'],
+        policyFocus: ['coach_pipeline', 'youth_wellbeing', 'club_governance', 'youth_compensation', 'school_sports', 'pro_academy_system'],
         metricBias: { youthQuality: 0.03, youthPop: 0.015 }
       }
     };
@@ -1924,6 +1925,26 @@
         ]
       },
       {
+        id: 'pro_academy_system', domain: 'pro_youth', glyph: '院', name: '职业青训体系（俱乐部学院制）',
+        refs: ['英格兰 EPPP：青训学院 Category 1—3 分级与训练时长', '西班牙：拉玛西亚式俱乐部梯队与长期技术培养', '德国：DFB 精英青训中心与俱乐部学院协作', '法国/意大利：预备队/U21 联赛与年轻球员晋升通道'],
+        desc: '以职业俱乐部青训学院为主体：借鉴英格兰 EPPP 青训学院分级、西班牙俱乐部梯队与德国精英青训中心，从学院分级认证、训练时长与教练配比、文化课保障，到预备队/U21 联赛与一线队晋升通道，把有天赋的球员系统练成职业球员。职业青训体系与校园青训体系不是二选一，二者可以互补贯通，也会与基层民间青训机构交流学习。',
+        levels: [
+          { name: '俱乐部青训学院分级认证（EPPP 式）', cost: 8, ap: 1, upkeep: 1, effects: { youthQuality: 1.5, coachQuality: 0.7, youthStrength: 0.6, commercial: 0.3 }, factions: { players: 1, capital: 2, local: 1 }, refs: ['Category 1—3 学院分级', '训练时长与教练配比', '文化课与受教育权保障'] },
+          { name: '俱乐部梯队技术总监与区域精英学院', cost: 12, ap: 1, upkeep: 2, effects: { youthQuality: 1.8, youthStrength: 0.9, coachQuality: 0.8, youthPop: 0.3, balance: 0.2 }, factions: { players: 2, capital: 1, local: 1, media: 1 }, refs: ['青训总监与技术大纲统一', '大区精英学院与俱乐部联动', '德国式精英青训中心'] },
+          { name: '预备队/U21 联赛与一线队晋升通道', cost: 16, ap: 1, upkeep: 2, effects: { youthQuality: 1.6, youthStrength: 1.2, seniorStrength: 0.2, leagueHealth: 0.4, commercial: 0.3 }, factions: { players: 2, capital: 1, media: 1, local: 1 }, refs: ['U21/预备队联赛', '年轻球员出场保障', '租借、回购与晋升奖励'] }
+        ]
+      },
+      {
+        id: 'campus_league_system', domain: 'sports_edu', glyph: '校', name: '校园青训体系（学训一体校园联赛制）',
+        refs: ['日本：全国高中足球锦标赛与 J 联赛梯队并行', '韩国：高中/大学联赛与 K 联赛选秀衔接', '日本 J 联赛 U-21 与高校足球人才通道', '中国：县域校园联赛与足球特色高中'],
+        desc: '以校园为主体、面向全体青少年：借鉴日本全国高中足球锦标赛、韩国高中/大学联赛与职业选秀衔接，建立小学—初中—高中—大学校队联赛与学训一体保障，让踢球的孩子有比赛、有升学、有同伴，也为职业俱乐部与国家队源源不断输送球员。校园青训体系与职业青训体系不是二选一，二者可以互补贯通，并与基层民间青训机构交流学习。',
+        levels: [
+          { name: '校园足球特色校与小学—高中校队联赛', cost: 6, ap: 1, upkeep: 1, effects: { youthPop: 1.4, campusCoverage: 1.6, fanTrust: 0.4, balance: 1.0, youthQuality: 0.6 }, factions: { edu: 2, local: 1, grassroots: 1, media: 1 }, refs: ['县区—省市—全国校园联赛', '校园足球特色校', '日式高中锦标赛雏形'] },
+          { name: '学训一体、升学双通道与足球特色高中', cost: 10, ap: 1, upkeep: 1, effects: { youthPop: 1.5, campusCoverage: 1.6, youthQuality: 1.1, balance: 1.3, coachQuality: 0.5 }, factions: { edu: 2, local: 2, grassroots: 2 }, refs: ['文化课与训练平衡', '足球特长生升学通道', '韩国高中/大学联赛学训模式'] },
+          { name: '校园—职业选秀与大学/高中联赛衔接', cost: 14, ap: 1, upkeep: 2, effects: { youthPop: 1.4, youthQuality: 1.4, youthStrength: 0.9, balance: 1.0, leagueHealth: 0.3, seniorStrength: 0.1 }, factions: { edu: 2, local: 2, grassroots: 2, players: 1 }, refs: ['高中/大学联赛向职业选秀输送', '校园球员进入俱乐部梯队试训', '日本高中—J 联赛双通道'] }
+        ]
+      },
+      {
         id: 'keep_kids_path', domain: 'sports_edu', glyph: '苗', name: '青苗成长方策',
         refs: ['小升初足球衔接与社区俱乐部', '初中校队与周末校际联赛', '县区青训中心与特色高中衔接', '扩大选材基数与 12 岁后衔接'],
         desc: '面向 12 岁以后仍想继续踢球的孩子：把小升初、初中校队、周末联赛、社区俱乐部与县区青训中心衔接起来，让孩子有球踢、有比赛、有同伴、有升学与职业通道，扩大青训选材基数。',
@@ -1940,7 +1961,7 @@
   if (rb) {
     const addDirRule = function (item) { if (!rb.items.some(function (x) { return x.title === item.title; })) rb.items.push(item); };
     addDirRule({ title: '主席姓名、发展倾向与方向派系', text: '开局可填写自己的姓名，并从 7 个发展方向中选择主要倾向与次要倾向：铁腕纪律（纪）、体教融合（教）、地方实干（城）、市场经营（市）、青年治军（青）、演讲动员（讲）、战术革新（战）。派系不再以抽象的体制部门命名，而是以发展方向命名；你的主要倾向会让对应派系开局关系 +8、次要倾向 +4，并提高该方向政策实施成功率（主倾向 +12%、次倾向 +6%）。每个方向对应一组政策与行动板块，可在落地页与政策页随时查看你的倾向与契合提示。', links: ['政策改革细分与实施失败重试', '派系温度与治理沟通'] });
-    addDirRule({ title: '政策改革细分与实施失败重试', text: '政策改革已细分扩展到 34 项政策、102 个台阶，覆盖职业青训、体育教育、职业联赛、治理、经济城市、国家队等板块；新增球探网络、精英青训学院、校园体育师资、女足青训、青少年心理与保护、转会合同治理、数据科技、球场运营、县域社会足球，以及青训希望方策、青苗成长方策等专项。每一级政策都是一份需要“部署实施”的命名计划：点击实施会消耗行动点，并可能因派系阻挠、舆论质疑、市场遇冷、行政协调不畅或预算程序受阻而失败；政策不存在“必定落地”的保底。失败时仍消耗行动点并损耗约 30% 前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%）；同一政策会切换下一套备选计划名称，玩家需重新点击继续部署，直到成功落地。舆情监督三项（官方媒体评价、自媒体口碑、球迷信任）同时达到 75 以上时，政策实施成功率额外 +12%。开展职业青训与体育教育类政策还需要满足对应等级的教练数量、教练质量、青训基地与体育场门槛（详见青训页「青训资源保障」）。', links: ['政策改革', '派系温度与治理沟通'] });
+    addDirRule({ title: '政策改革细分与实施失败重试', text: '政策改革已细分扩展到 36 项政策、108 个台阶，覆盖职业青训、体育教育、职业联赛、治理、经济城市、国家队等板块；新增球探网络、精英青训学院、校园体育师资、女足青训、青少年心理与保护、转会合同治理、数据科技、球场运营、县域社会足球，以及青训希望方策、青苗成长方策、职业青训体系、校园青训体系等专项。每一级政策都是一份需要“部署实施”的命名计划：点击实施会消耗行动点，并可能因派系阻挠、舆论质疑、市场遇冷、行政协调不畅或预算程序受阻而失败；政策不存在“必定落地”的保底。失败时仍消耗行动点并损耗约 30% 前期经费，但会积累推进动能（下次成功率 +12%，最高 +42%）；同一政策会切换下一套备选计划名称，玩家需重新点击继续部署，直到成功落地。舆情监督三项（官方媒体评价、自媒体口碑、球迷信任）同时达到 75 以上时，政策实施成功率额外 +12%。开展职业青训与体育教育类政策还需要满足对应等级的教练数量、教练质量、青训基地与体育场门槛（详见青训页「青训资源保障」）。', links: ['政策改革', '派系温度与治理沟通'] });
     addDirRule({ title: '青训黄金一代上限与选材规律', text: '青训水平再高，也不可能连续不断地产出黄金一代。系统对极高天赋球员设置了硬上限与“黄金一代冷却”：潜力 88+ 的黄金一代级苗子需要至少 6 年（12 个阶段）冷却，且同期在训通常最多 1 人；潜力 85+ 的极高天赋在训最多 4 人，82+ 也设有数量上限。超过上限的新苗会被自动压到 84—86 以下。青训人口与质量决定的是“成才概率与基数”，而不是无限刷出超巨；黄金一代出现后需要多年等待下一批。', links: ['青训与教练培养体系', '球探网络与选材计划'] });
     addDirRule({ title: '接班人失败与出山复出竞选', text: '把主席位置交给接班人后，接班人可能不按你预设的方向管理（大幅撤销或下调你的政策），或因腐败问题落马，或因成绩与治理不佳被执委会解职。一旦接班人失败，你在结局界面可以选择“重新出山 · 参加足协主席补选”：重新选择 2 项竞选承诺（至少 1 项成绩承诺），与临时看守班子竞争；胜选则开启新的任期、继续完成未竟改革，失败可以调整承诺再次尝试，也可以选择退出足坛接受历史评价。', links: ['接班人培养与交棒', '竞选承诺与蛰伏期'] });
     addDirRule({ title: '国家队征召与俱乐部放人平衡', text: '国家队名单里出现“俱乐部拒放/召回”时，不只是名单少几个人：它会影响下一期国家队与 U 系列的战力修正，并直接拉低球迷信任与官媒评价；强保国家队会让联赛、俱乐部、海外球队和国脚体能承压，强保联赛俱乐部则让俱乐部与留洋球员成长更稳定、但国家队战力下降。你可以在国家队页的「国家队征召与俱乐部放人：平衡调节」里随时在 5 档之间调整（从强保联赛俱乐部/含海外，到均衡协商，再到强保国家队/含 U 系列），没有一刀切标准答案。国家队保障体系、技术路线与青训大纲、俱乐部治理/转播/转会治理、留洋与海外青训、全国青少年联赛等政策等级会缓冲或放大对应效果；请结合当前阵容、联赛与留洋情况自己找合适的度。', links: ['国家队与 U 系列', '政策改革', '留洋与海外联赛'] });

@@ -3376,3 +3376,51 @@ em { font-style: normal; }
   .mail-compose-row { grid-template-columns: 1fr; }
   .top-mail { margin-left: 0; }
 }
+
+/* ============================================================
+   青训体系双轨：职业青训体系 × 校园青训体系
+   ============================================================ */
+.youth-system-panel { margin-bottom: 14px; border-color: #D9D3C0; background: linear-gradient(150deg, #FFFFFF 0%, #FAF8F2 68%, #F3F6F4 100%); }
+.ys-synergy-tag { flex: none; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 4px 10px; white-space: nowrap; margin-top: 2px; background: #EEF0EC; color: #4E5A52; border: 1px solid #D2D8D2; }
+.ys-synergy-tag.s1 { background: #FBF3E2; color: #8A5A12; border-color: #EAD2A4; }
+.ys-synergy-tag.s2 { background: #E7F4EC; color: #1F6B52; border-color: #B9D7C6; }
+.ys-synergy-tag.s3 { background: #E6F0F8; color: #255C8A; border-color: #B6D2E8; }
+.ys-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.ys-card { display: flex; flex-direction: column; gap: 7px; background: #fff; border: 1px solid #E3DCCB; border-radius: 12px; padding: 11px 12px; border-top: 3px solid #A8651E; min-width: 0; }
+.ys-card.ys-campus { border-top-color: #2F6F8F; }
+.ys-head { display: flex; align-items: center; gap: 8px; }
+.ys-glyph { width: 32px; height: 32px; border-radius: 9px; background: #A8651E; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 15px; font-weight: 800; flex: none; }
+.ys-campus .ys-glyph { background: #2F6F8F; }
+.ys-title { flex: 1; min-width: 0; }
+.ys-title strong { display: block; font-family: var(--serif); font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.ys-title em { display: block; font-style: normal; font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+.ys-level { flex: none; text-align: right; }
+.ys-level > span { display: block; font-size: 9.5px; font-weight: 800; color: #7A5B28; }
+.ys-campus .ys-level > span { color: #2F6F8F; }
+.ys-pips { display: flex; gap: 3px; justify-content: flex-end; margin-top: 3px; }
+.ys-pips i { width: 14px; height: 5px; border-radius: 3px; background: #E7E2D6; display: block; }
+.ys-pro .ys-pips i.on { background: #A8651E; }
+.ys-campus .ys-pips i.on { background: #2F6F8F; }
+.ys-desc { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.65; }
+.ys-focus { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ys-focus span { font-size: 9px; font-weight: 700; color: var(--faint); margin-right: 2px; }
+.ys-focus b { font-size: 9px; font-weight: 600; color: #5C533E; background: #F4F0E4; border-radius: 5px; padding: 2px 6px; }
+.ys-campus .ys-focus b { color: #2B566C; background: #EAF3F8; }
+.ys-refs { display: flex; flex-wrap: wrap; gap: 4px; }
+.ys-refs span { font-size: 9px; color: #6B6355; background: #FAF7F0; border: 1px solid #EDE6D8; border-radius: 5px; padding: 2px 6px; line-height: 1.45; }
+.ys-campus .ys-refs span { color: #3B6076; background: #F4F9FC; border-color: #D9E6EE; }
+.ys-current { font-size: 10px; font-weight: 700; color: var(--ink); background: #F7F3E9; border-radius: 7px; padding: 5px 8px; line-height: 1.5; }
+.ys-campus .ys-current { background: #EEF6FA; color: #24556C; }
+.ys-card .btn { align-self: flex-start; margin-top: auto; }
+.ys-synergy { background: #fff; border: 1px solid #E3DCCB; border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; }
+.ys-synergy-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+.ys-synergy-head strong { font-size: 11.5px; color: var(--ink); }
+.ys-synergy-head span { font-size: 9.5px; color: var(--muted); }
+.ys-synergy-head b { color: var(--ink); }
+.ys-synergy p { margin: 0 0 5px; font-size: 10.5px; color: var(--muted); line-height: 1.65; }
+.ys-history { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.ys-history span { font-size: 9.5px; color: #5C533E; background: #F7F4EC; border-radius: 6px; padding: 4px 7px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .ys-grid { grid-template-columns: 1fr; }
+  .youth-system-panel .panel-head { align-items: flex-start; flex-wrap: wrap; }
+}

@@ -9188,6 +9188,101 @@
   }
 
   /* ============================================================
+   * 青训体系双轨：职业青训体系 × 校园青训体系
+   *  - 两条路线都成立：职业抓精英上限，校园抓普及与向职业输送
+   *  - 双轨贯通后互补加成，并与基层民间青训机构交流学习
+   * ============================================================ */
+  function ensureYouthSystem(s) {
+    if (!s) return null;
+    if (!s.youthSystem || typeof s.youthSystem !== 'object') s.youthSystem = {};
+    const ys = s.youthSystem;
+    if (!Array.isArray(ys.history)) ys.history = [];
+    if (typeof ys.fedPlayers !== 'number') ys.fedPlayers = 0;
+    if (typeof ys.exchangeCount !== 'number') ys.exchangeCount = 0;
+    if (ys.lastReport === undefined) ys.lastReport = null;
+    return ys;
+  }
+  function getYouthSystemOverview(s) {
+    const ys = ensureYouthSystem(s);
+    const proPol = POLICY_MAP.pro_academy_system;
+    const campusPol = POLICY_MAP.campus_league_system;
+    const proLv = policyLevel(s, 'pro_academy_system');
+    const campusLv = policyLevel(s, 'campus_league_system');
+    const synergy = Math.min(proLv, campusLv);
+    const labels = ['尚未贯通', '初步衔接', '双轨贯通', '体系融合'];
+    const descs = [
+      '职业青训体系与校园青训体系尚未建立衔接：单走职业可以抓精英上限，单走校园可以抓普及基数，但校园到职业的稳定输送通道还没建立。',
+      '初步衔接：校园校队联赛的优秀球员可进入俱乐部球探与试训视野；职业教练与基层民间青训开始交流学习。',
+      '双轨贯通：校园青训每半年稳定向职业梯队输送球员，职业青训总监与教练走进校园，双方与民间青训机构互访学习，青训人口与精英质量同步提升。',
+      '体系融合：小学—初中—高中—大学校园联赛、职业俱乐部梯队与基层民间青训形成完整人才链，校园持续为职业联赛与国家队输送球员。'
+    ];
+    const proLevels = proPol ? proPol.levels.map(function (l) { return l.name; }) : [];
+    const campusLevels = campusPol ? campusPol.levels.map(function (l) { return l.name; }) : [];
+    return {
+      proLv: proLv, campusLv: campusLv, synergy: synergy,
+      synergyLabel: labels[synergy], synergyDesc: descs[synergy], synergyLabels: labels,
+      proName: proLv ? proLevels[proLv - 1] : '未启动',
+      campusName: campusLv ? campusLevels[campusLv - 1] : '未启动',
+      proLevels: proLevels, campusLevels: campusLevels,
+      refsPro: (proPol && proPol.refs) || [], refsCampus: (campusPol && campusPol.refs) || [],
+      proDesc: (proPol && proPol.desc) || '', campusDesc: (campusPol && campusPol.desc) || '',
+      fedPlayers: ys.fedPlayers || 0, exchangeCount: ys.exchangeCount || 0,
+      expectedFeed: campusLv >= 1 ? Math.min(4, campusLv + (synergy >= 2 ? 1 : 0)) : 0,
+      history: (ys.history || []).slice(0, 6), lastReport: ys.lastReport || null
+    };
+  }
+  function updateYouthSystemAtEndTurn(s, isHalfEnd) {
+    const ys = ensureYouthSystem(s);
+    const proLv = policyLevel(s, 'pro_academy_system');
+    const campusLv = policyLevel(s, 'campus_league_system');
+    const synergy = Math.min(proLv, campusLv);
+    const labels = ['尚未贯通', '初步衔接', '双轨贯通', '体系融合'];
+    const info = { proLv: proLv, campusLv: campusLv, synergy: synergy, synergyLabel: labels[synergy], fed: 0, newPlayers: [], exchanged: false };
+    if (!isHalfEnd || (!proLv && !campusLv)) return info;
+    if (campusLv >= 1) {
+      const fed = Math.min(4, campusLv + (synergy >= 2 ? 1 : 0));
+      info.fed = fed;
+      const newPlayers = [];
+      if (s.youth && Array.isArray(s.youth.players) && s.youth.players.length < 88) {
+        const addN = Math.min(2, fed);
+        for (let i = 0; i < addN; i++) {
+          const p = addYouthProspect(s, { age: randInt(s, 14, 16) });
+          if (p) { p.fromCampus = true; p.campusOrigin = true; newPlayers.push(p.name); }
+        }
+      }
+      info.newPlayers = newPlayers;
+      ys.fedPlayers = (ys.fedPlayers || 0) + fed;
+      // 校园体系扩大普及面与选材基数；双轨贯通后与职业体系互补放大
+      applyRawEffects(s, {
+        youthPop: round2(0.12 * campusLv + 0.06 * synergy),
+        campusCoverage: round2(0.10 * campusLv + 0.05 * synergy),
+        youthQuality: round2(0.05 * campusLv + 0.10 * synergy + (proLv >= 1 ? 0.05 * synergy : 0)),
+        youthStrength: round2(0.03 * campusLv + 0.07 * synergy)
+      });
+      const text = '校园青训体系向职业梯队输送 ' + fed + ' 名年轻球员' + (newPlayers.length ? '（' + newPlayers.join('、') + ' 进入官方青训观察）' : '') + '；双轨衔接：' + labels[synergy] + (proLv >= 1 ? '；职业青训教练与校园、民间青训交流学习' : '；职业青训体系尚未系统衔接');
+      ys.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: text, tone: 'pos' });
+      if (ys.history.length > 12) ys.history.length = 12;
+      if ((s.turn || 0) % 2 === 0) {
+        addNews(s, { source: 'official', title: '校园青训向职业梯队输送 ' + fed + ' 名球员', summary: '依托校园足球校队联赛与学训一体通道，' + (newPlayers.length ? newPlayers.join('、') + '等球员' : fed + ' 名球员') + '进入职业俱乐部梯队与官方青训观察名单。' + (synergy >= 1 ? '职业青训体系与校园青训体系正在互补贯通，双方教练也与基层民间青训机构开展交流学习。' : '若同步发展职业青训体系，校园到职业的衔接会更顺畅。'), tone: 'pos', tag: '青训' });
+      }
+    } else if (proLv >= 1) {
+      // 职业体系独立运行：精英质量与训练水平提升，但校园选材面尚未打通
+      applyRawEffects(s, { youthQuality: round2(0.12 * proLv), youthStrength: round2(0.08 * proLv), coachQuality: round2(0.05 * proLv) });
+      ys.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '职业青训体系独立运行：精英质量与训练水平提升，但校园选材面尚未系统打通', tone: 'neu' });
+      if (ys.history.length > 12) ys.history.length = 12;
+    }
+    if ((proLv >= 1 && campusLv >= 1) || synergy >= 1 || proLv >= 2) {
+      const gy = ensureGrassrootsYouth(s);
+      gy.trust = clamp(round1((gy.trust || 60) + 0.8), 0, 100);
+      gy.coaches = (gy.coaches || 0) + (synergy >= 2 ? 2 : 1);
+      ys.exchangeCount = (ys.exchangeCount || 0) + 1;
+      info.exchanged = true;
+    }
+    ys.lastReport = info;
+    return info;
+  }
+
+  /* ============================================================
    * 阶段推进
    * ============================================================ */
   const DYNAMIC_KEYS = ['leagueHealth', 'commercial', 'attendance', 'integrity', 'mediaOfficial', 'mediaSelf', 'fanTrust', 'balance'];
@@ -9315,6 +9410,8 @@
     report.youthHype = updateYouthHypeAtEndTurn(s, isHalfEnd);
     // 3.7 好的民间青训团体：默默输送苗子，对青训形成细水长流的正向贡献
     report.grassrootsYouth = updateGrassrootsYouthAtEndTurn(s, isHalfEnd);
+    // 3.7.2 青训体系双轨：职业青训体系 × 校园青训体系，互补贯通与向职业输送
+    report.youthSystem = updateYouthSystemAtEndTurn(s, isHalfEnd);
     // 3.8 地方足协会员协会：关系变化、球风匹配与地方青训贡献
     report.localFA = updateLocalFAsAtEndTurn(s, isHalfEnd);
 
@@ -9606,6 +9703,7 @@
     ensureLawState(s);
     ensureLocalFAs(s);
     ensureTechDirection(s);
+    ensureYouthSystem(s);
     syncLawLocalAssociations(s);
     ensureAlumniState(s);
     ensurePlayerContracts(s);
@@ -12363,6 +12461,7 @@
     getMediaPressureOverview: getMediaPressureOverview, getInfluencerOverview: getInfluencerOverview, generateInfluencerPosts: generateInfluencerPosts,
     getYouthHypeOverview: getYouthHypeOverview, updateYouthHypeAtEndTurn: updateYouthHypeAtEndTurn, getYouthHypePolicyDrag: getYouthHypePolicyDrag, ensureYouthHype: ensureYouthHype, isYouthHypeRegulated: isYouthHypeRegulated,
     getGrassrootsYouthOverview: getGrassrootsYouthOverview, updateGrassrootsYouthAtEndTurn: updateGrassrootsYouthAtEndTurn, ensureGrassrootsYouth: ensureGrassrootsYouth, updateYouthAtEndTurn: updateYouthAtEndTurn,
+    ensureYouthSystem: ensureYouthSystem, getYouthSystemOverview: getYouthSystemOverview, updateYouthSystemAtEndTurn: updateYouthSystemAtEndTurn,
     updatePlayers: updatePlayers, updateOverseasAtEndTurn: updateOverseasAtEndTurn, getLowAgeDevelopmentOverview: getLowAgeDevelopmentOverview,
     getNationalExpectationStatus: getNationalExpectationStatus, getLowAgeResistanceInfo: getLowAgeResistanceInfo, isLowAgeReformPolicy: isLowAgeReformPolicy,
     getYouthResourceOverview: getYouthResourceOverview, getYouthFacilityStats: getYouthFacilityStats, checkYouthResourceRequirements: checkYouthResourceRequirements,
