@@ -3424,3 +3424,42 @@ em { font-style: normal; }
   .ys-grid { grid-template-columns: 1fr; }
   .youth-system-panel .panel-head { align-items: flex-start; flex-wrap: wrap; }
 }
+
+/* ============================================================
+   民间商业青训体系独立面板 × 地方足协关系机制
+   ============================================================ */
+.private-youth-panel { border-color: #DED2BC; background: linear-gradient(150deg, #FFFFFF 0%, #FBF7EE 68%, #F6F1E6 100%); }
+.ys-card.ys-commercial { border-top-color: #7A5B28; }
+.ys-commercial .ys-glyph { background: #7A5B28; }
+.ys-commercial .ys-level > span { color: #7A5B28; }
+.ys-commercial .ys-pips i.on { background: #7A5B28; }
+.ys-card.ys-localrel { border-top-color: #5D478B; }
+.ys-localrel .ys-glyph { background: #5D478B; }
+.ys-localrel .ys-level > span { color: #5D478B; }
+.ys-localrel .ys-level .cs-rel-val { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ys-localrel .ys-level .cs-rel-val small { font-size: 9px; font-weight: 500; color: var(--muted); }
+.cs-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cs-stats > div { background: #FAF7F0; border: 1px solid #EDE4D2; border-radius: 8px; padding: 6px 7px; line-height: 1.35; min-width: 0; }
+.cs-stats span { display: block; font-size: 8.8px; color: var(--muted); }
+.cs-stats strong { display: block; margin-top: 1px; font-size: 14px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cs-stats strong small { font-size: 8.8px; font-weight: 500; color: var(--muted); }
+.cs-rel-bar { display: flex; align-items: center; gap: 8px; }
+.cs-rel-bar .bar { flex: 1; height: 8px; margin: 0; }
+.cs-rel-bar > span { flex: none; font-size: 9.5px; font-weight: 700; color: #5C4A78; white-space: nowrap; }
+.cs-rel-rules { display: flex; flex-direction: column; gap: 4px; }
+.cs-rel-rules span { font-size: 9.3px; color: var(--muted); line-height: 1.55; background: #F8F5EE; border: 1px solid #EEE6D7; border-radius: 7px; padding: 4px 7px; }
+.cs-rel-rules span b { color: #4E4A44; }
+.cs-rel-rules span.is-on { background: #F1EEF8; border-color: #D6CAE8; color: #4C3C68; }
+.cs-rel-rules span.is-on b { color: #4C3C68; }
+.cs-rel-rules span.is-bad { background: #FBF0EC; border-color: #E8C2B8; color: #8A3B2F; }
+.cs-rel-rules span.is-bad b { color: #8A3B2F; }
+.cs-action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.cs-action-grid .action-card { margin: 0; }
+.cs-history { margin-top: 2px; }
+.localfa-coop-rel { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; background: #fff; border: 1px solid #E3D9C6; border-radius: 9px; padding: 6px 9px; font-size: 10px; color: var(--muted); line-height: 1.55; margin-bottom: 8px; }
+.localfa-coop-rel b { color: #5D478B; }
+.localfa-coop-rel .bar { flex: 1 1 120px; height: 6px; margin: 0; }
+@media (max-width: 900px) {
+  .cs-action-grid { grid-template-columns: 1fr; }
+  .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -4714,7 +4714,7 @@
       if (id === 'youth_hype_cooperate') {
         if (yh.cooperation && yh.cooperation.active) reasons.push('已与追风少年开展民间商业青训合作共建');
         else if ((yh.proPlayers || 0) < 2) reasons.push('需追风少年先稳定向职业联赛输送至少 2 名职业球员（当前 ' + (yh.proPlayers || 0) + ' 名，国家队考察 ' + (yh.nationalPlayers || 0) + ' 人）');
-      } else if ((s.turn || 0) < (yh.regulatedUntil || -1)) {
+      } else if (id === 'youth_hype_regulate' && (s.turn || 0) < (yh.regulatedUntil || -1)) {
         reasons.push('规范整改仍在进行中（剩余 ' + (yh.regulatedUntil - (s.turn || 0)) + ' 个阶段）');
       }
     }
@@ -5362,7 +5362,7 @@
     if (actionId === 'coach_seminar') extra = runCoachSeminar(s);
     if (actionId === 'coach_abroad') extra = runCoachAbroad(s);
     if (actionId === 'character_class') extra = runCharacterClass(s);
-    if (actionId === 'youth_hype_regulate' || actionId === 'youth_hype_cooperate') extra = runYouthHypeAction(s, actionId);
+    if (act.special === 'youth_hype') extra = runYouthHypeAction(s, actionId);
     if (act.special === 'local_fa') extra = runLocalFAAction(s, actionId);
     // 触动派系利益：相关派系发动官媒与自媒体施压
     const backlash = triggerFactionBacklash(s, '「' + act.name + '」行动', act.effects || {}, { action: actionId });
@@ -7912,6 +7912,15 @@
       chanceDelta -= 0.035 * impact;
       effectMul -= 0.025 * impact;
     }
+    const yhRel = (typeof getYouthHypeLocalFARelation === 'function') ? getYouthHypeLocalFARelation(s) : null;
+    const youthPolicy = !!(policy && isYouthDomain(policy.domain));
+    if (youthPolicy && yhRel) {
+      // 民间商业青训与地方足协关系：协作顺畅时助推青训/体教政策落地，关系紧张时拖累落地
+      if (yhRel.value >= 65 || yhRel.value < 35) {
+        chanceDelta += yhRel.chanceMod * impact;
+        effectMul += yhRel.effectMod * impact;
+      }
+    }
     if (policy) {
       ov.list.forEach(function (x) {
         if ((x.policyFocus || []).indexOf(policy.id) < 0) return;
@@ -7941,6 +7950,7 @@
     }
     if (pilots.length) parts.push('共建试点 ' + Math.min(3, pilots.length) + ' 家');
     if (suspicious) parts.push('地方足协对商业青训合作存疑');
+    if (youthPolicy && yhRel && (yhRel.value >= 65 || yhRel.value < 35)) parts.push('民间青训-地方关系' + (yhRel.value >= 65 ? '协作顺畅' : '紧张'));
     if (chanceDelta < -0.005) parts.push('成功率 ' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
     else if (chanceDelta > 0.005) parts.push('成功率 +' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
     else parts.push('推进平稳');
@@ -7948,6 +7958,7 @@
     return {
       avgRelation: ov.avgRelation, chanceDelta: round3(chanceDelta), effectMul: round3(effectMul),
       impactFactor: impact, implementationPct: Math.round(effectMul * 100), suspicious: suspicious,
+      commercialLocalRelation: yhRel ? yhRel.value : null,
       alignedCount: aligned.length, alignedNames: aligned.map(function (x) { return x.name; }),
       pilotCount: Math.min(3, pilots.length), opposeCount: oppose.length, lowCount: ov.lowList.length,
       penaltyActive: chanceDelta < -0.005, bonusActive: chanceDelta > 0.005,
@@ -8846,11 +8857,91 @@
     if (typeof yh.endorsed !== 'boolean') yh.endorsed = false;
     if (typeof yh.lastPartnerTurn !== 'number') yh.lastPartnerTurn = -99;
     if (typeof yh.lastAllianceTurn !== 'number') yh.lastAllianceTurn = -99;
+    if (typeof yh.localFARelation !== 'number') yh.localFARelation = 45;
+    if (typeof yh.localDialogueTurn !== 'number') yh.localDialogueTurn = -99;
+    if (typeof yh.localRelBand !== 'string') yh.localRelBand = yh.localFARelation >= 65 ? 'high' : yh.localFARelation < 35 ? 'low' : 'mid';
     return yh;
   }
   function isYouthHypeRegulated(s) {
     const yh = ensureYouthHype(s);
     return (s.turn || 0) < (yh.regulatedUntil || -1);
+  }
+  /* 民间商业青训体系 × 地方足协关系：0—100，影响合作阻力、青训/体教政策落地与双轨交流 */
+  function getYouthHypeLocalFARelation(s) {
+    const yh = ensureYouthHype(s);
+    const lf = ensureLocalFAs(s);
+    const value = round1(clamp(yh.localFARelation != null ? yh.localFARelation : 45, 0, 100));
+    const suspicionUntil = (typeof lf.coopSuspicionUntil === 'number') ? lf.coopSuspicionUntil : -1;
+    const suspicious = (s.turn || 0) < suspicionUntil;
+    let label = '谨慎观望', tone = 'mid', desc = '地方足协对民间商业青训保持观察：不反对其办赛与青训营，但对选材秩序与人才归属仍有保留。';
+    if (value >= 75) { label = '共融协作'; tone = 'good'; desc = '地方足协同民间商业青训形成稳定协作：联合办赛、教练交流与球员推荐常态化，共同扩大青训人口与选材面。'; }
+    else if (value >= 55) { label = '协作交流'; tone = 'good'; desc = '地方足协愿意与民间商业青训交流合作：可共同组织赛事、共享教练与选材信息，但仍在观察其青训质量与未成年球员保护。'; }
+    else if (value < 35) { label = '戒备抵触'; tone = 'bad'; desc = '地方足协对民间商业青训戒备明显：担心其争夺生源、打乱本地赛事与梯队秩序，青训/体教政策落地会受到牵连。'; }
+    let chanceMod = 0, effectMod = 0;
+    if (value >= 65) { chanceMod = 0.012; effectMod = 0.015; }
+    else if (value < 35) { chanceMod = -0.018; effectMod = -0.02; }
+    return {
+      value: value, label: label, tone: tone, desc: desc,
+      suspicious: suspicious, suspicionLeft: suspicious ? Math.max(0, suspicionUntil - (s.turn || 0)) : 0,
+      chanceMod: chanceMod, effectMod: effectMod
+    };
+  }
+  function getYouthCommercialSystemOverview(s) {
+    const yh = ensureYouthHype(s);
+    const rel = getYouthHypeLocalFARelation(s);
+    const lf = ensureLocalFAs(s);
+    const coop = yh.cooperation || { active: false, startTurn: -99 };
+    const regulated = isYouthHypeRegulated(s);
+    const pro = yh.proPlayers || 0, nat = yh.nationalPlayers || 0;
+    let stage = 0, stageLabel = '民间自办', stageDesc = '以自有赛事、夏令营与内容传播运营，尚未纳入足协备案指导；地方足协对其保持观望。';
+    if (coop.active && rel.value >= 70 && pro >= 3) {
+      stage = 3; stageLabel = '体系融合';
+      stageDesc = '民间商业青训与官方青训、地方足协形成稳定协作：就业余赛事、教练培训与球员输送定期交流，成为职业梯队与国家队选材的补充渠道。';
+    } else if (coop.active) {
+      stage = 2; stageLabel = '合作共建';
+      stageDesc = '足协与追风少年开展合作共建：官方青训提供教练培训、文化教育与选材通道，追风少年继续向职业联赛与国家队输送球员；地方足协关系决定合作阻力大小。';
+    } else if (regulated) {
+      stage = 1; stageLabel = '备案指导中';
+      stageDesc = '足协已将其纳入青训赛事与内容备案指导：赛事、收费与未成年球员保护纳入常规沟通，地方足协态度相对缓和。';
+    }
+    return {
+      stage: stage, stageLabel: stageLabel, stageDesc: stageDesc,
+      brand: (D.YOUTH_HYPE && D.YOUTH_HYPE.brand) || '追风少年足球',
+      owner: (D.YOUTH_HYPE && D.YOUTH_HYPE.owner) || '追风老李',
+      proPlayers: pro, nationalPlayers: nat, kids: yh.kids || 0,
+      commercial: round1(yh.commercial || 0), influence: round1(yh.influence || 0), heat: round1(yh.heat || 0),
+      coopActive: !!coop.active, coopStartTurn: coop.startTurn || -99,
+      eligible: pro >= 2 && !coop.active, needPro: Math.max(0, 2 - pro),
+      regulated: regulated, regulatedLeft: regulated ? Math.max(0, yh.regulatedUntil - (s.turn || 0)) : 0,
+      localFARelation: rel,
+      stageThresholds: '合作共建：已合作；体系融合：合作 + 地方足协关系 ≥70 + 职业球员 ≥3 人',
+      history: (yh.history || []).filter(function (h) { return /地方足协|对话|合作|备案/.test(h.text || ''); }).slice(0, 4)
+    };
+  }
+  function updateYouthHypeLocalFARelationAtEnd(s, isHalfEnd) {
+    const yh = ensureYouthHype(s);
+    const lf = ensureLocalFAs(s);
+    const ov = getLocalFAOverview(s);
+    const suspicious = (s.turn || 0) < (lf.coopSuspicionUntil || -1);
+    const coop = !!(yh.cooperation && yh.cooperation.active);
+    const regulated = isYouthHypeRegulated(s);
+    let target = 45 + (ov.avgRelation - 46) * 0.35 + ((yh.proPlayers || 0) >= 2 ? 4 : 0) + (regulated ? 4 : 0) + (coop && !suspicious ? 4 : 0) - (coop && suspicious ? 8 : 0) - (suspicious ? 6 : 0);
+    if (((s.turn || 0) - (yh.localDialogueTurn == null ? -99 : yh.localDialogueTurn)) <= 2) target += 6;
+    if (s.youthSystem && policyLevel(s, 'campus_league_system') >= 1 && policyLevel(s, 'pro_academy_system') >= 1) target += 2;
+    const before = yh.localFARelation != null ? yh.localFARelation : 45;
+    yh.localFARelation = clamp(round1(before + (clamp(target, 15, 85) - before) * 0.06), 0, 100);
+    const band = yh.localFARelation >= 65 ? 'high' : yh.localFARelation < 35 ? 'low' : 'mid';
+    if (isHalfEnd && yh.localRelBand !== band) {
+      if (band === 'high') {
+        pushYouthHypeHistory(s, '民间商业青训与地方足协关系升温：双方在青少年赛事、教练交流与选材推荐上开始形成协作', 'pos');
+        addNews(s, { source: 'official', title: '地方足协与民间商业青训关系升温：联合赛事与选材交流增多', summary: '随着足协持续沟通与民间青训规范运营，多地地方足协开始与「追风少年足球」等社会青训机构联合办赛、交流教练与推荐球员，青训/体教政策落地也更顺畅。', tone: 'pos', tag: '青训' });
+      } else if (band === 'low') {
+        pushYouthHypeHistory(s, '民间商业青训与地方足协关系转冷：地方足协对其选材与赛事安排戒备加重', 'neg');
+        addNews(s, { source: 'pro', title: '地方足协与民间商业青训关系转冷：选材秩序与人才归属引担忧', summary: '多家地方足协对民间商业青训机构的赛事安排与选材方式表示担忧，认为可能冲击本地青训梯队与校园足球秩序；青训与体教政策在地方落地受到一定拖累。', tone: 'neg', tag: '治理' });
+      }
+      yh.localRelBand = band;
+    }
+    return yh.localFARelation;
   }
   function getYouthHypePartnerDefs(s) {
     const yh = ensureYouthHype(s);
@@ -8895,6 +8986,8 @@
         needPro: Math.max(0, 2 - (yh.proPlayers || 0)),
         suspicionActive: coopSuspicious, suspicionLeft: coopSuspicious ? Math.max(0, suspicionUntil - (s.turn || 0)) : 0
       },
+      localFARelation: getYouthHypeLocalFARelation(s),
+      commercialSystem: getYouthCommercialSystemOverview(s),
       partners: partnerDefs.map(function (e) { return { id: e.id, name: e.name, sector: e.sector, sectorName: (ENTERPRISE_SECTORS[e.sector] || {}).name || e.sector, short: e.short, glyph: e.glyph }; }),
       partnerIds: (yh.partners || []).slice(),
       regulated: regulated, regulatedLeft: regulated ? Math.max(0, yh.regulatedUntil - (s.turn || 0)) : 0,
@@ -8919,25 +9012,54 @@
     if (actionId === 'youth_hype_cooperate') {
       if ((yh.proPlayers || 0) < 2) return '尚未达到合作门槛：追风少年需先稳定向职业联赛输送至少 2 名球员（当前 ' + (yh.proPlayers || 0) + ' 名）';
       if (yh.cooperation && yh.cooperation.active) return '已与追风少年开展民间商业青训合作共建';
+      const priorRel = getYouthHypeLocalFARelation(s).value;
       if (!yh.cooperation) yh.cooperation = {};
       yh.cooperation.active = true; yh.cooperation.startTurn = s.turn || 0; yh.cooperation.mode = 'official_coach_support';
+      const relDrop = priorRel >= 60 ? 8 : 15;
+      yh.localFARelation = clamp(round1((yh.localFARelation != null ? yh.localFARelation : 45) - relDrop), 0, 100);
       const lf = ensureLocalFAs(s);
+      const drop = priorRel >= 60 ? 3 : 5;
+      const suspStages = priorRel >= 60 ? 2 : 4;
       (D.LOCAL_FAS || []).forEach(function (def) {
         const it = lf.items[def.id];
-        if (it) it.relation = clamp(round1(it.relation - 5), 0, 100);
+        if (it) it.relation = clamp(round1(it.relation - drop), 0, 100);
       });
-      lf.coopSuspicionUntil = (s.turn || 0) + 4;
+      lf.coopSuspicionUntil = (s.turn || 0) + suspStages;
       lf.coopSuspicionNoted = false;
-      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协与「追风少年足球」签署民间商业青训合作共建协议：地方足协担忧青训主导权与人才归属，关系短期降温', tone: 'neg' });
+      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协与「追风少年足球」签署民间商业青训合作共建协议：地方足协对青训主导权与人才归属有所顾虑，关系短期降温', tone: 'neg' });
       if (lf.history.length > 12) lf.history.length = 12;
       syncLawLocalAssociations(s);
-      pushYouthHypeHistory(s, '足协与「追风少年足球」开展民间商业青训合作共建：官方青训提供教练与教育支持，追风少年继续向职业联赛与国家队输送球员；地方足协对此持保留态度', 'neu');
+      pushYouthHypeHistory(s, '足协与「追风少年足球」开展民间商业青训合作共建：官方青训提供教练与教育支持，追风少年继续向职业联赛与国家队输送球员；地方足协对此持保留态度（地方足协-民间青训关系 ' + priorRel + ' → ' + getYouthHypeLocalFARelation(s).value + '）', 'neu');
       addNews(s, { source: 'official', title: '足协与「追风少年足球」共建民间商业青训体系', summary: '足协与追风少年签署合作共建协议：官方青训提供教练培训、文化教育与选材通道，追风少年继续以商业赛事与青训营培养球员。此举为民间商业青训保留了合作空间，但多地地方足协对青训主导权与人才归属有所顾虑，短期内关系趋于谨慎与观望。', tone: 'neu', tag: '青训' });
       addNews(s, { source: 'pro', title: '地方足协对足协牵手商业青训表示疑虑：青训主导权归谁？', summary: '多家地方足协会员协会认为，足协在未充分与地方协商的情况下与追风少年合作，可能冲击本地青训体系与选材秩序；地方足协关系普遍下降，短期内政策落地可能受影响。', tone: 'neg', tag: '治理' });
       const posts = generateInfluencerPosts(s, { kind: 'youth_hype', action: 'cooperate' });
-      return '已与「追风少年足球」开展民间商业青训合作共建：青训质量与商业曝光小幅提升；地方足协关系 -5，进入 4 个阶段合作观察期（期间地方配合度下降）' + (posts && posts.length ? '（网红圈已发声）' : '');
+      return '已与「追风少年足球」开展民间商业青训合作共建：青训质量与商业曝光小幅提升；地方足协关系 -' + drop + '，民间青训-地方足协关系降至 ' + getYouthHypeLocalFARelation(s).value + '，进入 ' + suspStages + ' 个阶段合作观察期' + (posts && posts.length ? '（网红圈已发声）' : '');
+    }
+    if (actionId === 'youth_hype_local_dialogue') {
+      const before = getYouthHypeLocalFARelation(s).value;
+      yh.localFARelation = clamp(round1((yh.localFARelation != null ? yh.localFARelation : 45) + 8), 0, 100);
+      yh.localDialogueTurn = s.turn || 0;
+      const lfD = ensureLocalFAs(s);
+      (D.LOCAL_FAS || []).forEach(function (def) {
+        const it = lfD.items[def.id];
+        if (it) it.relation = clamp(round1(it.relation + 1.5), 0, 100);
+      });
+      let shortened = false;
+      if (lfD.coopSuspicionUntil > (s.turn || 0)) {
+        lfD.coopSuspicionUntil = Math.max((s.turn || 0), lfD.coopSuspicionUntil - 1);
+        shortened = true;
+      }
+      lfD.coopSuspicionNoted = false;
+      lfD.lastAttentionTurn = s.turn || 0;
+      lfD.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协组织地方足协与民间商业青训机构对话：双方就青训选材、赛事安排与球员输送交流意见，地方足协态度有所缓和', tone: 'pos' });
+      if (lfD.history.length > 12) lfD.history.length = 12;
+      syncLawLocalAssociations(s);
+      pushYouthHypeHistory(s, '足协组织地方足协与「追风少年足球」对话会：双方就青训选材、赛事安排与人才输送交流意见，民间青训与地方足协关系 ' + before + ' → ' + getYouthHypeLocalFARelation(s).value, 'pos');
+      addNews(s, { source: 'official', title: '足协组织地方足协与民间商业青训对话会：促进相互理解与协作', summary: '各地足协与「追风少年足球」等社会青训机构围绕青训选材、赛事安排、未成年球员保护与人才输送展开对话，并约定建立常态化沟通机制；地方足协对民间商业青训的了解与信任有所提升。', tone: 'pos', tag: '青训' });
+      return '已组织民间商业青训与地方足协对话：民间青训-地方足协关系 +8（' + before + ' → ' + getYouthHypeLocalFARelation(s).value + '），各地方足协关系 +1.5' + (shortened ? '，合作观察期缩短 1 个阶段' : '');
     }
     if (actionId !== 'youth_hype_regulate') return '';
+    yh.localFARelation = clamp(round1((yh.localFARelation != null ? yh.localFARelation : 45) + 3), 0, 100);
     yh.regulatedUntil = Math.max(yh.regulatedUntil || -1, (s.turn || 0) + 4);
     yh.influence = clamp(round1((yh.influence || 0) - 8), 0, 100);
     yh.heat = clamp(round1((yh.heat || 0) - 4), 0, 100);
@@ -8973,6 +9095,7 @@
     // 热度在季度间缓慢向基本盘回归；规范整改与官方背书会改变基本盘
     const baseHeat = clamp(round1(34 + s.metrics.fanTrust * 0.12 + s.metrics.mediaSelf * 0.12 + (yh.trophies || 0) * 1.1 + (yh.endorsed ? 10 : 0) - (regulated ? 6 : 0)), 12, 95);
     yh.heat = clamp(round1(yh.heat + (baseHeat - yh.heat) * 0.08), 0, 100);
+    updateYouthHypeLocalFARelationAtEnd(s, isHalfEnd);
     if (!isHalfEnd) {
       info.heat = round1(yh.heat); info.influence = round1(yh.influence); info.vanity = round1(yh.vanity);
       return info;
@@ -12474,6 +12597,7 @@
     getPrivateEmailComposeOptions: getPrivateEmailComposeOptions, sendPrivateEmail: sendPrivateEmail,
     queuePrivateEmail: queuePrivateEmail, generatePrivateEmailsAtEndTurn: generatePrivateEmailsAtEndTurn,
     getNationalGamesInfo: getNationalGamesInfo, runNationalGames: runNationalGames, getNationalGamesNextTurn: getNationalGamesNextTurn,
+    getYouthHypeLocalFARelation: getYouthHypeLocalFARelation, getYouthCommercialSystemOverview: getYouthCommercialSystemOverview, updateYouthHypeLocalFARelationAtEnd: updateYouthHypeLocalFARelationAtEnd,
     ensureTechDirection: ensureTechDirection, getTechDirectionOverview: getTechDirectionOverview, setTechDirection: setTechDirection,
     updateTechDirectionAtEndTurn: updateTechDirectionAtEndTurn, getRivalPreferredStyle: getRivalPreferredStyle, getTechSystemBonus: getTechSystemBonus,
     // 常量映射

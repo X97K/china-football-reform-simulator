@@ -3435,8 +3435,47 @@ em { font-style: normal; }
   .ys-grid { grid-template-columns: 1fr; }
   .youth-system-panel .panel-head { align-items: flex-start; flex-wrap: wrap; }
 }
+
+/* ============================================================
+   民间商业青训体系独立面板 × 地方足协关系机制
+   ============================================================ */
+.private-youth-panel { border-color: #DED2BC; background: linear-gradient(150deg, #FFFFFF 0%, #FBF7EE 68%, #F6F1E6 100%); }
+.ys-card.ys-commercial { border-top-color: #7A5B28; }
+.ys-commercial .ys-glyph { background: #7A5B28; }
+.ys-commercial .ys-level > span { color: #7A5B28; }
+.ys-commercial .ys-pips i.on { background: #7A5B28; }
+.ys-card.ys-localrel { border-top-color: #5D478B; }
+.ys-localrel .ys-glyph { background: #5D478B; }
+.ys-localrel .ys-level > span { color: #5D478B; }
+.ys-localrel .ys-level .cs-rel-val { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ys-localrel .ys-level .cs-rel-val small { font-size: 9px; font-weight: 500; color: var(--muted); }
+.cs-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cs-stats > div { background: #FAF7F0; border: 1px solid #EDE4D2; border-radius: 8px; padding: 6px 7px; line-height: 1.35; min-width: 0; }
+.cs-stats span { display: block; font-size: 8.8px; color: var(--muted); }
+.cs-stats strong { display: block; margin-top: 1px; font-size: 14px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cs-stats strong small { font-size: 8.8px; font-weight: 500; color: var(--muted); }
+.cs-rel-bar { display: flex; align-items: center; gap: 8px; }
+.cs-rel-bar .bar { flex: 1; height: 8px; margin: 0; }
+.cs-rel-bar > span { flex: none; font-size: 9.5px; font-weight: 700; color: #5C4A78; white-space: nowrap; }
+.cs-rel-rules { display: flex; flex-direction: column; gap: 4px; }
+.cs-rel-rules span { font-size: 9.3px; color: var(--muted); line-height: 1.55; background: #F8F5EE; border: 1px solid #EEE6D7; border-radius: 7px; padding: 4px 7px; }
+.cs-rel-rules span b { color: #4E4A44; }
+.cs-rel-rules span.is-on { background: #F1EEF8; border-color: #D6CAE8; color: #4C3C68; }
+.cs-rel-rules span.is-on b { color: #4C3C68; }
+.cs-rel-rules span.is-bad { background: #FBF0EC; border-color: #E8C2B8; color: #8A3B2F; }
+.cs-rel-rules span.is-bad b { color: #8A3B2F; }
+.cs-action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.cs-action-grid .action-card { margin: 0; }
+.cs-history { margin-top: 2px; }
+.localfa-coop-rel { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; background: #fff; border: 1px solid #E3D9C6; border-radius: 9px; padding: 6px 9px; font-size: 10px; color: var(--muted); line-height: 1.55; margin-bottom: 8px; }
+.localfa-coop-rel b { color: #5D478B; }
+.localfa-coop-rel .bar { flex: 1 1 120px; height: 6px; margin: 0; }
+@media (max-width: 900px) {
+  .cs-action-grid { grid-template-columns: 1fr; }
+  .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
-  <!-- offline build: 2026-12-25T03:49:48.076Z -->
+  <!-- offline build: 2026-12-25T04:49:36.425Z -->
 </head>
 <body>
   <div id="landing" class="landing"></div>
@@ -6612,10 +6651,11 @@ em { font-style: normal; }
     addP0Rule({ title: '退役球员第二职业与转型', text: '球员退役不再只是进入“退役名宿”名单：系统会根据球员的能力、自律、粉丝热度、是否留洋、是否有经纪公司以及足协治理与转型帮扶情况，为其分配第二职业——足协成员（技术部、青训部、国家队管理、纪律委员会）、主教练（进入青训或国字号教练市场）、青训教练、足球网红/解说（加入足球网红阵容）、网红/直播带货代言人、博彩平台代言人（误入歧途，持续损害清廉与球迷信任，可能被调查叫停）、企业代表（加深与企业的关系）、经纪人公司代表（影响经纪行业生态）。行动「退役球员转型帮扶计划」可提高正向转型比例，并帮助已经误入博彩/灰色代言的退役球员转回青训、解说或企业岗位。', links: ['球员老化、下滑、退役与新老交替', '经纪人公司与球员代理行业'] });
     addP0Rule({ title: '地方足协：按球风分化的地方派系', text: '新增 12 家重点地方足协会员协会（上海、广东、山东、辽宁、湖北、浙江、江苏、四川、北京、陕西、新疆、延边等），按本地足球传统分为传控技术流、高位压迫流、身体冲击流、防守反击流、边路速度流、全攻全守流、垂直快攻流与链式防反流。每家地方足协有自己的关系（0—100）、地方影响力权重、政策偏好与青训方式：传控型地方足协偏好青训希望方策、技术路线与教练培养，身体冲击型偏好球探与精英青训，高位压迫型更看重青少年联赛与校园体育。地方青训也会偏向这些球风：新人梯队球员的流派分布受各地方足协影响力与关系影响，半年结算时各地方足协还会按自己的青训侧重为青训质量、青年队实力、青训人口等指标提供小幅加成。\n\n地方足协是改革的执行抓手，也是不能忽视的合作对象。所有政策的实施成功率与生效效果都会受地方足协平均关系影响：平均关系低于 46 时，地方执行“慢半拍”，成功率最多 -33%、政策效果最低按约 60% 结算，并可能出现“地方足协配合不足”的失败原因；关系高于 56 时，成功率与效果获得正向加成。青训与体教、县域社会足球政策的“地方落地权重”为 ×1.4—1.5，更依赖地方足协执行，关系不足时受罚和受益都更明显。地方足协的球风与政策匹配时，关系高或已建立“共建试点”的地方足协还会提供额外成功率与效果加成（每个试点约 +2% 成功率、+3% 效果，最多叠加 3 个）。若与某地球风匹配却忽视关系，该地方足协反而会消极执行。可通过青训/治理页行动「召开地方足协联席会议」「走访地方足协与青训基地」以及法治页「地方足协会员协会改革」改善关系，也可在地方足协页对关系 ≥50 的协会开展「共建试点」。关系长期走低会触发「地方足协联席会议」事件；地方足协关系也同步影响法治指数与会员协会活跃度。地方足协的球风不是一成不变：每 4 年一届的全运会足球赛是检验各地青训与球风最直接的舞台，表现不佳的地方足协会考虑更换战术体系风格，表现好的则延续并强化当前风格；全运会表现取决于青训基础、关系、球风、相关政策落实、专项拨款（「地方青训与全运会专项拨款」+10/次）与共建试点。', links: ['治理法治、会员协会与集体协商', '青训与教练培养体系', '政策改革'] });
     addP0Rule({ title: '中国足球战术体系风格与球员风格可塑性', text: '中国足球技术体系风格（技术路线）决定整体方向：影响青训大纲理念、青训新苗与地方足协的选材偏好，以及国家队的体系契合。国家队场上首发打法仍由主教练主导，但总体方向与主帅风格一致时会获得体系合力加成、不一致时损失部分合力；方向每季度可调整一次，由足协主席或国家队技术部确定。若你下课转任部门，代理主席与其他派系会按自己的足球理念调整总体方向（例如前地方足协主席偏边路、职业经理人偏垂直快攻、退役国脚偏高位压迫等），未必与你相同；你在青训/国家队部门仍可坚持分管领域的青训理念。\n\n球员风格是“舒适区”而不是硬限制：主风格舒适度 100%，踢其他体系也有基础舒适度（约 40%—70%，受可塑性影响），不会完全不会踢；在国家队与青训选材中，适配度与战力加成按全队舒适度加权计算，其他体系里表现良好甚至可能更好。23 岁前在不同于自己主风格的梯队、俱乐部或留洋体系中持续训练与比赛，会逐步提高对新体系的适应度（舒适度上升）；适应达到阈值后会改换主打风格，旧风格底子保留。23 岁以后仍可提升适应度，但通常不再改换主风格。', links: ['国家队与国字号', '青训与教练培养体系', '技术路线与青训大纲'] });
-    addP0Rule({ title: '民间商业青训合作共建', text: '「追风少年足球」等社会青训机构虽然以赛事曝光、夏令营与内容传播为主，但如果能长期稳定向职业联赛和国家队输送球员（至少 2 名职业球员），足协可以选择与其合作共建，而不是简单否定。合作后官方青训提供教练培训、文化教育与选材通道，追风少年的青训质量与商业曝光小幅提升，并继续为职业梯队与国家队输送球员；但合作会短暂引发地方足协对青训主导权与人才归属的疑虑：各地方足协关系 -5，进入 4 个阶段合作观察期，期间地方配合度与政策落地额外打折，直到观察期结束或合作拿出稳定成果后才逐步缓和。合作入口在青训页「社会青训赛事观察」面板，是否值得冒险由你权衡。', links: ['青训与教练培养体系', '社会青训观察', '地方足协：按球风分化的地方派系'] });
+    addP0Rule({ title: '民间商业青训体系独立面板与地方足协关系机制', text: '青训页在「青训体系双轨」之后新增「民间商业青训体系：「追风少年足球」× 地方足协关系」独立面板（与职业青训体系、校园青训体系并列展示）：左侧卡片显示民间商业青训的发展阶段（0 民间自办、1 备案指导中、2 合作共建、3 体系融合）、职业球员/国家队考察/参与少儿/赛事商业收入等数据；右侧卡片显示「与地方足协的关系机制」。\n\n「民间商业青训 × 地方足协关系」为 0—100 的独立关系值（初始 45「谨慎观望」）：≥75 共融协作、55—64 协作交流、35—54 谨慎观望、<35 戒备抵触。关系 ≥65 时，青训与体教类政策成功率 +1.2%、效果 +1.5%（按地方落地权重放大）；关系 <35 时，青训与体教类政策成功率 -1.8%、效果 -2.0%（不影响联赛、经济、国家队等非青训政策）。该关系每阶段向目标值缓慢回归，目标受地方足协平均关系、是否合作或备案、近期对话沟通、职业球员输送与青训双轨衔接情况影响；跨入高/低档会记录历史与新闻。\n\n合作共建会按当前关系差异化扣减：关系 ≥60 时，民间青训-地方关系 -8、各地方足协关系 -3、合作观察期 2 阶段；关系 <60 时，民间青训-地方关系 -15、各地方足协关系 -5、观察期 4 阶段。新增行动「民间青训与地方足协对话会」（1 行动点、0.8 亿、每季度一次）：民间商业青训-地方足协关系 +8、各地方足协关系 +1.5，若处于合作观察期则缩短 1 个阶段；规范指引也会小幅提升该关系 +3。合作共建门槛仍为职业球员 ≥2 人；体系融合需要已合作 + 地方足协关系 ≥70 + 职业球员 ≥3 人。该关系也会同步显示在地方足协页面。', links: ['青训与教练培养体系', '社会青训观察', '地方足协：按球风分化的地方派系'] });
     addP0Rule({ title: '私人邮件：关系经营与含蓄的利益往来', text: '新增私人邮件系统（治理与派系页「私人邮件」面板、顶部「私人邮件」按钮均可打开）。邮件只谈“如何帮助中国足球”：追风少年会介绍国际青少年赛事资源、基层教练培训与青训公益支持；地方足协会私下汇报本地青训与全运会备战困难；派系元老希望私下交换看法；合作企业会汇报下一步支持计划。玩家可直接回复邮件，也可每季度主动给地方足协、追风老李或派系前辈写一封私人邮件以提升关系、信任与信心。\n\n邮件正文不会明示任何违规安排，但回复会悄然影响资源、关系与廉政风险：接受追风少年或企业的私下会面，可能获得青训公益支持与资源，同时廉政风险会悄悄上升；只谈公开合作则提升清廉与公信力；接受派系元老茶叙、回复地方足协邮件可提升派系关系、地方足协关系与信心。追风少年相关事件之后、全运会结束、地方足协关系偏低或每 4 个阶段，会自动收到新的私人邮件；私人邮件不会出现在公开新闻中。', links: ['社会青训观察', '地方足协：按球风分化的地方派系', '中国足球战术体系风格与球员风格可塑性'] });
     addP0Rule({ title: '基层民间青训机构：8 家与地方足协、俱乐部、学校协作的公益网点', text: '基层民间青训团体由 2 家扩展为 8 家：山娃青训日记、青苗公益青训、城乡校园青训联盟、岭南社区足球学堂、齐鲁公益青训驿站、北方基层教练互助社、西北少年足球之家、山城校园足球志愿团。每家机构都写明协作关系：对应地方足协、各级联赛俱乐部青训梯队与学校/县域校园足球网点，以及公益义务训练、地方足协+校园共建、俱乐部青训共建等模式。它们仍以默默为足球做贡献为主，以义务或低收费训练教孩子基本功、文化课与团队合作；每半年根据机构数量贡献青训人口、校园覆盖与青训质量，并定期记录培养/推荐苗子的基层动态；赛事曝光型社会青训与基层公益青训各有侧重，共同构成青少年足球的选材基础。', links: ['青训与教练培养体系', '社会青训观察'] });
     addP0Rule({ title: '青训体系双轨：职业青训体系与校园青训体系', text: '新增两项青训体系政策，作为两种都成立、可互补的发展方向：\n\n「职业青训体系（俱乐部学院制）」属于职业青训板块，借鉴英格兰 EPPP 青训学院 Category 1—3 分级（训练时长、教练配比、文化课保障）、西班牙俱乐部梯队（拉玛西亚式长期技术培养与技术总监）、德国精英青训中心与预备队/U21 联赛：Lv.1 俱乐部青训学院分级认证，Lv.2 俱乐部梯队技术总监与区域精英学院，Lv.3 预备队/U21 联赛与一线队晋升通道，侧重提升青训质量、教练水平、青年队实力与职业晋升上限。\n\n「校园青训体系（学训一体校园联赛制）」属于体育教育板块，借鉴日本全国高中足球锦标赛与 J 联赛梯队并行、韩国高中/大学联赛与 K 联赛选秀衔接：Lv.1 校园足球特色校与小学—高中校队联赛，Lv.2 学训一体、升学双通道与足球特色高中，Lv.3 校园—职业选秀与大学/高中联赛衔接，侧重青训人口、校园覆盖、学训融合与向职业梯队输送。\n\n青训页新增「青训体系双轨」面板，显示两条体系的等级、当前阶段与双轨衔接度（0 尚未贯通、1 初步衔接、2 双轨贯通、3 体系融合）。两条路线不是二选一：单走校园也能吸引更多青少年并每半年向职业梯队输送球员（每半年 1—3 人，随等级提升）；单走职业则提升精英训练质量与教练水平；两条都发展时产生互补加成，校园青训每半年会实际向官方青训梯队/观察名单输送年轻球员（并累积输送人数），职业教练与青训总监也会走进校园与基层民间青训机构交流学习。两项政策与其他职业青训/体育教育政策一样，需要满足青训教练数量质量、青训基地与体育场门槛。\n\n现实参照：英格兰 EPPP（Elite Player Performance Plan）青训学院分级、西班牙俱乐部梯队（cantera，如拉玛西亚）、德国 DFB 精英青训中心与俱乐部学院、日本全国高中足球锦标赛/高校足球与 J 联赛梯队双通道、韩国高中/大学联赛与 K 联赛优先选秀制度。', links: ['青训与教练培养体系', '政策改革', '地方足协：按球风分化的地方派系'] });
+    addP0Rule({ title: '三类青训的关系：职业、校园与民间商业青训', text: '职业青训体系、校园青训体系与民间商业青训体系是三类不同但可互相补充的力量：职业青训体系抓精英训练与职业晋升上限；校园青训体系抓普及、学训一体与向职业梯队持续输送；民间商业青训体系以国际青少年足球邀请赛、赛事报名、夏令营与内容传播为主，给孩子比赛与展示平台，也走出过进入职业梯队的球员，但赛事曝光与商业活动会占用部分系统训练时间。三者不是互相替代关系：校园与职业双轨可以互补贯通；民间商业青训若能稳定向职业联赛与国家队输送球员（至少 2 名职业球员），足协可以与其合作共建；8 家基层民间青训机构则扎根地方足协、俱乐部梯队与学校网点，双方可以在未成年球员保护与训练规律前提下互相交流学习。', links: ['青训体系双轨：职业青训体系与校园青训体系', '民间商业青训体系独立面板与地方足协关系机制', '基层民间青训机构：8 家与地方足协、俱乐部、学校协作的公益网点'] });
   }
 
   /* ============================================================
@@ -7293,6 +7333,11 @@ em { font-style: normal; }
   }
 
   if (D.ACTIONS) {
+    D.ACTIONS.youth_hype_local_dialogue = {
+      id: 'youth_hype_local_dialogue', name: '民间青训与地方足协对话会', ap: 1, cost: 0.8, section: 'youth', glyph: '谈',
+      desc: '由足协牵头，邀请地方足协会员协会与「追风少年足球」等民间商业青训机构面对面沟通：围绕青训选材、赛事安排、未成年球员保护与人才输送交流意见，建立常态化沟通机制。可改善民间商业青训与地方足协的关系，缩短合作观察期，并小幅提升各地方足协关系。',
+      effects: { local: 0.6, grassroots: 0.4, youthQuality: 0.2, mediaSelf: 0.15, balance: 0.2 }, special: 'youth_hype', maxPerQuarter: 1
+    };
     D.ACTIONS.youth_hype_cooperate = {
       id: 'youth_hype_cooperate', name: '与民间商业青训合作共建', ap: 1, cost: 1.2, section: 'youth', glyph: '合',
       desc: '在追风少年稳定向职业联赛输送球员后，官方青训与其建立合作共建：提供教练培训、文化教育与选材通道，承认其商业赛事与青训营的补充作用。这不是对民间商业青训的简单否定，但地方足协对青训主导权与人才归属有所顾虑，短期内关系会趋于谨慎与观望。',
@@ -12387,7 +12432,7 @@ em { font-style: normal; }
       if (id === 'youth_hype_cooperate') {
         if (yh.cooperation && yh.cooperation.active) reasons.push('已与追风少年开展民间商业青训合作共建');
         else if ((yh.proPlayers || 0) < 2) reasons.push('需追风少年先稳定向职业联赛输送至少 2 名职业球员（当前 ' + (yh.proPlayers || 0) + ' 名，国家队考察 ' + (yh.nationalPlayers || 0) + ' 人）');
-      } else if ((s.turn || 0) < (yh.regulatedUntil || -1)) {
+      } else if (id === 'youth_hype_regulate' && (s.turn || 0) < (yh.regulatedUntil || -1)) {
         reasons.push('规范整改仍在进行中（剩余 ' + (yh.regulatedUntil - (s.turn || 0)) + ' 个阶段）');
       }
     }
@@ -13035,7 +13080,7 @@ em { font-style: normal; }
     if (actionId === 'coach_seminar') extra = runCoachSeminar(s);
     if (actionId === 'coach_abroad') extra = runCoachAbroad(s);
     if (actionId === 'character_class') extra = runCharacterClass(s);
-    if (actionId === 'youth_hype_regulate' || actionId === 'youth_hype_cooperate') extra = runYouthHypeAction(s, actionId);
+    if (act.special === 'youth_hype') extra = runYouthHypeAction(s, actionId);
     if (act.special === 'local_fa') extra = runLocalFAAction(s, actionId);
     // 触动派系利益：相关派系发动官媒与自媒体施压
     const backlash = triggerFactionBacklash(s, '「' + act.name + '」行动', act.effects || {}, { action: actionId });
@@ -15585,6 +15630,15 @@ em { font-style: normal; }
       chanceDelta -= 0.035 * impact;
       effectMul -= 0.025 * impact;
     }
+    const yhRel = (typeof getYouthHypeLocalFARelation === 'function') ? getYouthHypeLocalFARelation(s) : null;
+    const youthPolicy = !!(policy && isYouthDomain(policy.domain));
+    if (youthPolicy && yhRel) {
+      // 民间商业青训与地方足协关系：协作顺畅时助推青训/体教政策落地，关系紧张时拖累落地
+      if (yhRel.value >= 65 || yhRel.value < 35) {
+        chanceDelta += yhRel.chanceMod * impact;
+        effectMul += yhRel.effectMod * impact;
+      }
+    }
     if (policy) {
       ov.list.forEach(function (x) {
         if ((x.policyFocus || []).indexOf(policy.id) < 0) return;
@@ -15614,6 +15668,7 @@ em { font-style: normal; }
     }
     if (pilots.length) parts.push('共建试点 ' + Math.min(3, pilots.length) + ' 家');
     if (suspicious) parts.push('地方足协对商业青训合作存疑');
+    if (youthPolicy && yhRel && (yhRel.value >= 65 || yhRel.value < 35)) parts.push('民间青训-地方关系' + (yhRel.value >= 65 ? '协作顺畅' : '紧张'));
     if (chanceDelta < -0.005) parts.push('成功率 ' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
     else if (chanceDelta > 0.005) parts.push('成功率 +' + Math.round(chanceDelta * 100) + '%、效果 ×' + effectMul.toFixed(2));
     else parts.push('推进平稳');
@@ -15621,6 +15676,7 @@ em { font-style: normal; }
     return {
       avgRelation: ov.avgRelation, chanceDelta: round3(chanceDelta), effectMul: round3(effectMul),
       impactFactor: impact, implementationPct: Math.round(effectMul * 100), suspicious: suspicious,
+      commercialLocalRelation: yhRel ? yhRel.value : null,
       alignedCount: aligned.length, alignedNames: aligned.map(function (x) { return x.name; }),
       pilotCount: Math.min(3, pilots.length), opposeCount: oppose.length, lowCount: ov.lowList.length,
       penaltyActive: chanceDelta < -0.005, bonusActive: chanceDelta > 0.005,
@@ -16519,11 +16575,91 @@ em { font-style: normal; }
     if (typeof yh.endorsed !== 'boolean') yh.endorsed = false;
     if (typeof yh.lastPartnerTurn !== 'number') yh.lastPartnerTurn = -99;
     if (typeof yh.lastAllianceTurn !== 'number') yh.lastAllianceTurn = -99;
+    if (typeof yh.localFARelation !== 'number') yh.localFARelation = 45;
+    if (typeof yh.localDialogueTurn !== 'number') yh.localDialogueTurn = -99;
+    if (typeof yh.localRelBand !== 'string') yh.localRelBand = yh.localFARelation >= 65 ? 'high' : yh.localFARelation < 35 ? 'low' : 'mid';
     return yh;
   }
   function isYouthHypeRegulated(s) {
     const yh = ensureYouthHype(s);
     return (s.turn || 0) < (yh.regulatedUntil || -1);
+  }
+  /* 民间商业青训体系 × 地方足协关系：0—100，影响合作阻力、青训/体教政策落地与双轨交流 */
+  function getYouthHypeLocalFARelation(s) {
+    const yh = ensureYouthHype(s);
+    const lf = ensureLocalFAs(s);
+    const value = round1(clamp(yh.localFARelation != null ? yh.localFARelation : 45, 0, 100));
+    const suspicionUntil = (typeof lf.coopSuspicionUntil === 'number') ? lf.coopSuspicionUntil : -1;
+    const suspicious = (s.turn || 0) < suspicionUntil;
+    let label = '谨慎观望', tone = 'mid', desc = '地方足协对民间商业青训保持观察：不反对其办赛与青训营，但对选材秩序与人才归属仍有保留。';
+    if (value >= 75) { label = '共融协作'; tone = 'good'; desc = '地方足协同民间商业青训形成稳定协作：联合办赛、教练交流与球员推荐常态化，共同扩大青训人口与选材面。'; }
+    else if (value >= 55) { label = '协作交流'; tone = 'good'; desc = '地方足协愿意与民间商业青训交流合作：可共同组织赛事、共享教练与选材信息，但仍在观察其青训质量与未成年球员保护。'; }
+    else if (value < 35) { label = '戒备抵触'; tone = 'bad'; desc = '地方足协对民间商业青训戒备明显：担心其争夺生源、打乱本地赛事与梯队秩序，青训/体教政策落地会受到牵连。'; }
+    let chanceMod = 0, effectMod = 0;
+    if (value >= 65) { chanceMod = 0.012; effectMod = 0.015; }
+    else if (value < 35) { chanceMod = -0.018; effectMod = -0.02; }
+    return {
+      value: value, label: label, tone: tone, desc: desc,
+      suspicious: suspicious, suspicionLeft: suspicious ? Math.max(0, suspicionUntil - (s.turn || 0)) : 0,
+      chanceMod: chanceMod, effectMod: effectMod
+    };
+  }
+  function getYouthCommercialSystemOverview(s) {
+    const yh = ensureYouthHype(s);
+    const rel = getYouthHypeLocalFARelation(s);
+    const lf = ensureLocalFAs(s);
+    const coop = yh.cooperation || { active: false, startTurn: -99 };
+    const regulated = isYouthHypeRegulated(s);
+    const pro = yh.proPlayers || 0, nat = yh.nationalPlayers || 0;
+    let stage = 0, stageLabel = '民间自办', stageDesc = '以自有赛事、夏令营与内容传播运营，尚未纳入足协备案指导；地方足协对其保持观望。';
+    if (coop.active && rel.value >= 70 && pro >= 3) {
+      stage = 3; stageLabel = '体系融合';
+      stageDesc = '民间商业青训与官方青训、地方足协形成稳定协作：就业余赛事、教练培训与球员输送定期交流，成为职业梯队与国家队选材的补充渠道。';
+    } else if (coop.active) {
+      stage = 2; stageLabel = '合作共建';
+      stageDesc = '足协与追风少年开展合作共建：官方青训提供教练培训、文化教育与选材通道，追风少年继续向职业联赛与国家队输送球员；地方足协关系决定合作阻力大小。';
+    } else if (regulated) {
+      stage = 1; stageLabel = '备案指导中';
+      stageDesc = '足协已将其纳入青训赛事与内容备案指导：赛事、收费与未成年球员保护纳入常规沟通，地方足协态度相对缓和。';
+    }
+    return {
+      stage: stage, stageLabel: stageLabel, stageDesc: stageDesc,
+      brand: (D.YOUTH_HYPE && D.YOUTH_HYPE.brand) || '追风少年足球',
+      owner: (D.YOUTH_HYPE && D.YOUTH_HYPE.owner) || '追风老李',
+      proPlayers: pro, nationalPlayers: nat, kids: yh.kids || 0,
+      commercial: round1(yh.commercial || 0), influence: round1(yh.influence || 0), heat: round1(yh.heat || 0),
+      coopActive: !!coop.active, coopStartTurn: coop.startTurn || -99,
+      eligible: pro >= 2 && !coop.active, needPro: Math.max(0, 2 - pro),
+      regulated: regulated, regulatedLeft: regulated ? Math.max(0, yh.regulatedUntil - (s.turn || 0)) : 0,
+      localFARelation: rel,
+      stageThresholds: '合作共建：已合作；体系融合：合作 + 地方足协关系 ≥70 + 职业球员 ≥3 人',
+      history: (yh.history || []).filter(function (h) { return /地方足协|对话|合作|备案/.test(h.text || ''); }).slice(0, 4)
+    };
+  }
+  function updateYouthHypeLocalFARelationAtEnd(s, isHalfEnd) {
+    const yh = ensureYouthHype(s);
+    const lf = ensureLocalFAs(s);
+    const ov = getLocalFAOverview(s);
+    const suspicious = (s.turn || 0) < (lf.coopSuspicionUntil || -1);
+    const coop = !!(yh.cooperation && yh.cooperation.active);
+    const regulated = isYouthHypeRegulated(s);
+    let target = 45 + (ov.avgRelation - 46) * 0.35 + ((yh.proPlayers || 0) >= 2 ? 4 : 0) + (regulated ? 4 : 0) + (coop && !suspicious ? 4 : 0) - (coop && suspicious ? 8 : 0) - (suspicious ? 6 : 0);
+    if (((s.turn || 0) - (yh.localDialogueTurn == null ? -99 : yh.localDialogueTurn)) <= 2) target += 6;
+    if (s.youthSystem && policyLevel(s, 'campus_league_system') >= 1 && policyLevel(s, 'pro_academy_system') >= 1) target += 2;
+    const before = yh.localFARelation != null ? yh.localFARelation : 45;
+    yh.localFARelation = clamp(round1(before + (clamp(target, 15, 85) - before) * 0.06), 0, 100);
+    const band = yh.localFARelation >= 65 ? 'high' : yh.localFARelation < 35 ? 'low' : 'mid';
+    if (isHalfEnd && yh.localRelBand !== band) {
+      if (band === 'high') {
+        pushYouthHypeHistory(s, '民间商业青训与地方足协关系升温：双方在青少年赛事、教练交流与选材推荐上开始形成协作', 'pos');
+        addNews(s, { source: 'official', title: '地方足协与民间商业青训关系升温：联合赛事与选材交流增多', summary: '随着足协持续沟通与民间青训规范运营，多地地方足协开始与「追风少年足球」等社会青训机构联合办赛、交流教练与推荐球员，青训/体教政策落地也更顺畅。', tone: 'pos', tag: '青训' });
+      } else if (band === 'low') {
+        pushYouthHypeHistory(s, '民间商业青训与地方足协关系转冷：地方足协对其选材与赛事安排戒备加重', 'neg');
+        addNews(s, { source: 'pro', title: '地方足协与民间商业青训关系转冷：选材秩序与人才归属引担忧', summary: '多家地方足协对民间商业青训机构的赛事安排与选材方式表示担忧，认为可能冲击本地青训梯队与校园足球秩序；青训与体教政策在地方落地受到一定拖累。', tone: 'neg', tag: '治理' });
+      }
+      yh.localRelBand = band;
+    }
+    return yh.localFARelation;
   }
   function getYouthHypePartnerDefs(s) {
     const yh = ensureYouthHype(s);
@@ -16568,6 +16704,8 @@ em { font-style: normal; }
         needPro: Math.max(0, 2 - (yh.proPlayers || 0)),
         suspicionActive: coopSuspicious, suspicionLeft: coopSuspicious ? Math.max(0, suspicionUntil - (s.turn || 0)) : 0
       },
+      localFARelation: getYouthHypeLocalFARelation(s),
+      commercialSystem: getYouthCommercialSystemOverview(s),
       partners: partnerDefs.map(function (e) { return { id: e.id, name: e.name, sector: e.sector, sectorName: (ENTERPRISE_SECTORS[e.sector] || {}).name || e.sector, short: e.short, glyph: e.glyph }; }),
       partnerIds: (yh.partners || []).slice(),
       regulated: regulated, regulatedLeft: regulated ? Math.max(0, yh.regulatedUntil - (s.turn || 0)) : 0,
@@ -16592,25 +16730,54 @@ em { font-style: normal; }
     if (actionId === 'youth_hype_cooperate') {
       if ((yh.proPlayers || 0) < 2) return '尚未达到合作门槛：追风少年需先稳定向职业联赛输送至少 2 名球员（当前 ' + (yh.proPlayers || 0) + ' 名）';
       if (yh.cooperation && yh.cooperation.active) return '已与追风少年开展民间商业青训合作共建';
+      const priorRel = getYouthHypeLocalFARelation(s).value;
       if (!yh.cooperation) yh.cooperation = {};
       yh.cooperation.active = true; yh.cooperation.startTurn = s.turn || 0; yh.cooperation.mode = 'official_coach_support';
+      const relDrop = priorRel >= 60 ? 8 : 15;
+      yh.localFARelation = clamp(round1((yh.localFARelation != null ? yh.localFARelation : 45) - relDrop), 0, 100);
       const lf = ensureLocalFAs(s);
+      const drop = priorRel >= 60 ? 3 : 5;
+      const suspStages = priorRel >= 60 ? 2 : 4;
       (D.LOCAL_FAS || []).forEach(function (def) {
         const it = lf.items[def.id];
-        if (it) it.relation = clamp(round1(it.relation - 5), 0, 100);
+        if (it) it.relation = clamp(round1(it.relation - drop), 0, 100);
       });
-      lf.coopSuspicionUntil = (s.turn || 0) + 4;
+      lf.coopSuspicionUntil = (s.turn || 0) + suspStages;
       lf.coopSuspicionNoted = false;
-      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协与「追风少年足球」签署民间商业青训合作共建协议：地方足协担忧青训主导权与人才归属，关系短期降温', tone: 'neg' });
+      lf.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协与「追风少年足球」签署民间商业青训合作共建协议：地方足协对青训主导权与人才归属有所顾虑，关系短期降温', tone: 'neg' });
       if (lf.history.length > 12) lf.history.length = 12;
       syncLawLocalAssociations(s);
-      pushYouthHypeHistory(s, '足协与「追风少年足球」开展民间商业青训合作共建：官方青训提供教练与教育支持，追风少年继续向职业联赛与国家队输送球员；地方足协对此持保留态度', 'neu');
+      pushYouthHypeHistory(s, '足协与「追风少年足球」开展民间商业青训合作共建：官方青训提供教练与教育支持，追风少年继续向职业联赛与国家队输送球员；地方足协对此持保留态度（地方足协-民间青训关系 ' + priorRel + ' → ' + getYouthHypeLocalFARelation(s).value + '）', 'neu');
       addNews(s, { source: 'official', title: '足协与「追风少年足球」共建民间商业青训体系', summary: '足协与追风少年签署合作共建协议：官方青训提供教练培训、文化教育与选材通道，追风少年继续以商业赛事与青训营培养球员。此举为民间商业青训保留了合作空间，但多地地方足协对青训主导权与人才归属有所顾虑，短期内关系趋于谨慎与观望。', tone: 'neu', tag: '青训' });
       addNews(s, { source: 'pro', title: '地方足协对足协牵手商业青训表示疑虑：青训主导权归谁？', summary: '多家地方足协会员协会认为，足协在未充分与地方协商的情况下与追风少年合作，可能冲击本地青训体系与选材秩序；地方足协关系普遍下降，短期内政策落地可能受影响。', tone: 'neg', tag: '治理' });
       const posts = generateInfluencerPosts(s, { kind: 'youth_hype', action: 'cooperate' });
-      return '已与「追风少年足球」开展民间商业青训合作共建：青训质量与商业曝光小幅提升；地方足协关系 -5，进入 4 个阶段合作观察期（期间地方配合度下降）' + (posts && posts.length ? '（网红圈已发声）' : '');
+      return '已与「追风少年足球」开展民间商业青训合作共建：青训质量与商业曝光小幅提升；地方足协关系 -' + drop + '，民间青训-地方足协关系降至 ' + getYouthHypeLocalFARelation(s).value + '，进入 ' + suspStages + ' 个阶段合作观察期' + (posts && posts.length ? '（网红圈已发声）' : '');
+    }
+    if (actionId === 'youth_hype_local_dialogue') {
+      const before = getYouthHypeLocalFARelation(s).value;
+      yh.localFARelation = clamp(round1((yh.localFARelation != null ? yh.localFARelation : 45) + 8), 0, 100);
+      yh.localDialogueTurn = s.turn || 0;
+      const lfD = ensureLocalFAs(s);
+      (D.LOCAL_FAS || []).forEach(function (def) {
+        const it = lfD.items[def.id];
+        if (it) it.relation = clamp(round1(it.relation + 1.5), 0, 100);
+      });
+      let shortened = false;
+      if (lfD.coopSuspicionUntil > (s.turn || 0)) {
+        lfD.coopSuspicionUntil = Math.max((s.turn || 0), lfD.coopSuspicionUntil - 1);
+        shortened = true;
+      }
+      lfD.coopSuspicionNoted = false;
+      lfD.lastAttentionTurn = s.turn || 0;
+      lfD.history.unshift({ turn: s.turn, year: currentPeriod(s).year, text: '足协组织地方足协与民间商业青训机构对话：双方就青训选材、赛事安排与球员输送交流意见，地方足协态度有所缓和', tone: 'pos' });
+      if (lfD.history.length > 12) lfD.history.length = 12;
+      syncLawLocalAssociations(s);
+      pushYouthHypeHistory(s, '足协组织地方足协与「追风少年足球」对话会：双方就青训选材、赛事安排与人才输送交流意见，民间青训与地方足协关系 ' + before + ' → ' + getYouthHypeLocalFARelation(s).value, 'pos');
+      addNews(s, { source: 'official', title: '足协组织地方足协与民间商业青训对话会：促进相互理解与协作', summary: '各地足协与「追风少年足球」等社会青训机构围绕青训选材、赛事安排、未成年球员保护与人才输送展开对话，并约定建立常态化沟通机制；地方足协对民间商业青训的了解与信任有所提升。', tone: 'pos', tag: '青训' });
+      return '已组织民间商业青训与地方足协对话：民间青训-地方足协关系 +8（' + before + ' → ' + getYouthHypeLocalFARelation(s).value + '），各地方足协关系 +1.5' + (shortened ? '，合作观察期缩短 1 个阶段' : '');
     }
     if (actionId !== 'youth_hype_regulate') return '';
+    yh.localFARelation = clamp(round1((yh.localFARelation != null ? yh.localFARelation : 45) + 3), 0, 100);
     yh.regulatedUntil = Math.max(yh.regulatedUntil || -1, (s.turn || 0) + 4);
     yh.influence = clamp(round1((yh.influence || 0) - 8), 0, 100);
     yh.heat = clamp(round1((yh.heat || 0) - 4), 0, 100);
@@ -16646,6 +16813,7 @@ em { font-style: normal; }
     // 热度在季度间缓慢向基本盘回归；规范整改与官方背书会改变基本盘
     const baseHeat = clamp(round1(34 + s.metrics.fanTrust * 0.12 + s.metrics.mediaSelf * 0.12 + (yh.trophies || 0) * 1.1 + (yh.endorsed ? 10 : 0) - (regulated ? 6 : 0)), 12, 95);
     yh.heat = clamp(round1(yh.heat + (baseHeat - yh.heat) * 0.08), 0, 100);
+    updateYouthHypeLocalFARelationAtEnd(s, isHalfEnd);
     if (!isHalfEnd) {
       info.heat = round1(yh.heat); info.influence = round1(yh.influence); info.vanity = round1(yh.vanity);
       return info;
@@ -20147,6 +20315,7 @@ em { font-style: normal; }
     getPrivateEmailComposeOptions: getPrivateEmailComposeOptions, sendPrivateEmail: sendPrivateEmail,
     queuePrivateEmail: queuePrivateEmail, generatePrivateEmailsAtEndTurn: generatePrivateEmailsAtEndTurn,
     getNationalGamesInfo: getNationalGamesInfo, runNationalGames: runNationalGames, getNationalGamesNextTurn: getNationalGamesNextTurn,
+    getYouthHypeLocalFARelation: getYouthHypeLocalFARelation, getYouthCommercialSystemOverview: getYouthCommercialSystemOverview, updateYouthHypeLocalFARelationAtEnd: updateYouthHypeLocalFARelationAtEnd,
     ensureTechDirection: ensureTechDirection, getTechDirectionOverview: getTechDirectionOverview, setTechDirection: setTechDirection,
     updateTechDirectionAtEndTurn: updateTechDirectionAtEndTurn, getRivalPreferredStyle: getRivalPreferredStyle, getTechSystemBonus: getTechSystemBonus,
     // 常量映射
@@ -20939,7 +21108,7 @@ em { font-style: normal; }
     const feed = yh.history.length
       ? '<div class="yh-feed">' + yh.history.slice(0, 4).map(function (h) { return '<div class="yh-feed-row ' + (h.tone === 'pos' ? 'pos' : h.tone === 'neg' ? 'neg' : '') + '"><span>' + esc(h.year || '') + '</span><p>' + esc(h.text) + '</p></div>'; }).join('') + '</div>'
       : '<div class="empty-block small"><p>暂时还没有记录。推进阶段后，追风少年的赛事、合作与青训动态会显示在这里。</p></div>';
-    let html = '<section class="panel yh-panel">';
+    let html = '<section class="panel yh-panel" id="youth-hype-section">';
     html += '<div class="panel-head"><div><h3>社会青训赛事观察：「' + esc(yh.brand) + '」</h3><p>「' + esc(yh.brand) + '」是一家以国际青少年足球邀请赛、赛事报名、夏令营与短视频内容为主的社会青训机构：通过组织 U9—U12 孩子参加各国 U 系列青少年杯赛与国际青少年邀请赛，让孩子获得更多比赛机会与展示平台，也走出过少数进入职业梯队的球员；另一方面，赛事成绩与内容传播导向会让孩子较早面对胜负与外界关注，占用一部分系统训练时间，对训练节奏、心态与基本功积累带来影响；机构也会联合合作企业，就青训赛事组织与商业开发向足协表达意见，对青训政策推进形成一定影响。若他们能稳定向职业联赛与国家队输送球员，足协也可以选择与其合作共建，而不是简单否定——但这会短暂引发地方足协的疑虑与观望。</p></div><span class="yh-status ' + statusCls + '">' + esc(statusText) + '</span></div>';
     html += '<div class="yh-top">' +
       '<div class="yh-brand-card"><span class="yh-brand-glyph">追</span><div><strong>' + esc(yh.brand) + ' <em>创始人：' + esc(yh.owner) + '</em></strong><p>以国际青少年赛事奖杯、赛事报名、夏令营与内容传播为主要业务：给孩子提供比赛与展示平台，同时需要平衡赛事曝光、商业活动与日常训练；天赋突出的苗子仍有机会进入职业梯队，多数孩子则需要在比赛、曝光与基础训练之间找到合适节奏。</p></div></div>' +
@@ -20962,7 +21131,7 @@ em { font-style: normal; }
         ? '足协已与「' + esc(yh.brand) + '」开展合作共建：官方青训提供教练培训、文化教育与选材通道，追风少年继续以商业赛事与青训营培养球员。' + (coop.suspicionActive ? ' <b class="neg">地方足协对此持怀疑态度（观察期剩余 ' + coop.suspicionLeft + ' 个阶段），地方配合度与政策落地暂时打折。</b>' : ' 地方足协的疑虑已逐步缓和。')
         : '追风少年正在尝试把少数孩子送进职业梯队与国家队视野。若他们能稳定向职业联赛与国家队输送球员（当前职业球员 ' + (yh.proPlayers || 0) + ' 人 · 国家队考察 ' + (yh.nationalPlayers || 0) + ' 人；至少需要 2 名职业球员' + (coop.needPro ? '，还差 ' + coop.needPro + ' 名' : '，已达到门槛') + '），足协可以选择与其合作共建，而不是简单否定。注意：合作会短暂引发地方足协的疑虑与观望，并拉低关系，需要慎重权衡。') +
       '</p></div>';
-    html += '<div class="yh-action-row"><div class="yh-action-col">' + actionCard(s, 'youth_hype_regulate') + actionCard(s, 'youth_hype_cooperate') + '</div><div class="yh-action-note">' + icon('info', 13) + ' <span>规范指引可短期降低热度与政策推进阻力，但会影响部分流量与关联企业合作；合作共建需追风少年先稳定输送至少 2 名职业球员，成功后其青训质量与商业曝光提升、地方足协关系短期下降并进入 4 个阶段疑虑观察期；相关抉择也会在阶段推进中或私人邮件里出现。</span><button type="button" class="link-btn" data-action="switch-tab" data-tab="media">去舆情监督看网红发声 ' + icon('arrowRight', 12) + '</button></div></div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 规范指引、合作共建与地方足协对话会已移至页面上方「民间商业青训体系」独立面板操作；相关抉择也会在阶段推进中或私人邮件里出现。<a class="link-btn" href="#private-youth-section">前往民间商业青训体系面板 ' + icon('arrowRight', 12) + '</a> <button type="button" class="link-btn" data-action="switch-tab" data-tab="media">去舆情监督看网红发声 ' + icon('arrowRight', 12) + '</button></div>';
     html += '</section>';
     return html;
   }
@@ -21048,6 +21217,43 @@ em { font-style: normal; }
     return html;
   }
 
+  function privateCommercialYouthPanel(s) {
+    const cs = E.getYouthCommercialSystemOverview(s);
+    const rel = cs.localFARelation;
+    const pips = function (lv) { return [0, 1, 2, 3].map(function (i) { return '<i class="' + (i <= lv ? 'on' : '') + '"></i>'; }).join(''); };
+    const stageCls = cs.stage >= 3 ? 's3' : cs.stage === 2 ? 's2' : cs.stage === 1 ? 's1' : '';
+    let html = '<section class="panel youth-system-panel private-youth-panel" id="private-youth-section"><div class="panel-head"><div><h3>民间商业青训体系：「' + esc(cs.brand) + '」× 地方足协关系</h3><p>民间商业青训是职业青训与校园青训之外的第三类社会力量：以国际青少年足球邀请赛、赛事报名、夏令营与内容传播为主，给孩子比赛与展示平台，也走出过进入职业梯队的球员；同时赛事曝光与商业活动会占用部分系统训练时间，需要与系统训练、文化课平衡。它不是校园/职业青训的替代品，也不是必须否定的对象——若能稳定向职业联赛与国家队输送球员，可合作共建；与地方足协的关系则决定合作阻力与青训政策落地是否顺畅。</p></div><span class="ys-synergy-tag ' + stageCls + '">发展阶段：' + esc(cs.stageLabel) + '</span></div>';
+    html += '<div class="ys-grid">' +
+      '<article class="ys-card ys-commercial"><div class="ys-head"><span class="ys-glyph">民</span><div class="ys-title"><strong>民间商业青训体系</strong><em>社会力量办赛 · 青训营与内容传播 · 职业输送补充</em></div><div class="ys-level"><span>阶段 ' + cs.stage + ' / 3</span><div class="ys-pips">' + pips(cs.stage) + '</div></div></div>' +
+      '<p class="ys-desc">' + esc(cs.stageDesc) + '</p>' +
+      '<div class="ys-focus"><span>侧重</span><b>比赛与展示平台</b><b>职业输送补充</b><b>商业与内容传播</b><b>与地方/校园/民间交流</b></div>' +
+      '<div class="cs-stats">' +
+        '<div><span>走出职业球员</span><strong>' + cs.proPlayers + ' <small>人</small></strong></div>' +
+        '<div><span>国家队考察</span><strong>' + cs.nationalPlayers + ' <small>人</small></strong></div>' +
+        '<div><span>参与少儿</span><strong>' + cs.kids + ' <small>人</small></strong></div>' +
+        '<div><span>赛事/商业收入</span><strong>' + num(cs.commercial, 1) + ' <small>亿</small></strong></div>' +
+      '</div>' +
+      '<div class="ys-current">当前：' + esc(cs.stageLabel) + ' · 合作共建门槛：职业球员 ≥2 人（当前 ' + cs.proPlayers + ' 人' + (cs.needPro ? '，还差 ' + cs.needPro + ' 人' : '，已满足') + '）；体系融合：已合作 + 地方足协关系 ≥70 + 职业球员 ≥3 人</div>' +
+      '<div class="table-note">' + icon('info', 13) + ' 民间商业青训与 8 家基层民间青训机构并非同一路线：前者以赛事曝光与商业运营为主，后者与地方足协、俱乐部青训梯队及学校网点协作、以默默贡献为主；双方可以在尊重未成年球员保护与训练规律的前提下互相交流学习。 <a class="link-btn" href="#youth-hype-section">查看追风少年详细观察 ' + icon('arrowRight', 11) + '</a></div>' +
+      '</article>' +
+      '<article class="ys-card ys-localrel"><div class="ys-head"><span class="ys-glyph">协</span><div class="ys-title"><strong>与地方足协的关系机制</strong><em>信任 · 协作 · 摩擦</em></div><div class="ys-level"><span>' + esc(rel.label) + '</span><strong class="cs-rel-val ' + (rel.value < 35 ? 'neg' : rel.value >= 55 ? 'pos' : '') + '">' + Math.round(rel.value) + ' <small>/ 100</small></strong></div></div>' +
+      '<div class="cs-rel-bar"><div class="bar ' + (rel.value < 35 ? 'neg' : rel.value >= 65 ? 'pos' : 'mid') + '"><i style="width:' + clampPct(rel.value) + '%"></i></div><span>' + esc(rel.label) + (rel.suspicious ? ' · 合作观察期剩余 ' + rel.suspicionLeft + ' 阶段' : '') + '</span></div>' +
+      '<p class="ys-desc">' + esc(rel.desc) + '</p>' +
+      '<div class="cs-rel-rules">' +
+        '<span class="' + (rel.value >= 65 ? 'is-on' : '') + '"><b>≥65 共融协作</b>：青训/体教政策成功率 +1.2%、效果 +1.5%（按地方落地权重放大）；合作时地方足协抵触更小、观察期 2 阶段。</span>' +
+        '<span class="' + (rel.value >= 55 && rel.value < 65 ? 'is-on' : '') + '"><b>55—64 协作交流</b>：合作共建阻力较小，地方足协愿意沟通与交流。</span>' +
+        '<span class="' + (rel.value >= 35 && rel.value < 55 ? 'is-on' : '') + '"><b>35—54 谨慎观望</b>：常规合作成本，观察期 4 阶段。</span>' +
+        '<span class="' + (rel.value < 35 ? 'is-bad' : '') + '"><b>&lt;35 戒备抵触</b>：青训/体教政策成功率 -1.8%、效果 -2.0%；合作时地方足协关系下降更多。</span>' +
+      '</div>' +
+      '<div class="ys-current">动态变化：受地方足协平均关系、是否合作/备案、对话会与近期沟通、职业球员输送影响；「民间青训与地方足协对话会」可立即 +8 关系并缩短合作观察期 1 个阶段；合作共建会按当前关系扣减民间青训-地方关系（关系好扣得少、关系差扣得多）。</div>' +
+      '</article>' +
+      '</div>';
+    html += '<div class="cs-action-grid">' + actionCard(s, 'youth_hype_local_dialogue') + actionCard(s, 'youth_hype_regulate') + actionCard(s, 'youth_hype_cooperate') + '</div>';
+    if (cs.history.length) html += '<div class="ys-history cs-history">' + cs.history.map(function (h) { return '<span>' + esc(h.year || '') + ' · ' + esc(h.text) + '</span>'; }).join('') + '</div>';
+    html += '<div class="table-note">' + icon('info', 13) + ' 地方足协页面也会显示「民间商业青训 × 地方足协关系」；该关系只影响青训与体教类政策，不影响联赛、经济或国家队政策的整体地方配合修正。' + (rel.suspicious ? ' <b class="neg">当前处于合作观察期：地方配合度与政策落地额外打折。</b>' : '') + '</div></section>';
+    return html;
+  }
+
   function youthSystemPanel(s) {
     const ov = E.getYouthSystemOverview(s);
     const pips = function (lv) { return [1, 2, 3].map(function (i) { return '<i class="' + (i <= lv ? 'on' : '') + '"></i>'; }).join(''); };
@@ -21096,6 +21302,7 @@ em { font-style: normal; }
     html += pageHead('YOUTH & EDUCATION', '青训与体教', '青训人口决定十年后的国家队，体教融合决定青训人口能否持续。<br>校园足球、俱乐部梯队、教练培养、留洋与青少年联赛，是同一套系统的五个齿轮。', '<div class="head-stat"><span>留洋球员</span><strong>' + overseas + ' <small>人</small></strong></div><div class="head-stat"><span>青年队实力</span><strong>' + Math.round(m.youthStrength) + ' <small>/ 100</small></strong></div>');
     html += techSystemPanel(s, { compact: true });
     html += youthSystemPanel(s);
+    html += privateCommercialYouthPanel(s);
 
     // 顶部快捷导航：梯队主帅任免与战术在页面最上方，不再埋在教练培养体系下面
     html += '<div class="youth-quick-nav"><a class="yqn-item primary" href="#age-section">' + icon('users', 14) + ' 梯队主帅任免与战术</a><a class="yqn-item" href="#youth-resource-section">' + icon('building', 14) + ' 青训资源保障</a><a class="yqn-item" href="#lowage-section">' + icon('target', 14) + ' 青训希望方策</a><a class="yqn-item" href="#coach-sys-section">' + icon('book', 14) + ' 青训教练培养体系</a><a class="yqn-item" href="#youth-policy-section">' + icon('policy', 14) + ' 职业青训 / 体育教育政策</a><span class="yqn-hint">主教练主导战术 · 足协选理念、选主帅、可随时换帅</span></div>';
@@ -21862,6 +22069,7 @@ em { font-style: normal; }
     const ov = E.getLocalFAOverview(s);
     const avg = ov.avgRelation;
     const modAll = E.getLocalFAPolicyModifier(s, null);
+    const yhRel = E.getYouthHypeLocalFARelation(s);
     const sorted = ov.list.slice().sort(function (a, b) { return b.relation - a.relation; });
     const tierLabel = avg < 38 ? '地方配合度低' : avg < 46 ? '地方配合偏弱' : avg < 56 ? '地方配合平稳' : '地方配合良好';
     let html = '<div class="view view-localfa">';
@@ -21879,6 +22087,7 @@ em { font-style: normal; }
         '<div><span>共建试点</span><strong>' + ov.pilotList.length + ' <small>/ 3 加分位</small></strong><em>匹配政策额外 +2% / +3%</em></div>' +
       '</div>' +
       '<div class="localfa-rule">' + icon('info', 13) + ' <span>当前地方足协总体修正：成功率 <b class="' + (modAll.chanceDelta < 0 ? 'neg' : modAll.chanceDelta > 0 ? 'pos' : '') + '">' + (modAll.chanceDelta > 0 ? '+' : '') + Math.round(modAll.chanceDelta * 100) + '%</b>，政策效果 <b>×' + modAll.effectMul.toFixed(2) + '</b>。平均关系低于 46 时成功率最多 -33%、效果最低约 ×0.60（青训/体教/地方足球政策另有 ×1.4—1.5 的落地权重）；高于 56 时转为正加成。关系长期不维护会缓慢下滑。</span></div>' +
+      '<div class="localfa-coop-rel">' + icon('users', 13) + ' <span><b>民间商业青训 × 地方足协关系：</b><b class="' + (yhRel.value < 35 ? 'neg' : yhRel.value >= 55 ? 'pos' : '') + '">' + Math.round(yhRel.value) + ' / 100</b> · ' + esc(yhRel.label) + (yhRel.suspicious ? ' · 合作观察期剩余 ' + yhRel.suspicionLeft + ' 个阶段' : '') + '。该关系影响青训/体教政策落地与民间青训合作阻力，可在青训页「民间商业青训体系」面板通过对话会改善。</span></div>' +
       '</section>' +
       '<div class="localfa-actions-col">' +
       '<section class="panel"><div class="panel-head"><div><h3>地方足协沟通与支持行动</h3><p>主动沟通、走访与专项拨款，是维持地方配合度最直接的方式</p></div></div><div class="action-grid one">' + actionCard(s, 'local_fa_consult') + actionCard(s, 'local_fa_tour') + actionCard(s, 'local_fa_grant') + '</div>' +
