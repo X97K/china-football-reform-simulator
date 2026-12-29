@@ -1239,6 +1239,14 @@
     const _alr = alumni.lastReport || {};
     const _illegalN = (_alr.fixing || 0) + (_alr.broker || 0) + (_alr.laundering || 0) + (_alr.party || 0) + (_alr.doping || 0);
     if (_illegalN > 0) html += '<div class="alumni-illegal-note">' + icon('alert', 14) + ' <span>当前仍在活动的违法失范退役名宿：假球赌球 ' + (_alr.fixing || 0) + ' 人 · 腐败掮客 ' + (_alr.broker || 0) + ' 人 · 洗钱 ' + (_alr.laundering || 0) + ' 人 · 色情派对 ' + (_alr.party || 0) + ' 人 · 违禁药物 ' + (_alr.doping || 0) + ' 人；已查处 ' + (_alr.cracked || 0) + ' 人。加强法治合规、反兴奋剂与转型帮扶可提高查处与转化概率。</span></div>';
+    const _offList = alumni.officials || [];
+    const _coachList = alumni.coaches || [];
+    const _repList = alumni.agencyReps || [];
+    html += '<div class="alumni-participation"><div class="alumni-part-head"><strong>退役名宿的持续参与</strong><span>他们不只是名单上的名字：教练会进入市场并被你任命，足协成员按派系参与治理，经纪人会实际影响球员成长与行业生态。</span></div><div class="alumni-part-grid">' +
+      '<div class="alumni-part-card"><div class="alumni-part-title"><span class="alumni-part-glyph">帅</span><strong>主教练 / 青训教练</strong><em>' + _coachList.length + ' 人</em></div>' + (_coachList.length ? _coachList.slice(0, 6).map(function (x) { return '<div class="alumni-part-row"><b>' + esc(x.name) + '</b><span>' + esc(x.careerName) + ' · ' + esc(x.org) + '</span></div>'; }).join('') + '<p class="alumni-part-note">可在梯队教练市场按“退役名宿教练”筛选并直接任命；在岗或待命期间，每年为教练水平与青训质量提供小幅加成。</p>' : '<p class="alumni-part-note">暂无退役名宿投身教练岗位。随着老将退役，他们可能进入梯队与国字号教练市场。</p>') + '</div>' +
+      '<div class="alumni-part-card"><div class="alumni-part-title"><span class="alumni-part-glyph">协</span><strong>足协派系成员</strong><em>' + _offList.length + ' 人</em></div>' + (_offList.length ? _offList.slice(0, 6).map(function (x) { return '<div class="alumni-part-row"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '足协成员') + (x.factionName ? ' · ' + esc(x.factionName) : '') + '</span></div>'; }).join('') + '<p class="alumni-part-note">计入法治页治理班底与治理能力；每年提升清廉指数、青训质量与教练水平，并为主席派或所属派系积累关系。</p>' : '<p class="alumni-part-note">暂无退役名宿进入足协任职；自律与声望高的名宿更可能进入足协，并归属主席派或其他派系。</p>') + '</div>' +
+      '<div class="alumni-part-card"><div class="alumni-part-title"><span class="alumni-part-glyph">纪</span><strong>经纪人公司代表</strong><em>' + _repList.length + ' 人</em></div>' + (_repList.length ? _repList.slice(0, 6).map(function (x) { return '<div class="alumni-part-row"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '经纪人') + ' · ' + esc(x.org) + '</span></div>'; }).join('') + '<p class="alumni-part-note">正规公司的名宿经纪人会提升旗下球员成长与自律、提高行业合规与信任；灰色公司则会放大球员风险，拖累行业口碑。</p>' : '<p class="alumni-part-note">暂无退役名宿成为经纪人；他们加入正规或灰色经纪公司后，会实际影响球员成长与行业生态。</p>') + '</div>' +
+      '</div></div>';
     html += '<div class="alumni-action-row">' + actionCard(s, 'alumni_support') + '<div class="alumni-note">' + icon('info', 14) + ' <span>「退役球员转型帮扶计划」启动后，未来退役球员更可能进入足协、教练、青训、解说、企业与正规经纪岗位；每年还会帮助已经误入博彩代言/灰色代言的退役球员转回青训、解说或企业岗位。博彩平台代言人会持续拉低清廉指数与球迷信任，合规收紧后还可能被调查、叫停代言并追责。</span></div></div>';
     if (retired.length) {
       html += '<div class="retire-list alumni-list">' + retired.slice(0, 12).map(function (p) {
@@ -1808,7 +1816,7 @@
 
     html += '<section class="panel agent-actions-panel"><div class="panel-head"><div><h3>足协如何影响经纪人行业</h3><p>政策“经纪人行业治理”负责长期规则，四项行动分别侧重注册培训、佣金透明、强力打击与声誉激励；规范与活力并重，才能让行业长期健康发展。</p></div><div class="agent-policy-chip"><span>经纪人行业治理</span><b>Lv.' + ind.policyLevel + ' / 3</b><button type="button" class="link-btn" data-action="goto-domain" data-domain="league">政策中心 ' + icon('arrowRight', 13) + '</button></div></div><div class="agent-action-grid">' + ['agent_registry', 'agent_transparency', 'agent_crackdown', 'agent_awards'].map(function (id) { return actionCard(s, id); }).join('') + '</div><div class="agent-boundary-note">' + icon('info', 14) + ' <span><b>监管边界：</b>注册培训与自律公约提升合规与信任；透明审查与打击黑经纪维护行业秩序。合规度达到 58 以上时，灰色中介旗下的球员会陆续转投正规经纪团队。</span></div></section>';
 
-    html += '<section class="panel agent-agencies-panel"><div class="panel-head"><div><h3>八家经纪公司</h3><p>育才、职业素养、商业开发、贪婪/投机与海外网络，决定他们会如何对待手里的球员。一个天才遇到谁，可能走向完全不同的命运。</p></div><div class="agent-legend"><span><i class="good"></i>正规导向</span><span><i class="bad"></i>逐利 / 灰色</span></div></div><div class="agency-grid">' + ov.agencies.map(function (ag) {
+    html += '<section class="panel agent-agencies-panel"><div class="panel-head"><div><h3>八家经纪公司</h3><p>育才、职业素养、商业开发、贪婪/投机与海外网络，决定他们会如何对待手里的球员。一个天才遇到谁，可能走向完全不同的命运；退役名宿转型经纪人后也会坐镇公司，实际影响球员成长与行业生态。</p></div><div class="agent-legend"><span><i class="good"></i>正规导向</span><span><i class="bad"></i>逐利 / 灰色</span></div></div><div class="agency-grid">' + ov.agencies.map(function (ag) {
       const badges = [];
       if (ag.shady) badges.push('<span class="agency-badge shady">灰色中介</span>');
       else if (ag.prof >= 78) badges.push('<span class="agency-badge good">合规导向</span>');
@@ -1821,6 +1829,7 @@
         '<div class="agency-head"><span class="agency-glyph">' + esc(ag.glyph) + '</span><div class="agency-title"><h4>' + esc(ag.name) + ' <em>' + esc(ag.type) + '</em></h4><div class="agency-badges">' + badges.join('') + '</div></div><div class="agency-count"><span>代理</span><strong>' + ag.count + '<small> 人</small></strong></div></div>' +
         '<p class="agency-desc">' + esc(ag.desc) + '</p>' +
         '<div class="agency-attrs">' + agencyAttrRow('育才', ag.dev, ag.color) + agencyAttrRow('职业素养', ag.prof, ag.color) + agencyAttrRow('商业开发', ag.commercial, ag.color) + agencyAttrRow('贪婪 / 投机', ag.greed, '#B63A2B') + '</div>' +
+        ((ag.alumniReps && ag.alumniReps.length) ? '<div class="agency-alumni">' + icon('users', 12) + ' 退役名宿经纪人：' + ag.alumniReps.map(function (r) { return '<b>' + esc(r.name) + '</b>（' + esc(r.role) + '）'; }).join('、') + '</div>' : '') +
         '<div class="agency-foot"><span>合规 <b>' + ag.compliance + '</b> · 信任 <b>' + ag.trust + '</b></span><span>' + (ag.topPlayer ? '头号客户：' + esc(ag.topPlayer.name) + '（' + ag.topPlayer.age + ' 岁 · ' + esc(ag.topPlayer.label) + '）' : '暂未代理球员') + '</span></div></article>';
     }).join('') + '</div></section>';
 

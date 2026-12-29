@@ -3524,3 +3524,31 @@ em { font-style: normal; }
   .yreq-row, .yreq-row.yreq-head { grid-template-columns: 96px repeat(2, minmax(0, 1fr)); }
   .yreq-ref-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   新任期承诺、退役名宿持续参与、经纪公司名宿经纪人
+   ============================================================ */
+.term-prev-promises { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #FAF7EF; border: 1px solid #E7DEC8; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; font-size: 10px; color: var(--muted); }
+.term-prev-promises > span { font-weight: 700; color: #5C533E; }
+.term-prev-promises em { font-style: normal; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.term-prev-promises em.is-met { background: #E7F4EC; color: #1F6B52; }
+.term-prev-promises em.is-miss { background: #FBEFE0; color: #A65A16; }
+.alumni-participation { background: #F8FBF9; border: 1px solid #C9DED1; border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.alumni-part-head { margin-bottom: 8px; }
+.alumni-part-head strong { display: block; font-family: var(--serif); font-size: 12.5px; font-weight: 800; color: #1F4938; margin-bottom: 2px; }
+.alumni-part-head span { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.55; }
+.alumni-part-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.alumni-part-card { background: #fff; border: 1px solid #D7E3DD; border-radius: 10px; padding: 8px 9px; min-width: 0; }
+.alumni-part-title { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.alumni-part-glyph { width: 22px; height: 22px; border-radius: 6px; background: #1F6B52; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 11px; font-weight: 800; flex: none; }
+.alumni-part-title strong { flex: 1; font-size: 10.5px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.alumni-part-title em { flex: none; font-style: normal; font-size: 9px; font-weight: 700; color: #1F6B52; background: #E7F4EC; border-radius: 999px; padding: 1px 6px; }
+.alumni-part-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-size: 9.3px; line-height: 1.5; padding: 2px 0; border-bottom: 1px dashed #EDF2EE; }
+.alumni-part-row b { color: #14231D; font-weight: 700; }
+.alumni-part-row span { color: var(--muted); }
+.alumni-part-note { margin: 5px 0 0; font-size: 9px; color: var(--faint); line-height: 1.55; }
+.agency-alumni { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 2px 0 5px; padding: 5px 7px; border-radius: 8px; background: #F1F7F3; border: 1px solid #CFE2D6; font-size: 9px; color: #2F5E49; line-height: 1.5; }
+.agency-alumni b { font-weight: 800; color: #1F4938; }
+@media (max-width: 900px) {
+  .alumni-part-grid { grid-template-columns: 1fr; }
+}

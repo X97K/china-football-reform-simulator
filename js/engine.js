@@ -454,6 +454,10 @@
     }
     if (kind === 'youth' && (p.potential || 0) >= 78 && s.metrics && s.metrics.balance >= 60) weights.campus = (weights.campus || 0) + 4;
     if (pol > 0) weights.black = Math.max(1, Math.round((weights.black || 0) * Math.max(0.25, 1 - pol * 0.22)));
+    // 退役名宿经纪人：在所属经纪公司坐镇，会让更多年轻球员愿意投向这家公司
+    ((s.agents && Array.isArray(s.agents.alumniReps)) ? s.agents.alumniReps : []).forEach(function (r) {
+      if (r && r.agencyId && weights[r.agencyId] != null) weights[r.agencyId] += (r.local ? 2.5 : 1.2);
+    });
     const ids = Object.keys(weights);
     let total = 0; ids.forEach(function (id) { total += weights[id] || 0; });
     if (total <= 0) return 'zhongyuan';
@@ -467,6 +471,7 @@
     if (!s.agents) s.agents = { history: [], lastReport: null, switches: 0 };
     const a = s.agents;
     if (!Array.isArray(a.history)) a.history = [];
+    if (!Array.isArray(a.alumniReps)) a.alumniReps = [];
     if (typeof a.switches !== 'number') a.switches = 0;
     const assign = function (list, kind) {
       (list || []).forEach(function (p) {
@@ -485,9 +490,12 @@
     const ad = (s.flags && s.flags.actionsDone) || {};
     const reg = Math.min(4, ad.agent_registry || 0), trans = Math.min(3, ad.agent_transparency || 0), crack = Math.min(4, ad.agent_crackdown || 0), awards = Math.min(3, ad.agent_awards || 0);
     const m = s.metrics || { commercial: 40 };
+    const alumniReps = (s.agents && Array.isArray(s.agents.alumniReps)) ? s.agents.alumniReps : [];
+    const goodAlumniReps = alumniReps.filter(function (r) { return r && r.local; }).length;
+    const badAlumniReps = Math.max(0, alumniReps.length - goodAlumniReps);
     const freedom = clamp(round1(66 - pol * 4 - crack * 7 - trans * 3 + awards * 2), 10, 95);
-    const compliance = clamp(round1(32 + pol * 10 + reg * 4 + trans * 5 + crack * 6 + awards * 2), 0, 100);
-    const trust = clamp(round1(46 + reg * 3 + awards * 6 - trans * 3 - crack * 7 - Math.max(0, pol - 1) * 3), 10, 95);
+    const compliance = clamp(round1(32 + pol * 10 + reg * 4 + trans * 5 + crack * 6 + awards * 2 + goodAlumniReps * 1.2 - badAlumniReps * 0.5), 0, 100);
+    const trust = clamp(round1(46 + reg * 3 + awards * 6 - trans * 3 - crack * 7 - Math.max(0, pol - 1) * 3 + goodAlumniReps * 0.8 - badAlumniReps * 0.6), 10, 95);
     const marketPol = policyLevel(s, 'tv_rights') + policyLevel(s, 'foreign_stars');
     const vitality = clamp(round1(48 + (m.commercial - 40) * 0.35 + (trust - 45) * 0.35 + (freedom - 55) * 0.35 + (compliance - 45) * 0.15 + marketPol * 2), 10, 100);
     const suppressed = freedom < 35 || trust < 30;
@@ -526,7 +534,18 @@
     const risk = ((ag.greed - ag.prof) / 100 * 0.22 + (ag.entertainment ? 0.07 : 0) - (ag.shady ? (1 - suppressBad) * 0.22 : 0));
     const commercial = ((ag.commercial - 50) / 100 * 8 + (ag.greed - 40) / 100 * 4) * (ag.shady ? suppressBad : 1);
     const overseas = (ag.overseas - 50) / 100 * 0.055;
-    return { agency: ag, dev: round2(dev), commercial: round1(commercial), risk: round2(risk), discipline: round1(discipline), overseas: round2(overseas) };
+    // 退役名宿经纪人：在所属公司带球员，正规公司带来更好的成长与自律，灰色公司放大风险
+    const alumniReps = ((s.agents && Array.isArray(s.agents.alumniReps)) ? s.agents.alumniReps : []).filter(function (r) { return r && r.agencyId === ag.id; });
+    let devFix = 0, commFix = 0, riskFix = 0, discFix = 0;
+    if (alumniReps.length) {
+      const good = alumniReps.filter(function (r) { return r.local; }).length;
+      const bad = alumniReps.length - good;
+      devFix = good * 0.006 - bad * 0.004;
+      discFix = good * 0.8 - bad * 0.6;
+      riskFix = bad * 0.022;
+      commFix = good * 0.5;
+    }
+    return { agency: ag, dev: round2(dev + devFix), commercial: round1(commercial + commFix), risk: round2(risk + riskFix), discipline: round1(discipline + discFix), overseas: round2(overseas), alumniReps: alumniReps.length };
   }
   function updateAgentsAtEndTurn(s) {
     const agents = ensureAgentsState(s);
@@ -607,9 +626,10 @@
       const score = (x.potential || 0) + (x.ovr || 0);
       if (!tops[x.agentId] || score > tops[x.agentId].score) tops[x.agentId] = { score: score, name: x.name, age: x.age, label: x.label, ovr: x.ovr, potential: x.potential };
     });
+    const agencyReps = (agents.alumniReps || []).map(function (r) { return { id: r.id, name: r.name, agencyId: r.agencyId, agencyName: r.agencyName, role: r.role, local: !!r.local }; });
     const list = AGENCIES.map(function (ag) {
       const st = getAgencyState(s, ag);
-      return { id: ag.id, name: ag.name, short: ag.short, glyph: ag.glyph, color: ag.color, soft: ag.soft, type: ag.type, desc: ag.desc, dev: ag.dev, prof: ag.prof, greed: ag.greed, commercial: ag.commercial, overseas: ag.overseas, youth: ag.youth, entertainment: ag.entertainment, shady: ag.shady, compliance: st.compliance, trust: st.trust, count: counts[ag.id] || 0, topPlayer: tops[ag.id] || null };
+      return { id: ag.id, name: ag.name, short: ag.short, glyph: ag.glyph, color: ag.color, soft: ag.soft, type: ag.type, desc: ag.desc, dev: ag.dev, prof: ag.prof, greed: ag.greed, commercial: ag.commercial, overseas: ag.overseas, youth: ag.youth, entertainment: ag.entertainment, shady: ag.shady, compliance: st.compliance, trust: st.trust, count: counts[ag.id] || 0, topPlayer: tops[ag.id] || null, alumniReps: agencyReps.filter(function (r) { return r.agencyId === ag.id; }) };
     });
     const impacts = pools.slice().sort(function (a, b) { return ((b.potential || 0) + (b.ovr || 0)) - ((a.potential || 0) + (a.ovr || 0)); }).slice(0, 12).map(function (x) {
       const imp = getAgentImpact(s, x.p, x.kind); const ag = AGENCY_MAP[x.agentId];
@@ -620,6 +640,7 @@
     });
     return {
       industry: ind, agencies: list, impacts: impacts, totalPlayers: pools.length,
+      alumniReps: agencyReps,
       news: (s.news || []).filter(function (n) { return n.tag === '经纪行业'; }).slice(0, 6),
       history: (agents.history || []).slice(0, 10)
     };
@@ -1429,7 +1450,8 @@
       NT_TEAMS.forEach(function (t) { fits[t.key] = computeNtCoachFit(s, t.key, tmp.style, tmp); });
       return {
         id: c.coachId, coach: tmp, quality: tmp.quality, license: tmp.license, styleName: styleName(tmp.style), secondaryName: styleName(tmp.secondaryStyle),
-        agency: tmp.agency, marketSource: tmp.marketSource, fromClub: tmp.fromClub, marketSourceLabel: tmp.marketSource === 'domestic' ? '国内联赛' : tmp.marketSource === 'overseas' ? '海外联赛' : '自由教练',
+        agency: tmp.agency, marketSource: tmp.marketSource, fromClub: tmp.fromClub, marketSourceLabel: tmp.marketSource === 'domestic' ? '国内联赛' : tmp.marketSource === 'overseas' ? '海外联赛' : tmp.marketSource === 'alumni' ? '退役名宿' : '自由教练',
+        isAlumni: !!(c.isAlumniCoach || (tmp.origin && tmp.origin.indexOf('退役名宿') >= 0)),
         fits: fits, fee: tmp.fee, wage: tmp.wage
       };
     });
@@ -1539,7 +1561,7 @@
       fee: cand.fee != null ? cand.fee : 0.03, wage: cand.wage != null ? cand.wage : 0.01,
       interim: !!interim, level: 1
     };
-    ['agencyId', 'marketSource', 'fromClub', 'isClubCoach', 'isOverseasCoach', 'isNational', 'staff', 'marketSince', 'contractYears', 'contractUntilTurn'].forEach(function (k) { if (cand[k] != null) c[k] = cand[k]; });
+    ['agencyId', 'marketSource', 'fromClub', 'isClubCoach', 'isOverseasCoach', 'isNational', 'isAlumniCoach', 'staff', 'marketSince', 'contractYears', 'contractUntilTurn'].forEach(function (k) { if (cand[k] != null) c[k] = cand[k]; });
     if (!c.staff) c.staff = { assistants: 3, gk: 1, fitness: 1, analyst: 1 };
     c.quality = coachOverall(c);
     c.license = coachLicense(c.quality);
@@ -1594,7 +1616,9 @@
     const employed = {}; Object.keys(y.coaches || {}).forEach(function (k) { const c = y.coaches[k]; if (c && c.coachId) employed[c.coachId] = 1; });
     const inMarket = {}; y.coachMarket.forEach(function (c) { inMarket[c.coachId] = 1; });
     const pool = COACH_CANDIDATES.filter(function (cd) { return !employed[cd.id] && !inMarket[cd.id]; });
-    while (y.coachMarket.length < 11 && pool.length) {
+    // 梯队教练市场候选池扩大到 16 人，方便在不同流派、预算与来源之间挑选；退役名宿教练也会占用/补充市场名额
+    const marketSize = 16;
+    while (y.coachMarket.length < marketSize && pool.length) {
       const idx = randInt(s, 0, pool.length - 1);
       const cd = pool.splice(idx, 1)[0];
       const nc = coachFromCandidate(cd, false);
@@ -1603,7 +1627,7 @@
       inMarket[nc.coachId] = 1;
     }
     let guard = 0;
-    while (y.coachMarket.length < 11 && guard++ < 14) {
+    while (y.coachMarket.length < marketSize && guard++ < 20) {
       const st = TACTIC_ORDER[randInt(s, 0, TACTIC_ORDER.length - 1)];
       let sec = TACTIC_ORDER[randInt(s, 0, TACTIC_ORDER.length - 1)];
       if (sec === st) sec = TACTIC_ORDER[(TACTIC_ORDER.indexOf(st) + 2) % TACTIC_ORDER.length];
@@ -1648,7 +1672,8 @@
       AGE_GROUPS.forEach(function (g) { fits[g.key] = computeGroupFitBonus(s, g.key, tmp.style, tmp); });
       return {
         id: c.coachId, coach: tmp, quality: tmp.quality, license: tmp.license, styleName: styleName(tmp.style), secondaryName: styleName(tmp.secondaryStyle),
-        aligned: align, fits: fits, fee: tmp.fee, wage: tmp.wage, agency: getCoachAgencyInfo(tmp)
+        aligned: align, fits: fits, fee: tmp.fee, wage: tmp.wage, agency: getCoachAgencyInfo(tmp),
+        isAlumni: !!(c.isAlumniCoach || (tmp.origin && tmp.origin.indexOf('退役名宿') >= 0))
       };
     });
     return {
@@ -4080,15 +4105,20 @@
       };
     }).filter(Boolean);
   }
+  function validatePromisePick(promiseIds, label) {
+    const ids = [];
+    (Array.isArray(promiseIds) ? promiseIds : []).forEach(function (id) { if (ELECTION_PROMISE_MAP[id] && ids.indexOf(id) < 0) ids.push(id); });
+    if (ids.length !== 2) return { ok: false, reason: '请选择 2 项' + label + '（其中至少 1 项必须是成绩承诺）' };
+    if (!ids.some(function (id) { return ELECTION_PROMISE_MAP[id].isResult; })) return { ok: false, reason: label + '中必须包含至少 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' };
+    return { ok: true, ids: ids };
+  }
   function setStartPromises(s, promiseIds) {
     const c = ensureCareer(s);
     if (c.openingPromiseDone) return { ok: false, reason: '就任承诺已经确认过了' };
     if (!Array.isArray(promiseIds)) return { ok: false, reason: '请选择 2 项就任承诺' };
-    const ids = [];
-    promiseIds.forEach(function (id) { if (ELECTION_PROMISE_MAP[id] && ids.indexOf(id) < 0) ids.push(id); });
-    if (ids.length !== 2) return { ok: false, reason: '请选择 2 项就任承诺（其中至少 1 项必须是成绩承诺）' };
-    const hasResult = ids.some(function (id) { return ELECTION_PROMISE_MAP[id].isResult; });
-    if (!hasResult) return { ok: false, reason: '就任承诺中必须包含至少 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' };
+    const pick = validatePromisePick(promiseIds, '就任承诺');
+    if (!pick.ok) return { ok: false, reason: pick.reason };
+    const ids = pick.ids;
     c.promises = ids;
     c.openingPromiseDone = true;
     addNews(s, { source: 'official', title: '新主席就任：公布「' + ids.map(function (id) { return ELECTION_PROMISE_MAP[id].title; }).join('」「') + '」承诺', summary: '在就任发布会上，新一任足协主席公开承诺：' + ids.map(function (id) { return ELECTION_PROMISE_MAP[id].desc; }).join(' '), tone: 'pos', tag: '时政' });
@@ -4340,16 +4370,29 @@
       };
     });
   }
-  function continuePresident(s) {
+  function continuePresident(s, promiseIds) {
     const c = ensureCareer(s);
     if (s.gameOver) return { ok: false, reason: '任期已经结束' };
     if (c.status !== 'president' || c.pendingDecision !== 'term_end') return { ok: false, reason: '当前不在任期续任节点' };
     const ev = c.lastTermResult || s.lastEvaluation;
     if (!ev || !ev.eligible) return { ok: false, reason: '任期考核未达标，无法继续担任主席' };
     if (s.flags.forcedOut) return { ok: false, reason: s.flags.forcedOut };
+    // 新任期承诺：可以重新选择 2 项（至少 1 项成绩承诺），不再被上一届已完成的承诺绑住；
+    // 为兼容旧接口，未传承诺时沿用上一届承诺（旧存档仍能正常续任）。
+    let newPromises = null;
+    if (promiseIds != null) {
+      const pick = validatePromisePick(promiseIds, '新任期承诺');
+      if (!pick.ok) return { ok: false, reason: pick.reason };
+      newPromises = pick.ids;
+    } else {
+      const prev = (Array.isArray(c.promises) ? c.promises : []).filter(function (id) { return !!ELECTION_PROMISE_MAP[id]; });
+      if (prev.length === 2) newPromises = prev.slice();
+      else return { ok: false, reason: '请为新任期选择 2 项承诺（其中至少 1 项必须是成绩承诺）' };
+    }
     const startYear = 2026 + Math.floor((c.termStartTurn || 0) / 2);
     c.termsLog.push({ term: c.termNumber, role: '足协主席', startTurn: c.termStartTurn || 0, endTurn: s.turn, startYear: startYear, endYear: startYear + 3, outcome: '考核通过 · 继续担任主席', score: ev.total, grade: ev.grade, goalsMet: ev.goalsMet });
     c.termNumber += 1; s.term = c.termNumber; c.termStartTurn = s.turn; c.pendingDecision = null; c.lastTermResult = null; c.status = 'president';
+    c.promises = newPromises.slice();
     resetQuarterResources(s); s.flags.reelected = true;
     applyRawEffects(s, { political: 4 });
     s.factions.bureau = clamp((s.factions.bureau || 50) + 2, 0, 100);
@@ -4357,10 +4400,11 @@
     s.national.lastResults = [];
     s.events.pending = [];
     const nextStartYear = 2026 + Math.floor(s.turn / 2);
-    addNews(s, { source: 'official', title: '足协主席考核通过，继续连任：' + termNumberLabel(c.termNumber) + '开启', summary: '执委会认可你在' + termNumberLabel(c.termNumber - 1) + '的成绩单，表决支持继续担任中国足协主席。新任期' + nextStartYear + '—' + (nextStartYear + 3) + '，改革进入新的四年。', tone: 'pos', tag: '时政' });
+    const promiseTitles = newPromises.map(function (id) { return '「' + ELECTION_PROMISE_MAP[id].title + '」'; }).join('');
+    addNews(s, { source: 'official', title: '足协主席考核通过，继续连任：' + termNumberLabel(c.termNumber) + '开启', summary: '执委会认可你在' + termNumberLabel(c.termNumber - 1) + '的成绩单，表决支持继续担任中国足协主席。新任期' + nextStartYear + '—' + (nextStartYear + 3) + '正式开启，新任期承诺公布：' + promiseTitles + '。', tone: 'pos', tag: '时政' });
     generateEventsForTurn(s);
     clampAll(s);
-    return { ok: true, term: c.termNumber, termLabel: termNumberLabel(c.termNumber), message: '考核通过，开启' + termNumberLabel(c.termNumber) + '（' + nextStartYear + '—' + (nextStartYear + 3) + '）' };
+    return { ok: true, term: c.termNumber, termLabel: termNumberLabel(c.termNumber), promises: evaluatePromises(s, s.turn), message: '考核通过，开启' + termNumberLabel(c.termNumber) + '（' + nextStartYear + '—' + (nextStartYear + 3) + '）' };
   }
   function enterDepartment(s, deptId) {
     const c = ensureCareer(s);
@@ -4602,11 +4646,11 @@
     go.exitFrontLine = true;
     return go;
   }
-  function startSecondTerm(s) {
+  function startSecondTerm(s, promiseIds) {
     const c = ensureCareer(s);
     if ((c.termNumber || 1) !== 1 || s.turn !== 8 || s.gameOver) return { ok: false, reason: '当前无法连任' };
     if (!c.pendingDecision) { const ev = evaluateTenure(s); c.lastTermResult = ev; s.lastEvaluation = ev; c.pendingDecision = 'term_end'; }
-    return continuePresident(s);
+    return continuePresident(s, promiseIds);
   }
   function getSuccessorCandidates() { return clone(SUCCESSOR_CANDIDATES); }
   function getPendingTermDecision(s) { const c = ensureCareer(s); return c.pendingDecision; }
@@ -11088,21 +11132,22 @@
       id: cid, name: rec.name, age: Math.min(62, (rec.age || 34) + 1), origin: path === 'head_coach' ? '退役名宿 · 主教练' : '退役名宿 · 青训教练',
       style: style, secondaryStyle: sec,
       attrs: {
-        tactical: clamp(Math.round(40 + ovr * 0.22 + disc * 0.08), 35, 82),
-        youthDev: clamp(Math.round(42 + (path === 'youth_coach' ? 12 : 4) + (p.potential ? (p.potential - 55) * 0.15 : 0) + disc * 0.08), 35, 85),
-        communication: clamp(Math.round(40 + fame * 0.14 + disc * 0.12), 35, 85),
-        fitness: clamp(Math.round(38 + (ovr - 50) * 0.28), 32, 82),
-        gk: rec.pos === '门将' ? clamp(Math.round(46 + ovr * 0.25), 40, 82) : 36
+        tactical: clamp(Math.round(42 + ovr * 0.26 + disc * 0.08 + (path === 'head_coach' ? 4 : 0)), 38, 88),
+        youthDev: clamp(Math.round(44 + (path === 'youth_coach' ? 10 : 4) + (p.potential ? (p.potential - 55) * 0.18 : 0) + disc * 0.10), 38, 90),
+        communication: clamp(Math.round(42 + fame * 0.16 + disc * 0.12), 38, 90),
+        fitness: clamp(Math.round(40 + (ovr - 50) * 0.25), 34, 86),
+        gk: rec.pos === '门将' ? clamp(Math.round(48 + ovr * 0.25), 42, 86) : 38
       },
-      fee: round1(0.5 + Math.max(0, ovr - 55) * 0.035 + (path === 'head_coach' ? 0.2 : 0)),
-      wage: round1(0.2 + Math.max(0, ovr - 55) * 0.012),
-      note: '退役名宿转型教练，球员时代主打「' + styleName(style) + '」，自律 ' + Math.round(disc) + '，粉丝热度 ' + Math.round(fame) + '。'
+      fee: round2(0.45 + Math.max(0, ovr - 50) * 0.035 + (path === 'head_coach' ? 0.25 : 0)),
+      wage: round3(0.18 + Math.max(0, ovr - 50) * 0.012),
+      isAlumniCoach: true, alumniPath: path,
+      note: '退役名宿转型教练，球员时代主打「' + styleName(style) + '」，自律 ' + Math.round(disc) + '，粉丝热度 ' + Math.round(fame) + '；自带更衣室威望与球员视角，是青训与国字号教练市场的特色人选。'
     };
     s.youth.coachMarket.push(coachFromCandidate(cand, false));
     if (path === 'head_coach' && s.national) {
       ensureNationalCoaches(s);
       if (!s.national.coachMarket.some(function (c) { return c.coachId === cid; })) {
-        const nc = coachFromCandidate(Object.assign({}, cand, { marketSource: 'free', fromClub: '退役名宿' }), false);
+        const nc = coachFromCandidate(Object.assign({}, cand, { marketSource: 'alumni', fromClub: '退役名宿', isAlumniCoach: true }), false);
         s.national.coachMarket.push(nc);
       }
     }
@@ -11146,6 +11191,15 @@
       applyRawEffects(s, { commercial: 0.3, mediaSelf: -0.7, fanTrust: -0.5, integrity: -0.35 });
     } else if (path === 'agency_rep') {
       const ag = c.entityId ? AGENCIES.filter(function (a) { return a.id === c.entityId; })[0] : null;
+      const agentsState = ensureAgentsState(s);
+      const repLocal = !!(ag && !ag.shady && (ag.prof || 0) >= 55 && !(p.discipline != null && p.discipline < 52));
+      const repId = 'rep_' + (rec.id || rec.name);
+      if (!agentsState.alumniReps.some(function (x) { return x && x.id === repId; })) {
+        agentsState.alumniReps.push({
+          id: repId, name: rec.name, agencyId: ag ? ag.id : null, agencyName: ag ? ag.name : '经纪公司',
+          role: c.role || '经纪人', local: repLocal, signedTurn: s.turn, signedYear: 2026 + Math.floor((s.turn || 0) / 2)
+        });
+      }
       if (s.agents && Array.isArray(s.agents.history)) {
         s.agents.history.unshift({ turn: s.turn, quarter: s.quarter || 0, text: '退役名宿' + rec.name + '加入' + (ag ? ag.name : '经纪公司') + '，担任' + c.role, tone: ag && ag.shady ? 'neg' : 'pos' });
         if (s.agents.history.length > 20) s.agents.history.length = 20;
@@ -11255,12 +11309,14 @@
     const warnings = [];
     let gamblingN = 0, mcnN = 0, enterpriseN = 0, agencyGood = 0, agencyBad = 0, officialsN = 0, conversions = 0;
     let fixingN = 0, brokerN = 0, launderN = 0, partyN = 0, dopingN = 0, playerFactionN = 0, otherFactionN = 0, crackedN = 0;
+    let coachLegends = 0;
     s.retiredPlayers.forEach(function (rec) {
       const c = rec.career; if (!c) return;
       counts[c.path] = (counts[c.path] || 0) + 1;
       if (c.path === 'gambling_ambassador' && !c.banned) gamblingN++;
       if (c.path === 'mcn_ambassador') mcnN++;
       if (c.path === 'enterprise_rep') enterpriseN++;
+      if ((c.path === 'head_coach' || c.path === 'youth_coach') && !c.banned) coachLegends++;
       if (c.path === 'agency_rep') { const ag = c.entityId ? AGENCIES.filter(function (a) { return a.id === c.entityId; })[0] : null; if (ag && ag.shady) agencyBad++; else agencyGood++; }
       if (c.path === 'fa_official') {
         officialsN++;
@@ -11299,9 +11355,13 @@
       if (enterpriseN > 0) {
         s.retiredPlayers.forEach(function (rec) { const c = rec.career; if (!c || c.path !== 'enterprise_rep' || !c.entityId) return; const it = s.enterprises && s.enterprises.items ? s.enterprises.items[c.entityId] : null; if (it) { it.relation = clamp(round1((it.relation || 50) + 0.5), 0, 100); it.willing = clamp(round1((it.willing || 50) + 0.4), 8, 96); } });
       }
+      // 退役名宿教练（主教练/青训教练）：在梯队、青训学院与教练市场持续发光，每年提升教练水平与青训质量
+      if (coachLegends > 0) {
+        applyRawEffects(s, { coachQuality: round2(Math.min(0.28, coachLegends * 0.05)), youthQuality: round2(Math.min(0.22, coachLegends * 0.04)) });
+      }
       if (agencyGood + agencyBad > 0) {
-        if (agencyGood > agencyBad) applyRawEffects(s, { commercial: round2(Math.min(0.2, agencyGood * 0.05)), integrity: 0.1 });
-        else applyRawEffects(s, { mediaSelf: round2(-Math.min(0.3, agencyBad * 0.08)), integrity: round2(-Math.min(0.25, agencyBad * 0.06)), commercial: 0.1 });
+        if (agencyGood > agencyBad) applyRawEffects(s, { commercial: round2(Math.min(0.2, agencyGood * 0.05)), integrity: 0.1, youthQuality: round2(Math.min(0.12, agencyGood * 0.03)), players: round2(Math.min(0.15, agencyGood * 0.04)) });
+        else applyRawEffects(s, { mediaSelf: round2(-Math.min(0.3, agencyBad * 0.08)), integrity: round2(-Math.min(0.25, agencyBad * 0.06)), commercial: 0.1, youthQuality: round2(-Math.min(0.08, agencyBad * 0.02)) });
       }
       if (mcnN > 0) {
         applyRawEffects(s, { commercial: round2(Math.min(0.4, mcnN * 0.08)), mediaSelf: round2(-Math.min(0.35, mcnN * 0.07)), fanTrust: round2(-Math.min(0.25, mcnN * 0.05)) });
@@ -11403,7 +11463,7 @@
       }
       refreshLawState(s);
     }
-    const rep = { counts: counts, gambling: gamblingN, mcn: mcnN, officials: officialsN, playerFaction: playerFactionN, otherFaction: otherFactionN, conversions: conversions, warnings: warnings, program: !!al.program, fixing: fixingN, broker: brokerN, laundering: launderN, party: partyN, doping: dopingN, cracked: crackedN };
+    const rep = { counts: counts, gambling: gamblingN, mcn: mcnN, officials: officialsN, playerFaction: playerFactionN, otherFaction: otherFactionN, conversions: conversions, warnings: warnings, program: !!al.program, fixing: fixingN, broker: brokerN, laundering: launderN, party: partyN, doping: dopingN, cracked: crackedN, coachLegends: coachLegends, agencyGood: agencyGood, agencyBad: agencyBad };
     al.lastReport = rep;
     return rep;
   }
@@ -11413,7 +11473,16 @@
     const counts = {};
     Object.keys(D.RETIRE_CAREERS || {}).forEach(function (k) { counts[k] = 0; });
     list.forEach(function (rec) { if (rec.career) counts[rec.career.path] = (counts[rec.career.path] || 0) + 1; });
-    return { list: list, counts: counts, total: list.length, program: !!al.program, conversions: al.conversions || 0, defs: D.RETIRE_CAREERS || {}, lastReport: al.lastReport };
+    const officials = list.filter(function (rec) { return rec.career && rec.career.path === 'fa_official' && !rec.career.banned; }).map(function (rec) {
+      return { id: rec.id, name: rec.name, age: rec.age, role: rec.career.role || '足协成员', factionId: rec.career.factionId || null, factionName: rec.career.factionName || '', org: rec.career.org || '中国足协', note: rec.career.note || '' };
+    });
+    const coaches = list.filter(function (rec) { return rec.career && (rec.career.path === 'head_coach' || rec.career.path === 'youth_coach') && !rec.career.banned; }).map(function (rec) {
+      return { id: rec.id, name: rec.name, path: rec.career.path, careerName: rec.career.name || '教练', org: rec.career.org || '教练市场', note: rec.career.note || '' };
+    });
+    const agencyReps = list.filter(function (rec) { return rec.career && rec.career.path === 'agency_rep' && !rec.career.banned; }).map(function (rec) {
+      return { id: rec.id, name: rec.name, org: rec.career.org || '经纪公司', role: rec.career.role || '经纪人公司代表' };
+    });
+    return { list: list, counts: counts, total: list.length, program: !!al.program, conversions: al.conversions || 0, defs: D.RETIRE_CAREERS || {}, lastReport: al.lastReport, officials: officials, coaches: coaches, agencyReps: agencyReps };
   }
   function runAlumniAction(s) {
     ensureAlumniState(s);

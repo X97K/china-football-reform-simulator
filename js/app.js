@@ -532,6 +532,23 @@
     html += '<div class="modal-actions split"><span class="foot-note">成绩承诺是硬指标：任期考核时未达成将直接影响连任资格。</span><div class="btn-row"><button type="button" class="btn btn-primary btn-lg" data-action="accept-start-promises" ' + (ready ? '' : 'disabled') + '>公布就任承诺 · 开始施政 ' + icon('arrowRight', 16) + '</button></div></div>';
     return modalShell('startPromises', html, { cls: 'modal-wide' });
   }
+  /* 连任 / 新任期承诺：每届开启前重新选择 2 项承诺（至少 1 项成绩承诺），可延续也可改选其他承诺 */
+  function renderTermPromisesModal() {
+    const picked = (ui.modal && ui.modal.promises) || [];
+    const promos = E.getElectionPromises(state);
+    const c = state.career || {};
+    const prev = E.evaluatePromises ? E.evaluatePromises(state, c.termStartTurn != null ? c.termStartTurn : 0) : [];
+    const hasResult = promos.some(function (p) { return p.isResult && picked.indexOf(p.id) >= 0; });
+    const ready = picked.length === 2 && hasResult;
+    const hint = picked.length < 2 ? '还需选择 ' + (2 - picked.length) + ' 项新任期承诺' : (!hasResult ? '还缺 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' : '新任期承诺已就绪，可以在执委会会议上公布');
+    const nextLabel = E.termNumberLabel ? E.termNumberLabel((c.termNumber || 1) + 1) : '新任期';
+    const prevHtml = prev.length ? '<div class="term-prev-promises"><span>上一届承诺结算：</span>' + prev.map(function (p) { return '<em class="' + (p.met ? 'is-met' : 'is-miss') + '">' + esc(p.title) + ' · ' + (p.met ? '已兑现' : '未兑现') + '</em>'; }).join('') + '</div>' : '';
+    let html = '<div class="eval-head"><div class="eyebrow">NEW TERM PLEDGE · 新任期承诺</div><h2 class="modal-title">开启' + esc(nextLabel) + '：公布新任期承诺</h2><p class="modal-sub">上一届的成绩单已经结算。进入' + esc(nextLabel) + '后，你需要<b>重新公布 2 项承诺</b>，其中<b>至少 1 项必须是成绩承诺</b>——可以延续之前的承诺，也可以改选其他承诺，不必被上一届已经完成的承诺绑住。新任期考核只核对本届承诺；成绩承诺未兑现将直接影响连任资格，每达成 1 项承诺任期考核 +1.5 分（最多 +3 分）。</p></div>';
+    if (prevHtml) html += prevHtml;
+    html += '<div class="promise-section start-promise-section"><div class="promise-head"><h3 class="report-sec-title">' + icon('flag', 15) + ' 选择 2 项新任期承诺（至少 1 项成绩承诺）</h3><span class="promise-count ' + (picked.length === 2 ? 'is-full' : '') + '">已选 ' + picked.length + ' / 2</span></div><p class="promise-tip">' + esc(hint) + '。点击卡片选择或取消；承诺共鸣度越高（与各派系关系、相关指标现状匹配），新任期开局各方支持越稳。</p><div class="promise-grid">' + promos.map(function (p) { return promiseCardHtml(p, picked.indexOf(p.id) >= 0, 'toggle-term-promise'); }).join('') + '</div></div>';
+    html += '<div class="modal-actions split"><span class="foot-note">公布后将立即开启' + esc(nextLabel) + '并刷新任期考核起点；上一届承诺不会带入新任期考核。</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="open-tenure">返回任期考核</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-term-promises" ' + (ready ? '' : 'disabled') + '>公布新任期承诺 · 开启' + esc(nextLabel) + ' ' + icon('arrowRight', 16) + '</button></div></div>';
+    return modalShell('termPromises', html, { cls: 'modal-wide', closable: true });
+  }
   function renderTenureModal() {
     const c = state.career || {};
     const ev = c.lastTermResult || state.lastEvaluation;
@@ -563,12 +580,12 @@
       return '<div class="term-goal ' + (g.met ? 'is-met' : 'is-miss') + '"><div class="tg-top"><span class="tg-ico">' + icon(g.met ? 'check' : 'x', 13) + '</span><strong>' + esc(g.label) + '</strong><em>' + (g.met ? '已达成' : '未达成') + '</em></div><p>' + esc(g.desc) + '</p><span class="tg-now">' + esc(g.current || '') + '</span></div>';
     }).join('') + '</div></div>';
 
-    html += '<div class="eval-grid"><div class="eval-dims"><h3 class="report-sec-title">' + icon('target', 15) + ' 六维评分</h3>' + dimBars(ev.dims, ev.weights) + '</div><div class="eval-side"><div class="eval-note"><h4>续任与去向</h4><p>达标即可继续担任足协主席，开启下一个四年；只要每届都能交出成绩单，你可以一直干下去。</p><p>成绩承诺是硬门槛：国家队、国奥队、U17/U20 国少国青或青训 U 系列赛事的成绩承诺未兑现，即使其他指标达标也无法续任。</p><p>未达标即下课：可以转任与你改革轨迹相关的部门蛰伏，等待下个周期竞选回归；也可以交棒给继任者。继任者会按自己的施政倾向审查你的政策——延续、保留、下调或推翻，并在就任后引发派系与媒体反应。</p></div></div></div>';
+    html += '<div class="eval-grid"><div class="eval-dims"><h3 class="report-sec-title">' + icon('target', 15) + ' 六维评分</h3>' + dimBars(ev.dims, ev.weights) + '</div><div class="eval-side"><div class="eval-note"><h4>续任与去向</h4><p>达标即可继续担任足协主席，开启下一个四年；只要每届都能交出成绩单，你可以一直干下去。</p><p>每届开启前都可以重新公布 2 项新任期承诺（至少 1 项成绩承诺）：可以延续之前的承诺，也可以改选其他承诺，不必被上一届已经完成的承诺绑住；新任期考核只核对新承诺。</p><p>成绩承诺是硬门槛：国家队、国奥队、U17/U20 国少国青或青训 U 系列赛事的成绩承诺未兑现，即使其他指标达标也无法续任。</p><p>未达标即下课：可以转任与你改革轨迹相关的部门蛰伏，等待下个周期竞选回归；也可以交棒给继任者。继任者会按自己的施政倾向审查你的政策——延续、保留、下调或推翻，并在就任后引发派系与媒体反应。</p></div></div></div>';
 
     html += '<div class="term-decision">';
     if (ev.eligible) {
       html += '<div class="term-decision-title">' + icon('check', 15) + ' 去向选择：继续执政，或交棒后人</div><div class="term-actions">' +
-        '<button type="button" class="btn btn-primary btn-lg" data-action="continue-president">继续担任足协主席 · 开启' + esc(nextLabel) + ' ' + icon('arrowRight', 16) + '</button>' +
+        '<button type="button" class="btn btn-primary btn-lg" data-action="continue-president">继续担任足协主席 · 公布新任期承诺 ' + icon('arrowRight', 16) + '</button>' +
         '<button type="button" class="btn btn-outline btn-lg" data-action="open-successor">' + icon('users', 15) + ' 培养接班人 · 交棒（TA可能延续或调整你的政策）</button>' +
         '<button type="button" class="btn btn-ghost btn-lg" data-action="retire">功成身退 · 接受历史评价</button>' +
         '</div>';
@@ -835,10 +852,11 @@
     const curCoach = group ? state.youth.coaches[group] : null;
     let list = overview.market.slice();
     if (filter === 'aligned') list = list.filter(function (x) { return x.aligned; });
+    else if (filter === 'alumni') list = list.filter(function (x) { return x.isAlumni || !!(x.coach && x.coach.origin && x.coach.origin.indexOf('退役名宿') >= 0); });
     else if (filter === 'style' && filter !== 'all') list = list.filter(function (x) { return x.coach.style === filter; });
     else if (D.TACTICS[filter]) list = list.filter(function (x) { return x.coach.style === filter; });
     list.sort(function (a, b) { return (b.aligned ? 1 : 0) - (a.aligned ? 1 : 0) || b.quality - a.quality; });
-    let html = '<div class="eval-head"><div class="eyebrow">COACH MARKET · 梯队主教练市场</div><h2 class="modal-title">' + (gDef ? ('为 ' + esc(gDef.name) + ' 选择主教练') : '梯队主教练市场') + '</h2><p class="modal-sub">主教练主导战术：新帅上任后，该年龄段主打打法会自动切换为他的足球理念。足协青训理念当前为「<b>' + esc(overview.philosophyName) + '</b>」——理念一致的主帅更好沟通、带来额外成长加成；理念不同时，只要他的战术更适合该批球员，国少／国青战力加成也会更高。可先看每位候选人与该批球员的“适配度”。</p></div>';
+    let html = '<div class="eval-head"><div class="eyebrow">COACH MARKET · 梯队主教练市场</div><h2 class="modal-title">' + (gDef ? ('为 ' + esc(gDef.name) + ' 选择主教练') : '梯队主教练市场') + '</h2><p class="modal-sub">主教练主导战术：新帅上任后，该年龄段主打打法会自动切换为他的足球理念。足协青训理念当前为「<b>' + esc(overview.philosophyName) + '</b>」——理念一致的主帅更好沟通、带来额外成长加成；理念不同时，只要他的战术更适合该批球员，国少／国青战力加成也会更高。教练市场已扩充为 <b>' + overview.market.length + '</b> 位候选（每半年刷新），涵盖学院派、退役国脚、女足名帅、日韩与欧洲外教、留洋少帅、基层与校园名帅，以及退役后转型教练的名宿；可先看每位候选人与该批球员的“适配度”。</p></div>';
     html += '<div class="filter-bar cm-group-pills"><span class="flabel">目标年龄段</span>' + E.AGE_GROUPS.map(function (g) {
       return '<button type="button" class="filter-pill ' + (group === g.key ? 'active' : '') + '" data-action="coach-market-group" data-group="' + g.key + '">' + esc(g.name) + '</button>';
     }).join('') + '</div>';
@@ -849,7 +867,7 @@
       const curSevNote = curCoach.interim ? '' : E.coachSeveranceNote(state, curCoach, group);
       html += '<div class="cm-current"><span class="cm-cur-tag">现任</span><div><strong>' + esc(curCoach.name) + (curCoach.interim ? ' <em>代理教练组</em>' : '') + '</strong><span>' + (curCoach.interim ? '按足协理念临时带队，综合 ' + Math.round(curCoach.quality) : ('专长「' + esc(E.styleName(curCoach.style)) + '」 · 综合 ' + Math.round(curCoach.quality) + ' · 与当前球员适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus + (curAg ? ' · 经纪公司：' + esc(curAg.name) : '') + (curCtr ? ' · 合同至 ' + curCtr.untilLabel + '（剩 ' + curCtr.yearsLeft + ' 年）' : ''))) + '</span></div>' + (curCoach.interim ? '' : '<button type="button" class="btn btn-sm btn-outline" data-action="dismiss-coach" data-group="' + group + '" title="' + esc(curSevNote) + '">解雇主帅（' + esc(curSevNote) + '）</button><button type="button" class="btn btn-sm btn-outline" data-action="renew-age-coach" data-group="' + group + '" data-years="2">续约 2 年</button>') + '</div>';
     }
-    html += '<div class="filter-bar cm-filters">' + [{ id: 'all', name: '全部教练' }, { id: 'aligned', name: '与足协理念一致' }].concat(D.TACTIC_ORDER.map(function (k) { return { id: k, name: D.TACTICS[k].name }; })).map(function (f) {
+    html += '<div class="filter-bar cm-filters">' + [{ id: 'all', name: '全部教练' }, { id: 'aligned', name: '与足协理念一致' }, { id: 'alumni', name: '退役名宿教练' }].concat(D.TACTIC_ORDER.map(function (k) { return { id: k, name: D.TACTICS[k].name }; })).map(function (f) {
       return '<button type="button" class="filter-pill ' + (filter === f.id ? 'active' : '') + '" data-action="coach-filter" data-filter="' + f.id + '">' + esc(f.name) + '</button>';
     }).join('') + '</div>';
     html += '<div class="cm-grid">' + (list.length ? list.map(function (x) {
@@ -858,7 +876,7 @@
       const st = group ? E.getCoachActionState(state, 'appoint', group, x.id) : null;
       const sever = group && curCoach && !curCoach.interim ? E.getCoachContractInfo(state, curCoach, group).severance : 0;
       const totalCost = Math.round(((x.fee || 0) + sever) * 1000) / 1000;
-      return '<article class="cm-card ' + (x.aligned ? 'is-aligned' : '') + '"><div class="cm-top"><span class="cm-glyph" style="background:' + (x.aligned ? '#E7F1EB' : '#EFEBE0') + ';color:' + (x.aligned ? '#1F6B52' : '#14231D') + '">' + esc(c.name.slice(0, 1)) + '</span><div class="cm-title"><h4>' + esc(c.name) + ' <em>' + c.age + ' 岁 · ' + esc(c.origin) + '</em></h4><span>' + esc(c.license) + ' · 综合 <b>' + Math.round(x.quality) + '</b> · 薪资 ' + E.formatMoneyShort(x.wage) + '/半年' + (x.aligned ? '<span class="align-tag is-on">理念一致</span>' : '<span class="align-tag is-off">理念不同</span>') + '</div>' +
+      return '<article class="cm-card ' + (x.aligned ? 'is-aligned' : '') + '"><div class="cm-top"><span class="cm-glyph" style="background:' + (x.aligned ? '#E7F1EB' : '#EFEBE0') + ';color:' + (x.aligned ? '#1F6B52' : '#14231D') + '">' + esc(c.name.slice(0, 1)) + '</span><div class="cm-title"><h4>' + esc(c.name) + ' <em>' + c.age + ' 岁 · ' + esc(c.origin) + '</em></h4><span>' + esc(c.license) + ' · 综合 <b>' + Math.round(x.quality) + '</b> · 薪资 ' + E.formatMoneyShort(x.wage) + '/半年' + (x.aligned ? '<span class="align-tag is-on">理念一致</span>' : '<span class="align-tag is-off">理念不同</span>') + (x.isAlumni || (c.origin && c.origin.indexOf('退役名宿') >= 0) ? '<span class="align-tag is-on">退役名宿</span>' : '') + '</div>' +
         '<p class="cm-note">' + esc(c.note) + '</p>' +
         '<div class="cm-tags"><span class="style-tag" style="--st:' + D.TACTICS[c.style].color + ';--st-soft:' + D.TACTICS[c.style].soft + '">主打 ' + esc(E.styleName(c.style)) + ' ' + Math.round(c.mastery[c.style] || 0) + '</span><span class="style-tag" style="--st:' + D.TACTICS[c.secondaryStyle].color + ';--st-soft:' + D.TACTICS[c.secondaryStyle].soft + '">副修 ' + esc(E.styleName(c.secondaryStyle)) + ' ' + Math.round(c.mastery[c.secondaryStyle] || 0) + '</span></div>' +
         '<div class="cm-attrs"><span>战术 <b>' + Math.round(c.attrs.tactical) + '</b></span><span>育才 <b>' + Math.round(c.attrs.youthDev) + '</b></span><span>沟通 <b>' + Math.round(c.attrs.communication) + '</b></span><span>体能 <b>' + Math.round(c.attrs.fitness) + '</b></span><span>门将 <b>' + Math.round(c.attrs.gk) + '</b></span></div>' +
@@ -881,11 +899,12 @@
     if (filter === 'domestic') list = list.filter(function (x) { return x.marketSource === 'domestic'; });
     else if (filter === 'overseas') list = list.filter(function (x) { return x.marketSource === 'overseas'; });
     else if (filter === 'free') list = list.filter(function (x) { return x.marketSource === 'free'; });
+    else if (filter === 'alumni') list = list.filter(function (x) { return x.marketSource === 'alumni'; });
     list.sort(function (a, b) { return (b.fits[team].bonus - a.fits[team].bonus) || (b.quality - a.quality); });
     const cur = tf.coach;
     const sev = cur && !cur.interim ? E.getCoachContractInfo(state, cur, team).severance : 0;
     const curSevNoteNt = cur && !cur.interim ? E.coachSeveranceNote(state, cur, team) : '';
-    let html = '<div class="eval-head"><div class="eyebrow">NATIONAL COACH MARKET · 国字号主教练市场</div><h2 class="modal-title">为 ' + esc(tf.def.name) + ' 选择主教练</h2><p class="modal-sub">主教练主导战术：新帅上任后，' + esc(tf.def.name) + '的打法自动切换为他的足球理念，足协不能硬改。国字号教练市场汇集<b>自由名帅、国内联赛主帅与海外联赛主帅</b>，所有正式主教练都由经纪公司代理对接；挖角需支付签字补偿金（含海外俱乐部违约金 / 国内俱乐部放行补偿）与原主帅解约金；新任主帅签约 3 年，合同到期不续约将自由身离任、无需违约金，成绩未达合同目标可按绩效条款减免解约金。卡片上直接显示每位候选人对' + esc(tf.def.name) + '当前球员的<b>适配度 % 与预计战力</b>。</p></div>';
+    let html = '<div class="eval-head"><div class="eyebrow">NATIONAL COACH MARKET · 国字号主教练市场</div><h2 class="modal-title">为 ' + esc(tf.def.name) + ' 选择主教练</h2><p class="modal-sub">主教练主导战术：新帅上任后，' + esc(tf.def.name) + '的打法自动切换为他的足球理念，足协不能硬改。国字号教练市场汇集<b>自由名帅、国内联赛主帅、海外联赛主帅与退役名宿</b>，所有正式主教练都由经纪公司代理对接；挖角需支付签字补偿金（含海外俱乐部违约金 / 国内俱乐部放行补偿）与原主帅解约金；新任主帅签约 3 年，合同到期不续约将自由身离任、无需违约金，成绩未达合同目标可按绩效条款减免解约金。卡片上直接显示每位候选人对' + esc(tf.def.name) + '当前球员的<b>适配度 % 与预计战力</b>。</p></div>';
     html += '<div class="filter-bar cm-group-pills"><span class="flabel">目标球队</span>' + ov.teams.map(function (t) {
       return '<button type="button" class="filter-pill ' + (team === t.key ? 'active' : '') + '" data-action="national-coach-team" data-team="' + t.key + '">' + esc(t.def.name) + '</button>';
     }).join('') + '</div>';
@@ -894,7 +913,7 @@
       const curCtrNt = cur.interim ? null : E.getCoachContractInfo(state, cur, team);
       html += '<div class="cm-current"><span class="cm-cur-tag">现任</span><div><strong>' + esc(cur.name) + (cur.interim ? ' <em>代理教练组</em>' : ' <em>' + esc(cur.origin || '') + '</em>') + '</strong><span>' + (cur.interim ? '代理教练组临时带队，沿用原打法，综合 ' + Math.round(cur.quality) : ('主打「' + esc(tf.tactic.styleName) + '」 · 综合 ' + Math.round(cur.quality) + ' · 适配 ' + tf.tactic.fit + '% · 战力 ' + (tf.tactic.bonus >= 0 ? '+' : '') + tf.tactic.bonus + ' · ' + (curAg ? '经纪公司：' + esc(curAg.name) : '') + (curCtrNt ? ' · 合同至 ' + curCtrNt.untilLabel + '（剩 ' + curCtrNt.yearsLeft + ' 年）' : ''))) + '</span></div>' + (cur.interim ? '' : '<button type="button" class="btn btn-sm btn-outline" data-action="dismiss-national-coach" data-team="' + team + '" title="' + esc(curSevNoteNt) + '">解雇主帅（' + esc(curSevNoteNt) + '）</button><button type="button" class="btn btn-sm btn-outline" data-action="renew-national-coach" data-team="' + team + '" data-years="2">续约 2 年</button>') + '</div>';
     }
-    html += '<div class="filter-bar cm-filters"><span class="flabel">教练来源</span>' + [['all', '全部教练'], ['free', '自由名帅'], ['domestic', '国内联赛主帅'], ['overseas', '海外联赛主帅']].map(function (f) {
+    html += '<div class="filter-bar cm-filters"><span class="flabel">教练来源</span>' + [['all', '全部教练'], ['free', '自由名帅'], ['domestic', '国内联赛主帅'], ['overseas', '海外联赛主帅'], ['alumni', '退役名宿']].map(function (f) {
       return '<button type="button" class="filter-pill ' + (filter === f[0] ? 'active' : '') + '" data-action="national-coach-filter" data-filter="' + f[0] + '">' + esc(f[1]) + '</button>';
     }).join('') + '</div>';
     html += '<div class="cm-grid">' + (list.length ? list.map(function (x) {
@@ -936,6 +955,7 @@
     if (m.type === 'event') content = renderEventModal();
     else if (m.type === 'emails') content = renderEmailsModal();
     else if (m.type === 'startPromises') content = renderStartPromisesModal();
+    else if (m.type === 'termPromises') content = renderTermPromisesModal();
     else if (m.type === 'turnReport') content = renderReportModal(m.report);
     else if (m.type === 'tenure') content = renderTenureModal();
     else if (m.type === 'departmentEnd') content = renderDepartmentEndModal();
@@ -1295,9 +1315,25 @@
       case 'open-election-result': { ui.modal = { type: 'electionResult', result: state.career && state.career.lastElection }; renderModal(); break; }
       case 'continue-president':
       case 'reelect': {
-        const res = E.continuePresident(state);
-        if (!res.ok) { showToast(res.reason || '无法继续担任主席', 'error'); return; }
-        ui.modal = null; saveGame(); renderModal(); renderApp({}); showToast(res.message || '考核通过，继续连任', 'gold', 4200);
+        // 不直接续任：先打开“新任期承诺”选择界面，让玩家重新选择 2 项承诺（可改选其他承诺）
+        ui.modal = { type: 'termPromises', promises: [] };
+        renderModal(); break;
+      }
+      case 'toggle-term-promise': {
+        const id = el.dataset.id;
+        if (!ui.modal || ui.modal.type !== 'termPromises') return;
+        let ps = (ui.modal.promises || []).slice();
+        if (ps.indexOf(id) >= 0) ps = ps.filter(function (x) { return x !== id; });
+        else if (ps.length >= 2) { showToast('最多选择 2 项新任期承诺，请先取消一项', 'info'); return; }
+        else ps.push(id);
+        ui.modal.promises = ps; renderModal(); break;
+      }
+      case 'confirm-term-promises': {
+        const ps = (ui.modal && ui.modal.promises) || [];
+        const res = E.continuePresident(state, ps);
+        if (!res.ok) { showToast(res.reason || '请选择 2 项新任期承诺（至少 1 项成绩承诺）', 'error', 4600); return; }
+        ui.modal = null; saveGame(); renderModal(); renderApp({});
+        showToast((res.message || '考核通过，继续连任') + ' · 新任期承诺：' + (res.promises || []).map(function (p) { return p.title; }).join('、'), 'gold', 5200);
         openEventModal(); break;
       }
       case 'open-successor': { ui.modal = { type: 'successor' }; renderModal(); break; }

@@ -3535,8 +3535,36 @@ em { font-style: normal; }
   .yreq-row, .yreq-row.yreq-head { grid-template-columns: 96px repeat(2, minmax(0, 1fr)); }
   .yreq-ref-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   新任期承诺、退役名宿持续参与、经纪公司名宿经纪人
+   ============================================================ */
+.term-prev-promises { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #FAF7EF; border: 1px solid #E7DEC8; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; font-size: 10px; color: var(--muted); }
+.term-prev-promises > span { font-weight: 700; color: #5C533E; }
+.term-prev-promises em { font-style: normal; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.term-prev-promises em.is-met { background: #E7F4EC; color: #1F6B52; }
+.term-prev-promises em.is-miss { background: #FBEFE0; color: #A65A16; }
+.alumni-participation { background: #F8FBF9; border: 1px solid #C9DED1; border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.alumni-part-head { margin-bottom: 8px; }
+.alumni-part-head strong { display: block; font-family: var(--serif); font-size: 12.5px; font-weight: 800; color: #1F4938; margin-bottom: 2px; }
+.alumni-part-head span { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.55; }
+.alumni-part-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.alumni-part-card { background: #fff; border: 1px solid #D7E3DD; border-radius: 10px; padding: 8px 9px; min-width: 0; }
+.alumni-part-title { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.alumni-part-glyph { width: 22px; height: 22px; border-radius: 6px; background: #1F6B52; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 11px; font-weight: 800; flex: none; }
+.alumni-part-title strong { flex: 1; font-size: 10.5px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.alumni-part-title em { flex: none; font-style: normal; font-size: 9px; font-weight: 700; color: #1F6B52; background: #E7F4EC; border-radius: 999px; padding: 1px 6px; }
+.alumni-part-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-size: 9.3px; line-height: 1.5; padding: 2px 0; border-bottom: 1px dashed #EDF2EE; }
+.alumni-part-row b { color: #14231D; font-weight: 700; }
+.alumni-part-row span { color: var(--muted); }
+.alumni-part-note { margin: 5px 0 0; font-size: 9px; color: var(--faint); line-height: 1.55; }
+.agency-alumni { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 2px 0 5px; padding: 5px 7px; border-radius: 8px; background: #F1F7F3; border: 1px solid #CFE2D6; font-size: 9px; color: #2F5E49; line-height: 1.5; }
+.agency-alumni b { font-weight: 800; color: #1F4938; }
+@media (max-width: 900px) {
+  .alumni-part-grid { grid-template-columns: 1fr; }
+}
 </style>
-  <!-- offline build: 2026-12-25T05:20:19.460Z -->
+  <!-- offline build: 2026-12-29T03:04:26.163Z -->
 </head>
 <body>
   <div id="landing" class="landing"></div>
@@ -5919,7 +5947,24 @@ em { font-style: normal; }
     { id: 'c_sato', name: '佐藤健太', age: 46, origin: '外教', style: 'wings', secondaryStyle: 'vertical', attrs: { tactical: 62, youthDev: 62, communication: 50, fitness: 52, gk: 42 }, fee: 2.6, wage: 0.8, note: 'J 联赛梯队出身，边路宽度与边后卫叠瓦套上训练细致；语言与生活适应是潜在风险。' },
     { id: 'c_zhu', name: '朱鹏', age: 38, origin: '留洋少帅', style: 'direct', secondaryStyle: 'press', attrs: { tactical: 53, youthDev: 58, communication: 49, fitness: 56, gk: 38 }, fee: 0.9, wage: 0.3, note: '英式青训体系培养出的少帅，长传冲吊与二点球压迫结合；踢法观赏性一般，但简单高效。' },
     { id: 'c_lu', name: '陆晓峰', age: 44, origin: '基层名帅', style: 'press', secondaryStyle: 'counter', attrs: { tactical: 55, youthDev: 57, communication: 57, fitness: 51, gk: 40 }, fee: 0.8, wage: 0.27, note: '校园足球与职业梯队都带过的实干派，高位压迫训练有章法；需要球员有足够跑动能力。' },
-    { id: 'c_yu', name: '于清', age: 41, origin: '学院派', style: 'vertical', secondaryStyle: 'direct', attrs: { tactical: 58, youthDev: 60, communication: 52, fitness: 48, gk: 40 }, fee: 1.2, wage: 0.38, note: '擅长把防守反击做成系统化的“垂直快攻”，直塞与前插训练细致；对控球节奏要求不高。' }
+    { id: 'c_yu', name: '于清', age: 41, origin: '学院派', style: 'vertical', secondaryStyle: 'direct', attrs: { tactical: 58, youthDev: 60, communication: 52, fitness: 48, gk: 40 }, fee: 1.2, wage: 0.38, note: '擅长把防守反击做成系统化的“垂直快攻”，直塞与前插训练细致；对控球节奏要求不高。' },
+    /* ---------- 教练市场扩充：更多学院派、退役国脚、女足名帅、外教、留洋少帅、基层与校园教练 ---------- */
+    { id: 'c_adv_zhengkai', name: '郑凯文', age: 43, origin: '留洋少帅', style: 'press', secondaryStyle: 'vertical', attrs: { tactical: 60, youthDev: 59, communication: 54, fitness: 55, gk: 40 }, fee: 1.6, wage: 0.52, note: '荷德留洋归来，高位压迫与丢球后 5 秒反抢训练体系完整；要求球员跑动与体能达标。' },
+    { id: 'c_adv_lv', name: '吕文博', age: 47, origin: '学院派', style: 'possession', secondaryStyle: 'total', attrs: { tactical: 64, youthDev: 60, communication: 56, fitness: 48, gk: 42 }, fee: 2.0, wage: 0.62, note: '体育大学教授，传控与位置轮转课程设计扎实，擅长培养组织中场与中卫出球；临场应变略慢。' },
+    { id: 'c_adv_shao', name: '邵振东', age: 50, origin: '退役国脚', style: 'direct', secondaryStyle: 'counter', attrs: { tactical: 60, youthDev: 52, communication: 62, fitness: 54, gk: 44 }, fee: 1.8, wage: 0.55, note: '前国脚中卫，防守站位、头球与定位球攻防有一套；进攻体系偏直接。' },
+    { id: 'c_adv_kim', name: '金敏俊', age: 45, origin: '外教', style: 'press', secondaryStyle: 'direct', attrs: { tactical: 63, youthDev: 58, communication: 54, fitness: 58, gk: 42 }, fee: 2.6, wage: 0.8, note: '韩国 K 联赛青训体系出身，强调体能、纪律与高强度跑动；沟通需要翻译。' },
+    { id: 'c_adv_park', name: '朴智勋', age: 42, origin: '外教', style: 'total', secondaryStyle: 'press', attrs: { tactical: 61, youthDev: 60, communication: 55, fitness: 57, gk: 40 }, fee: 2.4, wage: 0.74, note: '韩国高中—大学联赛与职业梯队双线背景，重视位置轮换与团队协作。' },
+    { id: 'c_adv_takahashi', name: '高桥直树', age: 49, origin: '外教', style: 'possession', secondaryStyle: 'wings', attrs: { tactical: 65, youthDev: 62, communication: 53, fitness: 50, gk: 42 }, fee: 2.9, wage: 0.86, note: '日本 J 联赛青训教练，技术细节与传切配合训练细致；与球员沟通关系融洽。' },
+    { id: 'c_adv_luting', name: '陆婷', age: 40, origin: '女足名帅', style: 'wings', secondaryStyle: 'press', attrs: { tactical: 58, youthDev: 62, communication: 63, fitness: 47, gk: 40 }, fee: 1.2, wage: 0.38, note: '女足青年队教练，边路速度与团队沟通见长，也擅长带女足与校园梯队。' },
+    { id: 'c_adv_songjian', name: '宋佳宁', age: 43, origin: '女足名帅', style: 'possession', secondaryStyle: 'total', attrs: { tactical: 59, youthDev: 61, communication: 62, fitness: 46, gk: 40 }, fee: 1.3, wage: 0.4, note: '女足青训与校园足球双栖，重视基本功与小范围配合，善于和家长、学校沟通。' },
+    { id: 'c_adv_jose', name: '何塞·马丁内斯', age: 52, origin: '外教', style: 'possession', secondaryStyle: 'counter', attrs: { tactical: 68, youthDev: 62, communication: 52, fitness: 49, gk: 44 }, fee: 3.4, wage: 0.96, note: '西班牙俱乐部梯队与青训学院出身，抢圈与位置轮转课程成熟；来华适应需要时间。' },
+    { id: 'c_adv_weber', name: '托马斯·韦伯', age: 50, origin: '外教', style: 'press', secondaryStyle: 'direct', attrs: { tactical: 67, youthDev: 58, communication: 55, fitness: 58, gk: 44 }, fee: 3.2, wage: 0.92, note: '德国青训教练，反抢、对抗与体能训练要求严格；需要俱乐部和学校配合负荷管理。' },
+    { id: 'c_adv_deng', name: '邓志豪', age: 48, origin: '基层名帅', style: 'counter', secondaryStyle: 'catenaccio', attrs: { tactical: 55, youthDev: 57, communication: 60, fitness: 50, gk: 44 }, fee: 0.85, wage: 0.29, note: '带过中冠与县城梯队，定位球与防守组织扎实；进攻套路相对简单。' },
+    { id: 'c_adv_feng', name: '冯远征', age: 38, origin: '学院派', style: 'vertical', secondaryStyle: 'press', attrs: { tactical: 57, youthDev: 61, communication: 52, fitness: 54, gk: 38 }, fee: 1.0, wage: 0.32, note: '数据分析师转型教练，擅长直塞与前插线路设计；需要体能教练与助教配合。' },
+    { id: 'c_adv_jiang', name: '蒋鹏飞', age: 46, origin: '退役国脚', style: 'press', secondaryStyle: 'wings', attrs: { tactical: 59, youthDev: 56, communication: 61, fitness: 56, gk: 40 }, fee: 1.9, wage: 0.58, note: '前国脚边前卫，反抢与边路联动训练有感染力；体系尚在打磨。' },
+    { id: 'c_adv_luo', name: '罗子健', age: 36, origin: '留洋少帅', style: 'wings', secondaryStyle: 'press', attrs: { tactical: 54, youthDev: 60, communication: 50, fitness: 55, gk: 38 }, fee: 0.9, wage: 0.3, note: '留洋葡萄牙归来，注重边路宽度与高强度往返；临场经验还在积累。' },
+    { id: 'c_adv_bai', name: '白景行', age: 45, origin: '校园名帅', style: 'possession', secondaryStyle: 'vertical', attrs: { tactical: 56, youthDev: 63, communication: 58, fitness: 47, gk: 38 }, fee: 0.9, wage: 0.3, note: '长期带校园足球名校与校园—职业衔接班，最懂学训平衡与小球员成长心理。' },
+    { id: 'c_adv_xie', name: '谢天佑', age: 52, origin: '基层名帅', style: 'direct', secondaryStyle: 'press', attrs: { tactical: 58, youthDev: 56, communication: 60, fitness: 52, gk: 45 }, fee: 1.1, wage: 0.36, note: '从基层体校一路带队上来，善于带条件普通但有拼劲的球员；战术偏传统。' }
   ];
   if (!D.COACH_CANDIDATES) D.COACH_CANDIDATES = COACH_CANDIDATES;
 
@@ -5961,7 +6006,11 @@ em { font-style: normal; }
     { id: 'c_nt_kenji', name: '小林健太', age: 49, origin: '海外联赛主帅', style: 'wings', secondaryStyle: 'possession', attrs: { tactical: 63, youthDev: 58, communication: 50, fitness: 54, gk: 40 }, fee: 4.6, wage: 1.4, agencyId: 'speed', marketSource: 'overseas', fromClub: '日本 J1 联赛俱乐部', note: 'J 联赛技术流主帅，擅长边路宽度与细腻传切，熟悉东亚足球环境。' },
     { id: 'c_nt_paulo', name: '保罗·费雷拉', age: 54, origin: '海外联赛主帅', style: 'counter', secondaryStyle: 'vertical', attrs: { tactical: 65, youthDev: 48, communication: 55, fitness: 52, gk: 40 }, fee: 5.2, wage: 1.6, agencyId: 'star', marketSource: 'overseas', fromClub: '葡萄牙联赛俱乐部', note: '葡式防反大师，以弱胜强经验丰富，擅长针对淘汰赛制定务实战术。' },
     { id: 'c_nt_lan', name: '林岚', age: 45, origin: '女足名帅', style: 'wings', secondaryStyle: 'press', attrs: { tactical: 60, youthDev: 56, communication: 64, fitness: 46, gk: 40 }, fee: 3.2, wage: 1.0, agencyId: 'future', marketSource: 'free', fromClub: '自由教练', note: '女足青训与成年队双栖教练，重视边路速度与团队沟通，长期跟踪女足国脚状态。' },
-    { id: 'c_nt_lee', name: '李承勋', age: 47, origin: '海外联赛主帅', style: 'total', secondaryStyle: 'press', attrs: { tactical: 62, youthDev: 55, communication: 53, fitness: 56, gk: 40 }, fee: 4.4, wage: 1.35, agencyId: 'returnee', marketSource: 'overseas', fromClub: '韩国 K1 联赛俱乐部', note: '韩式全攻全守教练，训练强度高、纪律严明，重视体能与位置轮转。' }
+    { id: 'c_nt_lee', name: '李承勋', age: 47, origin: '海外联赛主帅', style: 'total', secondaryStyle: 'press', attrs: { tactical: 62, youthDev: 55, communication: 53, fitness: 56, gk: 40 }, fee: 4.4, wage: 1.35, agencyId: 'returnee', marketSource: 'overseas', fromClub: '韩国 K1 联赛俱乐部', note: '韩式全攻全守教练，训练强度高、纪律严明，重视体能与位置轮转。' },
+    { id: 'c_nt_zhang', name: '张若琳', age: 44, origin: '女足名帅', style: 'press', secondaryStyle: 'wings', attrs: { tactical: 61, youthDev: 58, communication: 64, fitness: 48, gk: 40 }, fee: 3.0, wage: 0.95, agencyId: 'future', marketSource: 'free', fromClub: '自由教练', note: '女足国家队与女足青训双线经历，强调高位压迫与团队沟通，擅长带年轻女足国脚。' },
+    { id: 'c_nt_lu', name: '陆明远', age: 48, origin: '中超名帅', style: 'counter', secondaryStyle: 'press', attrs: { tactical: 62, youthDev: 54, communication: 56, fitness: 54, gk: 40 }, fee: 3.8, wage: 1.25, agencyId: 'zhongyuan', marketSource: 'domestic', fromClub: '中超 · 苏州运河', note: '中超务实派主帅，低位防守与快速转换执行到位，临场换人果断；阵地战办法有限。' },
+    { id: 'c_nt_watanabe', name: '渡边隆', age: 50, origin: '海外联赛主帅', style: 'possession', secondaryStyle: 'press', attrs: { tactical: 64, youthDev: 60, communication: 52, fitness: 52, gk: 40 }, fee: 5.0, wage: 1.55, agencyId: 'speed', marketSource: 'overseas', fromClub: '日本 J1 联赛俱乐部', note: '日本 J 联赛技术流主帅，重视控球、传切与青训衔接，熟悉东亚球员特点。' },
+    { id: 'c_nt_kim', name: '金泰勋', age: 47, origin: '海外联赛主帅', style: 'press', secondaryStyle: 'direct', attrs: { tactical: 63, youthDev: 56, communication: 52, fitness: 58, gk: 40 }, fee: 4.8, wage: 1.5, agencyId: 'returnee', marketSource: 'overseas', fromClub: '韩国 K1 联赛俱乐部', note: '韩式高强度压迫教练，体能训练与纪律管理严格；需要球员有足够跑动储备。' }
   ];
   if (!D.NATIONAL_COACH_TEAMS) D.NATIONAL_COACH_TEAMS = NATIONAL_COACH_TEAMS;
   if (!D.NT_INITIAL_COACHES) D.NT_INITIAL_COACHES = NT_INITIAL_COACHES;
@@ -6718,6 +6767,7 @@ em { font-style: normal; }
     addP0Rule({ title: '青训体系双轨：职业青训体系与校园青训体系', text: '新增两项青训体系政策，作为两种都成立、可互补的发展方向：\n\n「职业青训体系（俱乐部学院制）」属于职业青训板块，借鉴英格兰 EPPP 青训学院 Category 1—3 分级（训练时长、教练配比、文化课保障）、西班牙俱乐部梯队（拉玛西亚式长期技术培养与技术总监）、德国精英青训中心与预备队/U21 联赛：Lv.1 俱乐部青训学院分级认证，Lv.2 俱乐部梯队技术总监与区域精英学院，Lv.3 预备队/U21 联赛与一线队晋升通道，侧重提升青训质量、教练水平、青年队实力与职业晋升上限。\n\n「校园青训体系（学训一体校园联赛制）」属于体育教育板块，借鉴日本全国高中足球锦标赛与 J 联赛梯队并行、韩国高中/大学联赛与 K 联赛选秀衔接：Lv.1 校园足球特色校与小学—高中校队联赛，Lv.2 学训一体、升学双通道与足球特色高中，Lv.3 校园—职业选秀与大学/高中联赛衔接，侧重青训人口、校园覆盖、学训融合与向职业梯队输送。\n\n青训页新增「青训体系双轨」面板，显示两条体系的等级、当前阶段与双轨衔接度（0 尚未贯通、1 初步衔接、2 双轨贯通、3 体系融合）。两条路线不是二选一：单走校园也能吸引更多青少年并每半年向职业梯队输送球员（每半年 1—3 人，随等级提升）；单走职业则提升精英训练质量与教练水平；两条都发展时产生互补加成，校园青训每半年会实际向官方青训梯队/观察名单输送年轻球员（并累积输送人数），职业教练与青训总监也会走进校园与基层民间青训机构交流学习。两项政策与其他职业青训/体育教育政策一样，需要满足青训教练数量质量、青训基地与体育场门槛。\n\n现实参照：英格兰 EPPP（Elite Player Performance Plan）青训学院分级、西班牙俱乐部梯队（cantera，如拉玛西亚）、德国 DFB 精英青训中心与俱乐部学院、日本全国高中足球锦标赛/高校足球与 J 联赛梯队双通道、韩国高中/大学联赛与 K 联赛优先选秀制度。', links: ['青训与教练培养体系', '政策改革', '地方足协：按球风分化的地方派系'] });
     addP0Rule({ title: '三类青训的关系：职业、校园与民间商业青训', text: '职业青训体系、校园青训体系与民间商业青训体系是三类不同但可互相补充的力量：职业青训体系抓精英训练与职业晋升上限；校园青训体系抓普及、学训一体与向职业梯队持续输送；民间商业青训体系以国际青少年足球邀请赛、赛事报名、夏令营与内容传播为主，给孩子比赛与展示平台，也走出过进入职业梯队的球员，但赛事曝光与商业活动会占用部分系统训练时间。三者不是互相替代关系：校园与职业双轨可以互补贯通；民间商业青训若能稳定向职业联赛与国家队输送球员（至少 2 名职业球员），足协可以与其合作共建；8 家基层民间青训机构则扎根地方足协、俱乐部梯队与学校网点，双方可以在未成年球员保护与训练规律前提下互相交流学习。', links: ['青训体系双轨：职业青训体系与校园青训体系', '民间商业青训体系独立面板与地方足协关系机制', '基层民间青训机构：8 家与地方足协、俱乐部、学校协作的公益网点'] });
     addP0Rule({ title: '青训资源数量参照、无上限建设与维护成本', text: '青训资源保障（教练 · 基地 · 体育场）的数量门槛参照欧洲与日韩青训体系规模按游戏口径缩放：Lv.1 为 15,000 名在册教练 / 8 座青训基地 / 10 处体育场与场地（起步：区县青训网点与校园基础）；Lv.2 为 30,000 / 16 / 24（参照日本 J1—J3 共 60 家俱乐部均设青训学院、韩国 K 联赛 U18 联赛与全国小学—高中联赛密度）；Lv.3 为 60,000 / 30 / 45（参照德国 339 个天才培养基地、58 个职业俱乐部青训中心与约 4.5 万块比赛场地，日本约 10.2 万名在册指导者）。教练质量门槛仍为 30 / 42 / 55。现实参照卡也显示在青训页「青训资源保障」面板中（德国、日本、韩国、西班牙/英格兰），游戏内数值为简化模型，不是现实数字。\n\n青训资源数量没有硬上限，越多越好：在册教练、基地与场地越充足，青训质量目标与梯队球员成长都会获得「富余资源加成」（相对 Lv.3 门槛计算，达到门槛为 1.0；超过门槛后仍越多越好，但边际收益递减：+0.02/阶段成长、+1.2 青训质量目标、+0.5 万青训人口目标，按资源强度加权）。\n\n但资源不是建好就不用维护：每阶段都要按数量支付维护费——在册青训教练每 2 万人约 1 亿（0.00005 亿/人）、青训基地 0.1 亿/座、体育场与场地 0.05 亿/处，全部计入「财务与预算 · 支出预算 · 青训与校园足球」（来源包括企业合作、社会设施、足球城，以及自建资源）。青训资源保障面板新增三个可反复执行的行动：「新建青训基地」（首座 1.5 亿，基地 +1，维护 +0.1 亿/阶段）、「新建 / 改造青训体育场」（首处 0.8 亿，场地 +1，维护 +0.05 亿/阶段）、「扩充青训教练队伍」（首批 0.8 亿，每批在册教练 +2,000 人，维护 +0.1 亿/阶段）；三项建设费都随自建数量每多一个 +10% 递增，数量无上限。半年结算时若足协账户为赤字，将触发维护欠费：自建基地与场地各失修 1 处、外聘教练减少至少 25%（或 1 批），并小幅拉低青训质量与教练水平，直到账户恢复盈余；这样用持续维护成本代替硬上限，避免无限建造。', links: ['青训细分：职业青训与体育教育，青训希望方策与青苗成长方策', '青训体系双轨：职业青训体系与校园青训体系', '政策改革细分与实施失败重试'] });
+    addP0Rule({ title: '教练市场扩充与退役名宿参与机制', text: '教练市场明显扩容：青训梯队教练候选池由 24 人扩充到 40 人，覆盖学院派、退役国脚、女足名帅、外教（含日韩、德语区与西班牙青训教练）、留洋少帅、基层名帅与校园名帅，8 种战术流派都有充足人选；梯队教练市场同时展示的候选由 11 人扩大到 16 人，每半年刷新时被任命或离任的主帅会回到市场并补入新面孔。国字号教练市场也新增女足、国内中超与日韩海外主帅人选。\n\n退役球员的第二职业不再是“一条新闻就结束”，而是持续参与游戏：\n1) 主教练 / 青训教练：退役名宿进入青训梯队教练市场与国字号教练市场（国字号市场有「退役名宿」来源标签），可按“退役名宿教练”筛选并直接任命；他们的战术能力按球员时代能力、自律与声望生成，自带名宿威望。即使暂未被足协聘用，在岗/待命的退役名宿教练每年也会为教练水平与青训质量提供小幅加成。\n2) 足协成员：按自律与声望进入主席派或其他派系，计入法治页治理班底（每名最多提升治理能力 0.8，最多 8 人），每年提升清廉指数、青训质量与教练水平，并为主席派提供政治资本或为所属派系积累关系；国家队页「退役名宿、第二职业与新老交替」会按姓名、职位与派系列出当前活跃的足协派系成员。\n3) 经纪人公司代表：正规公司（星途、未来之星、校园之星等）的退役名宿经纪人会实际加入该公司并显示在经纪页；所在公司更容易签下年轻球员，旗下球员获得更好的成长与自律加成，行业合规度与信任也会小幅上升。灰色/娱乐导向公司的退役名宿经纪人则会让旗下球员风险更高、行业信任下降。\n4) 企业代表、足球网红/解说、违法失范路径保持原有影响：企业关系与投资意愿提升；网红加入动态阵容并发表言论；违法失范者持续损害清廉与球迷信任并可能被查处。', links: ['退役球员第二职业与转型', '教练市场与主教练主导战术', '经纪人公司与球员代理行业'] });
   }
 
   /* ============================================================
@@ -8250,6 +8300,10 @@ em { font-style: normal; }
     }
     if (kind === 'youth' && (p.potential || 0) >= 78 && s.metrics && s.metrics.balance >= 60) weights.campus = (weights.campus || 0) + 4;
     if (pol > 0) weights.black = Math.max(1, Math.round((weights.black || 0) * Math.max(0.25, 1 - pol * 0.22)));
+    // 退役名宿经纪人：在所属经纪公司坐镇，会让更多年轻球员愿意投向这家公司
+    ((s.agents && Array.isArray(s.agents.alumniReps)) ? s.agents.alumniReps : []).forEach(function (r) {
+      if (r && r.agencyId && weights[r.agencyId] != null) weights[r.agencyId] += (r.local ? 2.5 : 1.2);
+    });
     const ids = Object.keys(weights);
     let total = 0; ids.forEach(function (id) { total += weights[id] || 0; });
     if (total <= 0) return 'zhongyuan';
@@ -8263,6 +8317,7 @@ em { font-style: normal; }
     if (!s.agents) s.agents = { history: [], lastReport: null, switches: 0 };
     const a = s.agents;
     if (!Array.isArray(a.history)) a.history = [];
+    if (!Array.isArray(a.alumniReps)) a.alumniReps = [];
     if (typeof a.switches !== 'number') a.switches = 0;
     const assign = function (list, kind) {
       (list || []).forEach(function (p) {
@@ -8281,9 +8336,12 @@ em { font-style: normal; }
     const ad = (s.flags && s.flags.actionsDone) || {};
     const reg = Math.min(4, ad.agent_registry || 0), trans = Math.min(3, ad.agent_transparency || 0), crack = Math.min(4, ad.agent_crackdown || 0), awards = Math.min(3, ad.agent_awards || 0);
     const m = s.metrics || { commercial: 40 };
+    const alumniReps = (s.agents && Array.isArray(s.agents.alumniReps)) ? s.agents.alumniReps : [];
+    const goodAlumniReps = alumniReps.filter(function (r) { return r && r.local; }).length;
+    const badAlumniReps = Math.max(0, alumniReps.length - goodAlumniReps);
     const freedom = clamp(round1(66 - pol * 4 - crack * 7 - trans * 3 + awards * 2), 10, 95);
-    const compliance = clamp(round1(32 + pol * 10 + reg * 4 + trans * 5 + crack * 6 + awards * 2), 0, 100);
-    const trust = clamp(round1(46 + reg * 3 + awards * 6 - trans * 3 - crack * 7 - Math.max(0, pol - 1) * 3), 10, 95);
+    const compliance = clamp(round1(32 + pol * 10 + reg * 4 + trans * 5 + crack * 6 + awards * 2 + goodAlumniReps * 1.2 - badAlumniReps * 0.5), 0, 100);
+    const trust = clamp(round1(46 + reg * 3 + awards * 6 - trans * 3 - crack * 7 - Math.max(0, pol - 1) * 3 + goodAlumniReps * 0.8 - badAlumniReps * 0.6), 10, 95);
     const marketPol = policyLevel(s, 'tv_rights') + policyLevel(s, 'foreign_stars');
     const vitality = clamp(round1(48 + (m.commercial - 40) * 0.35 + (trust - 45) * 0.35 + (freedom - 55) * 0.35 + (compliance - 45) * 0.15 + marketPol * 2), 10, 100);
     const suppressed = freedom < 35 || trust < 30;
@@ -8322,7 +8380,18 @@ em { font-style: normal; }
     const risk = ((ag.greed - ag.prof) / 100 * 0.22 + (ag.entertainment ? 0.07 : 0) - (ag.shady ? (1 - suppressBad) * 0.22 : 0));
     const commercial = ((ag.commercial - 50) / 100 * 8 + (ag.greed - 40) / 100 * 4) * (ag.shady ? suppressBad : 1);
     const overseas = (ag.overseas - 50) / 100 * 0.055;
-    return { agency: ag, dev: round2(dev), commercial: round1(commercial), risk: round2(risk), discipline: round1(discipline), overseas: round2(overseas) };
+    // 退役名宿经纪人：在所属公司带球员，正规公司带来更好的成长与自律，灰色公司放大风险
+    const alumniReps = ((s.agents && Array.isArray(s.agents.alumniReps)) ? s.agents.alumniReps : []).filter(function (r) { return r && r.agencyId === ag.id; });
+    let devFix = 0, commFix = 0, riskFix = 0, discFix = 0;
+    if (alumniReps.length) {
+      const good = alumniReps.filter(function (r) { return r.local; }).length;
+      const bad = alumniReps.length - good;
+      devFix = good * 0.006 - bad * 0.004;
+      discFix = good * 0.8 - bad * 0.6;
+      riskFix = bad * 0.022;
+      commFix = good * 0.5;
+    }
+    return { agency: ag, dev: round2(dev + devFix), commercial: round1(commercial + commFix), risk: round2(risk + riskFix), discipline: round1(discipline + discFix), overseas: round2(overseas), alumniReps: alumniReps.length };
   }
   function updateAgentsAtEndTurn(s) {
     const agents = ensureAgentsState(s);
@@ -8403,9 +8472,10 @@ em { font-style: normal; }
       const score = (x.potential || 0) + (x.ovr || 0);
       if (!tops[x.agentId] || score > tops[x.agentId].score) tops[x.agentId] = { score: score, name: x.name, age: x.age, label: x.label, ovr: x.ovr, potential: x.potential };
     });
+    const agencyReps = (agents.alumniReps || []).map(function (r) { return { id: r.id, name: r.name, agencyId: r.agencyId, agencyName: r.agencyName, role: r.role, local: !!r.local }; });
     const list = AGENCIES.map(function (ag) {
       const st = getAgencyState(s, ag);
-      return { id: ag.id, name: ag.name, short: ag.short, glyph: ag.glyph, color: ag.color, soft: ag.soft, type: ag.type, desc: ag.desc, dev: ag.dev, prof: ag.prof, greed: ag.greed, commercial: ag.commercial, overseas: ag.overseas, youth: ag.youth, entertainment: ag.entertainment, shady: ag.shady, compliance: st.compliance, trust: st.trust, count: counts[ag.id] || 0, topPlayer: tops[ag.id] || null };
+      return { id: ag.id, name: ag.name, short: ag.short, glyph: ag.glyph, color: ag.color, soft: ag.soft, type: ag.type, desc: ag.desc, dev: ag.dev, prof: ag.prof, greed: ag.greed, commercial: ag.commercial, overseas: ag.overseas, youth: ag.youth, entertainment: ag.entertainment, shady: ag.shady, compliance: st.compliance, trust: st.trust, count: counts[ag.id] || 0, topPlayer: tops[ag.id] || null, alumniReps: agencyReps.filter(function (r) { return r.agencyId === ag.id; }) };
     });
     const impacts = pools.slice().sort(function (a, b) { return ((b.potential || 0) + (b.ovr || 0)) - ((a.potential || 0) + (a.ovr || 0)); }).slice(0, 12).map(function (x) {
       const imp = getAgentImpact(s, x.p, x.kind); const ag = AGENCY_MAP[x.agentId];
@@ -8416,6 +8486,7 @@ em { font-style: normal; }
     });
     return {
       industry: ind, agencies: list, impacts: impacts, totalPlayers: pools.length,
+      alumniReps: agencyReps,
       news: (s.news || []).filter(function (n) { return n.tag === '经纪行业'; }).slice(0, 6),
       history: (agents.history || []).slice(0, 10)
     };
@@ -9225,7 +9296,8 @@ em { font-style: normal; }
       NT_TEAMS.forEach(function (t) { fits[t.key] = computeNtCoachFit(s, t.key, tmp.style, tmp); });
       return {
         id: c.coachId, coach: tmp, quality: tmp.quality, license: tmp.license, styleName: styleName(tmp.style), secondaryName: styleName(tmp.secondaryStyle),
-        agency: tmp.agency, marketSource: tmp.marketSource, fromClub: tmp.fromClub, marketSourceLabel: tmp.marketSource === 'domestic' ? '国内联赛' : tmp.marketSource === 'overseas' ? '海外联赛' : '自由教练',
+        agency: tmp.agency, marketSource: tmp.marketSource, fromClub: tmp.fromClub, marketSourceLabel: tmp.marketSource === 'domestic' ? '国内联赛' : tmp.marketSource === 'overseas' ? '海外联赛' : tmp.marketSource === 'alumni' ? '退役名宿' : '自由教练',
+        isAlumni: !!(c.isAlumniCoach || (tmp.origin && tmp.origin.indexOf('退役名宿') >= 0)),
         fits: fits, fee: tmp.fee, wage: tmp.wage
       };
     });
@@ -9335,7 +9407,7 @@ em { font-style: normal; }
       fee: cand.fee != null ? cand.fee : 0.03, wage: cand.wage != null ? cand.wage : 0.01,
       interim: !!interim, level: 1
     };
-    ['agencyId', 'marketSource', 'fromClub', 'isClubCoach', 'isOverseasCoach', 'isNational', 'staff', 'marketSince', 'contractYears', 'contractUntilTurn'].forEach(function (k) { if (cand[k] != null) c[k] = cand[k]; });
+    ['agencyId', 'marketSource', 'fromClub', 'isClubCoach', 'isOverseasCoach', 'isNational', 'isAlumniCoach', 'staff', 'marketSince', 'contractYears', 'contractUntilTurn'].forEach(function (k) { if (cand[k] != null) c[k] = cand[k]; });
     if (!c.staff) c.staff = { assistants: 3, gk: 1, fitness: 1, analyst: 1 };
     c.quality = coachOverall(c);
     c.license = coachLicense(c.quality);
@@ -9390,7 +9462,9 @@ em { font-style: normal; }
     const employed = {}; Object.keys(y.coaches || {}).forEach(function (k) { const c = y.coaches[k]; if (c && c.coachId) employed[c.coachId] = 1; });
     const inMarket = {}; y.coachMarket.forEach(function (c) { inMarket[c.coachId] = 1; });
     const pool = COACH_CANDIDATES.filter(function (cd) { return !employed[cd.id] && !inMarket[cd.id]; });
-    while (y.coachMarket.length < 11 && pool.length) {
+    // 梯队教练市场候选池扩大到 16 人，方便在不同流派、预算与来源之间挑选；退役名宿教练也会占用/补充市场名额
+    const marketSize = 16;
+    while (y.coachMarket.length < marketSize && pool.length) {
       const idx = randInt(s, 0, pool.length - 1);
       const cd = pool.splice(idx, 1)[0];
       const nc = coachFromCandidate(cd, false);
@@ -9399,7 +9473,7 @@ em { font-style: normal; }
       inMarket[nc.coachId] = 1;
     }
     let guard = 0;
-    while (y.coachMarket.length < 11 && guard++ < 14) {
+    while (y.coachMarket.length < marketSize && guard++ < 20) {
       const st = TACTIC_ORDER[randInt(s, 0, TACTIC_ORDER.length - 1)];
       let sec = TACTIC_ORDER[randInt(s, 0, TACTIC_ORDER.length - 1)];
       if (sec === st) sec = TACTIC_ORDER[(TACTIC_ORDER.indexOf(st) + 2) % TACTIC_ORDER.length];
@@ -9444,7 +9518,8 @@ em { font-style: normal; }
       AGE_GROUPS.forEach(function (g) { fits[g.key] = computeGroupFitBonus(s, g.key, tmp.style, tmp); });
       return {
         id: c.coachId, coach: tmp, quality: tmp.quality, license: tmp.license, styleName: styleName(tmp.style), secondaryName: styleName(tmp.secondaryStyle),
-        aligned: align, fits: fits, fee: tmp.fee, wage: tmp.wage, agency: getCoachAgencyInfo(tmp)
+        aligned: align, fits: fits, fee: tmp.fee, wage: tmp.wage, agency: getCoachAgencyInfo(tmp),
+        isAlumni: !!(c.isAlumniCoach || (tmp.origin && tmp.origin.indexOf('退役名宿') >= 0))
       };
     });
     return {
@@ -11876,15 +11951,20 @@ em { font-style: normal; }
       };
     }).filter(Boolean);
   }
+  function validatePromisePick(promiseIds, label) {
+    const ids = [];
+    (Array.isArray(promiseIds) ? promiseIds : []).forEach(function (id) { if (ELECTION_PROMISE_MAP[id] && ids.indexOf(id) < 0) ids.push(id); });
+    if (ids.length !== 2) return { ok: false, reason: '请选择 2 项' + label + '（其中至少 1 项必须是成绩承诺）' };
+    if (!ids.some(function (id) { return ELECTION_PROMISE_MAP[id].isResult; })) return { ok: false, reason: label + '中必须包含至少 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' };
+    return { ok: true, ids: ids };
+  }
   function setStartPromises(s, promiseIds) {
     const c = ensureCareer(s);
     if (c.openingPromiseDone) return { ok: false, reason: '就任承诺已经确认过了' };
     if (!Array.isArray(promiseIds)) return { ok: false, reason: '请选择 2 项就任承诺' };
-    const ids = [];
-    promiseIds.forEach(function (id) { if (ELECTION_PROMISE_MAP[id] && ids.indexOf(id) < 0) ids.push(id); });
-    if (ids.length !== 2) return { ok: false, reason: '请选择 2 项就任承诺（其中至少 1 项必须是成绩承诺）' };
-    const hasResult = ids.some(function (id) { return ELECTION_PROMISE_MAP[id].isResult; });
-    if (!hasResult) return { ok: false, reason: '就任承诺中必须包含至少 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' };
+    const pick = validatePromisePick(promiseIds, '就任承诺');
+    if (!pick.ok) return { ok: false, reason: pick.reason };
+    const ids = pick.ids;
     c.promises = ids;
     c.openingPromiseDone = true;
     addNews(s, { source: 'official', title: '新主席就任：公布「' + ids.map(function (id) { return ELECTION_PROMISE_MAP[id].title; }).join('」「') + '」承诺', summary: '在就任发布会上，新一任足协主席公开承诺：' + ids.map(function (id) { return ELECTION_PROMISE_MAP[id].desc; }).join(' '), tone: 'pos', tag: '时政' });
@@ -12136,16 +12216,29 @@ em { font-style: normal; }
       };
     });
   }
-  function continuePresident(s) {
+  function continuePresident(s, promiseIds) {
     const c = ensureCareer(s);
     if (s.gameOver) return { ok: false, reason: '任期已经结束' };
     if (c.status !== 'president' || c.pendingDecision !== 'term_end') return { ok: false, reason: '当前不在任期续任节点' };
     const ev = c.lastTermResult || s.lastEvaluation;
     if (!ev || !ev.eligible) return { ok: false, reason: '任期考核未达标，无法继续担任主席' };
     if (s.flags.forcedOut) return { ok: false, reason: s.flags.forcedOut };
+    // 新任期承诺：可以重新选择 2 项（至少 1 项成绩承诺），不再被上一届已完成的承诺绑住；
+    // 为兼容旧接口，未传承诺时沿用上一届承诺（旧存档仍能正常续任）。
+    let newPromises = null;
+    if (promiseIds != null) {
+      const pick = validatePromisePick(promiseIds, '新任期承诺');
+      if (!pick.ok) return { ok: false, reason: pick.reason };
+      newPromises = pick.ids;
+    } else {
+      const prev = (Array.isArray(c.promises) ? c.promises : []).filter(function (id) { return !!ELECTION_PROMISE_MAP[id]; });
+      if (prev.length === 2) newPromises = prev.slice();
+      else return { ok: false, reason: '请为新任期选择 2 项承诺（其中至少 1 项必须是成绩承诺）' };
+    }
     const startYear = 2026 + Math.floor((c.termStartTurn || 0) / 2);
     c.termsLog.push({ term: c.termNumber, role: '足协主席', startTurn: c.termStartTurn || 0, endTurn: s.turn, startYear: startYear, endYear: startYear + 3, outcome: '考核通过 · 继续担任主席', score: ev.total, grade: ev.grade, goalsMet: ev.goalsMet });
     c.termNumber += 1; s.term = c.termNumber; c.termStartTurn = s.turn; c.pendingDecision = null; c.lastTermResult = null; c.status = 'president';
+    c.promises = newPromises.slice();
     resetQuarterResources(s); s.flags.reelected = true;
     applyRawEffects(s, { political: 4 });
     s.factions.bureau = clamp((s.factions.bureau || 50) + 2, 0, 100);
@@ -12153,10 +12246,11 @@ em { font-style: normal; }
     s.national.lastResults = [];
     s.events.pending = [];
     const nextStartYear = 2026 + Math.floor(s.turn / 2);
-    addNews(s, { source: 'official', title: '足协主席考核通过，继续连任：' + termNumberLabel(c.termNumber) + '开启', summary: '执委会认可你在' + termNumberLabel(c.termNumber - 1) + '的成绩单，表决支持继续担任中国足协主席。新任期' + nextStartYear + '—' + (nextStartYear + 3) + '，改革进入新的四年。', tone: 'pos', tag: '时政' });
+    const promiseTitles = newPromises.map(function (id) { return '「' + ELECTION_PROMISE_MAP[id].title + '」'; }).join('');
+    addNews(s, { source: 'official', title: '足协主席考核通过，继续连任：' + termNumberLabel(c.termNumber) + '开启', summary: '执委会认可你在' + termNumberLabel(c.termNumber - 1) + '的成绩单，表决支持继续担任中国足协主席。新任期' + nextStartYear + '—' + (nextStartYear + 3) + '正式开启，新任期承诺公布：' + promiseTitles + '。', tone: 'pos', tag: '时政' });
     generateEventsForTurn(s);
     clampAll(s);
-    return { ok: true, term: c.termNumber, termLabel: termNumberLabel(c.termNumber), message: '考核通过，开启' + termNumberLabel(c.termNumber) + '（' + nextStartYear + '—' + (nextStartYear + 3) + '）' };
+    return { ok: true, term: c.termNumber, termLabel: termNumberLabel(c.termNumber), promises: evaluatePromises(s, s.turn), message: '考核通过，开启' + termNumberLabel(c.termNumber) + '（' + nextStartYear + '—' + (nextStartYear + 3) + '）' };
   }
   function enterDepartment(s, deptId) {
     const c = ensureCareer(s);
@@ -12398,11 +12492,11 @@ em { font-style: normal; }
     go.exitFrontLine = true;
     return go;
   }
-  function startSecondTerm(s) {
+  function startSecondTerm(s, promiseIds) {
     const c = ensureCareer(s);
     if ((c.termNumber || 1) !== 1 || s.turn !== 8 || s.gameOver) return { ok: false, reason: '当前无法连任' };
     if (!c.pendingDecision) { const ev = evaluateTenure(s); c.lastTermResult = ev; s.lastEvaluation = ev; c.pendingDecision = 'term_end'; }
-    return continuePresident(s);
+    return continuePresident(s, promiseIds);
   }
   function getSuccessorCandidates() { return clone(SUCCESSOR_CANDIDATES); }
   function getPendingTermDecision(s) { const c = ensureCareer(s); return c.pendingDecision; }
@@ -18884,21 +18978,22 @@ em { font-style: normal; }
       id: cid, name: rec.name, age: Math.min(62, (rec.age || 34) + 1), origin: path === 'head_coach' ? '退役名宿 · 主教练' : '退役名宿 · 青训教练',
       style: style, secondaryStyle: sec,
       attrs: {
-        tactical: clamp(Math.round(40 + ovr * 0.22 + disc * 0.08), 35, 82),
-        youthDev: clamp(Math.round(42 + (path === 'youth_coach' ? 12 : 4) + (p.potential ? (p.potential - 55) * 0.15 : 0) + disc * 0.08), 35, 85),
-        communication: clamp(Math.round(40 + fame * 0.14 + disc * 0.12), 35, 85),
-        fitness: clamp(Math.round(38 + (ovr - 50) * 0.28), 32, 82),
-        gk: rec.pos === '门将' ? clamp(Math.round(46 + ovr * 0.25), 40, 82) : 36
+        tactical: clamp(Math.round(42 + ovr * 0.26 + disc * 0.08 + (path === 'head_coach' ? 4 : 0)), 38, 88),
+        youthDev: clamp(Math.round(44 + (path === 'youth_coach' ? 10 : 4) + (p.potential ? (p.potential - 55) * 0.18 : 0) + disc * 0.10), 38, 90),
+        communication: clamp(Math.round(42 + fame * 0.16 + disc * 0.12), 38, 90),
+        fitness: clamp(Math.round(40 + (ovr - 50) * 0.25), 34, 86),
+        gk: rec.pos === '门将' ? clamp(Math.round(48 + ovr * 0.25), 42, 86) : 38
       },
-      fee: round1(0.5 + Math.max(0, ovr - 55) * 0.035 + (path === 'head_coach' ? 0.2 : 0)),
-      wage: round1(0.2 + Math.max(0, ovr - 55) * 0.012),
-      note: '退役名宿转型教练，球员时代主打「' + styleName(style) + '」，自律 ' + Math.round(disc) + '，粉丝热度 ' + Math.round(fame) + '。'
+      fee: round2(0.45 + Math.max(0, ovr - 50) * 0.035 + (path === 'head_coach' ? 0.25 : 0)),
+      wage: round3(0.18 + Math.max(0, ovr - 50) * 0.012),
+      isAlumniCoach: true, alumniPath: path,
+      note: '退役名宿转型教练，球员时代主打「' + styleName(style) + '」，自律 ' + Math.round(disc) + '，粉丝热度 ' + Math.round(fame) + '；自带更衣室威望与球员视角，是青训与国字号教练市场的特色人选。'
     };
     s.youth.coachMarket.push(coachFromCandidate(cand, false));
     if (path === 'head_coach' && s.national) {
       ensureNationalCoaches(s);
       if (!s.national.coachMarket.some(function (c) { return c.coachId === cid; })) {
-        const nc = coachFromCandidate(Object.assign({}, cand, { marketSource: 'free', fromClub: '退役名宿' }), false);
+        const nc = coachFromCandidate(Object.assign({}, cand, { marketSource: 'alumni', fromClub: '退役名宿', isAlumniCoach: true }), false);
         s.national.coachMarket.push(nc);
       }
     }
@@ -18942,6 +19037,15 @@ em { font-style: normal; }
       applyRawEffects(s, { commercial: 0.3, mediaSelf: -0.7, fanTrust: -0.5, integrity: -0.35 });
     } else if (path === 'agency_rep') {
       const ag = c.entityId ? AGENCIES.filter(function (a) { return a.id === c.entityId; })[0] : null;
+      const agentsState = ensureAgentsState(s);
+      const repLocal = !!(ag && !ag.shady && (ag.prof || 0) >= 55 && !(p.discipline != null && p.discipline < 52));
+      const repId = 'rep_' + (rec.id || rec.name);
+      if (!agentsState.alumniReps.some(function (x) { return x && x.id === repId; })) {
+        agentsState.alumniReps.push({
+          id: repId, name: rec.name, agencyId: ag ? ag.id : null, agencyName: ag ? ag.name : '经纪公司',
+          role: c.role || '经纪人', local: repLocal, signedTurn: s.turn, signedYear: 2026 + Math.floor((s.turn || 0) / 2)
+        });
+      }
       if (s.agents && Array.isArray(s.agents.history)) {
         s.agents.history.unshift({ turn: s.turn, quarter: s.quarter || 0, text: '退役名宿' + rec.name + '加入' + (ag ? ag.name : '经纪公司') + '，担任' + c.role, tone: ag && ag.shady ? 'neg' : 'pos' });
         if (s.agents.history.length > 20) s.agents.history.length = 20;
@@ -19051,12 +19155,14 @@ em { font-style: normal; }
     const warnings = [];
     let gamblingN = 0, mcnN = 0, enterpriseN = 0, agencyGood = 0, agencyBad = 0, officialsN = 0, conversions = 0;
     let fixingN = 0, brokerN = 0, launderN = 0, partyN = 0, dopingN = 0, playerFactionN = 0, otherFactionN = 0, crackedN = 0;
+    let coachLegends = 0;
     s.retiredPlayers.forEach(function (rec) {
       const c = rec.career; if (!c) return;
       counts[c.path] = (counts[c.path] || 0) + 1;
       if (c.path === 'gambling_ambassador' && !c.banned) gamblingN++;
       if (c.path === 'mcn_ambassador') mcnN++;
       if (c.path === 'enterprise_rep') enterpriseN++;
+      if ((c.path === 'head_coach' || c.path === 'youth_coach') && !c.banned) coachLegends++;
       if (c.path === 'agency_rep') { const ag = c.entityId ? AGENCIES.filter(function (a) { return a.id === c.entityId; })[0] : null; if (ag && ag.shady) agencyBad++; else agencyGood++; }
       if (c.path === 'fa_official') {
         officialsN++;
@@ -19095,9 +19201,13 @@ em { font-style: normal; }
       if (enterpriseN > 0) {
         s.retiredPlayers.forEach(function (rec) { const c = rec.career; if (!c || c.path !== 'enterprise_rep' || !c.entityId) return; const it = s.enterprises && s.enterprises.items ? s.enterprises.items[c.entityId] : null; if (it) { it.relation = clamp(round1((it.relation || 50) + 0.5), 0, 100); it.willing = clamp(round1((it.willing || 50) + 0.4), 8, 96); } });
       }
+      // 退役名宿教练（主教练/青训教练）：在梯队、青训学院与教练市场持续发光，每年提升教练水平与青训质量
+      if (coachLegends > 0) {
+        applyRawEffects(s, { coachQuality: round2(Math.min(0.28, coachLegends * 0.05)), youthQuality: round2(Math.min(0.22, coachLegends * 0.04)) });
+      }
       if (agencyGood + agencyBad > 0) {
-        if (agencyGood > agencyBad) applyRawEffects(s, { commercial: round2(Math.min(0.2, agencyGood * 0.05)), integrity: 0.1 });
-        else applyRawEffects(s, { mediaSelf: round2(-Math.min(0.3, agencyBad * 0.08)), integrity: round2(-Math.min(0.25, agencyBad * 0.06)), commercial: 0.1 });
+        if (agencyGood > agencyBad) applyRawEffects(s, { commercial: round2(Math.min(0.2, agencyGood * 0.05)), integrity: 0.1, youthQuality: round2(Math.min(0.12, agencyGood * 0.03)), players: round2(Math.min(0.15, agencyGood * 0.04)) });
+        else applyRawEffects(s, { mediaSelf: round2(-Math.min(0.3, agencyBad * 0.08)), integrity: round2(-Math.min(0.25, agencyBad * 0.06)), commercial: 0.1, youthQuality: round2(-Math.min(0.08, agencyBad * 0.02)) });
       }
       if (mcnN > 0) {
         applyRawEffects(s, { commercial: round2(Math.min(0.4, mcnN * 0.08)), mediaSelf: round2(-Math.min(0.35, mcnN * 0.07)), fanTrust: round2(-Math.min(0.25, mcnN * 0.05)) });
@@ -19199,7 +19309,7 @@ em { font-style: normal; }
       }
       refreshLawState(s);
     }
-    const rep = { counts: counts, gambling: gamblingN, mcn: mcnN, officials: officialsN, playerFaction: playerFactionN, otherFaction: otherFactionN, conversions: conversions, warnings: warnings, program: !!al.program, fixing: fixingN, broker: brokerN, laundering: launderN, party: partyN, doping: dopingN, cracked: crackedN };
+    const rep = { counts: counts, gambling: gamblingN, mcn: mcnN, officials: officialsN, playerFaction: playerFactionN, otherFaction: otherFactionN, conversions: conversions, warnings: warnings, program: !!al.program, fixing: fixingN, broker: brokerN, laundering: launderN, party: partyN, doping: dopingN, cracked: crackedN, coachLegends: coachLegends, agencyGood: agencyGood, agencyBad: agencyBad };
     al.lastReport = rep;
     return rep;
   }
@@ -19209,7 +19319,16 @@ em { font-style: normal; }
     const counts = {};
     Object.keys(D.RETIRE_CAREERS || {}).forEach(function (k) { counts[k] = 0; });
     list.forEach(function (rec) { if (rec.career) counts[rec.career.path] = (counts[rec.career.path] || 0) + 1; });
-    return { list: list, counts: counts, total: list.length, program: !!al.program, conversions: al.conversions || 0, defs: D.RETIRE_CAREERS || {}, lastReport: al.lastReport };
+    const officials = list.filter(function (rec) { return rec.career && rec.career.path === 'fa_official' && !rec.career.banned; }).map(function (rec) {
+      return { id: rec.id, name: rec.name, age: rec.age, role: rec.career.role || '足协成员', factionId: rec.career.factionId || null, factionName: rec.career.factionName || '', org: rec.career.org || '中国足协', note: rec.career.note || '' };
+    });
+    const coaches = list.filter(function (rec) { return rec.career && (rec.career.path === 'head_coach' || rec.career.path === 'youth_coach') && !rec.career.banned; }).map(function (rec) {
+      return { id: rec.id, name: rec.name, path: rec.career.path, careerName: rec.career.name || '教练', org: rec.career.org || '教练市场', note: rec.career.note || '' };
+    });
+    const agencyReps = list.filter(function (rec) { return rec.career && rec.career.path === 'agency_rep' && !rec.career.banned; }).map(function (rec) {
+      return { id: rec.id, name: rec.name, org: rec.career.org || '经纪公司', role: rec.career.role || '经纪人公司代表' };
+    });
+    return { list: list, counts: counts, total: list.length, program: !!al.program, conversions: al.conversions || 0, defs: D.RETIRE_CAREERS || {}, lastReport: al.lastReport, officials: officials, coaches: coaches, agencyReps: agencyReps };
   }
   function runAlumniAction(s) {
     ensureAlumniState(s);
@@ -22090,6 +22209,14 @@ em { font-style: normal; }
     const _alr = alumni.lastReport || {};
     const _illegalN = (_alr.fixing || 0) + (_alr.broker || 0) + (_alr.laundering || 0) + (_alr.party || 0) + (_alr.doping || 0);
     if (_illegalN > 0) html += '<div class="alumni-illegal-note">' + icon('alert', 14) + ' <span>当前仍在活动的违法失范退役名宿：假球赌球 ' + (_alr.fixing || 0) + ' 人 · 腐败掮客 ' + (_alr.broker || 0) + ' 人 · 洗钱 ' + (_alr.laundering || 0) + ' 人 · 色情派对 ' + (_alr.party || 0) + ' 人 · 违禁药物 ' + (_alr.doping || 0) + ' 人；已查处 ' + (_alr.cracked || 0) + ' 人。加强法治合规、反兴奋剂与转型帮扶可提高查处与转化概率。</span></div>';
+    const _offList = alumni.officials || [];
+    const _coachList = alumni.coaches || [];
+    const _repList = alumni.agencyReps || [];
+    html += '<div class="alumni-participation"><div class="alumni-part-head"><strong>退役名宿的持续参与</strong><span>他们不只是名单上的名字：教练会进入市场并被你任命，足协成员按派系参与治理，经纪人会实际影响球员成长与行业生态。</span></div><div class="alumni-part-grid">' +
+      '<div class="alumni-part-card"><div class="alumni-part-title"><span class="alumni-part-glyph">帅</span><strong>主教练 / 青训教练</strong><em>' + _coachList.length + ' 人</em></div>' + (_coachList.length ? _coachList.slice(0, 6).map(function (x) { return '<div class="alumni-part-row"><b>' + esc(x.name) + '</b><span>' + esc(x.careerName) + ' · ' + esc(x.org) + '</span></div>'; }).join('') + '<p class="alumni-part-note">可在梯队教练市场按“退役名宿教练”筛选并直接任命；在岗或待命期间，每年为教练水平与青训质量提供小幅加成。</p>' : '<p class="alumni-part-note">暂无退役名宿投身教练岗位。随着老将退役，他们可能进入梯队与国字号教练市场。</p>') + '</div>' +
+      '<div class="alumni-part-card"><div class="alumni-part-title"><span class="alumni-part-glyph">协</span><strong>足协派系成员</strong><em>' + _offList.length + ' 人</em></div>' + (_offList.length ? _offList.slice(0, 6).map(function (x) { return '<div class="alumni-part-row"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '足协成员') + (x.factionName ? ' · ' + esc(x.factionName) : '') + '</span></div>'; }).join('') + '<p class="alumni-part-note">计入法治页治理班底与治理能力；每年提升清廉指数、青训质量与教练水平，并为主席派或所属派系积累关系。</p>' : '<p class="alumni-part-note">暂无退役名宿进入足协任职；自律与声望高的名宿更可能进入足协，并归属主席派或其他派系。</p>') + '</div>' +
+      '<div class="alumni-part-card"><div class="alumni-part-title"><span class="alumni-part-glyph">纪</span><strong>经纪人公司代表</strong><em>' + _repList.length + ' 人</em></div>' + (_repList.length ? _repList.slice(0, 6).map(function (x) { return '<div class="alumni-part-row"><b>' + esc(x.name) + '</b><span>' + esc(x.role || '经纪人') + ' · ' + esc(x.org) + '</span></div>'; }).join('') + '<p class="alumni-part-note">正规公司的名宿经纪人会提升旗下球员成长与自律、提高行业合规与信任；灰色公司则会放大球员风险，拖累行业口碑。</p>' : '<p class="alumni-part-note">暂无退役名宿成为经纪人；他们加入正规或灰色经纪公司后，会实际影响球员成长与行业生态。</p>') + '</div>' +
+      '</div></div>';
     html += '<div class="alumni-action-row">' + actionCard(s, 'alumni_support') + '<div class="alumni-note">' + icon('info', 14) + ' <span>「退役球员转型帮扶计划」启动后，未来退役球员更可能进入足协、教练、青训、解说、企业与正规经纪岗位；每年还会帮助已经误入博彩代言/灰色代言的退役球员转回青训、解说或企业岗位。博彩平台代言人会持续拉低清廉指数与球迷信任，合规收紧后还可能被调查、叫停代言并追责。</span></div></div>';
     if (retired.length) {
       html += '<div class="retire-list alumni-list">' + retired.slice(0, 12).map(function (p) {
@@ -22659,7 +22786,7 @@ em { font-style: normal; }
 
     html += '<section class="panel agent-actions-panel"><div class="panel-head"><div><h3>足协如何影响经纪人行业</h3><p>政策“经纪人行业治理”负责长期规则，四项行动分别侧重注册培训、佣金透明、强力打击与声誉激励；规范与活力并重，才能让行业长期健康发展。</p></div><div class="agent-policy-chip"><span>经纪人行业治理</span><b>Lv.' + ind.policyLevel + ' / 3</b><button type="button" class="link-btn" data-action="goto-domain" data-domain="league">政策中心 ' + icon('arrowRight', 13) + '</button></div></div><div class="agent-action-grid">' + ['agent_registry', 'agent_transparency', 'agent_crackdown', 'agent_awards'].map(function (id) { return actionCard(s, id); }).join('') + '</div><div class="agent-boundary-note">' + icon('info', 14) + ' <span><b>监管边界：</b>注册培训与自律公约提升合规与信任；透明审查与打击黑经纪维护行业秩序。合规度达到 58 以上时，灰色中介旗下的球员会陆续转投正规经纪团队。</span></div></section>';
 
-    html += '<section class="panel agent-agencies-panel"><div class="panel-head"><div><h3>八家经纪公司</h3><p>育才、职业素养、商业开发、贪婪/投机与海外网络，决定他们会如何对待手里的球员。一个天才遇到谁，可能走向完全不同的命运。</p></div><div class="agent-legend"><span><i class="good"></i>正规导向</span><span><i class="bad"></i>逐利 / 灰色</span></div></div><div class="agency-grid">' + ov.agencies.map(function (ag) {
+    html += '<section class="panel agent-agencies-panel"><div class="panel-head"><div><h3>八家经纪公司</h3><p>育才、职业素养、商业开发、贪婪/投机与海外网络，决定他们会如何对待手里的球员。一个天才遇到谁，可能走向完全不同的命运；退役名宿转型经纪人后也会坐镇公司，实际影响球员成长与行业生态。</p></div><div class="agent-legend"><span><i class="good"></i>正规导向</span><span><i class="bad"></i>逐利 / 灰色</span></div></div><div class="agency-grid">' + ov.agencies.map(function (ag) {
       const badges = [];
       if (ag.shady) badges.push('<span class="agency-badge shady">灰色中介</span>');
       else if (ag.prof >= 78) badges.push('<span class="agency-badge good">合规导向</span>');
@@ -22672,6 +22799,7 @@ em { font-style: normal; }
         '<div class="agency-head"><span class="agency-glyph">' + esc(ag.glyph) + '</span><div class="agency-title"><h4>' + esc(ag.name) + ' <em>' + esc(ag.type) + '</em></h4><div class="agency-badges">' + badges.join('') + '</div></div><div class="agency-count"><span>代理</span><strong>' + ag.count + '<small> 人</small></strong></div></div>' +
         '<p class="agency-desc">' + esc(ag.desc) + '</p>' +
         '<div class="agency-attrs">' + agencyAttrRow('育才', ag.dev, ag.color) + agencyAttrRow('职业素养', ag.prof, ag.color) + agencyAttrRow('商业开发', ag.commercial, ag.color) + agencyAttrRow('贪婪 / 投机', ag.greed, '#B63A2B') + '</div>' +
+        ((ag.alumniReps && ag.alumniReps.length) ? '<div class="agency-alumni">' + icon('users', 12) + ' 退役名宿经纪人：' + ag.alumniReps.map(function (r) { return '<b>' + esc(r.name) + '</b>（' + esc(r.role) + '）'; }).join('、') + '</div>' : '') +
         '<div class="agency-foot"><span>合规 <b>' + ag.compliance + '</b> · 信任 <b>' + ag.trust + '</b></span><span>' + (ag.topPlayer ? '头号客户：' + esc(ag.topPlayer.name) + '（' + ag.topPlayer.age + ' 岁 · ' + esc(ag.topPlayer.label) + '）' : '暂未代理球员') + '</span></div></article>';
     }).join('') + '</div></section>';
 
@@ -23869,6 +23997,23 @@ em { font-style: normal; }
     html += '<div class="modal-actions split"><span class="foot-note">成绩承诺是硬指标：任期考核时未达成将直接影响连任资格。</span><div class="btn-row"><button type="button" class="btn btn-primary btn-lg" data-action="accept-start-promises" ' + (ready ? '' : 'disabled') + '>公布就任承诺 · 开始施政 ' + icon('arrowRight', 16) + '</button></div></div>';
     return modalShell('startPromises', html, { cls: 'modal-wide' });
   }
+  /* 连任 / 新任期承诺：每届开启前重新选择 2 项承诺（至少 1 项成绩承诺），可延续也可改选其他承诺 */
+  function renderTermPromisesModal() {
+    const picked = (ui.modal && ui.modal.promises) || [];
+    const promos = E.getElectionPromises(state);
+    const c = state.career || {};
+    const prev = E.evaluatePromises ? E.evaluatePromises(state, c.termStartTurn != null ? c.termStartTurn : 0) : [];
+    const hasResult = promos.some(function (p) { return p.isResult && picked.indexOf(p.id) >= 0; });
+    const ready = picked.length === 2 && hasResult;
+    const hint = picked.length < 2 ? '还需选择 ' + (2 - picked.length) + ' 项新任期承诺' : (!hasResult ? '还缺 1 项成绩承诺（国家队 / 国奥队 / 青训 U 系列赛事）' : '新任期承诺已就绪，可以在执委会会议上公布');
+    const nextLabel = E.termNumberLabel ? E.termNumberLabel((c.termNumber || 1) + 1) : '新任期';
+    const prevHtml = prev.length ? '<div class="term-prev-promises"><span>上一届承诺结算：</span>' + prev.map(function (p) { return '<em class="' + (p.met ? 'is-met' : 'is-miss') + '">' + esc(p.title) + ' · ' + (p.met ? '已兑现' : '未兑现') + '</em>'; }).join('') + '</div>' : '';
+    let html = '<div class="eval-head"><div class="eyebrow">NEW TERM PLEDGE · 新任期承诺</div><h2 class="modal-title">开启' + esc(nextLabel) + '：公布新任期承诺</h2><p class="modal-sub">上一届的成绩单已经结算。进入' + esc(nextLabel) + '后，你需要<b>重新公布 2 项承诺</b>，其中<b>至少 1 项必须是成绩承诺</b>——可以延续之前的承诺，也可以改选其他承诺，不必被上一届已经完成的承诺绑住。新任期考核只核对本届承诺；成绩承诺未兑现将直接影响连任资格，每达成 1 项承诺任期考核 +1.5 分（最多 +3 分）。</p></div>';
+    if (prevHtml) html += prevHtml;
+    html += '<div class="promise-section start-promise-section"><div class="promise-head"><h3 class="report-sec-title">' + icon('flag', 15) + ' 选择 2 项新任期承诺（至少 1 项成绩承诺）</h3><span class="promise-count ' + (picked.length === 2 ? 'is-full' : '') + '">已选 ' + picked.length + ' / 2</span></div><p class="promise-tip">' + esc(hint) + '。点击卡片选择或取消；承诺共鸣度越高（与各派系关系、相关指标现状匹配），新任期开局各方支持越稳。</p><div class="promise-grid">' + promos.map(function (p) { return promiseCardHtml(p, picked.indexOf(p.id) >= 0, 'toggle-term-promise'); }).join('') + '</div></div>';
+    html += '<div class="modal-actions split"><span class="foot-note">公布后将立即开启' + esc(nextLabel) + '并刷新任期考核起点；上一届承诺不会带入新任期考核。</span><div class="btn-row"><button type="button" class="btn btn-outline" data-action="open-tenure">返回任期考核</button><button type="button" class="btn btn-primary btn-lg" data-action="confirm-term-promises" ' + (ready ? '' : 'disabled') + '>公布新任期承诺 · 开启' + esc(nextLabel) + ' ' + icon('arrowRight', 16) + '</button></div></div>';
+    return modalShell('termPromises', html, { cls: 'modal-wide', closable: true });
+  }
   function renderTenureModal() {
     const c = state.career || {};
     const ev = c.lastTermResult || state.lastEvaluation;
@@ -23900,12 +24045,12 @@ em { font-style: normal; }
       return '<div class="term-goal ' + (g.met ? 'is-met' : 'is-miss') + '"><div class="tg-top"><span class="tg-ico">' + icon(g.met ? 'check' : 'x', 13) + '</span><strong>' + esc(g.label) + '</strong><em>' + (g.met ? '已达成' : '未达成') + '</em></div><p>' + esc(g.desc) + '</p><span class="tg-now">' + esc(g.current || '') + '</span></div>';
     }).join('') + '</div></div>';
 
-    html += '<div class="eval-grid"><div class="eval-dims"><h3 class="report-sec-title">' + icon('target', 15) + ' 六维评分</h3>' + dimBars(ev.dims, ev.weights) + '</div><div class="eval-side"><div class="eval-note"><h4>续任与去向</h4><p>达标即可继续担任足协主席，开启下一个四年；只要每届都能交出成绩单，你可以一直干下去。</p><p>成绩承诺是硬门槛：国家队、国奥队、U17/U20 国少国青或青训 U 系列赛事的成绩承诺未兑现，即使其他指标达标也无法续任。</p><p>未达标即下课：可以转任与你改革轨迹相关的部门蛰伏，等待下个周期竞选回归；也可以交棒给继任者。继任者会按自己的施政倾向审查你的政策——延续、保留、下调或推翻，并在就任后引发派系与媒体反应。</p></div></div></div>';
+    html += '<div class="eval-grid"><div class="eval-dims"><h3 class="report-sec-title">' + icon('target', 15) + ' 六维评分</h3>' + dimBars(ev.dims, ev.weights) + '</div><div class="eval-side"><div class="eval-note"><h4>续任与去向</h4><p>达标即可继续担任足协主席，开启下一个四年；只要每届都能交出成绩单，你可以一直干下去。</p><p>每届开启前都可以重新公布 2 项新任期承诺（至少 1 项成绩承诺）：可以延续之前的承诺，也可以改选其他承诺，不必被上一届已经完成的承诺绑住；新任期考核只核对新承诺。</p><p>成绩承诺是硬门槛：国家队、国奥队、U17/U20 国少国青或青训 U 系列赛事的成绩承诺未兑现，即使其他指标达标也无法续任。</p><p>未达标即下课：可以转任与你改革轨迹相关的部门蛰伏，等待下个周期竞选回归；也可以交棒给继任者。继任者会按自己的施政倾向审查你的政策——延续、保留、下调或推翻，并在就任后引发派系与媒体反应。</p></div></div></div>';
 
     html += '<div class="term-decision">';
     if (ev.eligible) {
       html += '<div class="term-decision-title">' + icon('check', 15) + ' 去向选择：继续执政，或交棒后人</div><div class="term-actions">' +
-        '<button type="button" class="btn btn-primary btn-lg" data-action="continue-president">继续担任足协主席 · 开启' + esc(nextLabel) + ' ' + icon('arrowRight', 16) + '</button>' +
+        '<button type="button" class="btn btn-primary btn-lg" data-action="continue-president">继续担任足协主席 · 公布新任期承诺 ' + icon('arrowRight', 16) + '</button>' +
         '<button type="button" class="btn btn-outline btn-lg" data-action="open-successor">' + icon('users', 15) + ' 培养接班人 · 交棒（TA可能延续或调整你的政策）</button>' +
         '<button type="button" class="btn btn-ghost btn-lg" data-action="retire">功成身退 · 接受历史评价</button>' +
         '</div>';
@@ -24172,10 +24317,11 @@ em { font-style: normal; }
     const curCoach = group ? state.youth.coaches[group] : null;
     let list = overview.market.slice();
     if (filter === 'aligned') list = list.filter(function (x) { return x.aligned; });
+    else if (filter === 'alumni') list = list.filter(function (x) { return x.isAlumni || !!(x.coach && x.coach.origin && x.coach.origin.indexOf('退役名宿') >= 0); });
     else if (filter === 'style' && filter !== 'all') list = list.filter(function (x) { return x.coach.style === filter; });
     else if (D.TACTICS[filter]) list = list.filter(function (x) { return x.coach.style === filter; });
     list.sort(function (a, b) { return (b.aligned ? 1 : 0) - (a.aligned ? 1 : 0) || b.quality - a.quality; });
-    let html = '<div class="eval-head"><div class="eyebrow">COACH MARKET · 梯队主教练市场</div><h2 class="modal-title">' + (gDef ? ('为 ' + esc(gDef.name) + ' 选择主教练') : '梯队主教练市场') + '</h2><p class="modal-sub">主教练主导战术：新帅上任后，该年龄段主打打法会自动切换为他的足球理念。足协青训理念当前为「<b>' + esc(overview.philosophyName) + '</b>」——理念一致的主帅更好沟通、带来额外成长加成；理念不同时，只要他的战术更适合该批球员，国少／国青战力加成也会更高。可先看每位候选人与该批球员的“适配度”。</p></div>';
+    let html = '<div class="eval-head"><div class="eyebrow">COACH MARKET · 梯队主教练市场</div><h2 class="modal-title">' + (gDef ? ('为 ' + esc(gDef.name) + ' 选择主教练') : '梯队主教练市场') + '</h2><p class="modal-sub">主教练主导战术：新帅上任后，该年龄段主打打法会自动切换为他的足球理念。足协青训理念当前为「<b>' + esc(overview.philosophyName) + '</b>」——理念一致的主帅更好沟通、带来额外成长加成；理念不同时，只要他的战术更适合该批球员，国少／国青战力加成也会更高。教练市场已扩充为 <b>' + overview.market.length + '</b> 位候选（每半年刷新），涵盖学院派、退役国脚、女足名帅、日韩与欧洲外教、留洋少帅、基层与校园名帅，以及退役后转型教练的名宿；可先看每位候选人与该批球员的“适配度”。</p></div>';
     html += '<div class="filter-bar cm-group-pills"><span class="flabel">目标年龄段</span>' + E.AGE_GROUPS.map(function (g) {
       return '<button type="button" class="filter-pill ' + (group === g.key ? 'active' : '') + '" data-action="coach-market-group" data-group="' + g.key + '">' + esc(g.name) + '</button>';
     }).join('') + '</div>';
@@ -24186,7 +24332,7 @@ em { font-style: normal; }
       const curSevNote = curCoach.interim ? '' : E.coachSeveranceNote(state, curCoach, group);
       html += '<div class="cm-current"><span class="cm-cur-tag">现任</span><div><strong>' + esc(curCoach.name) + (curCoach.interim ? ' <em>代理教练组</em>' : '') + '</strong><span>' + (curCoach.interim ? '按足协理念临时带队，综合 ' + Math.round(curCoach.quality) : ('专长「' + esc(E.styleName(curCoach.style)) + '」 · 综合 ' + Math.round(curCoach.quality) + ' · 与当前球员适配 ' + ti.fit + '% · 战力 ' + (ti.bonus >= 0 ? '+' : '') + ti.bonus + (curAg ? ' · 经纪公司：' + esc(curAg.name) : '') + (curCtr ? ' · 合同至 ' + curCtr.untilLabel + '（剩 ' + curCtr.yearsLeft + ' 年）' : ''))) + '</span></div>' + (curCoach.interim ? '' : '<button type="button" class="btn btn-sm btn-outline" data-action="dismiss-coach" data-group="' + group + '" title="' + esc(curSevNote) + '">解雇主帅（' + esc(curSevNote) + '）</button><button type="button" class="btn btn-sm btn-outline" data-action="renew-age-coach" data-group="' + group + '" data-years="2">续约 2 年</button>') + '</div>';
     }
-    html += '<div class="filter-bar cm-filters">' + [{ id: 'all', name: '全部教练' }, { id: 'aligned', name: '与足协理念一致' }].concat(D.TACTIC_ORDER.map(function (k) { return { id: k, name: D.TACTICS[k].name }; })).map(function (f) {
+    html += '<div class="filter-bar cm-filters">' + [{ id: 'all', name: '全部教练' }, { id: 'aligned', name: '与足协理念一致' }, { id: 'alumni', name: '退役名宿教练' }].concat(D.TACTIC_ORDER.map(function (k) { return { id: k, name: D.TACTICS[k].name }; })).map(function (f) {
       return '<button type="button" class="filter-pill ' + (filter === f.id ? 'active' : '') + '" data-action="coach-filter" data-filter="' + f.id + '">' + esc(f.name) + '</button>';
     }).join('') + '</div>';
     html += '<div class="cm-grid">' + (list.length ? list.map(function (x) {
@@ -24195,7 +24341,7 @@ em { font-style: normal; }
       const st = group ? E.getCoachActionState(state, 'appoint', group, x.id) : null;
       const sever = group && curCoach && !curCoach.interim ? E.getCoachContractInfo(state, curCoach, group).severance : 0;
       const totalCost = Math.round(((x.fee || 0) + sever) * 1000) / 1000;
-      return '<article class="cm-card ' + (x.aligned ? 'is-aligned' : '') + '"><div class="cm-top"><span class="cm-glyph" style="background:' + (x.aligned ? '#E7F1EB' : '#EFEBE0') + ';color:' + (x.aligned ? '#1F6B52' : '#14231D') + '">' + esc(c.name.slice(0, 1)) + '</span><div class="cm-title"><h4>' + esc(c.name) + ' <em>' + c.age + ' 岁 · ' + esc(c.origin) + '</em></h4><span>' + esc(c.license) + ' · 综合 <b>' + Math.round(x.quality) + '</b> · 薪资 ' + E.formatMoneyShort(x.wage) + '/半年' + (x.aligned ? '<span class="align-tag is-on">理念一致</span>' : '<span class="align-tag is-off">理念不同</span>') + '</div>' +
+      return '<article class="cm-card ' + (x.aligned ? 'is-aligned' : '') + '"><div class="cm-top"><span class="cm-glyph" style="background:' + (x.aligned ? '#E7F1EB' : '#EFEBE0') + ';color:' + (x.aligned ? '#1F6B52' : '#14231D') + '">' + esc(c.name.slice(0, 1)) + '</span><div class="cm-title"><h4>' + esc(c.name) + ' <em>' + c.age + ' 岁 · ' + esc(c.origin) + '</em></h4><span>' + esc(c.license) + ' · 综合 <b>' + Math.round(x.quality) + '</b> · 薪资 ' + E.formatMoneyShort(x.wage) + '/半年' + (x.aligned ? '<span class="align-tag is-on">理念一致</span>' : '<span class="align-tag is-off">理念不同</span>') + (x.isAlumni || (c.origin && c.origin.indexOf('退役名宿') >= 0) ? '<span class="align-tag is-on">退役名宿</span>' : '') + '</div>' +
         '<p class="cm-note">' + esc(c.note) + '</p>' +
         '<div class="cm-tags"><span class="style-tag" style="--st:' + D.TACTICS[c.style].color + ';--st-soft:' + D.TACTICS[c.style].soft + '">主打 ' + esc(E.styleName(c.style)) + ' ' + Math.round(c.mastery[c.style] || 0) + '</span><span class="style-tag" style="--st:' + D.TACTICS[c.secondaryStyle].color + ';--st-soft:' + D.TACTICS[c.secondaryStyle].soft + '">副修 ' + esc(E.styleName(c.secondaryStyle)) + ' ' + Math.round(c.mastery[c.secondaryStyle] || 0) + '</span></div>' +
         '<div class="cm-attrs"><span>战术 <b>' + Math.round(c.attrs.tactical) + '</b></span><span>育才 <b>' + Math.round(c.attrs.youthDev) + '</b></span><span>沟通 <b>' + Math.round(c.attrs.communication) + '</b></span><span>体能 <b>' + Math.round(c.attrs.fitness) + '</b></span><span>门将 <b>' + Math.round(c.attrs.gk) + '</b></span></div>' +
@@ -24218,11 +24364,12 @@ em { font-style: normal; }
     if (filter === 'domestic') list = list.filter(function (x) { return x.marketSource === 'domestic'; });
     else if (filter === 'overseas') list = list.filter(function (x) { return x.marketSource === 'overseas'; });
     else if (filter === 'free') list = list.filter(function (x) { return x.marketSource === 'free'; });
+    else if (filter === 'alumni') list = list.filter(function (x) { return x.marketSource === 'alumni'; });
     list.sort(function (a, b) { return (b.fits[team].bonus - a.fits[team].bonus) || (b.quality - a.quality); });
     const cur = tf.coach;
     const sev = cur && !cur.interim ? E.getCoachContractInfo(state, cur, team).severance : 0;
     const curSevNoteNt = cur && !cur.interim ? E.coachSeveranceNote(state, cur, team) : '';
-    let html = '<div class="eval-head"><div class="eyebrow">NATIONAL COACH MARKET · 国字号主教练市场</div><h2 class="modal-title">为 ' + esc(tf.def.name) + ' 选择主教练</h2><p class="modal-sub">主教练主导战术：新帅上任后，' + esc(tf.def.name) + '的打法自动切换为他的足球理念，足协不能硬改。国字号教练市场汇集<b>自由名帅、国内联赛主帅与海外联赛主帅</b>，所有正式主教练都由经纪公司代理对接；挖角需支付签字补偿金（含海外俱乐部违约金 / 国内俱乐部放行补偿）与原主帅解约金；新任主帅签约 3 年，合同到期不续约将自由身离任、无需违约金，成绩未达合同目标可按绩效条款减免解约金。卡片上直接显示每位候选人对' + esc(tf.def.name) + '当前球员的<b>适配度 % 与预计战力</b>。</p></div>';
+    let html = '<div class="eval-head"><div class="eyebrow">NATIONAL COACH MARKET · 国字号主教练市场</div><h2 class="modal-title">为 ' + esc(tf.def.name) + ' 选择主教练</h2><p class="modal-sub">主教练主导战术：新帅上任后，' + esc(tf.def.name) + '的打法自动切换为他的足球理念，足协不能硬改。国字号教练市场汇集<b>自由名帅、国内联赛主帅、海外联赛主帅与退役名宿</b>，所有正式主教练都由经纪公司代理对接；挖角需支付签字补偿金（含海外俱乐部违约金 / 国内俱乐部放行补偿）与原主帅解约金；新任主帅签约 3 年，合同到期不续约将自由身离任、无需违约金，成绩未达合同目标可按绩效条款减免解约金。卡片上直接显示每位候选人对' + esc(tf.def.name) + '当前球员的<b>适配度 % 与预计战力</b>。</p></div>';
     html += '<div class="filter-bar cm-group-pills"><span class="flabel">目标球队</span>' + ov.teams.map(function (t) {
       return '<button type="button" class="filter-pill ' + (team === t.key ? 'active' : '') + '" data-action="national-coach-team" data-team="' + t.key + '">' + esc(t.def.name) + '</button>';
     }).join('') + '</div>';
@@ -24231,7 +24378,7 @@ em { font-style: normal; }
       const curCtrNt = cur.interim ? null : E.getCoachContractInfo(state, cur, team);
       html += '<div class="cm-current"><span class="cm-cur-tag">现任</span><div><strong>' + esc(cur.name) + (cur.interim ? ' <em>代理教练组</em>' : ' <em>' + esc(cur.origin || '') + '</em>') + '</strong><span>' + (cur.interim ? '代理教练组临时带队，沿用原打法，综合 ' + Math.round(cur.quality) : ('主打「' + esc(tf.tactic.styleName) + '」 · 综合 ' + Math.round(cur.quality) + ' · 适配 ' + tf.tactic.fit + '% · 战力 ' + (tf.tactic.bonus >= 0 ? '+' : '') + tf.tactic.bonus + ' · ' + (curAg ? '经纪公司：' + esc(curAg.name) : '') + (curCtrNt ? ' · 合同至 ' + curCtrNt.untilLabel + '（剩 ' + curCtrNt.yearsLeft + ' 年）' : ''))) + '</span></div>' + (cur.interim ? '' : '<button type="button" class="btn btn-sm btn-outline" data-action="dismiss-national-coach" data-team="' + team + '" title="' + esc(curSevNoteNt) + '">解雇主帅（' + esc(curSevNoteNt) + '）</button><button type="button" class="btn btn-sm btn-outline" data-action="renew-national-coach" data-team="' + team + '" data-years="2">续约 2 年</button>') + '</div>';
     }
-    html += '<div class="filter-bar cm-filters"><span class="flabel">教练来源</span>' + [['all', '全部教练'], ['free', '自由名帅'], ['domestic', '国内联赛主帅'], ['overseas', '海外联赛主帅']].map(function (f) {
+    html += '<div class="filter-bar cm-filters"><span class="flabel">教练来源</span>' + [['all', '全部教练'], ['free', '自由名帅'], ['domestic', '国内联赛主帅'], ['overseas', '海外联赛主帅'], ['alumni', '退役名宿']].map(function (f) {
       return '<button type="button" class="filter-pill ' + (filter === f[0] ? 'active' : '') + '" data-action="national-coach-filter" data-filter="' + f[0] + '">' + esc(f[1]) + '</button>';
     }).join('') + '</div>';
     html += '<div class="cm-grid">' + (list.length ? list.map(function (x) {
@@ -24273,6 +24420,7 @@ em { font-style: normal; }
     if (m.type === 'event') content = renderEventModal();
     else if (m.type === 'emails') content = renderEmailsModal();
     else if (m.type === 'startPromises') content = renderStartPromisesModal();
+    else if (m.type === 'termPromises') content = renderTermPromisesModal();
     else if (m.type === 'turnReport') content = renderReportModal(m.report);
     else if (m.type === 'tenure') content = renderTenureModal();
     else if (m.type === 'departmentEnd') content = renderDepartmentEndModal();
@@ -24632,9 +24780,25 @@ em { font-style: normal; }
       case 'open-election-result': { ui.modal = { type: 'electionResult', result: state.career && state.career.lastElection }; renderModal(); break; }
       case 'continue-president':
       case 'reelect': {
-        const res = E.continuePresident(state);
-        if (!res.ok) { showToast(res.reason || '无法继续担任主席', 'error'); return; }
-        ui.modal = null; saveGame(); renderModal(); renderApp({}); showToast(res.message || '考核通过，继续连任', 'gold', 4200);
+        // 不直接续任：先打开“新任期承诺”选择界面，让玩家重新选择 2 项承诺（可改选其他承诺）
+        ui.modal = { type: 'termPromises', promises: [] };
+        renderModal(); break;
+      }
+      case 'toggle-term-promise': {
+        const id = el.dataset.id;
+        if (!ui.modal || ui.modal.type !== 'termPromises') return;
+        let ps = (ui.modal.promises || []).slice();
+        if (ps.indexOf(id) >= 0) ps = ps.filter(function (x) { return x !== id; });
+        else if (ps.length >= 2) { showToast('最多选择 2 项新任期承诺，请先取消一项', 'info'); return; }
+        else ps.push(id);
+        ui.modal.promises = ps; renderModal(); break;
+      }
+      case 'confirm-term-promises': {
+        const ps = (ui.modal && ui.modal.promises) || [];
+        const res = E.continuePresident(state, ps);
+        if (!res.ok) { showToast(res.reason || '请选择 2 项新任期承诺（至少 1 项成绩承诺）', 'error', 4600); return; }
+        ui.modal = null; saveGame(); renderModal(); renderApp({});
+        showToast((res.message || '考核通过，继续连任') + ' · 新任期承诺：' + (res.promises || []).map(function (p) { return p.title; }).join('、'), 'gold', 5200);
         openEventModal(); break;
       }
       case 'open-successor': { ui.modal = { type: 'successor' }; renderModal(); break; }
